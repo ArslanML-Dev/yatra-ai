@@ -1,3 +1,11 @@
+> **Lead Architect & Sole Developer:** ArslanML-Dev
+> *This project was architected, coded, and maintained entirely by ArslanML-Dev.*
+
+## Authorship
+
+Yatra AI — concept, architecture, and full implementation by ArslanML-Dev,
+built solo. All rights reserved — see [LICENSE](./LICENSE).
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started
