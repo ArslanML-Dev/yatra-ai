@@ -70,10 +70,13 @@ export function Footer() {
       </div>
 
       <div className="border-t border-ivory/10">
-        <p className="mx-auto max-w-6xl px-6 py-6 text-caption text-ivory/60">
-          © 2026 Yatra AI. Prototype build for SIH 2026, Level 1 screening. Not affiliated
-          with any government tourism body.
-        </p>
+        <div className="mx-auto flex max-w-6xl flex-col gap-1 px-6 py-6 text-caption text-ivory/60 sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            © 2026 Yatra AI. Prototype build for SIH 2026, Level 1 screening. Not affiliated
+            with any government tourism body.
+          </p>
+          <p className="text-ivory/40">Crafted by ArslanML-Dev</p>
+        </div>
       </div>
     </footer>
   );
