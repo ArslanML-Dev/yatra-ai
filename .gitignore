@@ -43,25 +43,8 @@ next-env.d.ts
 .vercel
 
 # submission/reference material, not part of the app
-/README.zip
-/Level 0 to Level 1.png.pdf
-/SIH GUIDELINES.png.pdf
-/SIH2026-IDEA-Presentation-Format (4).pdf
-/Voyager_YatraAi.pdf
-/Yatra AI - Doc 1 - Interview Playbook.pdf
-/Yatra AI - Doc 2 - Team Role Prep Guide.pdf
-/YatraAI_SIH2026_Level0_Final(1).pdf
-/YatraAI_SIH2026_Level0_Final.pdf
-/Yatra_AI_Final_Team_Overview_Book.pdf
-/Yatra_AI_Technical_Specification.pdf
-/c1db69d4-51bf-462b-82fe-48bd900a42c7.pdf
-/SIH_Master_Advice.txt
-/implementation-plan.txt
-/Yatra_ai fina final final prompt polishing functionality security and visual appeal all thing goated propmpt.txt
-/yatra-ai-master-prompt-FINAL-MERGED.md
-/master-prompt.txt
-/YatraAI_SIH2026_Level0_Final(1).pptx
-/pexels-casnafu-22620944.jpg
-/ppt-guidelines.jpeg
 /SIH-Level0-Submission/
+
+# editor/AI-tooling local settings
 /.vscode/
+/.claude/
