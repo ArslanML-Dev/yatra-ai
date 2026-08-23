@@ -1,3 +1,7 @@
+// Author: ArslanML-Dev
+// Project: Yatra AI
+// Note: Architected and developed solely by ArslanML-Dev.
+
 import type { Metadata } from "next";
 import { getMapProvider, getPlaceProvider } from "@/lib/providers/provider-registry";
 import { MapExplorer } from "@/components/map/MapExplorer";

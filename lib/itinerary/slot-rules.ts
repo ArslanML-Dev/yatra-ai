@@ -1,3 +1,7 @@
+// Author: ArslanML-Dev
+// Project: Yatra AI
+// Note: Architected and developed solely by ArslanML-Dev.
+
 import type { Place, PlaceCategory } from "@/types/place";
 import type { ItinerarySlot } from "@/types/itinerary";
 import type { Pace } from "@/types/user-preferences";

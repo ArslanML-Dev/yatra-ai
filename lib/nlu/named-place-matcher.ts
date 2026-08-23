@@ -1,3 +1,7 @@
+// Author: ArslanML-Dev
+// Project: Yatra AI
+// Note: Architected and developed solely by ArslanML-Dev.
+
 import type { Place } from "@/types/place";
 
 /**

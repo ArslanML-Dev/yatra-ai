@@ -1,3 +1,7 @@
+// Author: ArslanML-Dev
+// Project: Yatra AI
+// Note: Architected and developed solely by ArslanML-Dev.
+
 const SAVED_PLACES_KEY = "yatra-ai:saved-places:v1";
 
 /**

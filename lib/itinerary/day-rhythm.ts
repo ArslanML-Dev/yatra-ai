@@ -1,3 +1,7 @@
+// Author: ArslanML-Dev
+// Project: Yatra AI
+// Note: Architected and developed solely by ArslanML-Dev.
+
 import type { MealSlot, TimeOfDaySuitability } from "@/types/place";
 import type { Pace } from "@/types/user-preferences";
 

@@ -1,3 +1,7 @@
+// Author: ArslanML-Dev
+// Project: Yatra AI
+// Note: Architected and developed solely by ArslanML-Dev.
+
 /**
  * Deterministic phrase tables for the agent-level intents that sit above
  * the existing edit-command parser (navigation, contextual, preference-

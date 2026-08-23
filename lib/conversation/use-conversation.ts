@@ -1,5 +1,10 @@
 "use client";
 
+// Author: ArslanML-Dev
+// Project: Yatra AI
+// Note: Architected and developed solely by ArslanML-Dev.
+
+
 import { useContext } from "react";
 import { ConversationContext, type ConversationContextValue } from "./conversation-provider";
 

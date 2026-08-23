@@ -1,3 +1,7 @@
+// Author: ArslanML-Dev
+// Project: Yatra AI
+// Note: Architected and developed solely by ArslanML-Dev.
+
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { selectMonumentHighlights } from "@/lib/data/select-homepage-highlights";
 import { selectRepresentativePlace } from "@/lib/data/select-representative-place";

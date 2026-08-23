@@ -1,3 +1,7 @@
+// Author: ArslanML-Dev
+// Project: Yatra AI
+// Note: Architected and developed solely by ArslanML-Dev.
+
 import type { Place, PlaceCategory, PriceRange } from "@/types/place";
 import type { UserPreferences } from "@/types/user-preferences";
 

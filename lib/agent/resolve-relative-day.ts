@@ -1,3 +1,7 @@
+// Author: ArslanML-Dev
+// Project: Yatra AI
+// Note: Architected and developed solely by ArslanML-Dev.
+
 /**
  * Resolves "today"/"tomorrow"/"next day" to an absolute day number,
  * anchored on `currentDayNumber`. Documented fallback: when nothing is

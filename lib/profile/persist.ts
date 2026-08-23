@@ -1,3 +1,7 @@
+// Author: ArslanML-Dev
+// Project: Yatra AI
+// Note: Architected and developed solely by ArslanML-Dev.
+
 import type { Profile } from "@/types/profile";
 
 const PROFILE_KEY = "yatra-ai:profile:v1";

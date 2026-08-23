@@ -1,3 +1,7 @@
+// Author: ArslanML-Dev
+// Project: Yatra AI
+// Note: Architected and developed solely by ArslanML-Dev.
+
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";

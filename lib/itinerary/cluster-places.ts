@@ -1,3 +1,7 @@
+// Author: ArslanML-Dev
+// Project: Yatra AI
+// Note: Architected and developed solely by ArslanML-Dev.
+
 import type { LucknowArea, Place, PlaceCategory } from "@/types/place";
 import { haversineDistanceKm } from "@/lib/geo/distance";
 

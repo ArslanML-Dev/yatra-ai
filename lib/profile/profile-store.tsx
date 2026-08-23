@@ -1,5 +1,10 @@
 "use client";
 
+// Author: ArslanML-Dev
+// Project: Yatra AI
+// Note: Architected and developed solely by ArslanML-Dev.
+
+
 import { createContext, useEffect, useReducer, type ReactNode } from "react";
 import type { Profile, ProfilePreferences } from "@/types/profile";
 import { clearStoredProfile, loadProfile, saveProfile as persistProfile } from "./persist";

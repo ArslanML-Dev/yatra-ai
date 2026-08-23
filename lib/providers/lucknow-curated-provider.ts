@@ -1,3 +1,7 @@
+// Author: ArslanML-Dev
+// Project: Yatra AI
+// Note: Architected and developed solely by ArslanML-Dev.
+
 import type { Destination } from "@/types/destination";
 import type { Place, PlaceCategory } from "@/types/place";
 import { getDestination } from "@/lib/data/destinations";

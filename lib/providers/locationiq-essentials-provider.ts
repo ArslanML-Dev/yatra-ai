@@ -1,3 +1,7 @@
+// Author: ArslanML-Dev
+// Project: Yatra AI
+// Note: Architected and developed solely by ArslanML-Dev.
+
 import type { Coordinates } from "@/types/place";
 import type { EssentialCategory } from "@/types/essentials";
 import type { EssentialsProvider, EssentialsQueryResult } from "./essentials-provider";

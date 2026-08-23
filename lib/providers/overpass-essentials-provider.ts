@@ -1,3 +1,7 @@
+// Author: ArslanML-Dev
+// Project: Yatra AI
+// Note: Architected and developed solely by ArslanML-Dev.
+
 import type { Coordinates } from "@/types/place";
 import type { EssentialCategory, EssentialPOI } from "@/types/essentials";
 import { haversineDistanceKm } from "@/lib/geo/distance";

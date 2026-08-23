@@ -1,5 +1,10 @@
 "use client";
 
+// Author: ArslanML-Dev
+// Project: Yatra AI
+// Note: Architected and developed solely by ArslanML-Dev.
+
+
 import { useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import type { Itinerary } from "@/types/itinerary";

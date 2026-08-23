@@ -1,3 +1,7 @@
+// Author: ArslanML-Dev
+// Project: Yatra AI
+// Note: Architected and developed solely by ArslanML-Dev.
+
 import type { Metadata } from "next";
 import { MAX_TRIP_DAYS, type GroupType, type Pace, type UserPreferences } from "@/types/user-preferences";
 import type { PlaceCategory } from "@/types/place";

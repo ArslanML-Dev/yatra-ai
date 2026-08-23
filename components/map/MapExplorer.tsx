@@ -1,5 +1,10 @@
 "use client";
 
+// Author: ArslanML-Dev
+// Project: Yatra AI
+// Note: Architected and developed solely by ArslanML-Dev.
+
+
 import { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import type { CategoryFilter } from "@/types/map";

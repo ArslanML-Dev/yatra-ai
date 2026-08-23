@@ -1,3 +1,7 @@
+// Author: ArslanML-Dev
+// Project: Yatra AI
+// Note: Architected and developed solely by ArslanML-Dev.
+
 import { lucknowCuratedProvider } from "./lucknow-curated-provider";
 import { leafletMapProvider } from "./leaflet-map-provider";
 import { ruleBasedAIProvider } from "./rule-based-ai-provider";

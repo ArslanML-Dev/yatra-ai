@@ -1,5 +1,10 @@
+// Author: ArslanML-Dev
+// Project: Yatra AI
+// Note: Architected and developed solely by ArslanML-Dev.
+
 import { NextResponse } from "next/server";
 import type { EssentialCategory, EssentialPOI } from "@/types/essentials";
+import { env } from "@/config/env";
 
 /**
  * The app's first server-side code — a thin proxy to LocationIQ's Nearby
@@ -111,7 +116,7 @@ async function queryCategory(
 }
 
 export async function GET(request: Request): Promise<NextResponse> {
-  const apiKey = process.env.LOCATIONIQ_API_KEY;
+  const apiKey = env.LOCATIONIQ_API_KEY;
   if (!apiKey) {
     // Honest, non-fabricated failure — the caller's own fallback logic
     // treats this exactly like any other unreachable data source. Never

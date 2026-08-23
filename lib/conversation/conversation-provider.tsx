@@ -1,5 +1,10 @@
 "use client";
 
+// Author: ArslanML-Dev
+// Project: Yatra AI
+// Note: Architected and developed solely by ArslanML-Dev.
+
+
 import { createContext, useReducer, useState, type ReactNode } from "react";
 import type { ConversationState, ConversationTurn } from "@/types/conversation";
 import { createConversationState } from "@/types/conversation";

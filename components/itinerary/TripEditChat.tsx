@@ -1,5 +1,10 @@
 "use client";
 
+// Author: ArslanML-Dev
+// Project: Yatra AI
+// Note: Architected and developed solely by ArslanML-Dev.
+
+
 import { useState, type FormEvent } from "react";
 import type { Place } from "@/types/place";
 import { useTravelAgent } from "@/lib/agent/use-travel-agent";

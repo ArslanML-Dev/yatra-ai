@@ -1,5 +1,10 @@
 "use client";
 
+// Author: ArslanML-Dev
+// Project: Yatra AI
+// Note: Architected and developed solely by ArslanML-Dev.
+
+
 import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import type { Place } from "@/types/place";

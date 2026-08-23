@@ -1,7 +1,12 @@
+// Author: ArslanML-Dev
+// Project: Yatra AI
+// Note: Architected and developed solely by ArslanML-Dev.
+
 import type { Coordinates, Place } from "@/types/place";
 import type { MapProvider, TileConfig } from "./map-provider";
+import { getDestination } from "@/lib/data/destinations";
 
-const LUCKNOW_CENTER: Coordinates = { lat: 26.8467, lng: 80.9462 };
+const FALLBACK_CENTER: Coordinates = { lat: 26.8467, lng: 80.9462 };
 
 export class LeafletMapProvider implements MapProvider {
   getTileConfig(): TileConfig {
@@ -13,8 +18,7 @@ export class LeafletMapProvider implements MapProvider {
   }
 
   getDefaultCenter(destinationId: string): Coordinates {
-    if (destinationId === "lucknow") return LUCKNOW_CENTER;
-    return LUCKNOW_CENTER;
+    return getDestination(destinationId)?.center ?? FALLBACK_CENTER;
   }
 
   toMarkers(places: Place[]) {

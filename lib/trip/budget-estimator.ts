@@ -1,3 +1,7 @@
+// Author: ArslanML-Dev
+// Project: Yatra AI
+// Note: Architected and developed solely by ArslanML-Dev.
+
 import type { GroupType } from "@/types/user-preferences";
 
 export type BudgetTier = "budget" | "moderate" | "premium";
