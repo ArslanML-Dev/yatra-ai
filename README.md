@@ -1,11 +1,3 @@
-> **Lead Architect & Sole Developer:** ArslanML-Dev
-> *This project was architected, coded, and maintained entirely by ArslanML-Dev.*
-
-## Authorship
-
-Yatra AI — concept, architecture, and full implementation by ArslanML-Dev,
-built solo. All rights reserved — see [LICENSE](./LICENSE).
-
 # Yatra AI
 
 **AI-assisted trip planning, piloted for Lucknow at Smart India Hackathon 2026.**
@@ -41,3 +33,10 @@ npm install
 npm run dev     # http://localhost:3000
 ```
 
+> **Lead Architect & Sole Developer:** ArslanML-Dev
+> *This project was architected, coded, and maintained entirely by ArslanML-Dev.*
+
+## Authorship
+
+Yatra AI — concept, architecture, and full implementation by ArslanML-Dev,
+built solo. All rights reserved — see [LICENSE](./LICENSE).
