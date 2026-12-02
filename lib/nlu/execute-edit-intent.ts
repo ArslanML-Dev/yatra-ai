@@ -6,7 +6,7 @@ import type { Place } from "@/types/place";
 import type { Trip } from "@/types/trip";
 import { findNearestPlaces } from "@/lib/geo/nearest-places";
 import { formatDistanceWithSource } from "@/lib/geo/format-distance";
-import type { TripContextValue } from "@/lib/trip/trip-store";
+import type { TripActions } from "@/lib/trip/trip-actions";
 import type { EditIntent } from "./parse-edit-command";
 import { EDIT_COMMAND_EXAMPLES } from "./parse-edit-command";
 import { formatCategoryLabel } from "@/lib/utils/format";
@@ -36,7 +36,7 @@ export function executeEditIntent(
   intent: EditIntent,
   trip: Trip | null,
   allPlaces: Place[],
-  actions: TripContextValue,
+  actions: TripActions,
 ): string {
   if (intent.kind === "unrecognized") {
     return `I didn't understand that — try things like "${EDIT_COMMAND_EXAMPLES[0]}", "${EDIT_COMMAND_EXAMPLES[2]}", or "${EDIT_COMMAND_EXAMPLES[3]}".`;

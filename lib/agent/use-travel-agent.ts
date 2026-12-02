@@ -14,6 +14,7 @@ import { mentionedPlaceIdFromIntent } from "@/lib/conversation/conversation-redu
 import { buildItineraryQueryString } from "@/lib/trip/itinerary-query";
 import { routeMessage } from "./intent-router";
 import { executeAgentIntent } from "./execute-agent-intent";
+import { runIntentsInSequence } from "./run-intents";
 import { postAi } from "@/lib/ai/client";
 import type { AgentIntent } from "@/types/conversation";
 
@@ -46,11 +47,14 @@ export function useTravelAgent(allPlaces: Place[]) {
         ? await postAi<{ intents: AgentIntent[]; reply: string }>("/api/ai/edit", { text, trip: tripCtx.trip })
         : null;
       if (ai && ai.intents.length > 0) {
-        const messages = ai.intents.map((intent) => {
+        // Applied one after another on a local copy so each edit sees the
+        // previous one's result; the final trip is committed once.
+        const { messages, trip: edited } = runIntentsInSequence(ai.intents, tripCtx.trip, allPlaces);
+        if (edited && edited !== tripCtx.trip) tripCtx.replaceTrip(edited);
+        for (const intent of ai.intents) {
           const mentionedId = mentionedPlaceIdFromIntent(intent);
           if (mentionedId) conversation.recordMention(mentionedId);
-          return executeAgentIntent(intent, tripCtx.trip, allPlaces, tripCtx).message;
-        });
+        }
         conversation.recordTurn({ role: "user", text });
         conversation.recordTurn({ role: "agent", text: messages.join(" ") });
         return { navigated: false };

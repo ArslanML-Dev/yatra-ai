@@ -6,7 +6,7 @@ import type { Place, TimeOfDaySuitability } from "@/types/place";
 import type { Trip } from "@/types/trip";
 import type { UserPreferences } from "@/types/user-preferences";
 import type { AgentIntent } from "@/types/conversation";
-import type { TripContextValue } from "@/lib/trip/trip-store";
+import type { TripActions } from "@/lib/trip/trip-actions";
 import { executeEditIntent, findSlotByPlaceId } from "@/lib/nlu/execute-edit-intent";
 import { findNearestPlaces } from "@/lib/geo/nearest-places";
 import { formatDistanceWithSource } from "@/lib/geo/format-distance";
@@ -59,7 +59,7 @@ export function executeAgentIntent(
   intent: AgentIntent,
   trip: Trip | null,
   allPlaces: Place[],
-  actions: TripContextValue,
+  actions: TripActions,
 ): AgentExecutionResult {
   switch (intent.kind) {
     // Existing edit-command machinery, reused verbatim — never
