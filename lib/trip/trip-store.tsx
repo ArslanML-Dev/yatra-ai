@@ -58,7 +58,9 @@ export interface TripContextValue {
   hydrated: boolean;
   startTrip: (trip: Trip) => void;
   clearTrip: () => void;
-  addStop: (dayNumber: number, place: Place) => void;
+  addStop: (dayNumber: number, place: Place, index?: number) => void;
+  replaceStop: (slotId: string, place: Place) => void;
+  setStartDate: (startDate: string | null) => void;
   addAndLockStop: (dayNumber: number, place: Place) => void;
   removeStop: (slotId: string) => void;
   removeMatchingCategory: (category: PlaceCategory, placesById: Map<string, Place>) => void;
@@ -109,7 +111,9 @@ export function TripProvider({ children }: { children: ReactNode }) {
     hydrated: state.hydrated,
     startTrip: (newTrip) => dispatch({ type: "START_TRIP", trip: newTrip }),
     clearTrip: () => dispatch({ type: "CLEAR_TRIP" }),
-    addStop: (dayNumber, place) => dispatch({ type: "ADD_STOP", dayNumber, place }),
+    addStop: (dayNumber, place, index) => dispatch({ type: "ADD_STOP", dayNumber, place, index }),
+    replaceStop: (slotId, place) => dispatch({ type: "REPLACE_STOP", slotId, place }),
+    setStartDate: (startDate) => dispatch({ type: "SET_START_DATE", startDate }),
     addAndLockStop: (dayNumber, place) => dispatch({ type: "ADD_AND_LOCK_STOP", dayNumber, place }),
     removeStop: (slotId) => dispatch({ type: "REMOVE_STOP", slotId }),
     removeMatchingCategory: (category, placesById) =>

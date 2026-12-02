@@ -14,6 +14,8 @@ import { mentionedPlaceIdFromIntent } from "@/lib/conversation/conversation-redu
 import { buildItineraryQueryString } from "@/lib/trip/itinerary-query";
 import { routeMessage } from "./intent-router";
 import { executeAgentIntent } from "./execute-agent-intent";
+import { postAi } from "@/lib/ai/client";
+import type { AgentIntent } from "@/types/conversation";
 
 /**
  * The single orchestration path for turning a raw message into a Trip
@@ -32,9 +34,27 @@ export function useTravelAgent(allPlaces: Place[]) {
   const router = useRouter();
 
   const submit = useCallback(
-    (rawText: string): { navigated: boolean } => {
+    async (rawText: string): Promise<{ navigated: boolean }> => {
       const text = rawText.trim();
       if (!text) return { navigated: false };
+
+      // Gemini first (trip edits only): its function calls arrive as
+      // already-validated AgentIntents and run through the same
+      // executeAgentIntent as the regex path. No trip, AI unavailable or
+      // no usable call -> the regex router below handles the message.
+      const ai = tripCtx.trip
+        ? await postAi<{ intents: AgentIntent[]; reply: string }>("/api/ai/edit", { text, trip: tripCtx.trip })
+        : null;
+      if (ai && ai.intents.length > 0) {
+        const messages = ai.intents.map((intent) => {
+          const mentionedId = mentionedPlaceIdFromIntent(intent);
+          if (mentionedId) conversation.recordMention(mentionedId);
+          return executeAgentIntent(intent, tripCtx.trip, allPlaces, tripCtx).message;
+        });
+        conversation.recordTurn({ role: "user", text });
+        conversation.recordTurn({ role: "agent", text: messages.join(" ") });
+        return { navigated: false };
+      }
 
       let message: string;
       let navigated = false;
@@ -65,6 +85,10 @@ export function useTravelAgent(allPlaces: Place[]) {
           router.push(`/plan/itinerary?${buildItineraryQueryString(intent.preferences)}`);
           navigated = true;
           message = `Building your ${intent.preferences.days}-day Lucknow trip…`;
+        } else if (intent.kind === "unrecognized" && ai?.reply) {
+          // Neither path could act; Gemini's own reply (often a
+          // clarifying question) beats the generic "didn't understand".
+          message = ai.reply;
         } else {
           const result = executeAgentIntent(intent, tripCtx.trip, allPlaces, tripCtx);
           message = result.message;

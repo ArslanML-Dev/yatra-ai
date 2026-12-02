@@ -7,6 +7,7 @@ import type { Place } from "@/types/place";
 import type { UserPreferences } from "@/types/user-preferences";
 import type { AIProvider, TripPlan } from "./ai-provider";
 import { ruleBasedAIProvider } from "./rule-based-ai-provider";
+import { postAi } from "@/lib/ai/client";
 
 const PLAN_TIMEOUT_MS = 25_000;
 
@@ -31,19 +32,8 @@ export class GeminiAIProvider implements AIProvider {
   }
 
   async planTrip(rawText: string, places: Place[]): Promise<TripPlan> {
-    try {
-      const res = await fetch("/api/ai/plan", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: rawText }),
-        signal: AbortSignal.timeout(PLAN_TIMEOUT_MS),
-      });
-      const body: unknown = res.ok ? await res.json() : null;
-      if (looksLikeTripPlan(body)) return body;
-    } catch {
-      // Fall through to the local rule-based plan.
-    }
-    return ruleBasedAIProvider.planTrip(rawText, places);
+    const body = await postAi<unknown>("/api/ai/plan", { text: rawText }, PLAN_TIMEOUT_MS);
+    return looksLikeTripPlan(body) ? body : ruleBasedAIProvider.planTrip(rawText, places);
   }
 }
 

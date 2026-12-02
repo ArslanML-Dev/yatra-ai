@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import type { ItineraryDay } from "@/types/itinerary";
 import type { Place } from "@/types/place";
@@ -31,6 +32,7 @@ export function EditableItineraryDayCard({
   totalDays,
 }: EditableItineraryDayCardProps) {
   const { regenerateDay } = useTrip();
+  const [nextOpen, setNextOpen] = useState(false);
 
   const totalMinutes = day.slots.reduce((sum, slot) => {
     const place = placesById.get(slot.placeId);
@@ -101,10 +103,12 @@ export function EditableItineraryDayCard({
       )}
 
       {lastPlace && (
-        <details className="mt-4 rounded-xl bg-white p-4">
+        <details className="mt-4 rounded-xl bg-white p-4" onToggle={(e) => setNextOpen(e.currentTarget.open)}>
           <summary className="cursor-pointer text-sm font-medium text-navy-900">
             What should you do next?
           </summary>
+          {/* Mounted only once opened: each mount may ask Gemini to rank. */}
+          {nextOpen && (
           <div className="mt-3">
             <NearbySuggestions
               origin={lastPlace}
@@ -115,6 +119,7 @@ export function EditableItineraryDayCard({
               framing="whats-next"
             />
           </div>
+          )}
         </details>
       )}
     </section>

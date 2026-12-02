@@ -92,6 +92,11 @@ export function PlannerForm({ places }: { places: Place[] }) {
     <div className="flex flex-col gap-6">
       <FreeTextInput value={rawText} onChange={setRawText} onParse={handleParse} pending={planning} />
       <PreferencesSummary preferences={preferences} />
+      {aiPlan?.understoodAs && (
+        <p className="text-sm text-ink-soft">
+          <span className="font-medium text-navy-900">Understood as:</span> {aiPlan.understoodAs}
+        </p>
+      )}
       {aiPlan?.itinerary.plannedBy === "gemini" && (
         <p className="rounded-2xl bg-saffron-600/10 p-4 text-sm text-navy-900">
           ✨ Gemini drafted a full {aiPlan.itinerary.days.length}-day plan from your words. Changing

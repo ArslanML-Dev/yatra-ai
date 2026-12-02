@@ -22,11 +22,15 @@ const RECENT_TURNS_SHOWN = 10;
 export function TripEditChat({ allPlaces }: { allPlaces: Place[] }) {
   const { turns, submit } = useTravelAgent(allPlaces);
   const [text, setText] = useState("");
+  const [pending, setPending] = useState(false);
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    submit(text);
+    if (pending || !text.trim()) return;
+    setPending(true);
     setText("");
+    await submit(text);
+    setPending(false);
   }
 
   const recentTurns = turns.slice(-RECENT_TURNS_SHOWN);
@@ -35,7 +39,7 @@ export function TripEditChat({ allPlaces }: { allPlaces: Place[] }) {
     <div className="rounded-card border border-sandstone-200/70 bg-white p-6 shadow-soft">
       <h2 className="text-h4 font-display text-navy-900">Adapt my trip</h2>
       <p className="mt-1 text-body-sm text-ink-soft">
-        Tell it what to change — e.g. &ldquo;{EDIT_COMMAND_EXAMPLES[0]}&rdquo; or &ldquo;
+        Tell it what to change, in English or Hindi — e.g. &ldquo;swap day 2 lunch for something veg&rdquo; or &ldquo;
         {EDIT_COMMAND_EXAMPLES[3]}&rdquo;.
       </p>
       <form onSubmit={handleSubmit} className="mt-4 flex gap-2">
@@ -52,9 +56,10 @@ export function TripEditChat({ allPlaces }: { allPlaces: Place[] }) {
         />
         <button
           type="submit"
-          className="rounded-full bg-navy-900 px-5 py-2.5 text-sm font-medium text-ivory transition-colors hover:bg-navy-800"
+          disabled={pending}
+          className="rounded-full bg-navy-900 px-5 py-2.5 text-sm font-medium text-ivory transition-colors hover:bg-navy-800 disabled:cursor-wait disabled:opacity-60"
         >
-          Apply
+          {pending ? "Working…" : "Apply"}
         </button>
       </form>
       <VoiceInputButton onTranscript={setText} />

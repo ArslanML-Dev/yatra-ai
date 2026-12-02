@@ -30,7 +30,7 @@ export function ItineraryPageClient({
   places,
   hasQueryParams,
 }: ItineraryPageClientProps) {
-  const { trip, hydrated, startTrip, clearTrip } = useTrip();
+  const { trip, hydrated, startTrip, clearTrip, setStartDate } = useTrip();
   const initializedRef = useRef(false);
 
   const placesById = useMemo(() => new Map(places.map((p) => [p.id, p])), [places]);
@@ -74,6 +74,17 @@ export function ItineraryPageClient({
         </Badge>
       </div>
       <p className="mt-2 text-sm text-ink-soft/70">{itinerary.disclaimer}</p>
+      {trip && (
+        <label className="mt-4 flex items-center gap-3 text-sm text-ink-soft">
+          Trip starts on
+          <input
+            type="date"
+            value={trip.startDate ?? ""}
+            onChange={(e) => setStartDate(e.target.value || null)}
+            className="rounded-lg border border-sandstone-200 bg-white px-3 py-1.5 text-sm text-navy-900"
+          />
+        </label>
+      )}
 
       <div className="mt-8">
         <TripEditChat allPlaces={places} />
@@ -84,6 +95,8 @@ export function ItineraryPageClient({
           days={itinerary.days.length}
           group={itinerary.preferences.group}
           budgetAmount={itinerary.preferences.budget?.amount ?? null}
+          itinerary={itinerary}
+          placesById={placesById}
         />
       </div>
 

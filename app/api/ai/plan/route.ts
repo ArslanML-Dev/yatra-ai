@@ -5,13 +5,9 @@
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { ruleBasedAIProvider } from "@/lib/providers/rule-based-ai-provider";
 import { planTripWithGemini } from "@/lib/ai/plan-trip";
+import { userKeyFrom } from "@/lib/ai/gemini";
 
 const MAX_TEXT_LENGTH = 1000;
-
-/** Best-effort per-user key for rate limiting (no accounts yet). */
-function userKeyFrom(request: Request): string {
-  return request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "anonymous";
-}
 
 /**
  * POST { text } -> { preferences, itinerary }. Gemini plans the trip

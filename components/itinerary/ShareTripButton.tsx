@@ -3,7 +3,10 @@
 import { useEffect, useState } from "react";
 import type { Itinerary } from "@/types/itinerary";
 import type { Place } from "@/types/place";
-import { formatTripAsText } from "@/lib/trip/share-formatter";
+import { formatTripAsText, type ShareSummary } from "@/lib/trip/share-formatter";
+import { postAi } from "@/lib/ai/client";
+
+const SUMMARY_DEBOUNCE_MS = 2000;
 
 interface ShareTripButtonProps {
   itinerary: Itinerary;
@@ -24,7 +27,24 @@ export function ShareTripButton({ itinerary, placesById }: ShareTripButtonProps)
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setCanShare(typeof navigator.share === "function");
   }, []);
-  const text = formatTripAsText(itinerary, placesById);
+  // Auto-written intro + day lines, requested once the plan has been
+  // stable for 2 s (edits come in bursts). Server-cached per plan.
+  const planKey = JSON.stringify(itinerary.days.map((d) => [d.dayNumber, d.theme, d.slots.map((s) => s.placeId)]));
+  const [summary, setSummary] = useState<{ key: string; value: ShareSummary } | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      const value = await postAi<ShareSummary>("/api/ai/share", { itinerary });
+      if (!cancelled && value) setSummary({ key: planKey, value });
+    }, SUMMARY_DEBOUNCE_MS);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+    // planKey is the itinerary's shareable content.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [planKey]);
+  const text = formatTripAsText(itinerary, placesById, summary?.key === planKey ? summary.value : null);
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
 
   async function handleShare() {

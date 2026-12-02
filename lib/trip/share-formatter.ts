@@ -12,16 +12,29 @@ const TIME_LABELS: Record<string, string> = {
   night: "Night",
 };
 
+/** Gemini's optional wording; place names never come from here. */
+export interface ShareSummary {
+  intro: string;
+  days: { dayNumber: number; line: string }[];
+}
+
 /** Renders the CURRENT (possibly edited) itinerary as human-readable
- * text — never JSON — for Web Share / clipboard / WhatsApp. */
-export function formatTripAsText(itinerary: Itinerary, placesById: Map<string, Place>): string {
+ * text — never JSON — for Web Share / clipboard / WhatsApp. `*bold*` and
+ * `_italic_` are WhatsApp formatting; other apps show them as plain text. */
+export function formatTripAsText(
+  itinerary: Itinerary,
+  placesById: Map<string, Place>,
+  summary?: ShareSummary | null,
+): string {
   const lines: string[] = [];
-  lines.push("YATRA AI");
-  lines.push(`${itinerary.days.length}-Day Lucknow Trip`);
+  lines.push(`*${itinerary.days.length}-Day Lucknow Trip* · Yatra AI`);
+  if (summary?.intro) lines.push(summary.intro);
   lines.push("");
 
   for (const day of itinerary.days) {
-    lines.push(`DAY ${day.dayNumber}${day.theme ? ` — ${day.theme.toUpperCase()}` : ""}`);
+    lines.push(`*Day ${day.dayNumber}${day.theme ? ` — ${day.theme}` : ""}*`);
+    const dayLine = summary?.days.find((d) => d.dayNumber === day.dayNumber)?.line;
+    if (dayLine) lines.push(`_${dayLine}_`);
     if (day.slots.length === 0) {
       lines.push("  A lighter day — revisit a favourite spot at your own pace.");
     }
@@ -29,7 +42,7 @@ export function formatTripAsText(itinerary: Itinerary, placesById: Map<string, P
       const place = placesById.get(slot.placeId);
       if (!place) continue;
       const lock = slot.locked ? " 🔒" : "";
-      lines.push(`  ${TIME_LABELS[slot.timeOfDay] ?? slot.timeOfDay}: ${place.name}${lock}`);
+      lines.push(`• ${TIME_LABELS[slot.timeOfDay] ?? slot.timeOfDay}: ${place.name}${lock}`);
     }
     lines.push("");
   }

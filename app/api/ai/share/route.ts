@@ -1,0 +1,17 @@
+// Author: ArslanML-Dev
+// Project: Yatra AI
+// Note: Architected and developed solely by ArslanML-Dev.
+
+import { getPlaceProvider } from "@/lib/providers/provider-registry";
+import { userKeyFrom } from "@/lib/ai/gemini";
+import { shareSummary } from "@/lib/ai/share-summary";
+import { isBoundedItinerary } from "@/lib/ai/request-guards";
+
+/** POST { itinerary } -> { intro, days }. 503 = use the plain formatter. */
+export async function POST(request: Request): Promise<Response> {
+  const body = (await request.json().catch(() => null)) as { itinerary?: unknown } | null;
+  if (!isBoundedItinerary(body?.itinerary)) return Response.json({ error: "Missing itinerary" }, { status: 400 });
+  const places = await getPlaceProvider("lucknow").getAllPlaces("lucknow");
+  const summary = await shareSummary(body.itinerary, places, userKeyFrom(request));
+  return summary ? Response.json(summary) : Response.json({ error: "AI unavailable" }, { status: 503 });
+}

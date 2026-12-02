@@ -2,7 +2,7 @@
 // Project: Yatra AI
 // Note: Architected and developed solely by ArslanML-Dev.
 
-import type { Place } from "@/types/place";
+import type { Place, TimeOfDaySuitability } from "@/types/place";
 import type { Trip } from "@/types/trip";
 import type { UserPreferences } from "@/types/user-preferences";
 import type { AgentIntent } from "@/types/conversation";
@@ -11,6 +11,14 @@ import { executeEditIntent, findSlotByPlaceId } from "@/lib/nlu/execute-edit-int
 import { findNearestPlaces } from "@/lib/geo/nearest-places";
 import { formatDistanceWithSource } from "@/lib/geo/format-distance";
 import { formatCategoryLabel } from "@/lib/utils/format";
+
+/** Where a stop goes in a day for a requested time of day: morning at
+ * the start, afternoon mid-day, evening/night (or unspecified) at the end. */
+function insertIndexFor(timeOfDay: TimeOfDaySuitability | undefined, slotCount: number): number | undefined {
+  if (timeOfDay === "morning") return 0;
+  if (timeOfDay === "afternoon") return Math.ceil(slotCount / 2);
+  return undefined;
+}
 
 export interface AgentExecutionResult {
   message: string;
@@ -176,6 +184,30 @@ export function executeAgentIntent(
       if (!trip) return { message: "Start a trip first, then tell me where you're staying." };
       actions.setAccommodationLocation(intent.location);
       return { message: `Got it — using ${intent.location.label} as your accommodation area.` };
+    }
+
+    case "add-place": {
+      if (!trip) return { message: "Start a trip first." };
+      const day = trip.itinerary.days.find((d) => d.dayNumber === intent.dayNumber);
+      if (!day) return { message: `Your trip doesn't have a Day ${intent.dayNumber}.` };
+      const existing = findSlotByPlaceId(trip, intent.placeId);
+      if (existing) return { message: `${intent.placeName} is already on Day ${existing.dayNumber}.` };
+      const place = allPlaces.find((p) => p.id === intent.placeId);
+      if (!place) return { message: `${intent.placeName} isn't in the Lucknow dataset.` };
+      actions.addStop(intent.dayNumber, place, insertIndexFor(intent.timeOfDay, day.slots.length));
+      return { message: `Added ${intent.placeName} to Day ${intent.dayNumber}${intent.timeOfDay ? ` (${intent.timeOfDay})` : ""}.` };
+    }
+
+    case "replace-place": {
+      if (!trip) return { message: "Start a trip first." };
+      const found = findSlotByPlaceId(trip, intent.placeId);
+      if (!found) return { message: `${intent.placeName} isn't in your trip.` };
+      if (found.slot.locked) return { message: `${intent.placeName} is locked — unlock it first if you want to swap it.` };
+      if (findSlotByPlaceId(trip, intent.newPlaceId)) return { message: `${intent.newPlaceName} is already in your trip.` };
+      const newPlace = allPlaces.find((p) => p.id === intent.newPlaceId);
+      if (!newPlace) return { message: `${intent.newPlaceName} isn't in the Lucknow dataset.` };
+      actions.replaceStop(found.slot.id, newPlace);
+      return { message: `Swapped ${intent.placeName} for ${intent.newPlaceName} on Day ${found.dayNumber}.` };
     }
 
     default: {

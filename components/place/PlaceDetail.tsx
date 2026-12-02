@@ -10,6 +10,7 @@ import { DistanceBadge } from "./DistanceBadge";
 import { ReferencePointPicker } from "./ReferencePointPicker";
 import { SavedToggle } from "./SavedToggle";
 import { PlaceImage } from "./PlaceImage";
+import { AskAboutPlace } from "./AskAboutPlace";
 import { LiveNavigationPanel } from "@/components/navigation/LiveNavigationPanel";
 import { Badge } from "@/components/ui/Badge";
 
@@ -94,6 +95,8 @@ export function PlaceDetail({ place, allPlaces }: { place: Place; allPlaces: Pla
               <p className="mt-2 text-ink-soft">{place.transportNote}</p>
             </section>
           )}
+
+          <AskAboutPlace placeId={place.id} placeName={place.name} />
         </div>
 
         <aside className="flex flex-col gap-6 rounded-2xl border border-sandstone-200/70 bg-white p-6 h-fit">

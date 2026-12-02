@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useSpeechRecognition } from "@/lib/hooks/use-speech-recognition";
 
 interface VoiceInputButtonProps {
@@ -8,7 +8,10 @@ interface VoiceInputButtonProps {
 }
 
 export function VoiceInputButton({ onTranscript }: VoiceInputButtonProps) {
-  const { status, transcript, errorMessage, start, stop, reset } = useSpeechRecognition();
+  // Hindi recognition returns Devanagari; English handles Hinglish
+  // (romanised). Gemini understands both downstream.
+  const [lang, setLang] = useState<"en-IN" | "hi-IN">("en-IN");
+  const { status, transcript, errorMessage, start, stop, reset } = useSpeechRecognition(lang);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   if (status === "unsupported") {
@@ -79,16 +82,27 @@ export function VoiceInputButton({ onTranscript }: VoiceInputButtonProps) {
   const listening = status === "listening";
 
   return (
-    <button
-      type="button"
-      onClick={listening ? stop : start}
-      aria-label={listening ? "Stop listening" : "Speak your trip request"}
-      aria-pressed={listening}
-      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-lg transition-colors ${
-        listening ? "animate-pulse bg-saffron-600 text-ivory" : "bg-sandstone-100 text-ink-soft hover:bg-sandstone-200"
-      }`}
-    >
-      {listening ? "⏹️" : "🎙️"}
-    </button>
+    <div className="flex shrink-0 items-center gap-1.5">
+      <button
+        type="button"
+        onClick={() => setLang(lang === "en-IN" ? "hi-IN" : "en-IN")}
+        disabled={listening}
+        aria-label={`Voice language: ${lang === "en-IN" ? "English" : "Hindi"}. Switch language`}
+        className="h-8 rounded-full border border-sandstone-200 px-2.5 text-xs font-medium text-ink-soft transition-colors hover:bg-sandstone-100 disabled:opacity-50"
+      >
+        {lang === "en-IN" ? "EN" : "हिं"}
+      </button>
+      <button
+        type="button"
+        onClick={listening ? stop : start}
+        aria-label={listening ? "Stop listening" : "Speak your trip request"}
+        aria-pressed={listening}
+        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-lg transition-colors ${
+          listening ? "animate-pulse bg-saffron-600 text-ivory" : "bg-sandstone-100 text-ink-soft hover:bg-sandstone-200"
+        }`}
+      >
+        {listening ? "⏹️" : "🎙️"}
+      </button>
+    </div>
   );
 }

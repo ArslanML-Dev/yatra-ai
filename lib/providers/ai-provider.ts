@@ -10,6 +10,8 @@ import type { UserPreferences } from "@/types/user-preferences";
 export interface TripPlan {
   preferences: UserPreferences;
   itinerary: Itinerary;
+  /** Gemini's English restatement of the request (Hindi/Hinglish in). */
+  understoodAs?: string;
 }
 
 /**
