@@ -63,6 +63,7 @@ export function ItineraryPageClient({
       {summary && <p className="mt-4 text-ink-soft">{summary}</p>}
 
       <div className="mt-4 flex flex-wrap gap-2">
+        {itinerary.plannedBy === "gemini" && <Badge tone="leaf">✨ AI-planned</Badge>}
         <Badge tone="navy">
           {itinerary.days.length} day{itinerary.days.length > 1 ? "s" : ""}
         </Badge>

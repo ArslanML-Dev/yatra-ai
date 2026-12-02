@@ -4,7 +4,7 @@
 
 import { lucknowCuratedProvider } from "./lucknow-curated-provider";
 import { leafletMapProvider } from "./leaflet-map-provider";
-import { ruleBasedAIProvider } from "./rule-based-ai-provider";
+import { geminiAIProvider } from "./gemini-ai-provider";
 import { fallbackEssentialsProvider } from "./fallback-essentials-provider";
 import type { PlaceProvider } from "./place-provider";
 import type { MapProvider } from "./map-provider";
@@ -24,8 +24,9 @@ export function getMapProvider(): MapProvider {
   return leafletMapProvider;
 }
 
+/** Gemini-backed, with rule-based fallback built in (see GeminiAIProvider). */
 export function getAIProvider(): AIProvider {
-  return ruleBasedAIProvider;
+  return geminiAIProvider;
 }
 
 export function getEssentialsProvider(): EssentialsProvider {

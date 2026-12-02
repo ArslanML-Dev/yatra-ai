@@ -3,15 +3,24 @@
 // Note: Architected and developed solely by ArslanML-Dev.
 
 import type { Itinerary } from "@/types/itinerary";
+import type { Place } from "@/types/place";
 import type { UserPreferences } from "@/types/user-preferences";
+
+/** A free-text request turned into preferences plus a full plan. */
+export interface TripPlan {
+  preferences: UserPreferences;
+  itinerary: Itinerary;
+}
 
 /**
  * Seam between the planner UI and whatever does natural-language
  * understanding. RuleBasedAIProvider implements this with deterministic
- * regex/keyword parsing today; a real LLM-backed implementation can be
- * dropped in later with the same method signature.
+ * regex/keyword parsing; GeminiAIProvider adds an LLM-planned trip and
+ * falls back to the rule-based one whenever the AI path fails.
  */
 export interface AIProvider {
   parsePreferences(rawText: string, defaults?: Partial<UserPreferences>): UserPreferences;
   explainItinerary?(itinerary: Itinerary): string;
+  /** Free text ("2 days, food, with parents") -> full itinerary. */
+  planTrip(rawText: string, places: Place[]): Promise<TripPlan>;
 }

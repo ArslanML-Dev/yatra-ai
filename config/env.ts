@@ -2,4 +2,9 @@
 // introduces one, so there's a single place to see what's configurable.
 export const env = {
   LOCATIONIQ_API_KEY: process.env.LOCATIONIQ_API_KEY,
+  // Server-only. Unset = every AI feature falls back to rule-based code.
+  GEMINI_API_KEY: process.env.GEMINI_API_KEY,
+  // Optional overrides; lib/ai/gemini.ts has the defaults.
+  GEMINI_MODEL: process.env.GEMINI_MODEL,
+  GEMINI_BASE_URL: process.env.GEMINI_BASE_URL,
 } as const;

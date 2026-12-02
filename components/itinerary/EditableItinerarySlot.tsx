@@ -82,6 +82,7 @@ export function EditableItinerarySlot({
             <Link href={`/place/${place.id}`} className="font-display text-base text-navy-900 hover:underline">
               {place.name}
             </Link>
+            {slot.reason && <p className="mt-0.5 text-xs italic text-ink-soft">Why: {slot.reason}</p>}
             {slot.note && <p className="mt-0.5 text-xs text-ink-soft">{slot.note}</p>}
             <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
               <a

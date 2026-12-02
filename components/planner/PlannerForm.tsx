@@ -4,9 +4,12 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Place } from "@/types/place";
 import type { UserPreferences } from "@/types/user-preferences";
-import { ruleBasedAIProvider } from "@/lib/providers/rule-based-ai-provider";
+import { getAIProvider } from "@/lib/providers/provider-registry";
+import type { TripPlan } from "@/lib/providers/ai-provider";
 import { matchNamedPlaces } from "@/lib/nlu/named-place-matcher";
 import { useProfile } from "@/lib/profile/use-profile";
+import { useTrip } from "@/lib/trip/use-trip";
+import { wrapItineraryAsTrip } from "@/lib/trip/wrap-itinerary";
 import { buildItineraryQueryString } from "@/lib/trip/itinerary-query";
 import { FreeTextInput } from "./FreeTextInput";
 import { PreferencesSummary } from "./PreferencesSummary";
@@ -32,6 +35,11 @@ export function PlannerForm({ places }: { places: Place[] }) {
   const [lockedPlaces, setLockedPlaces] = useState<Place[]>([]);
   const [appliedProfileDefaults, setAppliedProfileDefaults] = useState(false);
   const [interestsError, setInterestsError] = useState<string | undefined>(undefined);
+  // The full plan from free text; dropped as soon as the user edits the
+  // preferences by hand, so Generate never opens a stale plan.
+  const [aiPlan, setAiPlan] = useState<TripPlan | null>(null);
+  const [planning, setPlanning] = useState(false);
+  const { startTrip } = useTrip();
 
   // Pre-fills known preferences from a saved local profile, once, the
   // first render after the profile store finishes hydrating — never
@@ -54,15 +62,23 @@ export function PlannerForm({ places }: { places: Place[] }) {
     }
   }
 
-  function handleParse() {
-    if (!rawText.trim()) return;
-    const parsed = ruleBasedAIProvider.parsePreferences(rawText);
-    if (parsed.interests.length > 0) setInterestsError(undefined);
-    setPreferences(parsed);
+  async function handleParse() {
+    if (!rawText.trim() || planning) return;
+    setPlanning(true);
+    const plan = await getAIProvider().planTrip(rawText, places);
+    setPlanning(false);
+    if (plan.preferences.interests.length > 0) setInterestsError(undefined);
+    setPreferences(plan.preferences);
+    setAiPlan(plan);
     setLockedPlaces(matchNamedPlaces(rawText, places));
   }
 
   function handleGenerate() {
+    if (aiPlan) {
+      startTrip(wrapItineraryAsTrip(aiPlan.itinerary));
+      router.push("/plan/itinerary");
+      return;
+    }
     if (preferences.interests.length === 0) {
       setInterestsError("Please select at least one interest so we know what to plan around.");
       return;
@@ -74,8 +90,14 @@ export function PlannerForm({ places }: { places: Place[] }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <FreeTextInput value={rawText} onChange={setRawText} onParse={handleParse} />
+      <FreeTextInput value={rawText} onChange={setRawText} onParse={handleParse} pending={planning} />
       <PreferencesSummary preferences={preferences} />
+      {aiPlan?.itinerary.plannedBy === "gemini" && (
+        <p className="rounded-2xl bg-saffron-600/10 p-4 text-sm text-navy-900">
+          ✨ Gemini drafted a full {aiPlan.itinerary.days.length}-day plan from your words. Changing
+          anything below re-plans it with our standard engine instead.
+        </p>
+      )}
       {lockedPlaces.length > 0 && (
         <div className="rounded-2xl bg-leaf-600/10 p-4 text-sm text-navy-900">
           <p className="font-medium">🔒 We&rsquo;ll make sure these are in your trip:</p>
@@ -87,6 +109,7 @@ export function PlannerForm({ places }: { places: Place[] }) {
         onChange={(next) => {
           if (next.interests.length > 0) setInterestsError(undefined);
           setPreferences(next);
+          setAiPlan(null);
         }}
         interestsError={interestsError}
       />
