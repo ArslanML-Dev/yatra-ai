@@ -5,8 +5,7 @@
 import type { Place } from "@/types/place";
 import type { Trip } from "@/types/trip";
 import type { AgentIntent } from "@/types/conversation";
-import { tripReducer } from "@/lib/trip/trip-reducer";
-import { createTripActions } from "@/lib/trip/trip-actions";
+import { simulateTrip } from "@/lib/trip/trip-actions";
 import { executeAgentIntent } from "./execute-agent-intent";
 
 /**
@@ -21,10 +20,13 @@ export function runIntentsInSequence(
   trip: Trip | null,
   allPlaces: Place[],
 ): { messages: string[]; trip: Trip | null } {
+  const messages: string[] = [];
   let current = trip;
-  const actions = createTripActions((action) => {
-    current = tripReducer(current, action);
-  });
-  const messages = intents.map((intent) => executeAgentIntent(intent, current, allPlaces, actions).message);
+  // One intent at a time, so each executes against the trip the previous left.
+  for (const intent of intents) {
+    current = simulateTrip(current, (actions) => {
+      messages.push(executeAgentIntent(intent, current, allPlaces, actions).message);
+    });
+  }
   return { messages, trip: current };
 }

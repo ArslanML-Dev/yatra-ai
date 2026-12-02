@@ -29,7 +29,8 @@ const CSP = [
   // overpass-api.de and its DNS-aliased siblings are deliberately not
   // listed here — see overpass-essentials-provider.ts for the evidence
   // that they 406 every real browser request regardless of app code.
-  "connect-src 'self' https://*.tile.openstreetmap.org https://overpass.kumi.systems",
+  // api.open-meteo.com: the trip check's weather forecast (no key).
+  "connect-src 'self' https://*.tile.openstreetmap.org https://overpass.kumi.systems https://api.open-meteo.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

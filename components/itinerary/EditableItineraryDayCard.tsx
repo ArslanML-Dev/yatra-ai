@@ -4,19 +4,13 @@ import { useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import type { ItineraryDay } from "@/types/itinerary";
 import type { Place } from "@/types/place";
-import type { Pace } from "@/types/user-preferences";
 import { useTrip } from "@/lib/trip/use-trip";
 import { EditableItinerarySlot } from "./EditableItinerarySlot";
 import { NearbySuggestions } from "@/components/place/NearbySuggestions";
 import { EmptyState } from "@/components/ui/EmptyState";
 
-// A day now normally carries 5-7 rhythm-phase stops (breakfast through
-// dinner — see lib/itinerary/day-rhythm.ts), so the packed-day warning
-// needs a higher bar than the old flat 3/4-slot count: only flag days
-// that are genuinely heavy, not every moderate-pace day with a full
-// meal rhythm.
-const PACKED_SLOT_THRESHOLD = 6;
-const PACKED_MINUTES_THRESHOLD = 480;
+// Packed-day warnings live in the Trip check panel (lib/trip/auto-checks.ts),
+// which counts travel time and offers a lighter version to accept.
 
 interface EditableItineraryDayCardProps {
   day: ItineraryDay;
@@ -34,17 +28,11 @@ export function EditableItineraryDayCard({
   const { regenerateDay } = useTrip();
   const [nextOpen, setNextOpen] = useState(false);
 
-  const totalMinutes = day.slots.reduce((sum, slot) => {
-    const place = placesById.get(slot.placeId);
-    return sum + (place?.estimatedVisitMinutes ?? 0);
-  }, 0);
-  const isPacked = day.slots.length >= PACKED_SLOT_THRESHOLD && totalMinutes >= PACKED_MINUTES_THRESHOLD;
-
   const lastSlot = day.slots[day.slots.length - 1];
   const lastPlace = lastSlot ? placesById.get(lastSlot.placeId) : undefined;
 
-  function handleRegenerate(paceOverride?: Pace) {
-    regenerateDay(day.dayNumber, allPlaces, paceOverride);
+  function handleRegenerate() {
+    regenerateDay(day.dayNumber, allPlaces);
   }
 
   return (
@@ -62,19 +50,6 @@ export function EditableItineraryDayCard({
           Regenerate this day
         </button>
       </div>
-
-      {isPacked && (
-        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-saffron-600/10 px-4 py-3 text-sm text-navy-900">
-          <span>⚠️ This day is quite packed.</span>
-          <button
-            type="button"
-            onClick={() => handleRegenerate("relaxed")}
-            className="font-medium text-saffron-600 underline"
-          >
-            Make it more relaxed
-          </button>
-        </div>
-      )}
 
       {day.slots.length === 0 ? (
         <div className="mt-4">

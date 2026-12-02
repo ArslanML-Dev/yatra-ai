@@ -5,7 +5,7 @@
 import type { Place, PlaceCategory } from "@/types/place";
 import type { Pace, UserPreferences } from "@/types/user-preferences";
 import type { NamedLocation, NavigationMode, Trip } from "@/types/trip";
-import type { TripAction } from "./trip-reducer";
+import { tripReducer, type TripAction } from "./trip-reducer";
 
 /** Every trip-mutating method, each one exactly one TripAction. */
 export interface TripActions {
@@ -20,6 +20,7 @@ export interface TripActions {
   removeStop: (slotId: string) => void;
   removeMatchingCategory: (category: PlaceCategory, placesById: Map<string, Place>) => void;
   reorderStop: (dayNumber: number, slotId: string, direction: "up" | "down") => void;
+  setDayOrder: (dayNumber: number, slotIds: string[]) => void;
   moveStopToDay: (slotId: string, toDayNumber: number) => void;
   toggleLock: (slotId: string) => void;
   regenerateDay: (dayNumber: number, allPlaces: Place[], paceOverride?: Pace) => void;
@@ -53,6 +54,7 @@ export function createTripActions(dispatch: (action: TripAction) => void): TripA
     removeStop: (slotId) => dispatch({ type: "REMOVE_STOP", slotId }),
     removeMatchingCategory: (category, placesById) => dispatch({ type: "REMOVE_MATCHING_CATEGORY", category, placesById }),
     reorderStop: (dayNumber, slotId, direction) => dispatch({ type: "REORDER_STOP", dayNumber, slotId, direction }),
+    setDayOrder: (dayNumber, slotIds) => dispatch({ type: "SET_DAY_ORDER", dayNumber, slotIds }),
     moveStopToDay: (slotId, toDayNumber) => dispatch({ type: "MOVE_STOP_TO_DAY", slotId, toDayNumber }),
     toggleLock: (slotId) => dispatch({ type: "TOGGLE_LOCK", slotId }),
     regenerateDay: (dayNumber, allPlaces, paceOverride) => dispatch({ type: "REGENERATE_DAY", dayNumber, allPlaces, paceOverride }),
@@ -66,4 +68,17 @@ export function createTripActions(dispatch: (action: TripAction) => void): TripA
     setStartLocation: (location) => dispatch({ type: "SET_START_LOCATION", location }),
     advanceToNextStop: () => dispatch({ type: "ADVANCE_TO_NEXT_STOP" }),
   };
+}
+
+/**
+ * Runs `edit` against a local copy of the trip through the real reducer
+ * and returns the result (the same object when nothing changed). Used to
+ * build ready-to-accept proposals and to chain several edits.
+ */
+export function simulateTrip<T extends Trip | null>(trip: T, edit: (actions: TripActions) => void): T {
+  let current: Trip | null = trip;
+  edit(createTripActions((action) => {
+    current = tripReducer(current, action);
+  }));
+  return current as T;
 }

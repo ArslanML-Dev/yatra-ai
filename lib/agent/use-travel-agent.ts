@@ -15,6 +15,7 @@ import { buildItineraryQueryString } from "@/lib/trip/itinerary-query";
 import { routeMessage } from "./intent-router";
 import { executeAgentIntent } from "./execute-agent-intent";
 import { runIntentsInSequence } from "./run-intents";
+import { detectLanguage } from "@/lib/i18n/detect-language";
 import { postAi } from "@/lib/ai/client";
 import type { AgentIntent } from "@/types/conversation";
 
@@ -46,6 +47,18 @@ export function useTravelAgent(allPlaces: Place[]) {
       const ai = tripCtx.trip
         ? await postAi<{ intents: AgentIntent[]; reply: string }>("/api/ai/edit", { text, trip: tripCtx.trip })
         : null;
+
+      // Records the exchange. If the user didn't write in English, the
+      // reply is rewritten in their language and script (Gemini); without
+      // AI it stays English. Gemini's own reply is already in their language.
+      const finish = async (reply: string) => {
+        const needsLocalizing = detectLanguage(text) !== "en" && reply !== ai?.reply;
+        const localized = needsLocalizing
+          ? await postAi<{ text: string }>("/api/ai/localize", { text: reply, sample: text })
+          : null;
+        conversation.recordTurn({ role: "user", text });
+        conversation.recordTurn({ role: "agent", text: localized?.text ?? reply });
+      };
       if (ai && ai.intents.length > 0) {
         // Applied one after another on a local copy so each edit sees the
         // previous one's result; the final trip is committed once.
@@ -55,8 +68,7 @@ export function useTravelAgent(allPlaces: Place[]) {
           const mentionedId = mentionedPlaceIdFromIntent(intent);
           if (mentionedId) conversation.recordMention(mentionedId);
         }
-        conversation.recordTurn({ role: "user", text });
-        conversation.recordTurn({ role: "agent", text: messages.join(" ") });
+        await finish(messages.join(" "));
         return { navigated: false };
       }
 
@@ -112,8 +124,7 @@ export function useTravelAgent(allPlaces: Place[]) {
         message = "Something went wrong processing that — please try again.";
       }
 
-      conversation.recordTurn({ role: "user", text });
-      conversation.recordTurn({ role: "agent", text: message });
+      await finish(message);
       return { navigated };
     },
     [tripCtx, conversation, allPlaces, router],

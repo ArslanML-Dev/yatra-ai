@@ -14,6 +14,7 @@ import { wrapItineraryAsTrip } from "@/lib/trip/wrap-itinerary";
 import { ruleBasedAIProvider } from "@/lib/providers/rule-based-ai-provider";
 import { EditableItineraryDayCard } from "./EditableItineraryDayCard";
 import { TripEditChat } from "./TripEditChat";
+import { TripChecksPanel } from "./TripChecksPanel";
 import { BudgetSummary } from "./BudgetSummary";
 import { ShareTripButton } from "./ShareTripButton";
 import { Button } from "@/components/ui/Button";
@@ -85,6 +86,10 @@ export function ItineraryPageClient({
           />
         </label>
       )}
+
+      <div className="mt-8">
+        <TripChecksPanel places={places} />
+      </div>
 
       <div className="mt-8">
         <TripEditChat allPlaces={places} />

@@ -16,6 +16,8 @@ export type TripAction =
   | { type: "ADD_STOP"; dayNumber: number; place: Place; index?: number }
   | { type: "REPLACE_STOP"; slotId: string; place: Place }
   | { type: "SET_START_DATE"; startDate: string | null }
+  /** Reorder one day: slotIds must be exactly that day's slots. */
+  | { type: "SET_DAY_ORDER"; dayNumber: number; slotIds: string[] }
   | { type: "ADD_AND_LOCK_STOP"; dayNumber: number; place: Place }
   | { type: "REMOVE_STOP"; slotId: string }
   | { type: "REMOVE_MATCHING_CATEGORY"; category: PlaceCategory; placesById: Map<string, Place> }
@@ -220,6 +222,19 @@ export function tripReducer(state: TripState, action: TripAction): TripState {
         d.dayNumber === location.day.dayNumber
           ? { ...d, slots: relabelSlots(d.slots.filter((s) => s.id !== action.slotId)) }
           : d,
+      );
+      return touch(state, { ...state.itinerary, days });
+    }
+
+    case "SET_DAY_ORDER": {
+      if (!state) return state;
+      const day = findDay(state.itinerary, action.dayNumber);
+      if (!day || action.slotIds.length !== day.slots.length) return state;
+      const byId = new Map(day.slots.map((s) => [s.id, s]));
+      const ordered = action.slotIds.map((id) => byId.get(id));
+      if (ordered.some((s) => !s) || new Set(action.slotIds).size !== day.slots.length) return state;
+      const days = state.itinerary.days.map((d) =>
+        d.dayNumber === action.dayNumber ? { ...d, slots: relabelSlots(ordered as ItinerarySlot[]) } : d,
       );
       return touch(state, { ...state.itinerary, days });
     }
