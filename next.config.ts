@@ -66,6 +66,16 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "geolocation=(self), microphone=(self), camera=()" },
         ],
       },
+      // Service worker (Next PWA guide): never cached by the browser, so
+      // updates reach users; strict CSP for the worker script itself.
+      {
+        source: "/sw.js",
+        headers: [
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self'" },
+        ],
+      },
     ];
   },
 };

@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { postAi } from "@/lib/ai/client";
+import { AudioGuideControls } from "./AudioGuideControls";
 
 interface Turn {
   question: string;
@@ -98,7 +99,7 @@ export function AskAboutPlace({ placeId, placeName }: { placeId: string; placeNa
             disabled={loadingStory}
             className="rounded-full border border-navy-900/20 px-4 py-2 text-sm font-medium text-navy-900 transition-colors hover:bg-sandstone-100 disabled:cursor-wait disabled:opacity-60"
           >
-            {loadingStory ? "Writing its story…" : "Read its story — English / हिन्दी"}
+            {loadingStory ? "Writing its story…" : "Read or listen to its story — English / हिन्दी"}
           </button>
         ) : null}
         {!story && storyFailed && (
@@ -124,6 +125,7 @@ export function AskAboutPlace({ placeId, placeName }: { placeId: string; placeNa
             <p lang={storyLang} className="mt-3 max-w-prose text-ink-soft">
               {storyText ?? "The Hindi version needs the AI guide, which isn't available right now."}
             </p>
+            {storyText && <AudioGuideControls text={storyText} lang={storyLang} />}
             {story.fallback && (
               <p className="mt-2 text-xs text-ink-soft/70">Shown from our stored history — the AI guide is unavailable.</p>
             )}
