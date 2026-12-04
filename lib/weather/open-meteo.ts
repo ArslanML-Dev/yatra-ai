@@ -60,3 +60,77 @@ export async function fetchDailyForecast(at: Coordinates, startDate: string, end
     return null;
   }
 }
+
+// --- Labels and air quality ---------------------------------------------
+
+// WMO weather interpretation codes, as documented by Open-Meteo.
+const WMO_LABELS: [number[], string][] = [
+  [[0], "Clear sky"],
+  [[1], "Mainly clear"],
+  [[2], "Partly cloudy"],
+  [[3], "Overcast"],
+  [[45, 48], "Fog"],
+  [[51, 53, 55, 56, 57], "Drizzle"],
+  [[61, 63, 65, 66, 67], "Rain"],
+  [[71, 73, 75, 77], "Snow"],
+  [[80, 81, 82], "Rain showers"],
+  [[85, 86], "Snow showers"],
+  [[95, 96, 99], "Thunderstorm"],
+];
+
+export function weatherLabel(code: number | undefined): string | undefined {
+  if (code === undefined) return undefined;
+  return WMO_LABELS.find(([codes]) => codes.includes(code))?.[1];
+}
+
+export interface DayAirQuality {
+  date: string;
+  /** Worst hour of the day, US AQI. */
+  maxAqi: number;
+}
+
+/** Open-Meteo air-quality hourly us_aqi -> worst hour per day. */
+export function parseDailyAqi(body: unknown): DayAirQuality[] {
+  const hourly = (body as { hourly?: { time?: string[]; us_aqi?: (number | null)[] } })?.hourly;
+  if (!Array.isArray(hourly?.time) || !Array.isArray(hourly?.us_aqi)) return [];
+  const worst = new Map<string, number>();
+  hourly.time.forEach((t, i) => {
+    const aqi = num(hourly.us_aqi![i]);
+    if (aqi === undefined) return;
+    const date = t.slice(0, 10);
+    worst.set(date, Math.max(worst.get(date) ?? 0, aqi));
+  });
+  return [...worst].map(([date, maxAqi]) => ({ date, maxAqi }));
+}
+
+/** US EPA AQI categories. */
+export function aqiBand(aqi: number): string {
+  if (aqi <= 50) return "Good";
+  if (aqi <= 100) return "Moderate";
+  if (aqi <= 150) return "Unhealthy for sensitive groups";
+  if (aqi <= 200) return "Unhealthy";
+  if (aqi <= 300) return "Very unhealthy";
+  return "Hazardous";
+}
+
+/** Air-quality forecast reaches ~7 days ahead. */
+export const AIR_QUALITY_DAYS = 7;
+const AQ_ENDPOINT = "https://air-quality-api.open-meteo.com/v1/air-quality";
+
+/** Worst hourly US AQI per day for [startDate, endDate]; null on failure. */
+export async function fetchDailyAqi(at: Coordinates, startDate: string, endDate: string): Promise<DayAirQuality[] | null> {
+  const params = new URLSearchParams({
+    latitude: at.lat.toFixed(4),
+    longitude: at.lng.toFixed(4),
+    hourly: "us_aqi",
+    timezone: "Asia/Kolkata",
+    start_date: startDate,
+    end_date: endDate,
+  });
+  try {
+    const res = await fetch(`${AQ_ENDPOINT}?${params}`, { signal: AbortSignal.timeout(10_000) });
+    return res.ok ? parseDailyAqi(await res.json()) : null;
+  } catch {
+    return null;
+  }
+}

@@ -9,6 +9,7 @@ import { haversineDistanceKm } from "@/lib/geo/distance";
 import { isRainy, type DayWeather } from "@/lib/weather/open-meteo";
 import { simulateTrip } from "./trip-actions";
 import { bestDayOrder, pathKm } from "./route-order";
+import { closureOn, WEEKDAYS, weekdayOf } from "./closures";
 
 export type ProposalKind = "closure" | "rain" | "meal" | "pacing" | "route";
 
@@ -32,7 +33,6 @@ export interface CheckInput {
 // Open-air / covered, read straight from each place's subcategory.
 const OPEN_AIR = new Set(["urban-park", "memorial-park", "riverfront", "gateway", "clock-tower", "ruins"]);
 const COVERED = new Set(["mall"]);
-const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 // Travel estimate, labelled approximate everywhere: straight line × 1.3 at 15 km/h.
 const DETOUR = 1.3;
 const CITY_KMH = 15;
@@ -48,7 +48,6 @@ export function tripDayDate(startDate: string, dayNumber: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-const weekdayOf = (date: string) => new Date(`${date}T00:00:00Z`).getUTCDay();
 export const travelMinutes = (km: number) => Math.round(((km * DETOUR) / CITY_KMH) * 60);
 
 const proposal = (kind: ProposalKind, dayNumber: number, title: string, changes: string[], trip: Trip | null): Proposal => ({
@@ -85,15 +84,11 @@ function closureChecks({ trip }: CheckInput, byId: Map<string, Place>): Proposal
     const weekday = weekdayOf(tripDayDate(start, day.dayNumber));
     for (const slot of day.slots) {
       const place = byId.get(slot.placeId);
-      const hours = place?.openingHours;
-      const verified = hours?.closedDays?.includes(weekday);
-      const reported = !verified && hours?.reportedClosedDays?.includes(weekday);
-      if (!place || (!verified && !reported)) continue;
+      const status = place && closureOn(place, tripDayDate(start, day.dayNumber));
+      if (!place || !status) continue;
+      const verified = status === "closed";
 
-      const closedOn = (d: ItineraryDay) => {
-        const w = weekdayOf(tripDayDate(start, d.dayNumber));
-        return Boolean(hours?.closedDays?.includes(w) || hours?.reportedClosedDays?.includes(w));
-      };
+      const closedOn = (d: ItineraryDay) => closureOn(place, tripDayDate(start, d.dayNumber)) !== null;
       const target = lightestDay(trip.itinerary.days.filter((d) => d.dayNumber !== day.dayNumber && !closedOn(d)));
       const title = verified
         ? `Day ${day.dayNumber}: ${place.name} is closed on ${WEEKDAYS[weekday]}s`
@@ -133,13 +128,21 @@ function rainChecks({ trip, places, weather }: CheckInput, byId: Map<string, Pla
 
     const next = simulateTrip(trip, (a) => {
       for (const slot of openAir) {
-        const name = byId.get(slot.placeId)!.name;
-        if (counts.size > 0) {
-          const [target] = [...counts.entries()].sort((x, y) => x[1] - y[1])[0];
+        const place = byId.get(slot.placeId)!;
+        const name = place.name;
+        if (slot.locked) {
+          // The user pinned this stop to this day; don't move or swap it.
+          changes.push(`${name} is locked to Day ${day.dayNumber}: keep it, but plan for rain`);
+          continue;
+        }
+        // Dry days that don't fall on one of this place's closing days.
+        const open = [...counts.entries()].filter(([d]) => !closureOn(place, tripDayDate(start, d)));
+        if (open.length > 0) {
+          const [target] = open.sort((x, y) => x[1] - y[1])[0];
           a.moveStopToDay(slot.id, target);
           counts.set(target, counts.get(target)! + 1);
           changes.push(`Move ${name} to Day ${target} (forecast dry)`);
-        } else if (!slot.locked && covered.length > 0) {
+        } else if (covered.length > 0) {
           const alt = covered.shift()!;
           a.replaceStop(slot.id, alt);
           changes.push(`Swap ${name} for ${alt.name} (covered)`);

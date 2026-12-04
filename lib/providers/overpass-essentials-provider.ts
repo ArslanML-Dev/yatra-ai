@@ -57,6 +57,7 @@ const CATEGORY_OSM_VALUES: Record<EssentialCategory, { key: "amenity" | "shop"; 
   police: { key: "amenity", values: ["police"] },
   grocery: { key: "shop", values: ["supermarket", "convenience", "grocery"] },
   mall: { key: "shop", values: ["mall", "department_store"] },
+  toilet: { key: "amenity", values: ["toilets"] },
 };
 
 interface OverpassElement {
@@ -243,6 +244,7 @@ function categoryFallbackName(category: EssentialCategory): string {
     police: "Police station",
     grocery: "Grocery store",
     mall: "Shopping mall",
+    toilet: "Public toilet",
   };
   return labels[category];
 }

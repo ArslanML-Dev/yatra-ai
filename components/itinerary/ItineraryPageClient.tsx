@@ -15,6 +15,8 @@ import { ruleBasedAIProvider } from "@/lib/providers/rule-based-ai-provider";
 import { EditableItineraryDayCard } from "./EditableItineraryDayCard";
 import { TripEditChat } from "./TripEditChat";
 import { TripChecksPanel } from "./TripChecksPanel";
+import { useTripConditions } from "@/lib/trip/use-trip-weather";
+import { tripDayDate } from "@/lib/trip/auto-checks";
 import { BudgetSummary } from "./BudgetSummary";
 import { ShareTripButton } from "./ShareTripButton";
 import { Button } from "@/components/ui/Button";
@@ -32,6 +34,9 @@ export function ItineraryPageClient({
   hasQueryParams,
 }: ItineraryPageClientProps) {
   const { trip, hydrated, startTrip, clearTrip, setStartDate } = useTrip();
+  // Weather + air quality, fetched once and shared by Trip check and the day cards.
+  const conditions = useTripConditions(trip, places);
+  const dayDate = (n: number) => (trip?.startDate ? tripDayDate(trip.startDate, n) : undefined);
   const initializedRef = useRef(false);
 
   const placesById = useMemo(() => new Map(places.map((p) => [p.id, p])), [places]);
@@ -88,7 +93,7 @@ export function ItineraryPageClient({
       )}
 
       <div className="mt-8">
-        <TripChecksPanel places={places} />
+        <TripChecksPanel places={places} conditions={conditions} />
       </div>
 
       <div className="mt-8">
@@ -113,6 +118,9 @@ export function ItineraryPageClient({
             placesById={placesById}
             allPlaces={places}
             totalDays={itinerary.days.length}
+            date={dayDate(day.dayNumber)}
+            weather={conditions.weather?.find((w) => w.date === dayDate(day.dayNumber))}
+            air={conditions.air?.find((a) => a.date === dayDate(day.dayNumber))}
           />
         ))}
       </div>

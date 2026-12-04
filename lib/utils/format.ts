@@ -31,6 +31,7 @@ export function formatEssentialCategoryLabel(category: string): string {
     police: "Police",
     grocery: "Grocery",
     mall: "Mall",
+    toilet: "Toilet",
   };
   return labels[category] ?? category;
 }

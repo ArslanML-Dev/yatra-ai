@@ -43,6 +43,25 @@ test("rain: with no dry day, an open-air stop is swapped for a covered place", (
   assert.equal(byId.get(swapped)?.subcategory, "mall");
 });
 
+test("rain: a locked open-air stop stays where the user put it", () => {
+  const trip = makeTrip([["bara-imambara", "janeshwar-mishra-park"], ["hazratganj-market"]], { startDate: "2026-12-08" });
+  trip.itinerary.days[0].slots[1].locked = true;
+  const [p] = ofKind(trip, "rain", [wet("2026-12-08"), dry("2026-12-09")]);
+  assert.ok(placesOn(p.trip ?? trip, 1).includes("janeshwar-mishra-park"));
+  assert.ok(p.changes.some((c) => /locked/i.test(c)));
+});
+
+test("rain: an open-air stop is not moved onto a day it is closed", () => {
+  // 2026-12-09 is a Wednesday (3); 2026-12-10 a Thursday.
+  const park = byId.get("janeshwar-mishra-park")!;
+  const closedWed = { ...park, openingHours: { weekdayText: [], closedDays: [3] } };
+  const places = allLucknowPlaces.map((x) => (x.id === park.id ? closedWed : x));
+  const trip = makeTrip([["bara-imambara", "janeshwar-mishra-park"], ["hazratganj-market"], ["rumi-darwaza", "chhota-imambara"]], { startDate: "2026-12-08" });
+  const [p] = runTripChecks({ trip, places, weather: [wet("2026-12-08"), dry("2026-12-09"), dry("2026-12-10")] }).filter((x) => x.kind === "rain");
+  assert.ok(!placesOn(p.trip!, 2).includes("janeshwar-mishra-park"));
+  assert.ok(placesOn(p.trip!, 3).includes("janeshwar-mishra-park"));
+});
+
 test("rain: no start date or no forecast means no rain proposal", () => {
   const trip = makeTrip([["janeshwar-mishra-park"]]);
   assert.deepEqual(ofKind(trip, "rain", [wet("2026-12-08")]), []);

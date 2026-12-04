@@ -8,6 +8,9 @@ import { useTrip } from "@/lib/trip/use-trip";
 import { EditableItinerarySlot } from "./EditableItinerarySlot";
 import { NearbySuggestions } from "@/components/place/NearbySuggestions";
 import { EmptyState } from "@/components/ui/EmptyState";
+import type { DayAirQuality, DayWeather } from "@/lib/weather/open-meteo";
+import { useDayLegs } from "@/lib/transport/use-day-legs";
+import { DayConditions } from "./DayConditions";
 
 // Packed-day warnings live in the Trip check panel (lib/trip/auto-checks.ts),
 // which counts travel time and offers a lighter version to accept.
@@ -17,6 +20,10 @@ interface EditableItineraryDayCardProps {
   placesById: Map<string, Place>;
   allPlaces: Place[];
   totalDays: number;
+  /** This day's date (YYYY-MM-DD), once the trip has a start date. */
+  date?: string;
+  weather?: DayWeather;
+  air?: DayAirQuality;
 }
 
 export function EditableItineraryDayCard({
@@ -24,9 +31,17 @@ export function EditableItineraryDayCard({
   placesById,
   allPlaces,
   totalDays,
+  date,
+  weather,
+  air,
 }: EditableItineraryDayCardProps) {
   const { regenerateDay } = useTrip();
   const [nextOpen, setNextOpen] = useState(false);
+
+  // Legs line up with slots only when every slot's place is known.
+  const stopPlaces = day.slots.map((s) => placesById.get(s.placeId));
+  const allKnown = stopPlaces.every(Boolean);
+  const legs = useDayLegs(allKnown ? stopPlaces.map((p) => p!.coordinates) : []);
 
   const lastSlot = day.slots[day.slots.length - 1];
   const lastPlace = lastSlot ? placesById.get(lastSlot.placeId) : undefined;
@@ -50,6 +65,7 @@ export function EditableItineraryDayCard({
           Regenerate this day
         </button>
       </div>
+      <DayConditions weather={weather} air={air} />
 
       {day.slots.length === 0 ? (
         <div className="mt-4">
@@ -71,6 +87,8 @@ export function EditableItineraryDayCard({
                 isFirst={i === 0}
                 isLast={i === day.slots.length - 1}
                 totalDays={totalDays}
+                date={date}
+                hop={i > 0 && allKnown ? { walk: legs.walk[i - 1], drive: legs.drive[i - 1] } : undefined}
               />
             ))}
           </AnimatePresence>
