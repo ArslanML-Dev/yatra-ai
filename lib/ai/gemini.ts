@@ -55,7 +55,9 @@ interface CallOptions {
   timeoutMs?: number;
 }
 
-const DEFAULT_MODEL = "gemini-3.6-flash";
+// Flash-Lite: the larger Flash models took 30-60 s per call (2026-12-05),
+// past the 15 s timeout; see tests/gemini-model.test.ts.
+const DEFAULT_MODEL = "gemini-3.1-flash-lite";
 const DEFAULT_BASE_URL = "https://generativelanguage.googleapis.com/v1beta";
 const DEFAULT_TIMEOUT_MS = 15_000;
 const CACHE_TTL_MS = 60 * 60 * 1000;
