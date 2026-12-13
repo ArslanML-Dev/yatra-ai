@@ -28,7 +28,7 @@ export default async function Home() {
         <HeroCarousel images={destination?.heroImages ?? []} />
         <div className="relative z-10 mx-auto w-full max-w-6xl px-6 pb-14">
           <div className="max-w-3xl">
-            <p className="text-caption font-semibold uppercase text-saffron-400 [text-shadow:0_1px_10px_rgba(0,0,0,0.65)]">
+            <p className="text-caption font-bold uppercase text-saffron-400 [text-shadow:0_1px_10px_rgba(0,0,0,0.65)]">
               Lucknow · day-wise trip planner
             </p>
             <HeroHeadline />
