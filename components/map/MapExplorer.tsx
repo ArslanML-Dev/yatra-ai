@@ -55,7 +55,7 @@ export function MapExplorer({ places, center, highlightPlaceId }: MapExplorerPro
               showTripOnly ? "bg-leaf-600 text-ivory" : "bg-sandstone-100 text-ink-soft hover:bg-sandstone-200"
             }`}
           >
-            🗺️ Show my trip only
+            Show my trip only
           </button>
         )}
       </div>

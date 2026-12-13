@@ -27,7 +27,7 @@ export function LiveNavigationPanel({ destinationName, destination }: LiveNaviga
         }}
         className="inline-flex items-center gap-1.5 text-xs text-ink-soft/70 underline"
       >
-        🧭 Navigate with Yatra (beta)
+        Navigate with Yatra (beta)
       </button>
     );
   }
@@ -77,7 +77,7 @@ export function LiveNavigationPanel({ destinationName, destination }: LiveNaviga
             className="mt-3 flex flex-col gap-2"
           >
             {nav.status === "arrived" ? (
-              <p className="font-display text-lg text-leaf-500">You have arrived 🎉</p>
+              <p className="font-display text-lg text-leaf-500">You have arrived</p>
             ) : (
               <>
                 <p className="font-display text-2xl text-ivory">
@@ -109,7 +109,7 @@ export function LiveNavigationPanel({ destinationName, destination }: LiveNaviga
               aria-pressed={nav.voiceEnabled}
               className="mt-1 inline-flex w-fit items-center gap-1.5 rounded-full bg-ivory/10 px-3 py-1.5 text-xs font-medium text-ivory transition-colors hover:bg-ivory/20"
             >
-              {nav.voiceEnabled ? "🔊 Voice on" : "🔇 Voice off"}
+              {nav.voiceEnabled ? "Voice on" : "Voice off"}
             </button>
           </motion.div>
         )}

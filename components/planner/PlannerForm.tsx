@@ -78,7 +78,7 @@ export function PlannerForm({ places }: { places: Place[] }) {
       <PreferencesSummary preferences={preferences} />
       {lockedPlaces.length > 0 && (
         <div className="rounded-2xl bg-leaf-600/10 p-4 text-sm text-navy-900">
-          <p className="font-medium">🔒 We&rsquo;ll make sure these are in your trip:</p>
+          <p className="font-medium">We&rsquo;ll make sure these are in your trip:</p>
           <p className="mt-1 text-ink-soft">{lockedPlaces.map((p) => p.name).join(", ")}</p>
         </div>
       )}

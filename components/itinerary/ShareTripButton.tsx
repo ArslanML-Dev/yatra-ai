@@ -52,7 +52,7 @@ export function ShareTripButton({ itinerary, placesById }: ShareTripButtonProps)
         onClick={handleShare}
         className="rounded-full bg-navy-900 px-5 py-2.5 text-sm font-medium text-ivory transition-colors hover:bg-navy-800"
       >
-        {canShare ? "📤 Share my trip" : copied ? "Copied!" : "📋 Copy itinerary"}
+        {canShare ? "Share my trip" : copied ? "Copied!" : "Copy itinerary"}
       </button>
       <a
         href={whatsappUrl}

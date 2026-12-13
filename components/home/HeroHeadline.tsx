@@ -12,7 +12,7 @@ export function HeroHeadline() {
 
   return (
     <motion.h1
-      className="text-h2 font-display text-ivory [text-shadow:0_2px_20px_rgba(0,0,0,0.55)]"
+      className="mt-3 text-display font-display text-ivory [text-shadow:0_2px_20px_rgba(0,0,0,0.55)]"
       initial={prefersReducedMotion ? undefined : { opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}

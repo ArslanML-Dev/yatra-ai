@@ -63,7 +63,7 @@ export function EditableItineraryDayCard({
 
       {isPacked && (
         <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-saffron-600/10 px-4 py-3 text-sm text-navy-900">
-          <span>⚠️ This day is quite packed.</span>
+          <span>This day is quite packed.</span>
           <button
             type="button"
             onClick={() => handleRegenerate("relaxed")}

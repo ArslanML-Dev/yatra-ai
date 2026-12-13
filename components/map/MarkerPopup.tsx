@@ -33,7 +33,7 @@ export function MarkerPopup({ place }: { place: Place }) {
           rel="noopener noreferrer"
           className="text-sm text-saffron-600 underline"
         >
-          🧭 Open in {directions?.label ?? "Google Maps"}
+          Open in {directions?.label ?? "Google Maps"}
         </a>
       </div>
     </motion.div>
