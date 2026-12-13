@@ -1,112 +1,127 @@
-# Yatra AI
-
-**A trip planner for Lucknow that turns one sentence into a day-by-day plan.** Built for Smart India Hackathon 2026.
-
-**Live:** https://yatra-ai-five.vercel.app
-
-You type (or say) something like *"3 days in Lucknow with family, we love heritage and street food, relaxed pace"*. Yatra AI reads that, shows you what it understood, and builds an itinerary where each day stays in one part of the city. Then you can keep talking to it: *"remove shopping"*, *"make day 2 more relaxed"*, *"keep Tunday Kababi"*.
-
 <p align="center">
-  <img src="docs/assets/plan-parse.png" width="720" alt="The planner showing the parsed request: 3 days, family, heritage, food, relaxed pace">
+  <img src="docs/assets/banner.png" alt="Yatra AI: one sentence in, a day-wise Lucknow plan out, with each day kept to one part of the city">
 </p>
 
-## Why I built it
-
-Planning a trip to a city you don't know means hours of tabs, blogs and maps before you even know what is close to what.
-
-- Travellers spend **303 minutes** with travel content in the 45 days before booking a trip. ([Expedia Group, *Path to Purchase*, 2023](https://www.expedia.com/newsroom/eg-path-to-purchase-research))
-- **22% of U.S. adults** say building the itinerary is one of the most frustrating parts of planning a trip. ([Priceline / The Harris Poll](https://press.priceline.com/new-priceline-research-finds-average-traveler-spends-two-full-work-days-to-plan-and-book-trips/))
-
-## How it works
-
-There is no LLM call in the planning path. Everything below is plain TypeScript that runs in the browser, so the same input always gives the same plan, and I can point to the exact line that made each decision.
-
-```
- "3 days, family, heritage + food, relaxed"
-        │
-        ▼
- lib/nlu/parse-preferences.ts      text → { days, group, interests, pace, budget }
-        │
-        ▼
- lib/itinerary/scoring.ts          score every place against those preferences
-        │
-        ▼
- lib/itinerary/cluster-places.ts   group places within 4 km so a day stays in one area
-        │
-        ▼
- lib/itinerary/slot-rules.ts       fill morning / lunch / afternoon / dinner / night slots
-        │
-        ▼
- lib/itinerary/generate-itinerary.ts   one cluster per day, locked places always kept
-```
-
-After the plan exists, every chat message goes through `lib/agent/intent-router.ts`, which decides what kind of request it is (edit the trip, navigate, "what's near me", "how far is it") and hands edits to `lib/nlu/parse-edit-command.ts`.
-
-A few rules I cared about:
-
-- **A place you lock is never dropped.** If its area doesn't fit the trip length, it is moved to the nearest day instead (`guaranteeLockedPlacement` in `generate-itinerary.ts`).
-- **No guessing on destructive edits.** "Remove it" only works when exactly one place was mentioned recently; otherwise it asks (`lib/agent/resolve-reference.ts`).
-- **No invented facts.** Each of the 26 Lucknow places has a source, a source URL and a verification status. See [`docs/DATA_SOURCES_AND_TRUST.md`](docs/DATA_SOURCES_AND_TRUST.md).
-
 <p align="center">
-  <img src="docs/assets/itinerary.png" width="480" alt="Generated itinerary after the edit 'remove shopping and make day 2 more relaxed'">
+  <a href="https://yatra-ai-five.vercel.app"><b>Open the live app →</b></a>
+  &nbsp;·&nbsp; Built solo for Smart India Hackathon 2026
+  &nbsp;·&nbsp; Next.js 16 · TypeScript · Leaflet
 </p>
 
-## Where to find things
+---
 
-| If you want to see… | Open |
-|---|---|
-| How a sentence becomes preferences | [`lib/nlu/parse-preferences.ts`](lib/nlu/parse-preferences.ts), keywords in [`lib/nlu/patterns.ts`](lib/nlu/patterns.ts) |
-| How edits like "remove shopping" are understood | [`lib/nlu/parse-edit-command.ts`](lib/nlu/parse-edit-command.ts) → [`lib/nlu/execute-edit-intent.ts`](lib/nlu/execute-edit-intent.ts) |
-| How place names in a message are matched | [`lib/nlu/named-place-matcher.ts`](lib/nlu/named-place-matcher.ts) |
-| How a chat message is routed | [`lib/agent/intent-router.ts`](lib/agent/intent-router.ts) → [`lib/agent/execute-agent-intent.ts`](lib/agent/execute-agent-intent.ts) |
-| The itinerary engine | [`lib/itinerary/`](lib/itinerary): `scoring.ts`, `cluster-places.ts`, `slot-rules.ts`, `day-rhythm.ts`, `generate-itinerary.ts` |
-| Budget estimate | [`lib/trip/budget-estimator.ts`](lib/trip/budget-estimator.ts) |
-| Distance, bearing, nearest places | [`lib/geo/`](lib/geo) |
-| Curated Lucknow data | [`lib/data/`](lib/data), one file per category |
-| Swappable data / AI / map sources | [`lib/providers/`](lib/providers) (e.g. `RuleBasedAIProvider` behind the `AIProvider` interface) |
-| Voice input | [`lib/hooks/use-speech-recognition.ts`](lib/hooks/use-speech-recognition.ts) |
-| The only server code (nearby hospitals, ATMs, etc.) | [`app/api/nearby-essentials/route.ts`](app/api/nearby-essentials/route.ts) |
-| Pages | [`app/`](app): `plan`, `explore`, `map`, `place/[id]`, `saved`, `essentials`, `transport` |
-| UI components | [`components/`](components), grouped by feature |
+I live in Lucknow. Planning a trip to a city you don't know means hours of tabs and blogs before you even know which places are near each other. With Yatra AI you write one sentence, the way you'd text a friend, and it plans the trip so that each day stays in one part of the city.
+
+> *"3 days in Lucknow with family, we love heritage and street food, relaxed pace"*
+
+<table>
+<tr>
+<td width="58%"><img src="docs/assets/plan-parse.png" alt="The planner reading the sentence back as: 3 days, family, heritage, food, relaxed pace"></td>
+<td width="42%"><img src="docs/assets/itinerary.png" alt="The generated plan after asking it to 'remove shopping and make day 2 more relaxed'"></td>
+</tr>
+<tr>
+<td><sub>It reads the sentence back before planning anything, so you can fix what it got wrong.</sub></td>
+<td><sub>Then you keep talking to it: <i>"make day 2 more relaxed"</i>.</sub></td>
+</tr>
+</table>
+
+## There is no LLM in the planning path
+
+Understanding your sentence and building the plan are both plain TypeScript rules that run in your browser. So the same sentence always gives the same plan, and every decision has a line of code I can point at. At SIH a judge asked me to open the code and show exactly that, so here is the map.
+
+```mermaid
+flowchart LR
+    S["💬 your sentence"] --> P["parse-preferences.ts<br/>days · group · interests · pace · budget"]
+    P --> SC["scoring.ts<br/>score every place"]
+    SC --> CL["cluster-places.ts<br/>group within 4 km"]
+    CL --> SL["slot-rules.ts<br/>breakfast → night"]
+    SL --> G["generate-itinerary.ts<br/>one cluster per day"]
+    G --> PLAN["🗺️ day-wise plan"]
+
+    classDef nlu fill:#fbe3cf,stroke:#c8742c,color:#14213d
+    classDef eng fill:#dfe6f2,stroke:#14213d,color:#14213d
+    classDef end1 fill:#14213d,stroke:#14213d,color:#f7f1e6
+    class S,PLAN end1
+    class P nlu
+    class SC,CL,SL,G eng
+```
+
+Once the plan exists, every chat message takes a second route:
+
+```mermaid
+flowchart LR
+    M["💬 'remove it'<br/>'take me to Rumi Darwaza'<br/>'make day 2 more relaxed'"] --> R{"intent-router.ts"}
+    R -->|edit| E["parse-edit-command.ts<br/>→ execute-edit-intent.ts"]
+    R -->|navigate / nearby / how far| A["execute-agent-intent.ts"]
+    R -->|"'it' could mean two places"| Q["asks you which one"]
+    E --> T["updated trip"]
+    A --> T
+
+    classDef q fill:#fbe3cf,stroke:#c8742c,color:#14213d
+    classDef n fill:#dfe6f2,stroke:#14213d,color:#14213d
+    class Q q
+    class M,R,E,A,T n
+```
+
+Three rules I held myself to:
+
+1. **A place you lock never gets dropped.** If its area doesn't fit the trip, it moves to the nearest day instead. See `guaranteeLockedPlacement` in [`generate-itinerary.ts`](lib/itinerary/generate-itinerary.ts).
+2. **It doesn't guess on anything destructive.** "Remove it" only works if exactly one place was mentioned recently. Otherwise it asks. See [`resolve-reference.ts`](lib/agent/resolve-reference.ts).
+3. **No made-up facts.** Each of the 26 Lucknow places has a source, a link and a verification status. Where I couldn't verify something, the app says "reportedly" instead of stating it. See [`DATA_SOURCES_AND_TRUST.md`](docs/DATA_SOURCES_AND_TRUST.md).
+
+## Things you can say to it
+
+| You say | What it picks up | Where that happens |
+|---|---|---|
+| "a long weekend", "4 nights", "two weeks" | trip length (4 nights → 5 days) | [`parse-preferences.ts`](lib/nlu/parse-preferences.ts) |
+| "with my parents", "honeymoon", "work trip" | family / couple / business | [`patterns.ts`](lib/nlu/patterns.ts) |
+| "kebabs", "imambara", "chikankari" | food / heritage / shopping | [`patterns.ts`](lib/nlu/patterns.ts) |
+| "remove shopping", "keep Tunday Kababi" | edit and lock | [`parse-edit-command.ts`](lib/nlu/parse-edit-command.ts) |
+| "make day 2 more relaxed", "cheaper" | pace and budget changes | [`edit-command-patterns.ts`](lib/nlu/edit-command-patterns.ts) |
+| "what's next", "how far", "take me to…" | live navigation | [`intent-router.ts`](lib/agent/intent-router.ts) |
+| "veg only", "not spicy", "minimal walking" | food and walking preferences | [`agent-intent-patterns.ts`](lib/agent/agent-intent-patterns.ts) |
+
+You can also speak instead of typing (Web Speech API, [`use-speech-recognition.ts`](lib/hooks/use-speech-recognition.ts)).
+
+## If you want to read the code
+
+Start with [`lib/README.md`](lib/README.md). In short:
 
 ```
-app/            routes (Next.js App Router)
-components/     UI, one folder per feature
 lib/
-  nlu/          sentence → preferences, sentence → edit command
-  agent/        routes a chat message to the right action
-  itinerary/    scoring, clustering, time slots, plan generation
-  trip/         trip state, budget, sharing, saving
-  geo/          distance and direction helpers
-  data/         curated Lucknow places with sources
-  providers/    interfaces + implementations for places, AI, maps, essentials
-types/          shared types
-docs/           design, requirements, data sourcing, adding a new city
+  nlu/          sentence → preferences, sentence → edit command   ← start here
+  agent/        decides what a chat message is asking for
+  itinerary/    scoring, 4 km clustering, time slots, the plan     ← the engine
+  trip/         trip state, budget estimate, sharing, saving
+  geo/          haversine distance, bearing, nearest places
+  data/         26 curated Lucknow places, each with a source
+  providers/    swappable sources for places, AI, maps, nearby essentials
+app/            pages: plan · explore · map · place/[id] · saved · essentials · transport
+components/     UI, one folder per feature
+docs/           PRD, design, data sourcing, adding a second city
 ```
 
-## Stack
+The only server code is [`app/api/nearby-essentials/route.ts`](app/api/nearby-essentials/route.ts), which finds hospitals, ATMs and pharmacies near you. Everything else runs in the browser, so hosting costs nothing.
 
-Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Leaflet + OpenStreetMap, Web Speech API, framer-motion. Deployed on Vercel. Runs almost fully client-side, so hosting costs nothing.
-
-## Run it locally
+## Run it
 
 ```bash
 npm install
 npm run dev        # http://localhost:3000
-npm run typecheck
-npm run lint
+npm run typecheck && npm run lint
 ```
 
-No API keys are needed. `LOCATIONIQ_API_KEY` in `.env.local` is optional and only adds a second source for the "Nearby essentials" page.
+No API keys needed. `LOCATIONIQ_API_KEY` in `.env.local` is optional and only adds a second source for nearby essentials.
 
-## Docs
+## Why the problem is real
 
-- [`docs/PRD.md`](docs/PRD.md): the problem, users and scope
-- [`docs/TECHNICAL_REQUIREMENTS.md`](docs/TECHNICAL_REQUIREMENTS.md) and [`docs/DESIGN_DOCUMENT.md`](docs/DESIGN_DOCUMENT.md)
-- [`docs/adding-a-city.md`](docs/adding-a-city.md): what it takes to add a second city
-- [`docs/build-log/`](docs/build-log): how the build went, day by day
+- Travellers spend **303 minutes** with travel content in the 45 days before booking. ([Expedia Group, 2023](https://www.expedia.com/newsroom/eg-path-to-purchase-research))
+- **22% of U.S. adults** call building the itinerary one of the most frustrating parts of planning a trip. ([Priceline / The Harris Poll](https://press.priceline.com/new-priceline-research-finds-average-traveler-spends-two-full-work-days-to-plan-and-book-trips/))
 
-## Author
+## What's honest to say about it
 
-Designed and built by [Arslan Khan](https://github.com/ArslanML-Dev). See [LICENSE](LICENSE).
+It only knows Lucknow, and only 26 places. The NLU is keyword rules, so a sentence phrased in a way I didn't anticipate falls back to defaults, which you can fix on the form before generating. Adding a city is mostly data work: [`docs/adding-a-city.md`](docs/adding-a-city.md).
+
+---
+
+<sub>Designed and built by <a href="https://github.com/ArslanML-Dev">Arslan Khan</a>. See <a href="LICENSE">LICENSE</a>.</sub>
