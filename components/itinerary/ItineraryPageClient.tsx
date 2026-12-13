@@ -67,7 +67,7 @@ export function ItineraryPageClient({
           {itinerary.days.length} day{itinerary.days.length > 1 ? "s" : ""}
         </Badge>
         <Badge tone="sandstone">{destinationCount} destinations</Badge>
-        {mustVisitCount > 0 && <Badge tone="leaf">🔒 {mustVisitCount} must-visit</Badge>}
+        {mustVisitCount > 0 && <Badge tone="leaf">{mustVisitCount} must-visit</Badge>}
         <Badge tone="sandstone" className="capitalize">
           {itinerary.preferences.pace} pace
         </Badge>
