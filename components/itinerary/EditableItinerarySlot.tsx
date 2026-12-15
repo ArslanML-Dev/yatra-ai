@@ -77,7 +77,7 @@ export function EditableItinerarySlot({
 
       <div className="flex min-w-0 flex-1 flex-col gap-3 rounded-card border border-sandstone-200/70 bg-white p-4 shadow-soft sm:flex-row sm:items-start">
         <div className="flex min-w-0 flex-1 gap-3">
-          <div className="w-16 shrink-0">
+          <div className="w-20 shrink-0">
             <p className="text-caption font-medium uppercase text-saffron-600">
               {TIME_LABELS[slot.timeOfDay]}
             </p>

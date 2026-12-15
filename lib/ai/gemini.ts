@@ -118,6 +118,11 @@ export function toOpenApiSchema(schema: JsonSchema): Record<string, unknown> {
 /** Best-effort per-user key for rate limiting (no accounts yet).
  * x-real-ip is set by the platform (Vercel); x-forwarded-for can be
  * client-supplied, so it is only a fallback (the global cap backs it up). */
+/** Whether Gemini is configured on this server, and which model it uses. */
+export function geminiStatus(): { enabled: boolean; model: string } {
+  return { enabled: Boolean(env.GEMINI_API_KEY), model: env.GEMINI_MODEL || DEFAULT_MODEL };
+}
+
 export function userKeyFrom(request: Request): string {
   const ip = request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0];
   return ip?.trim() || "anonymous";

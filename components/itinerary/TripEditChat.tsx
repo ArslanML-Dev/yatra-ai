@@ -10,6 +10,7 @@ import type { Place } from "@/types/place";
 import { useTravelAgent } from "@/lib/agent/use-travel-agent";
 import { EDIT_COMMAND_EXAMPLES } from "@/lib/nlu/parse-edit-command";
 import { VoiceInputButton } from "@/components/planner/VoiceInputButton";
+import { AiStatusBadge } from "@/components/ai/AiStatusBadge";
 
 const RECENT_TURNS_SHOWN = 10;
 
@@ -37,7 +38,10 @@ export function TripEditChat({ allPlaces }: { allPlaces: Place[] }) {
 
   return (
     <div className="rounded-card border border-sandstone-200/70 bg-white p-6 shadow-soft">
-      <h2 className="text-h4 font-display text-navy-900">Adapt my trip</h2>
+      <div className="flex flex-wrap items-center gap-2">
+        <h2 className="text-h4 font-display text-navy-900">Adapt my trip</h2>
+        <AiStatusBadge />
+      </div>
       <p className="mt-1 text-body-sm text-ink-soft">
         Tell it what to change, in English or Hindi — e.g. &ldquo;swap day 2 lunch for something veg&rdquo; or &ldquo;
         {EDIT_COMMAND_EXAMPLES[3]}&rdquo;.

@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { postAi } from "@/lib/ai/client";
 import { AudioGuideControls } from "./AudioGuideControls";
+import { AiStatusBadge } from "@/components/ai/AiStatusBadge";
 
 interface Turn {
   question: string;
@@ -54,7 +55,10 @@ export function AskAboutPlace({ placeId, placeName }: { placeId: string; placeNa
 
   return (
     <section className="rounded-2xl border border-sandstone-200/70 bg-white p-6">
-      <h2 className="font-display text-xl text-navy-900">Ask about {placeName}</h2>
+      <div className="flex flex-wrap items-center gap-2">
+        <h2 className="font-display text-xl text-navy-900">Ask about {placeName}</h2>
+        <AiStatusBadge />
+      </div>
       <p className="mt-1 text-sm text-ink-soft">
         Answers use only what we know about this place. If our data doesn&rsquo;t cover it, the guide says so.
       </p>
