@@ -69,6 +69,11 @@ export interface OpeningHours {
   note?: string;
   opensHour?: number;
   closesHour?: number;
+  /** Weekly closed days (0 = Sunday … 6 = Saturday), verified only. */
+  closedDays?: number[];
+  /** Weekly closures some sources report but others don't — always shown
+   * as "not verified", never treated as fact. */
+  reportedClosedDays?: number[];
 }
 
 export interface Place {

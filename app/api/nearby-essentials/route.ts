@@ -32,7 +32,8 @@ const MAX_RADIUS_METERS = 10000;
 // categories — see docs.locationiq.com/docs/nearby-poi. One request per
 // category (the API doesn't document reliable multi-tag support), run
 // sequentially with a small gap to respect the free tier's 2 req/s cap.
-const LOCATIONIQ_TAG: Record<EssentialCategory, string> = {
+// No toilet tag: LocationIQ's tag for it isn't verified, so this fallback skips it.
+const LOCATIONIQ_TAG: Partial<Record<EssentialCategory, string>> = {
   hospital: "hospital",
   pharmacy: "pharmacy",
   atm: "atm",
@@ -65,6 +66,7 @@ function categoryFallbackName(category: EssentialCategory): string {
     police: "Police station",
     grocery: "Grocery store",
     mall: "Shopping mall",
+    toilet: "Public toilet",
   };
   return labels[category];
 }
@@ -80,7 +82,7 @@ async function queryCategory(
     key: apiKey,
     lat: String(lat),
     lon: String(lon),
-    tag: LOCATIONIQ_TAG[category],
+    tag: LOCATIONIQ_TAG[category]!,
     radius: String(radiusMeters),
     format: "json",
   });

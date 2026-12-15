@@ -3,10 +3,32 @@
 // Note: Architected and developed solely by ArslanML-Dev.
 
 import type { Itinerary } from "@/types/itinerary";
+import type { Place } from "@/types/place";
 import type { UserPreferences } from "@/types/user-preferences";
 import { parsePreferences } from "@/lib/nlu/parse-preferences";
+import { matchNamedPlaces } from "@/lib/nlu/named-place-matcher";
+import { generateItinerary } from "@/lib/itinerary/generate-itinerary";
 import { formatCategoryLabel } from "@/lib/utils/format";
-import type { AIProvider } from "./ai-provider";
+import type { AIProvider, TripPlan } from "./ai-provider";
+
+/** First sentence of the place's own curated whyVisit — a sourced reason. */
+function reasonFromData(place: Place | undefined): string | undefined {
+  return place?.whyVisit.split(/(?<=[.!?])\s/)[0];
+}
+
+/** Runs the deterministic engine and fills each slot's reason from data. */
+export function planWithRules(preferences: UserPreferences, places: Place[], lockedPlaceIds: string[]): Itinerary {
+  const itinerary = generateItinerary(places, preferences, { lockedPlaceIds });
+  const placesById = new Map(places.map((p) => [p.id, p]));
+  return {
+    ...itinerary,
+    plannedBy: "rule-based",
+    days: itinerary.days.map((day) => ({
+      ...day,
+      slots: day.slots.map((slot) => ({ ...slot, reason: reasonFromData(placesById.get(slot.placeId)) })),
+    })),
+  };
+}
 
 export class RuleBasedAIProvider implements AIProvider {
   parsePreferences(rawText: string, defaults?: Partial<UserPreferences>): UserPreferences {
@@ -18,6 +40,12 @@ export class RuleBasedAIProvider implements AIProvider {
     const interestList =
       itinerary.preferences.interests.map(formatCategoryLabel).join(", ") || "a balanced mix";
     return `A ${dayCount}-day plan for ${itinerary.preferences.group}, built around ${interestList}, at a ${itinerary.preferences.pace} pace.`;
+  }
+
+  async planTrip(rawText: string, places: Place[]): Promise<TripPlan> {
+    const preferences = parsePreferences(rawText);
+    const lockedPlaceIds = matchNamedPlaces(rawText, places).map((p) => p.id);
+    return { preferences, itinerary: planWithRules(preferences, places, lockedPlaceIds) };
   }
 }
 

@@ -14,6 +14,9 @@ import { wrapItineraryAsTrip } from "@/lib/trip/wrap-itinerary";
 import { ruleBasedAIProvider } from "@/lib/providers/rule-based-ai-provider";
 import { EditableItineraryDayCard } from "./EditableItineraryDayCard";
 import { TripEditChat } from "./TripEditChat";
+import { TripChecksPanel } from "./TripChecksPanel";
+import { useTripConditions } from "@/lib/trip/use-trip-weather";
+import { tripDayDate } from "@/lib/trip/auto-checks";
 import { BudgetSummary } from "./BudgetSummary";
 import { ShareTripButton } from "./ShareTripButton";
 import { Button } from "@/components/ui/Button";
@@ -30,7 +33,10 @@ export function ItineraryPageClient({
   places,
   hasQueryParams,
 }: ItineraryPageClientProps) {
-  const { trip, hydrated, startTrip, clearTrip } = useTrip();
+  const { trip, hydrated, startTrip, clearTrip, setStartDate } = useTrip();
+  // Weather + air quality, fetched once and shared by Trip check and the day cards.
+  const conditions = useTripConditions(trip, places);
+  const dayDate = (n: number) => (trip?.startDate ? tripDayDate(trip.startDate, n) : undefined);
   const initializedRef = useRef(false);
 
   const placesById = useMemo(() => new Map(places.map((p) => [p.id, p])), [places]);
@@ -63,6 +69,7 @@ export function ItineraryPageClient({
       {summary && <p className="mt-4 text-ink-soft">{summary}</p>}
 
       <div className="mt-4 flex flex-wrap gap-2">
+        {itinerary.plannedBy === "gemini" && <Badge tone="leaf">✨ AI-planned</Badge>}
         <Badge tone="navy">
           {itinerary.days.length} day{itinerary.days.length > 1 ? "s" : ""}
         </Badge>
@@ -73,6 +80,21 @@ export function ItineraryPageClient({
         </Badge>
       </div>
       <p className="mt-2 text-sm text-ink-soft/70">{itinerary.disclaimer}</p>
+      {trip && (
+        <label className="mt-4 flex items-center gap-3 text-sm text-ink-soft">
+          Trip starts on
+          <input
+            type="date"
+            value={trip.startDate ?? ""}
+            onChange={(e) => setStartDate(e.target.value || null)}
+            className="rounded-lg border border-sandstone-200 bg-white px-3 py-1.5 text-sm text-navy-900"
+          />
+        </label>
+      )}
+
+      <div className="mt-8">
+        <TripChecksPanel places={places} conditions={conditions} />
+      </div>
 
       <div className="mt-8">
         <TripEditChat allPlaces={places} />
@@ -83,6 +105,8 @@ export function ItineraryPageClient({
           days={itinerary.days.length}
           group={itinerary.preferences.group}
           budgetAmount={itinerary.preferences.budget?.amount ?? null}
+          itinerary={itinerary}
+          placesById={placesById}
         />
       </div>
 
@@ -94,6 +118,9 @@ export function ItineraryPageClient({
             placesById={placesById}
             allPlaces={places}
             totalDays={itinerary.days.length}
+            date={dayDate(day.dayNumber)}
+            weather={conditions.weather?.find((w) => w.date === dayDate(day.dayNumber))}
+            air={conditions.air?.find((a) => a.date === dayDate(day.dayNumber))}
           />
         ))}
       </div>

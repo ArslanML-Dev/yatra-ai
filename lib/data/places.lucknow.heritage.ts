@@ -20,6 +20,8 @@ export const heritagePlaces: Place[] = [
         "Reported consistently across several tourism sources; a few separately mention a Monday closure that others don't corroborate. Confirm locally, especially around Muharram and other religious observances when access can change.",
       opensHour: 6,
       closesHour: 17,
+      // The uncorroborated Monday closure from the note above — reported, not verified.
+      reportedClosedDays: [1],
     },
     estimatedVisitMinutes: 150,
     suitableTimesOfDay: ["morning", "afternoon"],

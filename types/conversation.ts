@@ -1,4 +1,4 @@
-import type { Coordinates } from "./place";
+import type { Coordinates, TimeOfDaySuitability } from "./place";
 import type { UserPreferences } from "./user-preferences";
 import type { EditIntent } from "@/lib/nlu/parse-edit-command";
 import type { NamedLocation } from "./trip";
@@ -67,6 +67,10 @@ export type AgentIntent =
       preferences: Partial<Pick<UserPreferences, "walkingTolerance" | "foodPreferences">>;
     }
   | { kind: "set-accommodation"; location: NamedLocation }
+  /** A named place onto a specific day; timeOfDay picks where it goes. */
+  | { kind: "add-place"; placeId: string; placeName: string; dayNumber: number; timeOfDay?: TimeOfDaySuitability }
+  /** Swap one stop for another place, keeping its slot. */
+  | { kind: "replace-place"; placeId: string; placeName: string; newPlaceId: string; newPlaceName: string }
   | {
       kind: "clarification-needed";
       reason: "ambiguous-reference" | "no-reference" | "anchor-unavailable";

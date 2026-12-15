@@ -49,6 +49,8 @@ export function mentionedPlaceIdFromIntent(intent: AgentIntent): string | null {
     case "mark-visited":
     case "skip-this":
     case "move-place":
+    case "replace-place":
+    case "add-place":
       return intent.placeId;
     case "add-near":
       return intent.anchorPlaceId;

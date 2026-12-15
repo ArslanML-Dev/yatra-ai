@@ -77,7 +77,8 @@ export interface UseSpeechRecognitionResult {
  * should ever be left waiting before we force an honest failure state. */
 const LISTENING_TIMEOUT_MS = 8000;
 
-export function useSpeechRecognition(): UseSpeechRecognitionResult {
+/** `lang`: a BCP 47 tag — "en-IN" (default) or "hi-IN" for Hindi. */
+export function useSpeechRecognition(lang = "en-IN"): UseSpeechRecognitionResult {
   const [status, setStatus] = useState<SpeechRecognitionStatus>("idle");
   const [transcript, setTranscript] = useState("");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -106,7 +107,7 @@ export function useSpeechRecognition(): UseSpeechRecognitionResult {
     }
 
     const recognition = new Ctor();
-    recognition.lang = "en-IN";
+    recognition.lang = lang;
     recognition.continuous = false;
     recognition.interimResults = false;
 
@@ -147,7 +148,7 @@ export function useSpeechRecognition(): UseSpeechRecognitionResult {
       setErrorMessage("Didn't catch that — try again.");
       setStatus("error");
     }, LISTENING_TIMEOUT_MS);
-  }, [clearListeningTimeout]);
+  }, [clearListeningTimeout, lang]);
 
   const stop = useCallback(() => {
     clearListeningTimeout();

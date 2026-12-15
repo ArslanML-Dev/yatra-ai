@@ -8,7 +8,7 @@ import type { Coordinates } from "./place";
  * type and can't accidentally leak into itinerary generation, which
  * only ever reads Place.
  */
-export type EssentialCategory = "hospital" | "pharmacy" | "atm" | "police" | "grocery" | "mall";
+export type EssentialCategory = "hospital" | "pharmacy" | "atm" | "police" | "grocery" | "mall" | "toilet";
 
 export interface EssentialPOI {
   id: string;

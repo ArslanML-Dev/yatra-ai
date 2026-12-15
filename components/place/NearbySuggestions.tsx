@@ -1,8 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import type { Place } from "@/types/place";
 import { useTrip } from "@/lib/trip/use-trip";
+import { useProfile } from "@/lib/profile/use-profile";
+import { postAi } from "@/lib/ai/client";
 import { haversineDistanceKm } from "@/lib/geo/distance";
 import { findNearestPlaces } from "@/lib/geo/nearest-places";
 import { formatDistanceWithSource } from "@/lib/geo/format-distance";
@@ -32,22 +35,47 @@ export function NearbySuggestions({ origin, curatedNearby, allPlaces, framing }:
   const { trip, addStop } = useTrip();
   const copy = COPY[framing];
 
-  let results: { place: Place; distanceKm: number }[] = curatedNearby.map((place) => ({
+  const curated = curatedNearby.map((place) => ({
     place,
     distanceKm: haversineDistanceKm(origin.coordinates, place.coordinates),
   }));
+  const fallback =
+    curated.length < MIN_CURATED_BEFORE_FALLBACK
+      ? findNearestPlaces(origin.coordinates, allPlaces, {
+          excludeIds: [origin.id, ...curated.map((r) => r.place.id)],
+          limit: MAX_RESULTS - curated.length,
+          maxKm: 5,
+        })
+      : [];
+  const byDistance = [...curated, ...fallback].sort((a, b) => a.distanceKm - b.distanceKm).slice(0, MAX_RESULTS);
 
-  if (results.length < MIN_CURATED_BEFORE_FALLBACK) {
-    const existingIds = new Set(results.map((r) => r.place.id));
-    const fallback = findNearestPlaces(origin.coordinates, allPlaces, {
-      excludeIds: [origin.id, ...existingIds],
-      limit: MAX_RESULTS - results.length,
-      maxKm: 5,
-    });
-    results = [...results, ...fallback];
-  }
+  // Gemini re-orders these by the traveller's stated preferences (trip
+  // first, else saved profile). No preferences or no AI: distance order.
+  const { profile } = useProfile();
+  const preferences = trip?.itinerary.preferences ?? profile?.preferences;
+  const rankKey = JSON.stringify([origin.id, byDistance.map((r) => r.place.id), preferences ?? null]);
+  const [ranking, setRanking] = useState<{ key: string; ranked: { placeId: string; reason?: string }[] } | null>(null);
 
-  results = results.sort((a, b) => a.distanceKm - b.distanceKm).slice(0, MAX_RESULTS);
+  useEffect(() => {
+    const [originId, candidateIds, prefs] = JSON.parse(rankKey) as [string, string[], unknown];
+    if (!prefs || candidateIds.length < 2) return;
+    let cancelled = false;
+    postAi<{ ranked: { placeId: string; reason?: string }[] }>("/api/ai/rank", { originId, candidateIds, preferences: prefs }).then(
+      (res) => {
+        if (!cancelled && res) setRanking({ key: rankKey, ranked: res.ranked });
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [rankKey]);
+
+  const ranked = ranking?.key === rankKey ? ranking.ranked : null;
+  const order = new Map(ranked?.map((r, i) => [r.placeId, i]) ?? []);
+  const results = ranked
+    ? [...byDistance].sort((a, b) => (order.get(a.place.id) ?? 99) - (order.get(b.place.id) ?? 99))
+    : byDistance;
+  const reasonFor = (id: string) => ranked?.find((r) => r.placeId === id)?.reason;
 
   if (results.length === 0) return null;
 
@@ -60,7 +88,9 @@ export function NearbySuggestions({ origin, curatedNearby, allPlaces, framing }:
   return (
     <div>
       <h2 className="font-display text-xl text-navy-900">{copy.title}</h2>
-      <p className="mt-1 text-sm text-ink-soft">{copy.subtitle}</p>
+      <p className="mt-1 text-sm text-ink-soft">
+        {ranked ? "Ordered for your preferences, nearest first otherwise." : copy.subtitle}
+      </p>
       <ul className="mt-4 flex flex-col gap-2">
         {results.map(({ place, distanceKm }) => (
           <li
@@ -74,6 +104,7 @@ export function NearbySuggestions({ origin, curatedNearby, allPlaces, framing }:
               <p className="text-xs text-ink-soft">
                 {formatDistanceWithSource(distanceKm, origin.name)}
               </p>
+              {reasonFor(place.id) && <p className="mt-0.5 text-xs italic text-ink-soft">For you: {reasonFor(place.id)}</p>}
             </div>
             {trip ? (
               <button

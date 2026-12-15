@@ -119,3 +119,25 @@ h4 {
   outline: 2px solid var(--color-saffron-600);
   outline-offset: 2px;
 }
+
+/* Shimmer on the trip box while the AI planner is working. */
+.ai-thinking {
+  background-image: linear-gradient(100deg, transparent 30%, rgba(207, 127, 55, 0.12) 50%, transparent 70%);
+  background-size: 200% 100%;
+  animation: ai-shimmer 1.4s linear infinite;
+}
+
+@keyframes ai-shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-thinking {
+    animation: none;
+  }
+}

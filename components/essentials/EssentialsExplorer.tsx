@@ -24,7 +24,7 @@ const MapView = dynamic(() => import("@/components/map/MapView").then((mod) => m
   loading: () => <Skeleton className="h-full w-full" />,
 });
 
-const ALL_CATEGORIES: EssentialCategory[] = ["hospital", "pharmacy", "atm", "police", "grocery", "mall"];
+const ALL_CATEGORIES: EssentialCategory[] = ["hospital", "pharmacy", "atm", "toilet", "police", "grocery", "mall"];
 const SEARCH_RADIUS_KM = 1.5;
 
 type QueryStatus = "idle" | "loading" | "ok" | "unreachable";

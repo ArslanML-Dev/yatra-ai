@@ -7,6 +7,9 @@ import type { Place } from "@/types/place";
 import { useTrip } from "@/lib/trip/use-trip";
 import { useDirectionsLink } from "@/lib/geo/use-directions-link";
 import { PlaceImage } from "@/components/place/PlaceImage";
+import type { Leg } from "@/lib/transport/osrm";
+import { HopInfo } from "./HopInfo";
+import { StopDetails } from "./StopDetails";
 
 const TIME_LABELS: Record<ItinerarySlot["timeOfDay"], string> = {
   morning: "Morning",
@@ -23,6 +26,10 @@ interface EditableItinerarySlotProps {
   isFirst: boolean;
   isLast: boolean;
   totalDays: number;
+  /** Travel from the previous stop (road route or straight-line estimate). */
+  hop?: { walk?: Leg; drive?: Leg };
+  /** This day's date (YYYY-MM-DD), for closing-day warnings. */
+  date?: string;
 }
 
 export function EditableItinerarySlot({
@@ -33,6 +40,8 @@ export function EditableItinerarySlot({
   isFirst,
   isLast,
   totalDays,
+  hop,
+  date,
 }: EditableItinerarySlotProps) {
   const { referencePoint, toggleLock, removeStop, reorderStop, moveStopToDay } = useTrip();
   const prefersReducedMotion = useReducedMotion();
@@ -68,7 +77,7 @@ export function EditableItinerarySlot({
 
       <div className="flex min-w-0 flex-1 flex-col gap-3 rounded-card border border-sandstone-200/70 bg-white p-4 shadow-soft sm:flex-row sm:items-start">
         <div className="flex min-w-0 flex-1 gap-3">
-          <div className="w-16 shrink-0">
+          <div className="w-20 shrink-0">
             <p className="text-caption font-medium uppercase text-saffron-600">
               {TIME_LABELS[slot.timeOfDay]}
             </p>
@@ -79,9 +88,11 @@ export function EditableItinerarySlot({
           </div>
 
           <div className="min-w-0 flex-1">
+            {previousPlace && hop && <HopInfo from={previousPlace} to={place} walk={hop.walk} drive={hop.drive} />}
             <Link href={`/place/${place.id}`} className="font-display text-base text-navy-900 hover:underline">
               {place.name}
             </Link>
+            {slot.reason && <p className="mt-0.5 text-xs italic text-ink-soft">Why: {slot.reason}</p>}
             {slot.note && <p className="mt-0.5 text-xs text-ink-soft">{slot.note}</p>}
             <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
               <a
@@ -97,6 +108,7 @@ export function EditableItinerarySlot({
                 View on map
               </Link>
             </div>
+            <StopDetails place={place} date={date} previousPlace={previousPlace} />
           </div>
         </div>
 

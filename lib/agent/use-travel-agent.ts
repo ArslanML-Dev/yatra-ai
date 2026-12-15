@@ -14,6 +14,10 @@ import { mentionedPlaceIdFromIntent } from "@/lib/conversation/conversation-redu
 import { buildItineraryQueryString } from "@/lib/trip/itinerary-query";
 import { routeMessage } from "./intent-router";
 import { executeAgentIntent } from "./execute-agent-intent";
+import { runIntentsInSequence } from "./run-intents";
+import { detectLanguage } from "@/lib/i18n/detect-language";
+import { postAi } from "@/lib/ai/client";
+import type { AgentIntent } from "@/types/conversation";
 
 /**
  * The single orchestration path for turning a raw message into a Trip
@@ -32,9 +36,41 @@ export function useTravelAgent(allPlaces: Place[]) {
   const router = useRouter();
 
   const submit = useCallback(
-    (rawText: string): { navigated: boolean } => {
+    async (rawText: string): Promise<{ navigated: boolean }> => {
       const text = rawText.trim();
       if (!text) return { navigated: false };
+
+      // Gemini first (trip edits only): its function calls arrive as
+      // already-validated AgentIntents and run through the same
+      // executeAgentIntent as the regex path. No trip, AI unavailable or
+      // no usable call -> the regex router below handles the message.
+      const ai = tripCtx.trip
+        ? await postAi<{ intents: AgentIntent[]; reply: string }>("/api/ai/edit", { text, trip: tripCtx.trip })
+        : null;
+
+      // Records the exchange. If the user didn't write in English, the
+      // reply is rewritten in their language and script (Gemini); without
+      // AI it stays English. Gemini's own reply is already in their language.
+      const finish = async (reply: string) => {
+        const needsLocalizing = detectLanguage(text) !== "en" && reply !== ai?.reply;
+        const localized = needsLocalizing
+          ? await postAi<{ text: string }>("/api/ai/localize", { text: reply, sample: text })
+          : null;
+        conversation.recordTurn({ role: "user", text });
+        conversation.recordTurn({ role: "agent", text: localized?.text ?? reply });
+      };
+      if (ai && ai.intents.length > 0) {
+        // Applied one after another on a local copy so each edit sees the
+        // previous one's result; the final trip is committed once.
+        const { messages, trip: edited } = runIntentsInSequence(ai.intents, tripCtx.trip, allPlaces);
+        if (edited && edited !== tripCtx.trip) tripCtx.replaceTrip(edited);
+        for (const intent of ai.intents) {
+          const mentionedId = mentionedPlaceIdFromIntent(intent);
+          if (mentionedId) conversation.recordMention(mentionedId);
+        }
+        await finish(messages.join(" "));
+        return { navigated: false };
+      }
 
       let message: string;
       let navigated = false;
@@ -65,6 +101,10 @@ export function useTravelAgent(allPlaces: Place[]) {
           router.push(`/plan/itinerary?${buildItineraryQueryString(intent.preferences)}`);
           navigated = true;
           message = `Building your ${intent.preferences.days}-day Lucknow trip…`;
+        } else if (intent.kind === "unrecognized" && ai?.reply) {
+          // Neither path could act; Gemini's own reply (often a
+          // clarifying question) beats the generic "didn't understand".
+          message = ai.reply;
         } else {
           const result = executeAgentIntent(intent, tripCtx.trip, allPlaces, tripCtx);
           message = result.message;
@@ -84,8 +124,7 @@ export function useTravelAgent(allPlaces: Place[]) {
         message = "Something went wrong processing that — please try again.";
       }
 
-      conversation.recordTurn({ role: "user", text });
-      conversation.recordTurn({ role: "agent", text: message });
+      await finish(message);
       return { navigated };
     },
     [tripCtx, conversation, allPlaces, router],

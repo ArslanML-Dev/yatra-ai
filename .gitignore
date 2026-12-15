@@ -51,3 +51,10 @@ next-env.d.ts
 
 # never track credentials/recovery material
 /recovery-codes.txt
+
+# Secrets (never commit)
+.env
+.env.*
+*.key
+!.env.example
+!.env.*.example

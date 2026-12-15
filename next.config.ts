@@ -29,7 +29,9 @@ const CSP = [
   // overpass-api.de and its DNS-aliased siblings are deliberately not
   // listed here — see overpass-essentials-provider.ts for the evidence
   // that they 406 every real browser request regardless of app code.
-  "connect-src 'self' https://*.tile.openstreetmap.org https://overpass.kumi.systems",
+  // api.open-meteo.com / air-quality-api.open-meteo.com: trip weather and
+  // AQI (no key). routing.openstreetmap.de: FOSSGIS OSRM walk/drive routes.
+  "connect-src 'self' https://*.tile.openstreetmap.org https://overpass.kumi.systems https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -62,6 +64,16 @@ const nextConfig: NextConfig = {
           // voice input (Web Speech API). Both are real, used features —
           // everything else stays denied.
           { key: "Permissions-Policy", value: "geolocation=(self), microphone=(self), camera=()" },
+        ],
+      },
+      // Service worker (Next PWA guide): never cached by the browser, so
+      // updates reach users; strict CSP for the worker script itself.
+      {
+        source: "/sw.js",
+        headers: [
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self'" },
         ],
       },
     ];

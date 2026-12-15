@@ -14,6 +14,9 @@ export interface ItinerarySlot {
   phase?: RhythmPhase;
   placeId: string;
   note?: string;
+  /** One-line "why this place" — from Gemini, or the place's own
+   * whyVisit text on the rule-based path. */
+  reason?: string;
   locked?: boolean;
   /** Mutually exclusive with `skipped` — enforced by the reducer
    * (MARK_VISITED/MARK_SKIPPED/ADVANCE_TO_NEXT_STOP), never left for a
@@ -35,4 +38,6 @@ export interface Itinerary {
   days: ItineraryDay[];
   generatedAt: string;
   disclaimer: string;
+  /** Who chose the stops. Absent on trips saved before this existed. */
+  plannedBy?: "gemini" | "rule-based";
 }

@@ -7,11 +7,15 @@ import type { Coordinates } from "@/types/place";
  * a desktop browser (there's no GPS to navigate with there) — desktop
  * correctly just gets the full route/directions panel, which is the
  * right desktop behavior, not a bug. */
-export function buildGoogleMapsDirectionsUrl(destination: Coordinates, origin?: Coordinates): string {
+export function buildGoogleMapsDirectionsUrl(
+  destination: Coordinates,
+  origin?: Coordinates,
+  travelmode: "driving" | "walking" = "driving",
+): string {
   const params = new URLSearchParams({
     api: "1",
     destination: `${destination.lat},${destination.lng}`,
-    travelmode: "driving",
+    travelmode,
     dir_action: "navigate",
   });
   if (origin) params.set("origin", `${origin.lat},${origin.lng}`);

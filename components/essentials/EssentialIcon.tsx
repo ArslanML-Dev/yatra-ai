@@ -42,6 +42,15 @@ const ICONS: Record<EssentialCategory, React.ReactNode> = {
       <path d="M9 8V6a3 3 0 0 1 6 0v2" />
     </svg>
   ),
+  toilet: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="7.5" cy="5" r="1.5" />
+      <circle cx="16.5" cy="5" r="1.5" />
+      <path d="M6 9h3v5H8v6H7v-6H6V9Z" />
+      <path d="M16.5 9l2.5 7h-1.5v4h-2v-4H14l2.5-7Z" />
+      <path d="M12 4v16" />
+    </svg>
+  ),
 };
 
 export function EssentialIcon({ category, className }: { category: EssentialCategory; className?: string }) {

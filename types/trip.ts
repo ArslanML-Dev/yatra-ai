@@ -59,6 +59,8 @@ export interface Trip {
   currentDayNumber?: number | null;
   currentSlotId?: string | null;
   navigationMode?: NavigationMode;
+  /** First day of the trip (YYYY-MM-DD), so "Sunday" maps to a day. */
+  startDate?: string | null;
   createdAt: string;
   updatedAt: string;
 }
