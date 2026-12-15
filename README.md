@@ -25,9 +25,22 @@ I live in Lucknow. Planning a trip to a city you don't know means hours of tabs 
 </tr>
 </table>
 
-## There is no LLM in the planning path
+## Where Gemini comes in
 
-Understanding your sentence and building the plan are both plain TypeScript rules that run in your browser. So the same sentence always gives the same plan, and every decision has a line of code I can point at. At SIH a judge asked me to open the code and show exactly that, so here is the map.
+Gemini (`gemini-3.1-flash-lite`) does the language work; my own code keeps it honest. Every call goes through one file, [`lib/ai/gemini.ts`](lib/ai/gemini.ts), which forces a JSON schema on the answer, times out after 15 s, caches, and rate-limits per user. If Gemini is down, slow, or returns something that doesn't fit, the app quietly uses the rule engine below, so it never breaks. A badge on the planner says which one is answering.
+
+| Feature | What Gemini does | Code |
+|---|---|---|
+| Plan from one sentence | Reads English, Hindi or Hinglish and picks days, stops and reasons, only from the 26 real place IDs | [`lib/ai/plan-trip.ts`](lib/ai/plan-trip.ts) |
+| Edit by chat | Turns "swap day 2 lunch for something veg" into function calls on the trip | [`lib/ai/edit-trip.ts`](lib/ai/edit-trip.ts) |
+| Ask about a place | Answers questions using only that place's sourced facts | [`lib/ai/place-guide.ts`](lib/ai/place-guide.ts) |
+| What next / cheaper swaps / share text / replies in your language | Ranks nearby stops, suggests budget swaps, writes the share summary | [`lib/ai/`](lib/ai) |
+
+How well it does is measured, not guessed: [`eval/`](eval) runs the same requests against real Gemini, a fake model and no key. Results: [`docs/eval-results.md`](docs/eval-results.md).
+
+## The rule engine underneath
+
+When there is no AI, understanding your sentence and building the plan are plain TypeScript rules that run in your browser. The same sentence always gives the same plan, and every decision has a line of code I can point at. At SIH a judge asked me to open the code and show exactly that, so here is the map.
 
 ```mermaid
 flowchart LR
@@ -101,17 +114,17 @@ components/     UI, one folder per feature
 docs/           PRD, design, data sourcing, adding a second city
 ```
 
-The only server code is [`app/api/nearby-essentials/route.ts`](app/api/nearby-essentials/route.ts), which finds hospitals, ATMs and pharmacies near you. Everything else runs in the browser, so hosting costs nothing.
+Server code is small: [`app/api/ai/`](app/api/ai) holds the Gemini routes (the key never reaches the browser), and [`app/api/nearby-essentials/route.ts`](app/api/nearby-essentials/route.ts) finds hospitals, ATMs and pharmacies near you. The rest runs in the browser.
 
 ## Run it
 
 ```bash
 npm install
 npm run dev        # http://localhost:3000
-npm run typecheck && npm run lint
+npm run typecheck && npm run lint && npm test
 ```
 
-No API keys needed. `LOCATIONIQ_API_KEY` in `.env.local` is optional and only adds a second source for nearby essentials.
+No API keys needed to run it. Put `GEMINI_API_KEY` in `.env.local` (free key from [Google AI Studio](https://aistudio.google.com/apikey)) to turn on the Gemini features; without it everything runs on the rule engine. `LOCATIONIQ_API_KEY` is optional and only adds a second source for nearby essentials.
 
 ## Why the problem is real
 
@@ -120,7 +133,7 @@ No API keys needed. `LOCATIONIQ_API_KEY` in `.env.local` is optional and only ad
 
 ## What's honest to say about it
 
-It only knows Lucknow, and only 26 places. The NLU is keyword rules, so a sentence phrased in a way I didn't anticipate falls back to defaults, which you can fix on the form before generating. Adding a city is mostly data work: [`docs/adding-a-city.md`](docs/adding-a-city.md).
+It only knows Lucknow, and only 26 places. Without a Gemini key the NLU is keyword rules, so an unusual sentence falls back to defaults, which you can fix on the form before generating. With Gemini, it can still misread you, which is why it reads the request back ("Understood as…") before you generate. Adding a city is mostly data work: [`docs/adding-a-city.md`](docs/adding-a-city.md).
 
 ---
 
