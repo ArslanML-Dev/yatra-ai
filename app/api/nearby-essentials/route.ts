@@ -25,6 +25,8 @@ import { env } from "@/config/env";
 
 const LOCATIONIQ_BASE = "https://us1.locationiq.com/v1/nearby";
 const REQUEST_TIMEOUT_MS = 8000;
+// The app asks for a few km at most; anything larger is not a real request.
+const MAX_RADIUS_METERS = 10000;
 
 // LocationIQ's own `tag` values for each of the app's 6 essential
 // categories — see docs.locationiq.com/docs/nearby-poi. One request per
@@ -131,11 +133,18 @@ export async function GET(request: Request): Promise<NextResponse> {
   const lon = Number(searchParams.get("lon"));
   const radiusMeters = Number(searchParams.get("radiusMeters"));
   const categoriesRaw = (searchParams.get("categories") ?? "").split(",").filter(Boolean);
-  const categories = categoriesRaw.filter((c): c is EssentialCategory =>
+  // Deduplicated, so a crafted URL can't repeat one category hundreds of
+  // times and burn the LocationIQ daily quota in a single request.
+  const categories = [...new Set(categoriesRaw)].filter((c): c is EssentialCategory =>
     VALID_CATEGORIES.has(c as EssentialCategory),
   );
 
-  if (!Number.isFinite(lat) || !Number.isFinite(lon) || categories.length === 0) {
+  if (
+    !Number.isFinite(lat) || lat < -90 || lat > 90 ||
+    !Number.isFinite(lon) || lon < -180 || lon > 180 ||
+    !Number.isFinite(radiusMeters) || radiusMeters <= 0 || radiusMeters > MAX_RADIUS_METERS ||
+    categories.length === 0
+  ) {
     return NextResponse.json({ error: "Missing or invalid lat/lon/categories" }, { status: 400 });
   }
 

@@ -1,121 +1,127 @@
-# Yatra AI
+<p align="center">
+  <img src="docs/assets/banner.png" alt="Yatra AI: one sentence in, a day-wise Lucknow plan out, with each day kept to one part of the city">
+</p>
 
-**Describe your trip in English, Hindi or Hinglish and get a day-by-day Lucknow plan you can edit, check and follow on a map.**
+<p align="center">
+  <a href="https://yatra-ai-five.vercel.app"><b>Open the live app →</b></a>
+  &nbsp;·&nbsp; Built solo for Smart India Hackathon 2026
+  &nbsp;·&nbsp; Next.js 16 · TypeScript · Leaflet
+</p>
 
-**Live:** https://yatra-ai-xi.vercel.app · piloted for Lucknow at Smart India Hackathon 2026
+---
 
-![Yatra AI home page](docs/screenshots/home.png)
+I live in Lucknow. Planning a trip to a city you don't know means hours of tabs and blogs before you even know which places are near each other. With Yatra AI you write one sentence, the way you'd text a friend, and it plans the trip so that each day stays in one part of the city.
 
-## Why this matters
+> *"3 days in Lucknow with family, we love heritage and street food, relaxed pace"*
 
-I built Yatra AI because planning a trip to an unfamiliar city means hours of tabs, blogs and maps before you even know what is close to what.
+<table>
+<tr>
+<td width="58%"><img src="docs/assets/plan-parse.png" alt="The planner reading the sentence back as: 3 days, family, heritage, food, relaxed pace"></td>
+<td width="42%"><img src="docs/assets/itinerary.png" alt="The generated plan after asking it to 'remove shopping and make day 2 more relaxed'"></td>
+</tr>
+<tr>
+<td><sub>It reads the sentence back before planning anything, so you can fix what it got wrong.</sub></td>
+<td><sub>Then you keep talking to it: <i>"make day 2 more relaxed"</i>.</sub></td>
+</tr>
+</table>
 
-- Travellers spend **303 minutes, just over 5 hours,** with travel content in the 45 days before booking a trip. ([Expedia Group, *Path to Purchase*, 2023](https://www.expedia.com/newsroom/eg-path-to-purchase-research))
-- **22% of U.S. adults** say creating the trip itinerary is one of the most frustrating parts of planning and booking a trip. ([Priceline / The Harris Poll](https://press.priceline.com/new-priceline-research-finds-average-traveler-spends-two-full-work-days-to-plan-and-book-trips/))
+## There is no LLM in the planning path
 
-Yatra AI collapses that into one conversation: your preferences go in, and a realistic plan comes out that you can edit, lock and follow on a map.
+Understanding your sentence and building the plan are both plain TypeScript rules that run in your browser. So the same sentence always gives the same plan, and every decision has a line of code I can point at. At SIH a judge asked me to open the code and show exactly that, so here is the map.
 
-## Screenshots
+```mermaid
+flowchart LR
+    S["💬 your sentence"] --> P["parse-preferences.ts<br/>days · group · interests · pace · budget"]
+    P --> SC["scoring.ts<br/>score every place"]
+    SC --> CL["cluster-places.ts<br/>group within 4 km"]
+    CL --> SL["slot-rules.ts<br/>breakfast → night"]
+    SL --> G["generate-itinerary.ts<br/>one cluster per day"]
+    G --> PLAN["🗺️ day-wise plan"]
 
-| Describe the trip | AI-planned itinerary with trip checks | Place story with audio guide |
+    classDef nlu fill:#fbe3cf,stroke:#c8742c,color:#14213d
+    classDef eng fill:#dfe6f2,stroke:#14213d,color:#14213d
+    classDef end1 fill:#14213d,stroke:#14213d,color:#f7f1e6
+    class S,PLAN end1
+    class P nlu
+    class SC,CL,SL,G eng
+```
+
+Once the plan exists, every chat message takes a second route:
+
+```mermaid
+flowchart LR
+    M["💬 'remove it'<br/>'take me to Rumi Darwaza'<br/>'make day 2 more relaxed'"] --> R{"intent-router.ts"}
+    R -->|edit| E["parse-edit-command.ts<br/>→ execute-edit-intent.ts"]
+    R -->|navigate / nearby / how far| A["execute-agent-intent.ts"]
+    R -->|"'it' could mean two places"| Q["asks you which one"]
+    E --> T["updated trip"]
+    A --> T
+
+    classDef q fill:#fbe3cf,stroke:#c8742c,color:#14213d
+    classDef n fill:#dfe6f2,stroke:#14213d,color:#14213d
+    class Q q
+    class M,R,E,A,T n
+```
+
+Three rules I held myself to:
+
+1. **A place you lock never gets dropped.** If its area doesn't fit the trip, it moves to the nearest day instead. See `guaranteeLockedPlacement` in [`generate-itinerary.ts`](lib/itinerary/generate-itinerary.ts).
+2. **It doesn't guess on anything destructive.** "Remove it" only works if exactly one place was mentioned recently. Otherwise it asks. See [`resolve-reference.ts`](lib/agent/resolve-reference.ts).
+3. **No made-up facts.** Each of the 26 Lucknow places has a source, a link and a verification status. Where I couldn't verify something, the app says "reportedly" instead of stating it. See [`DATA_SOURCES_AND_TRUST.md`](docs/DATA_SOURCES_AND_TRUST.md).
+
+## Things you can say to it
+
+| You say | What it picks up | Where that happens |
 |---|---|---|
-| ![Planner](docs/screenshots/planner.png) | ![Itinerary](docs/screenshots/itinerary.png) | ![Place story](docs/screenshots/place-story.png) |
+| "a long weekend", "4 nights", "two weeks" | trip length (4 nights → 5 days) | [`parse-preferences.ts`](lib/nlu/parse-preferences.ts) |
+| "with my parents", "honeymoon", "work trip" | family / couple / business | [`patterns.ts`](lib/nlu/patterns.ts) |
+| "kebabs", "imambara", "chikankari" | food / heritage / shopping | [`patterns.ts`](lib/nlu/patterns.ts) |
+| "remove shopping", "keep Tunday Kababi" | edit and lock | [`parse-edit-command.ts`](lib/nlu/parse-edit-command.ts) |
+| "make day 2 more relaxed", "cheaper" | pace and budget changes | [`edit-command-patterns.ts`](lib/nlu/edit-command-patterns.ts) |
+| "what's next", "how far", "take me to…" | live navigation | [`intent-router.ts`](lib/agent/intent-router.ts) |
+| "veg only", "not spicy", "minimal walking" | food and walking preferences | [`agent-intent-patterns.ts`](lib/agent/agent-intent-patterns.ts) |
 
-## Features
+You can also speak instead of typing (Web Speech API, [`use-speech-recognition.ts`](lib/hooks/use-speech-recognition.ts)).
 
-**Planning**
-- Describe the trip in your own words, typed or spoken (Web Speech API), in English, Hindi or Hinglish; or pick days, group, interests and pace in a form.
-- Gemini turns the request into preferences and a day-by-day plan using only the 26 curated Lucknow places. Places you name are always kept.
-- Without an AI key, or when the AI fails, a rule-based engine plans the trip instead (place scoring, ~4 km clustering per day, meal and time-of-day slots).
+## If you want to read the code
 
-**Your itinerary**
-- Edit by chat ("swap day 2 lunch for something veg", "make day 1 lighter"): Gemini picks from 10 edit functions, and each call is checked before it is applied. Without AI, a pattern-based intent router handles the same requests.
-- Lock must-visit places, move and remove stops; the trip is saved on your device.
-- **Trip check:** flags closures on your dates, rain on open-air days, missing meals, overloaded days and long detours, each with a one-tap fix you can accept or dismiss.
-- **Per day:** weather and air quality for your dates (Open-Meteo).
-- **Per stop:** walking and driving times from the previous stop (OSRM), a metro suggestion when it clearly helps, and an approximate auto fare (marked as approximate).
-- Budget estimate with cheaper swaps, and a shareable trip summary written by the AI (plain format without it).
+Start with [`lib/README.md`](lib/README.md). In short:
 
-**Places**
-- Explore by category, a live map (Leaflet + OpenStreetMap), saved places, and nearby essentials such as ATMs, pharmacies and toilets (OpenStreetMap Overpass).
-- **Ask about a place:** answers use only our stored facts about it, and say so when the data doesn't cover the question.
-- **Place story** in English or हिन्दी, read aloud by the audio guide using the device's own voices (Listen, Pause, Resume, Stop).
-- "View in 3D" opens the place in Google Earth.
-- Nearby suggestions ranked by AI for your preferences (distance order without it).
+```
+lib/
+  nlu/          sentence → preferences, sentence → edit command   ← start here
+  agent/        decides what a chat message is asking for
+  itinerary/    scoring, 4 km clustering, time slots, the plan     ← the engine
+  trip/         trip state, budget estimate, sharing, saving
+  geo/          haversine distance, bearing, nearest places
+  data/         26 curated Lucknow places, each with a source
+  providers/    swappable sources for places, AI, maps, nearby essentials
+app/            pages: plan · explore · map · place/[id] · saved · essentials · transport
+components/     UI, one folder per feature
+docs/           PRD, design, data sourcing, adding a second city
+```
 
-**Works offline (PWA)**
-- Installable, with a service worker that keeps your trip and the pages you've visited available offline. AI, maps, weather and routes need a connection.
+The only server code is [`app/api/nearby-essentials/route.ts`](app/api/nearby-essentials/route.ts), which finds hospitals, ATMs and pharmacies near you. Everything else runs in the browser, so hosting costs nothing.
 
-## How the AI works
-
-- **Model:** Google Gemini `gemini-3.1-flash-lite`, called only from server routes (`app/api/ai/*`). The key never reaches the browser.
-  Flash-Lite was chosen for speed: on 2026-12-05 the larger Flash models took 32–52 s even for a one-word reply,
-  past our 15 s timeout, while Flash-Lite answered in 1.4–2 s ([measurements](docs/eval-results.md#why-gemini-31-flash-lite)).
-  `GEMINI_MODEL` overrides it.
-- **Planner:** one structured-output call. The response schema limits place IDs to the real catalog, and the prompt
-  forbids inventing places, prices or hours. The request is restated in English first, so Hindi and Hinglish plan the same way.
-- **Validation:** every reply is parsed and checked against the schema again on the server. Unknown or repeated places are
-  dropped, named places are added back, and a plan that doesn't cover the requested days is rebuilt by the rule engine.
-- **Function-calling edits:** chat edits are Gemini function calls (`remove_place`, `move_place`, `set_day_pace` and 7 more),
-  validated against the current trip before they run.
-- **Fallback:** every AI feature has a non-AI path. No key, a timeout, a rate limit or a bad reply all fall back to rules,
-  so the app never stops working.
-- **Cache:** identical requests are answered from an in-memory cache for 1 hour (up to 200 entries).
-- **Rate limits:** 20 AI calls per minute per visitor and 200 per minute overall, so one visitor can't use up the quota.
-- **Untrusted input:** user text is treated as data; the prompt tells the model to ignore instructions inside it.
-
-## Evaluation
-
-20 requests (6 English, 4 Hindi, 4 Hinglish, 6 edge cases including prompt injection), run through the same code as the
-planner route. Full tables, failures included: [`docs/eval-results.md`](docs/eval-results.md).
-
-| Run | Planned by model | Valid JSON | Model's place IDs real | Days right | Budget right | Avg latency |
-|---|---|---|---|---|---|---|
-| Real Gemini (Flash-Lite) | 18/20 | 18/20 | 18/18 | 19/20 | 20/20 | 5.3 s (median 3.7 s) |
-| Fake Gemini (pipeline check) | 20/20 | 20/20 | 20/20 | 20/20 | 20/20 | local |
-| No key (rules only) | 0/20 | – | – | 13/20 | 16/20 | < 20 ms |
-
-The 2 real-Gemini misses were 15 s timeouts, and both fell back to the rule engine with the right number of days.
-
-## Limitations
-
-- **Lucknow only, 26 curated places.** Long trips run out of places: a 15-day plan has empty days.
-- **Most prices and many opening hours are not verified** in our data. The app shows "not verified" or "approximate" rather than guessing.
-- **The rule-based fallback is weaker than the AI:** it doesn't read day counts written in Hindi or Hinglish, "weekend", or stated budgets, and some of its plans leave a day empty.
-- **AI latency:** median 3.7 s, but 2 of 20 eval requests hit the 15 s timeout (they still got a rule-based plan).
-- **Cache and rate limits live in memory,** so they reset when a server instance restarts and aren't shared between instances.
-- **Free external services** (OSRM, Overpass, Open-Meteo) can be slow or down; the app shows "unavailable" states when they are.
-- **The audio guide uses the device's voices,** so Hindi depends on a Hindi voice being installed. Pause on Android Chrome is untested.
-- **No accounts:** trips and saved places live in this browser only.
-
-## Roadmap
-
-- Read Hindi/Hinglish day counts and budgets in the rule-based fallback, and stop it leaving days empty.
-- More curated places in Lucknow, then a second city ([adding a city](docs/adding-a-city.md)).
-- A 3D map view with Cesium.
-- A shared cache and rate limiter (e.g. Redis) for multiple server instances.
-- Accounts, to keep trips across devices.
-
-## Running locally
+## Run it
 
 ```bash
 npm install
-cp .env.local.example .env.local   # add GEMINI_API_KEY to turn on the AI features (optional)
-npm run dev                        # http://localhost:3000
+npm run dev        # http://localhost:3000
+npm run typecheck && npm run lint
 ```
 
-Checks: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
-Eval: see the commands in [`docs/eval-results.md`](docs/eval-results.md).
+No API keys needed. `LOCATIONIQ_API_KEY` in `.env.local` is optional and only adds a second source for nearby essentials.
 
-**Stack:** Next.js 16 (App Router), React, TypeScript, Tailwind CSS, Google Gemini API, Leaflet + OpenStreetMap,
-OSRM, Open-Meteo, Overpass, Web Speech API, Vercel.
+## Why the problem is real
 
-More detail lives in [`docs/`](./docs), including the design document and the guide to adding a new city.
+- Travellers spend **303 minutes** with travel content in the 45 days before booking. ([Expedia Group, 2023](https://www.expedia.com/newsroom/eg-path-to-purchase-research))
+- **22% of U.S. adults** call building the itinerary one of the most frustrating parts of planning a trip. ([Priceline / The Harris Poll](https://press.priceline.com/new-priceline-research-finds-average-traveler-spends-two-full-work-days-to-plan-and-book-trips/))
 
-> **Lead Architect & Sole Developer:** ArslanML-Dev
-> *This project was architected, coded, and maintained entirely by ArslanML-Dev.*
+## What's honest to say about it
 
-## Authorship
+It only knows Lucknow, and only 26 places. The NLU is keyword rules, so a sentence phrased in a way I didn't anticipate falls back to defaults, which you can fix on the form before generating. Adding a city is mostly data work: [`docs/adding-a-city.md`](docs/adding-a-city.md).
 
-Yatra AI — concept, architecture, and full implementation by ArslanML-Dev,
-built solo. All rights reserved — see [LICENSE](./LICENSE).
+---
+
+<sub>Designed and built by <a href="https://github.com/ArslanML-Dev">Arslan Khan</a>. See <a href="LICENSE">LICENSE</a>.</sub>

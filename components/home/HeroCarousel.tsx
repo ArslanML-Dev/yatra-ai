@@ -47,7 +47,7 @@ export function HeroCarousel({ images: allImages }: { images: ImageRef[] }) {
           sizes="100vw"
           onError={handleError}
         />
-        <div className="absolute inset-x-0 bottom-0 h-[32%] bg-gradient-to-t from-navy-950/88 via-navy-950/35 to-transparent" />
+        <div className="absolute inset-x-0 inset-y-0 bg-gradient-to-t from-navy-950/95 via-navy-950/70 to-navy-950/25" />
       </div>
     );
   }
@@ -77,7 +77,7 @@ export function HeroCarousel({ images: allImages }: { images: ImageRef[] }) {
           />
         </motion.div>
       </AnimatePresence>
-      <div className="absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-navy-950/90 via-navy-950/40 to-transparent" />
+      <div className="absolute inset-x-0 inset-y-0 bg-gradient-to-t from-navy-950/95 via-navy-950/70 to-navy-950/25" />
     </div>
   );
 }

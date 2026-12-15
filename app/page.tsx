@@ -27,12 +27,12 @@ export default async function Home() {
       <section className="relative flex min-h-[80vh] items-end overflow-hidden">
         <HeroCarousel images={destination?.heroImages ?? []} />
         <div className="relative z-10 mx-auto w-full max-w-6xl px-6 pb-14">
-          <div className="max-w-xs sm:max-w-sm">
-            <p className="text-caption font-medium uppercase text-saffron-400 [text-shadow:0_1px_10px_rgba(0,0,0,0.65)]">
-              AI-powered tourism platform
+          <div className="max-w-3xl">
+            <p className="text-caption font-bold uppercase text-saffron-400 [text-shadow:0_1px_10px_rgba(0,0,0,0.65)]">
+              Lucknow · day-wise trip planner
             </p>
             <HeroHeadline />
-            <p className="mt-3 text-body-sm text-ivory/85 [text-shadow:0_1px_10px_rgba(0,0,0,0.6)]">
+            <p className="mt-5 max-w-xl text-body-lg text-ivory [text-shadow:0_1px_10px_rgba(0,0,0,0.6)]">
               A real day-wise Lucknow plan, organized around how you actually want to travel.
             </p>
           </div>

@@ -18,20 +18,20 @@ export function Footer() {
   const { togglePanel: toggleProfilePanel } = useProfileUI();
 
   return (
-    <footer className="border-t border-sandstone-200/70 bg-navy-950 text-ivory/70">
+    <footer className="border-t border-sandstone-200/70 bg-navy-950 text-ivory/85">
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-6 py-14 sm:grid-cols-[1.3fr_1fr_1fr]">
         <div>
           <p className="text-h4 font-display text-ivory">
             Yatra <span className="text-saffron-400">AI</span>
           </p>
           <p className="mt-3 max-w-sm text-body-sm">
-            An AI-powered tourism platform, currently showcased in Lucknow. Every place
+            A day-wise trip planner, piloted in Lucknow. Every place
             shown is curated and sourced — see each listing for its verification status.
           </p>
         </div>
 
         <nav aria-label="Explore">
-          <p className="text-caption font-medium uppercase text-ivory/60">Explore</p>
+          <p className="text-caption font-semibold uppercase text-ivory/75">Explore</p>
           <ul className="mt-4 flex flex-col gap-2.5">
             {exploreLinks.map((link) => (
               <li key={link.href}>
@@ -44,7 +44,7 @@ export function Footer() {
         </nav>
 
         <nav aria-label="Plan">
-          <p className="text-caption font-medium uppercase text-ivory/60">Plan</p>
+          <p className="text-caption font-semibold uppercase text-ivory/75">Plan</p>
           <ul className="mt-4 flex flex-col gap-2.5">
             <li>
               <Link href="/plan" className="text-body-sm transition-colors hover:text-ivory">

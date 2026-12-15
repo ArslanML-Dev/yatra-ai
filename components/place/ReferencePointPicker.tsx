@@ -70,7 +70,7 @@ export function ReferencePointPicker({ places }: ReferencePointPickerProps) {
           disabled={status === "requesting"}
           className="rounded-full bg-navy-900 px-4 py-1.5 text-xs font-medium text-ivory transition-colors hover:bg-navy-800 disabled:opacity-60"
         >
-          {status === "requesting" ? "Locating…" : "📍 Use my location"}
+          {status === "requesting" ? "Locating…" : "Use my location"}
         </button>
         <button
           type="button"

@@ -27,11 +27,11 @@ export function PlaceCard({ place, priority }: { place: Place; priority?: boolea
             <h3 className="font-display text-lg text-navy-900">{place.name}</h3>
             <SourceBadge status={place.verificationStatus} />
           </div>
-          <p className="line-clamp-2 text-sm text-ink-soft">{place.description}</p>
-          <div className="mt-auto flex items-center gap-3 pt-2 text-xs text-ink-soft/80">
+          <p className="line-clamp-2 text-[15px] leading-snug text-ink-soft">{place.description}</p>
+          <div className="mt-auto flex items-center gap-3 pt-2 text-[13px] font-medium text-ink-soft">
             {place.estimatedVisitMinutes > 0 && (
               <span>
-                <span aria-hidden="true">🕐</span> Visit: {formatMinutes(place.estimatedVisitMinutes)}
+                Visit: {formatMinutes(place.estimatedVisitMinutes)}
               </span>
             )}
             {place.bestTime && (
