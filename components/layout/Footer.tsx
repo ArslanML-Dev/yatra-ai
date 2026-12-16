@@ -6,6 +6,7 @@ import { useProfileUI } from "@/components/profile/ProfilePanel";
 const exploreLinks = [
   { href: "/explore", label: "Explore Lucknow" },
   { href: "/map", label: "Map" },
+  { href: "/metro", label: "Metro tours" },
   { href: "/transport", label: "Getting Around" },
 ];
 

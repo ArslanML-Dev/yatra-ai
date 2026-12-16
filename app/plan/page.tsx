@@ -11,7 +11,9 @@ export const metadata: Metadata = {
   description: "Tell us how you want to travel, and we'll build a day-wise Lucknow itinerary.",
 };
 
-export default async function PlanPage() {
+export default async function PlanPage({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
+  const q = (await searchParams).q;
+  const initialText = (Array.isArray(q) ? q[0] : q)?.slice(0, 1000);
   const provider = getPlaceProvider("lucknow");
   const places = await provider.getAllPlaces("lucknow");
 
@@ -28,7 +30,7 @@ export default async function PlanPage() {
         everything before we generate your plan.
       </p>
       <div className="mt-10">
-        <PlannerForm places={places} />
+        <PlannerForm places={places} initialText={initialText} />
       </div>
     </div>
   );

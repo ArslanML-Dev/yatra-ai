@@ -15,6 +15,7 @@ const STATIC_ROUTES = [
   "/explore/transport",
   "/map",
   "/transport",
+  "/metro",
   "/essentials",
   "/plan",
   "/saved",
