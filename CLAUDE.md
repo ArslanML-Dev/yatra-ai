@@ -18,11 +18,12 @@
 AI-assisted trip planner (Lucknow pilot), live at https://yatra-ai-five.vercel.app. Runs almost fully client-side.
 
 ## Stack
-Next.js 16.3 (App Router), React 19, TypeScript, Tailwind CSS v4, Leaflet + react-leaflet (OpenStreetMap), framer-motion, Web Speech API. Deployed on Vercel.
+Next.js 16.3 (App Router), React 19, TypeScript, Tailwind CSS v4, Leaflet + react-leaflet (OpenStreetMap), MapLibre GL with OpenFreeMap tiles (3D flyover), framer-motion, Web Speech API. Deployed on Vercel.
 
 ## Key directories
 - `app/`: routes (`plan`, `explore`, `map`, `place`, `saved`, `essentials`, `transport`); `app/api/nearby-essentials` is the only server route (Overpass, LocationIQ fallback).
 - `lib/itinerary/`: scoring, clustering and time-slot engine. `lib/nlu/`, `lib/conversation/`, `lib/agent/`: parsing the user's request.
+- `app/metro`: metro tours; `components/map/GodsEyeMap.tsx`: the 3D flyover.
 - `lib/data/`: city data. `lib/providers/`: external data sources. `types/`: shared types. `components/`: UI by feature.
 - `docs/`: design docs; `docs/adding-a-city.md` for new cities.
 

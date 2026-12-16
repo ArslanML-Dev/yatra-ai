@@ -21,7 +21,11 @@ const scriptSrc =
 
 const CSP = [
   "default-src 'self'",
-  "img-src 'self' data: https://upload.wikimedia.org https://*.tile.openstreetmap.org",
+  "img-src 'self' data: blob: https://upload.wikimedia.org https://*.tile.openstreetmap.org",
+  // tiles.openfreemap.org: free, keyless vector tiles for the 3D god's-eye map.
+  // MapLibre runs its tile parser in a blob: worker.
+  "worker-src 'self' blob:",
+  "child-src blob:",
   scriptSrc,
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self' data:",
@@ -31,7 +35,7 @@ const CSP = [
   // that they 406 every real browser request regardless of app code.
   // api.open-meteo.com / air-quality-api.open-meteo.com: trip weather and
   // AQI (no key). routing.openstreetmap.de: FOSSGIS OSRM walk/drive routes.
-  "connect-src 'self' https://*.tile.openstreetmap.org https://overpass.kumi.systems https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de",
+  "connect-src 'self' https://tiles.openfreemap.org https://*.tile.openstreetmap.org https://overpass.kumi.systems https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

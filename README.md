@@ -20,7 +20,7 @@
 
 I live in Lucknow. Planning a trip to a city you don't know means hours of tabs and blogs before you even know which places are near each other. With Yatra AI you write one sentence, the way you'd text a friend, and it plans the trip so that each day stays in one part of the city.
 
-### See it plan
+<h2><img src="docs/assets/h/see-it-plan.svg" height="64" alt="See it plan"></h2>
 
 <p align="center">
   <img src="docs/assets/storyboard.gif" width="800" alt="Animation from the homepage: a sentence is typed, read back as chips (2 days, friends, heritage, food, relaxed pace), the planned places light up on a map of Lucknow and each day's route is drawn">
@@ -28,7 +28,25 @@ I live in Lucknow. Planning a trip to a city you don't know means hours of tabs 
 
 This is the homepage explainer, and none of it is mocked. The chips are what the parser read, the dots are the 26 real places at their real coordinates, and the routes are the engine's actual plan for that sentence, computed when the page builds.
 
-### Designed to feel like Lucknow
+<h2><img src="docs/assets/h/fly-over.svg" height="64" alt="Fly over the city"></h2>
+
+<p align="center">
+  <img src="docs/assets/hero.png" width="860" alt="Homepage hero: Lucknow at dusk, with Rumi Darwaza, the Bara Imambara domes and the clock tower in layered silhouette, kites in a peacock-to-kesar sky, the gold title Pehle aap, Lucknow. and a box to type the trip">
+</p>
+
+The homepage opens on Lucknow at dusk. The skyline is three layers drawn in SVG (Bara Imambara, Rumi Darwaza, the Husainabad clock tower) that part as you scroll, and the box under the title takes your sentence straight to the planner.
+
+Every plan, and the homepage demo, then gets a **god's-eye view**: a tilted 3D Lucknow from OpenStreetMap buildings ([MapLibre GL](https://github.com/maplibre/maplibre-gl-js) with [OpenFreeMap](https://openfreemap.org) tiles, no API key). The camera flies stop to stop while the route draws itself. Turn on the **AI guide** and Gemini tells each place's story from our own data, read aloud by the browser. Without WebGL or a connection it falls back to a flat sketch of the same route.
+
+<h2><img src="docs/assets/h/metro.svg" height="64" alt="Ride the Red Line"></h2>
+
+<p align="center">
+  <img src="docs/assets/metro.png" width="860" alt="Metro tours page: the Lucknow Metro Red Line drawn to its real shape from CCS Airport to Munshipulia, with the five stations that have walks highlighted in gold">
+</p>
+
+`/metro` takes the 21 Red Line stations from OpenStreetMap and works out, for each one, which places in the guide are within a 1.5 km walk. You get the walk in order, the time, the number of stations and the approximate fare from the airport and from Charbagh, and a 3D flyover of the walk with the metro line under it. It also says plainly that the old-city monuments are off the line today, with the nearest station and the e-rickshaw hop.
+
+<h2><img src="docs/assets/h/designed.svg" height="64" alt="Designed to feel like Lucknow"></h2>
 
 <table>
 <tr>
@@ -38,6 +56,7 @@ This is the homepage explainer, and none of it is mocked. The chips are what the
 The look comes from the city, not a template:
 
 - **Pehle aap** (after you), Lucknow's famous courtesy line, is the headline.
+- **A dusk skyline** of Rumi Darwaza, the Imambaras and the clock tower, with patang kites and gold dust.
 - **Mehrab arches** like Rumi Darwaza frame the photos.
 - **Jaali** lattice from the Imambaras is the background tile.
 - **Chikan** running-stitch dots underline every page title.
@@ -49,7 +68,7 @@ The look comes from the city, not a template:
 </tr>
 </table>
 
-### Talk to it
+<h2><img src="docs/assets/h/talk.svg" height="64" alt="Talk to it"></h2>
 
 <table>
 <tr>
@@ -62,7 +81,7 @@ The look comes from the city, not a template:
 </tr>
 </table>
 
-## Where Gemini comes in
+<h2><img src="docs/assets/h/gemini.svg" height="64" alt="Where Gemini comes in"></h2>
 
 Gemini (`gemini-3.1-flash-lite`) does the language work; my own code keeps it honest. Every call goes through one file, [`lib/ai/gemini.ts`](lib/ai/gemini.ts), which forces a JSON schema on the answer, times out after 15 s, caches, and rate-limits per user. If Gemini is down, slow, or returns something that doesn't fit, the app quietly uses the rule engine below, so it never breaks. A badge on the planner says which one is answering.
 
@@ -75,7 +94,7 @@ Gemini (`gemini-3.1-flash-lite`) does the language work; my own code keeps it ho
 
 How well it does is measured, not guessed: [`eval/`](eval) runs the same requests against real Gemini, a fake model and no key. Results: [`docs/eval-results.md`](docs/eval-results.md).
 
-## The rule engine underneath
+<h2><img src="docs/assets/h/rule-engine.svg" height="64" alt="The rule engine underneath"></h2>
 
 When there is no AI, understanding your sentence and building the plan are plain TypeScript rules that run in your browser. The same sentence always gives the same plan, and every decision has a line of code I can point at. At SIH a judge asked me to open the code and show exactly that, so here is the map.
 
@@ -119,7 +138,7 @@ Three rules I held myself to:
 2. **It doesn't guess on anything destructive.** "Remove it" only works if exactly one place was mentioned recently. Otherwise it asks. See [`resolve-reference.ts`](lib/agent/resolve-reference.ts).
 3. **No made-up facts.** Each of the 26 Lucknow places has a source, a link and a verification status. Where I couldn't verify something, the app says "reportedly" instead of stating it. See [`DATA_SOURCES_AND_TRUST.md`](docs/DATA_SOURCES_AND_TRUST.md).
 
-## Things you can say to it
+<h2><img src="docs/assets/h/say.svg" height="64" alt="Things you can say to it"></h2>
 
 | You say | What it picks up | Where that happens |
 |---|---|---|
@@ -133,7 +152,7 @@ Three rules I held myself to:
 
 You can also speak instead of typing (Web Speech API, [`use-speech-recognition.ts`](lib/hooks/use-speech-recognition.ts)).
 
-## On the trip itself
+<h2><img src="docs/assets/h/trip.svg" height="64" alt="On the trip itself"></h2>
 
 Planning is the first hour. These are for the next three days, and none of them needs a key, an account or a signal.
 
@@ -152,13 +171,13 @@ Planning is the first hour. These are for the next three days, and none of them 
 
 **Add to calendar** downloads the plan as an `.ics` file, so every stop lands in Google Calendar, Apple Calendar or Outlook with a map link and a reminder 30 minutes before ([`calendar-export.ts`](lib/trip/calendar-export.ts)).
 
-## Built to take real traffic
+<h2><img src="docs/assets/h/traffic.svg" height="64" alt="Built to take real traffic"></h2>
 
 Most of Yatra AI is static pages and code that runs on your phone, so a thousand more users cost the server almost nothing. The only paid path, Gemini, sits behind four guards: other websites and scripts are refused, request bodies are capped, each IP gets 30 calls a minute, and Gemini itself is rate-limited and cached. If any guard says no, the rule engine answers instead, so nobody sees an error. The design, the threat table and the honest limits are in [`docs/SYSTEM_DESIGN.md`](docs/SYSTEM_DESIGN.md). Every push runs typecheck, lint, the test suite and a production build in [CI](.github/workflows/ci.yml).
 
-## If you want to read the code
+<h2><img src="docs/assets/h/code.svg" height="64" alt="If you want to read the code"></h2>
 
-Start with [`lib/README.md`](lib/README.md). In short:
+Start with [`lib/README.md`](lib/README.md). The README headings are SVGs drawn by [`scripts/readme-headings.mjs`](scripts/readme-headings.mjs). In short:
 
 ```
 lib/
@@ -168,17 +187,18 @@ lib/
   trip/         trip state, budget, kharcha split, calendar export, sharing
   security/     the guard in front of every API route
   safety/       emergency numbers, offline
-  geo/          haversine distance, bearing, nearest places
+  geo/          haversine distance, bearing, nearest places, flyover arcs
+  transport/    metro suggestions, metro tours, fares, OSRM legs
   data/         26 curated Lucknow places, each with a source
   providers/    swappable sources for places, AI, maps, nearby essentials
-app/            pages: plan · explore · map · place/[id] · saved · essentials · transport
+app/            pages: plan · explore · map · metro · place/[id] · saved · essentials · transport
 components/     UI, one folder per feature
 docs/           PRD, design, data sourcing, adding a second city
 ```
 
 Server code is small: [`app/api/ai/`](app/api/ai) holds the Gemini routes (the key never reaches the browser), and [`app/api/nearby-essentials/route.ts`](app/api/nearby-essentials/route.ts) finds hospitals, ATMs and pharmacies near you. Every one of them goes through [`lib/security/api-guard.ts`](lib/security/api-guard.ts) first. The rest runs in the browser.
 
-## Run it
+<h2><img src="docs/assets/h/run.svg" height="64" alt="Run it"></h2>
 
 ```bash
 npm install
@@ -188,14 +208,14 @@ npm run typecheck && npm run lint && npm test
 
 No API keys needed to run it. Put `GEMINI_API_KEY` in `.env.local` (free key from [Google AI Studio](https://aistudio.google.com/apikey)) to turn on the Gemini features; without it everything runs on the rule engine. `LOCATIONIQ_API_KEY` is optional and only adds a second source for nearby essentials.
 
-## Why the problem is real
+<h2><img src="docs/assets/h/why.svg" height="64" alt="Why the problem is real"></h2>
 
 - Travellers spend **303 minutes** with travel content in the 45 days before booking. ([Expedia Group, 2023](https://www.expedia.com/newsroom/eg-path-to-purchase-research))
 - **22% of U.S. adults** call building the itinerary one of the most frustrating parts of planning a trip. ([Priceline / The Harris Poll](https://press.priceline.com/new-priceline-research-finds-average-traveler-spends-two-full-work-days-to-plan-and-book-trips/))
 
-## What's honest to say about it
+<h2><img src="docs/assets/h/honest.svg" height="64" alt="What's honest to say about it"></h2>
 
-It only knows Lucknow, and only 26 places. Without a Gemini key the NLU is keyword rules, so an unusual sentence falls back to defaults, which you can fix on the form before generating. With Gemini, it can still misread you, which is why it reads the request back ("Understood as…") before you generate. Adding a city is mostly data work: [`docs/adding-a-city.md`](docs/adding-a-city.md).
+It only knows Lucknow, and only 26 places. Without a Gemini key the NLU is keyword rules, so an unusual sentence falls back to defaults, which you can fix on the form before generating. With Gemini, it can still misread you, which is why it reads the request back ("Understood as…") before you generate. The 3D flyover joins stops with curves to show their order, not the road route, and metro fares and hours are approximate (₹10 to ₹60, about 6 am to 10 pm), so check at the station. Adding a city is mostly data work: [`docs/adding-a-city.md`](docs/adding-a-city.md).
 
 ---
 

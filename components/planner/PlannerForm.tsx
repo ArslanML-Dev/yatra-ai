@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Place } from "@/types/place";
 import type { UserPreferences } from "@/types/user-preferences";
@@ -27,10 +27,10 @@ const DEFAULT_PREFERENCES: UserPreferences = {
   unresolvedFields: ["days", "group", "interests"],
 };
 
-export function PlannerForm({ places }: { places: Place[] }) {
+export function PlannerForm({ places, initialText }: { places: Place[]; initialText?: string }) {
   const router = useRouter();
   const { profile, hydrated: profileHydrated } = useProfile();
-  const [rawText, setRawText] = useState("");
+  const [rawText, setRawText] = useState(initialText ?? "");
   const [preferences, setPreferences] = useState<UserPreferences>(DEFAULT_PREFERENCES);
   const [lockedPlaces, setLockedPlaces] = useState<Place[]>([]);
   const [appliedProfileDefaults, setAppliedProfileDefaults] = useState(false);
@@ -72,6 +72,16 @@ export function PlannerForm({ places }: { places: Place[] }) {
     setAiPlan(plan);
     setLockedPlaces(matchNamedPlaces(rawText, places));
   }
+
+  // Arriving from the homepage box with ?q=: read the sentence back at once.
+  const autoParsed = useRef(false);
+  useEffect(() => {
+    if (!initialText || autoParsed.current) return;
+    autoParsed.current = true;
+    void handleParse();
+    // handleParse reads the current rawText, which starts as initialText.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialText]);
 
   function handleGenerate() {
     if (aiPlan) {

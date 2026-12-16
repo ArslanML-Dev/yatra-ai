@@ -21,6 +21,7 @@ import { BudgetSummary } from "./BudgetSummary";
 import { ShareTripButton } from "./ShareTripButton";
 import { CalendarExportButton } from "./CalendarExportButton";
 import { ExpenseSplitter } from "./ExpenseSplitter";
+import { TripFlyover } from "./TripFlyover";
 import { SafetyCard } from "@/components/safety/SafetyCard";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
@@ -94,6 +95,10 @@ export function ItineraryPageClient({
           />
         </label>
       )}
+
+      <div className="mt-8">
+        <TripFlyover itinerary={itinerary} placesById={placesById} />
+      </div>
 
       <div className="mt-8">
         <TripChecksPanel places={places} conditions={conditions} />
