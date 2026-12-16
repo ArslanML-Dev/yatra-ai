@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "You're offline — Yatra AI" };
 export default function OfflinePage() {
   return (
     <div className="mx-auto max-w-2xl px-6 py-16">
-      <h1 className="font-display text-4xl text-navy-900">You&rsquo;re offline</h1>
+      <h1 className="font-display text-[clamp(2.25rem,7vw,3rem)] leading-[1.05] text-navy-900">You&rsquo;re offline</h1>
       <p className="mt-4 text-ink-soft">This page hasn&rsquo;t been saved on this device yet.</p>
       <h2 className="mt-8 font-display text-xl text-navy-900">Still works offline</h2>
       <ul className="mt-2 list-disc pl-5 text-ink-soft">

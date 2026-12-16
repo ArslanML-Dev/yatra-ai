@@ -68,7 +68,7 @@ export function ItineraryPageClient({
       <Link href="/plan" className="text-sm font-medium text-saffron-600 hover:underline">
         ← Adjust preferences
       </Link>
-      <h1 className="mt-3 font-display text-4xl text-navy-900">Your Lucknow trip</h1>
+      <h1 className="mt-3 font-display text-[clamp(2.25rem,7vw,3rem)] leading-[1.05] text-navy-900">Your Lucknow trip</h1>
       {summary && <p className="mt-4 text-ink-soft">{summary}</p>}
 
       <div className="mt-4 flex flex-wrap gap-2">

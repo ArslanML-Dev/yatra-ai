@@ -15,10 +15,11 @@ export function NavBar() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-sandstone-200/70 bg-ivory/90 backdrop-blur">
+    <header className="sticky top-0 z-50 border-b-2 border-saffron-500/30 bg-ivory/90 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-        <Link href="/" className="font-display text-xl font-semibold text-navy-900" onClick={() => setOpen(false)}>
-          Yatra <span className="text-saffron-600">AI</span>
+        <Link href="/" className="flex items-baseline gap-2 text-navy-900" onClick={() => setOpen(false)} aria-label="Yatra AI home">
+          <span lang="hi" aria-hidden="true" className="font-display text-2xl leading-none text-saffron-600">यात्रा</span>
+          <span className="font-display text-xl leading-none">Yatra AI</span>
         </Link>
 
         <nav className="hidden items-center gap-8 text-sm font-medium text-ink-soft sm:flex">

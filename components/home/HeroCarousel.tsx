@@ -7,7 +7,7 @@ import type { ImageRef } from "@/types/place";
 
 const ROTATE_MS = 5500;
 
-export function HeroCarousel({ images: allImages }: { images: ImageRef[] }) {
+export function HeroCarousel({ images: allImages, scrim = "full" }: { images: ImageRef[]; scrim?: "full" | "soft" }) {
   const [index, setIndex] = useState(0);
   // A hotlinked Wikimedia source can rate-limit or fail transiently —
   // confirmed via real browser testing (429s during Next's image
@@ -26,7 +26,8 @@ export function HeroCarousel({ images: allImages }: { images: ImageRef[] }) {
   }, [images.length, prefersReducedMotion]);
 
   if (images.length === 0) {
-    return <div className="absolute inset-0 bg-navy-900" aria-hidden="true" />;
+    // In the arch frame the page draws its own artwork behind; stay clear.
+    return scrim === "soft" ? null : <div className="absolute inset-0 bg-navy-900" aria-hidden="true" />;
   }
 
   const current = images[index % images.length];
@@ -44,10 +45,10 @@ export function HeroCarousel({ images: allImages }: { images: ImageRef[] }) {
           fill
           priority
           className="object-cover"
-          sizes="100vw"
+          sizes={scrim === "soft" ? "(min-width: 768px) 40vw, 90vw" : "100vw"}
           onError={handleError}
         />
-        <div className="absolute inset-x-0 inset-y-0 bg-gradient-to-t from-navy-950/95 via-navy-950/70 to-navy-950/25" />
+        <div className={`absolute inset-x-0 inset-y-0 ${scrim === "soft" ? "bg-gradient-to-t from-navy-950/60 via-transparent to-transparent" : "bg-gradient-to-t from-navy-950/95 via-navy-950/70 to-navy-950/25"}`} />
       </div>
     );
   }
@@ -72,12 +73,12 @@ export function HeroCarousel({ images: allImages }: { images: ImageRef[] }) {
             fill
             priority={index === 0}
             className="object-cover"
-            sizes="100vw"
+            sizes={scrim === "soft" ? "(min-width: 768px) 40vw, 90vw" : "100vw"}
             onError={handleError}
           />
         </motion.div>
       </AnimatePresence>
-      <div className="absolute inset-x-0 inset-y-0 bg-gradient-to-t from-navy-950/95 via-navy-950/70 to-navy-950/25" />
+      <div className={`absolute inset-x-0 inset-y-0 ${scrim === "soft" ? "bg-gradient-to-t from-navy-950/60 via-transparent to-transparent" : "bg-gradient-to-t from-navy-950/95 via-navy-950/70 to-navy-950/25"}`} />
     </div>
   );
 }

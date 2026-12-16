@@ -31,7 +31,7 @@ export default async function ExplorePage() {
       <p className="text-sm font-medium uppercase tracking-widest text-saffron-600">
         Explore
       </p>
-      <h1 className="mt-3 max-w-2xl font-display text-4xl text-navy-900">
+      <h1 className="mt-3 max-w-2xl font-display text-[clamp(2.25rem,7vw,3rem)] leading-[1.05] text-navy-900">
         Lucknow, organized so it makes sense
       </h1>
       <p className="mt-4 max-w-xl text-ink-soft">
