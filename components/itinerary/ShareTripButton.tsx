@@ -5,6 +5,7 @@ import type { Itinerary } from "@/types/itinerary";
 import type { Place } from "@/types/place";
 import { formatTripAsText, type ShareSummary } from "@/lib/trip/share-formatter";
 import { postAi } from "@/lib/ai/client";
+import { renderPoster } from "@/lib/trip/trip-poster";
 
 const SUMMARY_DEBOUNCE_MS = 2000;
 
@@ -47,6 +48,38 @@ export function ShareTripButton({ itinerary, placesById }: ShareTripButtonProps)
   const text = formatTripAsText(itinerary, placesById, summary?.key === planKey ? summary.value : null);
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
 
+  const [posterState, setPosterState] = useState<"idle" | "drawing">("idle");
+
+  /** Draws the story-size poster; shares it as an image where the phone allows, else downloads. */
+  async function handlePoster() {
+    setPosterState("drawing");
+    try {
+      const css = getComputedStyle(document.documentElement);
+      const fonts = {
+        display: css.getPropertyValue("--font-yatra").trim() || "serif",
+        body: css.getPropertyValue("--font-mukta").trim() || "sans-serif",
+      };
+      const blob = await renderPoster(itinerary, placesById, summary?.key === planKey ? summary.value : null, fonts);
+      const file = new File([blob], "lucknow-trip-poster.png", { type: "image/png" });
+      if (navigator.canShare?.({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: "My Lucknow trip" });
+          return;
+        } catch {
+          // cancelled: fall back to a download
+        }
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = file.name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } finally {
+      setPosterState("idle");
+    }
+  }
+
   async function handleShare() {
     if (canShare) {
       try {
@@ -82,6 +115,14 @@ export function ShareTripButton({ itinerary, placesById }: ShareTripButtonProps)
       >
         Share on WhatsApp
       </a>
+      <button
+        type="button"
+        onClick={handlePoster}
+        disabled={posterState === "drawing"}
+        className="rounded-full border-2 border-gulabi-500 px-5 py-2.5 text-sm font-semibold text-gulabi-500 transition-colors hover:bg-gulabi-100 disabled:cursor-wait disabled:opacity-60"
+      >
+        {posterState === "drawing" ? "Drawing…" : "Trip poster"}
+      </button>
     </div>
   );
 }

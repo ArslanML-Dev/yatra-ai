@@ -6,14 +6,14 @@ type Variant = "primary" | "secondary" | "ghost" | "dark" | "outline";
 
 const variantClasses: Record<Variant, string> = {
   primary:
-    "bg-saffron-600 text-ivory hover:bg-saffron-500 focus-visible:bg-saffron-500",
+    "bg-saffron-600 text-ivory shadow-[3px_3px_0_0_var(--color-navy-950)] hover:-translate-y-0.5 hover:bg-brick-700 hover:shadow-[5px_5px_0_0_var(--color-navy-950)] active:translate-y-0 active:shadow-none",
   // For use on dark/hero backgrounds.
   secondary:
     "bg-transparent text-ivory border border-ivory/40 hover:border-ivory hover:bg-ivory/10",
   ghost: "bg-transparent text-navy-900 hover:bg-sandstone-100",
   dark: "bg-navy-900 text-ivory hover:bg-navy-800",
   // For use on light backgrounds.
-  outline: "bg-transparent text-navy-900 border border-navy-900/30 hover:bg-sandstone-100",
+  outline: "bg-ivory text-navy-900 border-2 border-navy-900 hover:bg-sandstone-100",
 };
 
 interface ButtonProps {
@@ -36,7 +36,7 @@ export function Button({
   disabled,
 }: ButtonProps) {
   const classes = cn(
-    "inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-medium tracking-wide transition-colors duration-200 disabled:cursor-wait disabled:opacity-60",
+    "inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-base font-semibold tracking-wide transition-all duration-200 disabled:cursor-wait disabled:opacity-60",
     variantClasses[variant],
     className,
   );

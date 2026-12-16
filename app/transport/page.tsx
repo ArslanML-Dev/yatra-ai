@@ -39,7 +39,7 @@ export default async function TransportPage() {
       <p className="text-sm font-medium uppercase tracking-widest text-saffron-600">
         Getting around
       </p>
-      <h1 className="mt-3 font-display text-4xl text-navy-900">Practical travel in Lucknow</h1>
+      <h1 className="mt-3 font-display text-[clamp(2.25rem,7vw,3rem)] leading-[1.05] text-navy-900">Practical travel in Lucknow</h1>
       <p className="mt-4 text-ink-soft">
         Yatra AI won&rsquo;t book your travel, but it will tell you what to realistically expect
         moving around the city.

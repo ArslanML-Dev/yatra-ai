@@ -20,7 +20,7 @@ export default async function PlanPage() {
       <p className="text-sm font-medium uppercase tracking-widest text-saffron-600">
         Plan my trip
       </p>
-      <h1 className="mt-3 font-display text-4xl text-navy-900">
+      <h1 className="mt-3 font-display text-[clamp(2.25rem,7vw,3rem)] leading-[1.05] text-navy-900">
         Tell us how you want to travel
       </h1>
       <p className="mt-4 text-ink-soft">

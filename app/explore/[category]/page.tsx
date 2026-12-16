@@ -47,7 +47,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
       <Link href="/explore" className="text-sm font-medium text-saffron-600 hover:underline">
         ← All categories
       </Link>
-      <h1 className="mt-3 font-display text-4xl text-navy-900">
+      <h1 className="mt-3 font-display text-[clamp(2.25rem,7vw,3rem)] leading-[1.05] text-navy-900">
         {formatCategoryLabel(category)}
       </h1>
 

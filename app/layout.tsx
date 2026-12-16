@@ -3,22 +3,26 @@
 // Note: Architected and developed solely by ArslanML-Dev.
 
 import type { Metadata } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import { Mukta, Yatra_One } from "next/font/google";
 import "./globals.css";
 import { NavBar } from "@/components/layout/NavBar";
 import { Footer } from "@/components/layout/Footer";
 import { AppProviders } from "@/components/providers/AppProviders";
 import { ServiceWorkerRegistrar } from "@/components/pwa/ServiceWorkerRegistrar";
 
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
+// Yatra One: a display face drawn from Indian hand-painted signs and
+// travel posters, with Devanagari. Mukta: an Indian-made sans for
+// Latin and Devanagari body text, so Hindi and English sit together.
+const yatra = Yatra_One({
+  variable: "--font-yatra",
+  subsets: ["latin", "devanagari"],
+  weight: "400",
 });
 
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
+const mukta = Mukta({
+  variable: "--font-mukta",
+  subsets: ["latin", "devanagari"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
@@ -29,8 +33,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${inter.variable} h-full`}>
-      <body className="flex min-h-full flex-col antialiased">
+    <html lang="en" className={`${yatra.variable} ${mukta.variable} h-full`}>
+      <body className="paper flex min-h-full flex-col antialiased">
         <AppProviders>
           <NavBar />
           <main className="flex-1">{children}</main>

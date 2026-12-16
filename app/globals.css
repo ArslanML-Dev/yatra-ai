@@ -1,29 +1,42 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ivory: #faf6ef;
-  --color-ivory-dim: #f2ecdf;
-  --color-ink: #201c16;
-  --color-ink-soft: #2e2a23;
+  /* Awadh travel-poster palette. Token names are kept from v1 so every
+     page re-themes at once; the values are new:
+     ivory = chikan cloth, navy = peacock (Mor), saffron = kesar and
+     lakhori brick, sandstone = Chunar sandstone of the Imambaras,
+     gulabi = Lucknow rose, leaf = Gomti bank green. */
+  --color-ivory: #fbf4e6;
+  --color-ivory-dim: #f3e6cf;
+  --color-ink: #2a1a1f;
+  --color-ink-soft: #46323a;
 
-  --color-navy-950: #0b1626;
-  --color-navy-900: #101f36;
-  --color-navy-800: #182c4b;
-  --color-navy-700: #22406b;
+  --color-navy-950: #082a2f;
+  --color-navy-900: #0e3a41;
+  --color-navy-800: #155058;
+  --color-navy-700: #1f6a73;
 
-  --color-saffron-600: #a8591f;
-  --color-saffron-500: #cf7f37;
-  --color-saffron-400: #e0a05f;
+  --color-saffron-600: #b0431a;
+  --color-saffron-500: #e0702a;
+  --color-saffron-400: #f4a14f;
 
-  --color-sandstone-100: #efe6d6;
-  --color-sandstone-200: #e2d3b7;
-  --color-sandstone-300: #cdb488;
+  --color-sandstone-100: #f6e5cb;
+  --color-sandstone-200: #ecd0a7;
+  --color-sandstone-300: #d9ab74;
 
-  --color-leaf-600: #4b6b4f;
-  --color-leaf-500: #6b8f6f;
+  --color-leaf-600: #3d6a48;
+  --color-leaf-500: #5c8a64;
 
-  --font-display: var(--font-fraunces), Georgia, serif;
-  --font-body: var(--font-inter), system-ui, sans-serif;
+  /* Cards read as warm paper, not screen white. */
+  --color-white: #fffaf0;
+
+  --color-gulabi-500: #c33f67;
+  --color-gulabi-100: #f8dde3;
+  --color-brick-700: #8c2f1c;
+  --color-gold-400: #e7b54a;
+
+  --font-display: var(--font-yatra), "Mukta", Georgia, serif;
+  --font-body: var(--font-mukta), system-ui, sans-serif;
 
   /* Semantic type scale — layered on top of Tailwind's default scale,
      not a replacement for it. Used where a section needs deliberate
@@ -98,21 +111,58 @@ h4 {
   font-family: var(--font-display), Georgia, serif;
 }
 
-/*
- * Tailwind's preflight resets heading font-weight to `inherit`, which
- * left every heading — and every other element styled with the
- * `font-display` utility, including non-heading tags like the footer
- * brand mark and card titles — at the body's normal weight, regardless
- * of the three Fraunces weights actually loaded (500/600/700). They
- * were relying on the typeface's character alone rather than any real
- * weight contrast. This rule is intentionally unlayered (outside any
- * @layer) so it reliably wins over Tailwind's own utilities layer;
- * the one existing explicit pairing (NavBar's `font-display
- * font-semibold`) already used the same 600 value, so this changes
- * nothing there and only adds weight everywhere else.
- */
+/* Tailwind's preflight resets heading weight; set it explicitly. */
 .font-display {
-  font-weight: 600;
+  /* Yatra One ships one weight; faux-bold would smear its brush shapes. */
+  font-weight: 400;
+  letter-spacing: 0.005em;
+}
+
+h1, h2, h3, h4 {
+  font-weight: 400;
+}
+
+/* ---------- Awadh motifs ---------- */
+
+/* Jaali: the pierced stone screen of the Imambaras, as a repeating tile. */
+.bg-jaali {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23b0431a' stroke-opacity='.16' stroke-width='1.2'%3E%3Cpath d='M24 4l6 14 14 6-14 6-6 14-6-14-14-6 14-6z'/%3E%3Ccircle cx='24' cy='24' r='5'/%3E%3Cpath d='M0 0l8 8M48 0l-8 8M0 48l8-8M48 48l-8-8'/%3E%3C/g%3E%3C/svg%3E");
+}
+.bg-jaali-light {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23fbf4e6' stroke-opacity='.10' stroke-width='1.2'%3E%3Cpath d='M24 4l6 14 14 6-14 6-6 14-6-14-14-6 14-6z'/%3E%3Ccircle cx='24' cy='24' r='5'/%3E%3Cpath d='M0 0l8 8M48 0l-8 8M0 48l8-8M48 48l-8-8'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Paper grain so flat fills read as printed poster stock. */
+.paper {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Mehrab: the cusped Awadhi arch of Rumi Darwaza, as a clip for photos. */
+.mehrab {
+  clip-path: path("M0 1000 L0 380 C0 170 120 60 250 0 C380 60 500 170 500 380 L500 1000 Z");
+}
+
+/* Rail-ticket stub: punched half-circles on both sides. */
+.ticket {
+  --punch: 10px;
+  mask: radial-gradient(circle var(--punch) at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--punch) at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
+}
+
+/* A postmark-style circular stamp. */
+.stamp {
+  border: 2px dashed currentColor;
+  border-radius: 9999px;
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* Chikan stitch: a dotted running-stitch rule. */
+.stitch {
+  background-image: radial-gradient(circle, currentColor 1.2px, transparent 1.6px);
+  background-size: 10px 4px;
+  background-repeat: repeat-x;
+  height: 4px;
 }
 
 :focus-visible {
@@ -140,4 +190,14 @@ h4 {
   .ai-thinking {
     animation: none;
   }
+}
+
+/* Every page title gets a chikan running-stitch underline. */
+main h1:not(.no-ornament)::after {
+  content: "";
+  display: block;
+  width: 7rem;
+  height: 6px;
+  margin-top: 0.9rem;
+  background: radial-gradient(circle, var(--color-saffron-500) 1.4px, transparent 1.8px) 0 0 / 10px 6px repeat-x;
 }

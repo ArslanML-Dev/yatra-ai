@@ -1,28 +1,64 @@
 <p align="center">
-  <img src="docs/assets/banner.png" alt="Yatra AI: one sentence in, a day-wise Lucknow plan out, with each day kept to one part of the city">
+  <img src="docs/assets/banner.png" alt="Yatra AI banner: Pehle aap, Lucknow. A mehrab arch with a kesar sun and the word यात्रा">
 </p>
 
+<h3 align="center">
+  <a href="https://yatra-ai-five.vercel.app">Open the live app</a> &nbsp;·&nbsp;
+  <a href="docs/SYSTEM_DESIGN.md">System design</a> &nbsp;·&nbsp;
+  <a href="docs/eval-results.md">Gemini eval</a>
+</h3>
+
 <p align="center">
-  <a href="https://yatra-ai-five.vercel.app"><b>Open the live app →</b></a>
-  &nbsp;·&nbsp; Built solo for Smart India Hackathon 2026
-  &nbsp;·&nbsp; Next.js 16 · TypeScript · Leaflet
-  <br><a href="https://github.com/ArslanML-Dev/yatra-ai/actions/workflows/ci.yml"><img src="https://github.com/ArslanML-Dev/yatra-ai/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <a href="https://github.com/ArslanML-Dev/yatra-ai/actions/workflows/ci.yml"><img src="https://github.com/ArslanML-Dev/yatra-ai/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <img src="https://img.shields.io/badge/Next.js-16-0e3a41?style=flat-square" alt="Next.js 16">
+  <img src="https://img.shields.io/badge/Gemini-Flash--Lite-e0702a?style=flat-square" alt="Gemini Flash-Lite">
+  <img src="https://img.shields.io/badge/works-offline-3d6a48?style=flat-square" alt="Works offline">
+  <img src="https://img.shields.io/badge/Smart_India_Hackathon-2026-c33f67?style=flat-square" alt="Smart India Hackathon 2026">
 </p>
 
 ---
 
 I live in Lucknow. Planning a trip to a city you don't know means hours of tabs and blogs before you even know which places are near each other. With Yatra AI you write one sentence, the way you'd text a friend, and it plans the trip so that each day stays in one part of the city.
 
-> *"3 days in Lucknow with family, we love heritage and street food, relaxed pace"*
+### See it plan
+
+<p align="center">
+  <img src="docs/assets/storyboard.gif" width="800" alt="Animation from the homepage: a sentence is typed, read back as chips (2 days, friends, heritage, food, relaxed pace), the planned places light up on a map of Lucknow and each day's route is drawn">
+</p>
+
+This is the homepage explainer, and none of it is mocked. The chips are what the parser read, the dots are the 26 real places at their real coordinates, and the routes are the engine's actual plan for that sentence, computed when the page builds.
+
+### Designed to feel like Lucknow
 
 <table>
 <tr>
-<td width="58%"><img src="docs/assets/plan-parse.png" alt="The planner reading the sentence back as: 3 days, family, heritage, food, relaxed pace"></td>
-<td width="42%"><img src="docs/assets/itinerary.png" alt="The generated plan after asking it to 'remove shopping and make day 2 more relaxed'"></td>
+<td width="34%" valign="top"><img src="docs/assets/home-phone.png" alt="Homepage on a phone: Pehle aap, Lucknow. headline in Yatra One over a jaali pattern"></td>
+<td valign="top">
+
+The look comes from the city, not a template:
+
+- **Pehle aap** (after you), Lucknow's famous courtesy line, is the headline.
+- **Mehrab arches** like Rumi Darwaza frame the photos.
+- **Jaali** lattice from the Imambaras is the background tile.
+- **Chikan** running-stitch dots underline every page title.
+- **Rail-ticket stubs** hold the parsed trip and each poster day.
+- **Colours:** chikan ivory, kesar, lakhori brick, peacock teal and Lucknow rose.
+- **Type:** [Yatra One](https://fonts.google.com/specimen/Yatra+One), drawn from Indian hand-painted signs, with [Mukta](https://fonts.google.com/specimen/Mukta) for Hindi and English body text.
+
+</td>
+</tr>
+</table>
+
+### Talk to it
+
+<table>
+<tr>
+<td width="50%"><img src="docs/assets/plan-parse.png" alt="The planner reading back the Hinglish sentence '3 din Lucknow mein family ke saath, heritage aur kebabs, aaram se' as 3 days, family, heritage, food"></td>
+<td width="50%"><img src="docs/assets/itinerary.png" alt="Day 1 of the plan: Sharma Ji Ki Chai, then Bara Imambara, with walk, drive and auto fare between them"></td>
 </tr>
 <tr>
-<td><sub>It reads the sentence back before planning anything, so you can fix what it got wrong.</sub></td>
-<td><sub>Then you keep talking to it: <i>"make day 2 more relaxed"</i>.</sub></td>
+<td>It reads the sentence back before planning anything, so you can fix what it got wrong. Hinglish works too.</td>
+<td>Each stop has a reason, the hop from the last one (walk, drive, auto fare) and a Google Maps link.</td>
 </tr>
 </table>
 
@@ -103,12 +139,14 @@ Planning is the first hour. These are for the next three days, and none of them 
 
 <table>
 <tr>
-<td width="58%"><img src="docs/assets/kharcha-split.png" alt="Split the kharcha: three friends log ₹4,050 of spending and the app says Kabir pays Me ₹1,200 and Riya pays Me ₹450, each with a Pay with UPI button"></td>
-<td width="42%"><img src="docs/assets/safety-card.png" alt="Safety card on a phone: tap-to-call 112, 1363 tourist helpline and 1091 women's helpline, and a Send my location on WhatsApp button"></td>
+<td width="50%" valign="top"><img src="docs/assets/kharcha-split.png" alt="Split the kharcha: three friends log ₹4,050 and the app says Kabir pays Me ₹1,200 and Riya pays Me ₹450, each with a Pay with UPI button"></td>
+<td width="25%" valign="top"><img src="docs/assets/safety-card.png" alt="Safety card on a phone: tap-to-call 112, 1363 tourist helpline and 1091 women's helpline, and a Send my location on WhatsApp button"></td>
+<td width="25%" valign="top"><img src="docs/assets/trip-poster.png" alt="A story-size trip poster: a peacock-teal arch with लखनऊ and '3 days in Lucknow', then one coloured ticket per day"></td>
 </tr>
 <tr>
-<td><sub><b>Split the kharcha.</b> Log who paid for the kebabs and the auto; it works out the fewest payments to settle up and on Android opens GPay, PhonePe or Paytm with the amount filled in (<code>upi://pay</code>). Money is counted in paise so ₹100 split three ways still adds up. <a href="lib/trip/expense-split.ts"><code>expense-split.ts</code></a></sub></td>
-<td><sub><b>In case of trouble.</b> 112, the 24×7 tourist helpline 1363 and the women's helpline 1091 as big tap-to-call buttons, from the <a href="https://www.incredibleindia.gov.in/en/emergency">Ministry of Tourism</a>, plus a one-tap "send my location" for WhatsApp. Cached for offline. <a href="lib/safety/helplines.ts"><code>helplines.ts</code></a></sub></td>
+<td valign="top"><b>Split the kharcha.</b> Log who paid for the kebabs and the auto. It works out the fewest payments to settle up, and on Android opens GPay, PhonePe or Paytm with the amount filled in (<code>upi://pay</code>). Money is counted in paise, so ₹100 split three ways still adds up. <a href="lib/trip/expense-split.ts"><code>expense-split.ts</code></a></td>
+<td valign="top"><b>In case of trouble.</b> 112, the tourist helpline 1363 and the women's helpline 1091 as tap-to-call buttons, from the <a href="https://www.incredibleindia.gov.in/en/emergency">Ministry of Tourism</a>, plus "send my location". Cached for offline.</td>
+<td valign="top"><b>Trip poster.</b> A 1080×1920 image for your story or the family group, drawn in the browser. With Gemini on, its one-line trip summary becomes the tagline. <a href="lib/trip/trip-poster.ts"><code>trip-poster.ts</code></a></td>
 </tr>
 </table>
 
