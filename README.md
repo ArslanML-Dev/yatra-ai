@@ -6,6 +6,7 @@
   <a href="https://yatra-ai-five.vercel.app"><b>Open the live app →</b></a>
   &nbsp;·&nbsp; Built solo for Smart India Hackathon 2026
   &nbsp;·&nbsp; Next.js 16 · TypeScript · Leaflet
+  <br><a href="https://github.com/ArslanML-Dev/yatra-ai/actions/workflows/ci.yml"><img src="https://github.com/ArslanML-Dev/yatra-ai/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
 </p>
 
 ---
@@ -96,6 +97,27 @@ Three rules I held myself to:
 
 You can also speak instead of typing (Web Speech API, [`use-speech-recognition.ts`](lib/hooks/use-speech-recognition.ts)).
 
+## On the trip itself
+
+Planning is the first hour. These are for the next three days, and none of them needs a key, an account or a signal.
+
+<table>
+<tr>
+<td width="58%"><img src="docs/assets/kharcha-split.png" alt="Split the kharcha: three friends log ₹4,050 of spending and the app says Kabir pays Me ₹1,200 and Riya pays Me ₹450, each with a Pay with UPI button"></td>
+<td width="42%"><img src="docs/assets/safety-card.png" alt="Safety card on a phone: tap-to-call 112, 1363 tourist helpline and 1091 women's helpline, and a Send my location on WhatsApp button"></td>
+</tr>
+<tr>
+<td><sub><b>Split the kharcha.</b> Log who paid for the kebabs and the auto; it works out the fewest payments to settle up and on Android opens GPay, PhonePe or Paytm with the amount filled in (<code>upi://pay</code>). Money is counted in paise so ₹100 split three ways still adds up. <a href="lib/trip/expense-split.ts"><code>expense-split.ts</code></a></sub></td>
+<td><sub><b>In case of trouble.</b> 112, the 24×7 tourist helpline 1363 and the women's helpline 1091 as big tap-to-call buttons, from the <a href="https://www.incredibleindia.gov.in/en/emergency">Ministry of Tourism</a>, plus a one-tap "send my location" for WhatsApp. Cached for offline. <a href="lib/safety/helplines.ts"><code>helplines.ts</code></a></sub></td>
+</tr>
+</table>
+
+**Add to calendar** downloads the plan as an `.ics` file, so every stop lands in Google Calendar, Apple Calendar or Outlook with a map link and a reminder 30 minutes before ([`calendar-export.ts`](lib/trip/calendar-export.ts)).
+
+## Built to take real traffic
+
+Most of Yatra AI is static pages and code that runs on your phone, so a thousand more users cost the server almost nothing. The only paid path, Gemini, sits behind four guards: other websites and scripts are refused, request bodies are capped, each IP gets 30 calls a minute, and Gemini itself is rate-limited and cached. If any guard says no, the rule engine answers instead, so nobody sees an error. The design, the threat table and the honest limits are in [`docs/SYSTEM_DESIGN.md`](docs/SYSTEM_DESIGN.md). Every push runs typecheck, lint, the test suite and a production build in [CI](.github/workflows/ci.yml).
+
 ## If you want to read the code
 
 Start with [`lib/README.md`](lib/README.md). In short:
@@ -105,7 +127,9 @@ lib/
   nlu/          sentence → preferences, sentence → edit command   ← start here
   agent/        decides what a chat message is asking for
   itinerary/    scoring, 4 km clustering, time slots, the plan     ← the engine
-  trip/         trip state, budget estimate, sharing, saving
+  trip/         trip state, budget, kharcha split, calendar export, sharing
+  security/     the guard in front of every API route
+  safety/       emergency numbers, offline
   geo/          haversine distance, bearing, nearest places
   data/         26 curated Lucknow places, each with a source
   providers/    swappable sources for places, AI, maps, nearby essentials
@@ -114,7 +138,7 @@ components/     UI, one folder per feature
 docs/           PRD, design, data sourcing, adding a second city
 ```
 
-Server code is small: [`app/api/ai/`](app/api/ai) holds the Gemini routes (the key never reaches the browser), and [`app/api/nearby-essentials/route.ts`](app/api/nearby-essentials/route.ts) finds hospitals, ATMs and pharmacies near you. The rest runs in the browser.
+Server code is small: [`app/api/ai/`](app/api/ai) holds the Gemini routes (the key never reaches the browser), and [`app/api/nearby-essentials/route.ts`](app/api/nearby-essentials/route.ts) finds hospitals, ATMs and pharmacies near you. Every one of them goes through [`lib/security/api-guard.ts`](lib/security/api-guard.ts) first. The rest runs in the browser.
 
 ## Run it
 

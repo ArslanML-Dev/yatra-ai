@@ -6,9 +6,12 @@ import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { userKeyFrom } from "@/lib/ai/gemini";
 import { shareSummary } from "@/lib/ai/share-summary";
 import { isBoundedItinerary } from "@/lib/ai/request-guards";
+import { guardApiRequest } from "@/lib/security/api-guard";
 
 /** POST { itinerary } -> { intro, days }. 503 = use the plain formatter. */
 export async function POST(request: Request): Promise<Response> {
+  const blocked = guardApiRequest(request);
+  if (blocked) return blocked;
   const body = (await request.json().catch(() => null)) as { itinerary?: unknown } | null;
   if (!isBoundedItinerary(body?.itinerary)) return Response.json({ error: "Missing itinerary" }, { status: 400 });
   const places = await getPlaceProvider("lucknow").getAllPlaces("lucknow");

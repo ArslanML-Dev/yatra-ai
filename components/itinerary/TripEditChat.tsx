@@ -56,7 +56,7 @@ export function TripEditChat({ allPlaces }: { allPlaces: Place[] }) {
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder="Remove shopping, keep Tunday Kababi..."
-          className="flex-1 rounded-full border border-sandstone-200 px-4 py-2.5 text-sm outline-none focus-visible:border-saffron-500"
+          className="min-w-0 flex-1 rounded-full border border-sandstone-200 px-4 py-2.5 text-sm outline-none focus-visible:border-saffron-500"
         />
         <button
           type="submit"
