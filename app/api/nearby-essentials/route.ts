@@ -5,6 +5,7 @@
 import { NextResponse } from "next/server";
 import type { EssentialCategory, EssentialPOI } from "@/types/essentials";
 import { env } from "@/config/env";
+import { guardApiRequest } from "@/lib/security/api-guard";
 
 /**
  * The app's first server-side code — a thin proxy to LocationIQ's Nearby
@@ -119,7 +120,9 @@ async function queryCategory(
     .filter((poi): poi is EssentialPOI => poi !== null);
 }
 
-export async function GET(request: Request): Promise<NextResponse> {
+export async function GET(request: Request): Promise<Response> {
+  const blocked = guardApiRequest(request);
+  if (blocked) return blocked;
   const apiKey = env.LOCATIONIQ_API_KEY;
   if (!apiKey) {
     // Honest, non-fabricated failure — the caller's own fallback logic

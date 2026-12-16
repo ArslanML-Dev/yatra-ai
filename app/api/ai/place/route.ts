@@ -5,6 +5,7 @@
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { userKeyFrom } from "@/lib/ai/gemini";
 import { askAboutPlace, FALLBACK_ANSWER, fallbackStory, storyForPlace } from "@/lib/ai/place-guide";
+import { guardApiRequest } from "@/lib/security/api-guard";
 
 const MAX_QUESTION_LENGTH = 300;
 
@@ -14,6 +15,8 @@ const MAX_QUESTION_LENGTH = 300;
  * Always 200 with a usable body; `fallback: true` when Gemini wasn't used.
  */
 export async function POST(request: Request): Promise<Response> {
+  const blocked = guardApiRequest(request);
+  if (blocked) return blocked;
   const body = (await request.json().catch(() => null)) as { placeId?: unknown; question?: unknown; story?: unknown } | null;
   const place = typeof body?.placeId === "string" ? await getPlaceProvider("lucknow").getPlaceById(body.placeId) : null;
   if (!place) return Response.json({ error: "Unknown place" }, { status: 400 });

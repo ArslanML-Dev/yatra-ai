@@ -7,6 +7,7 @@ import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { userKeyFrom } from "@/lib/ai/gemini";
 import { editTripWithGemini } from "@/lib/ai/edit-trip";
 import { isBoundedItinerary } from "@/lib/ai/request-guards";
+import { guardApiRequest } from "@/lib/security/api-guard";
 
 const MAX_TEXT_LENGTH = 500;
 
@@ -19,6 +20,8 @@ function looksLikeTrip(value: unknown): value is Trip {
  * unavailable — the client then uses the regex intent router.
  */
 export async function POST(request: Request): Promise<Response> {
+  const blocked = guardApiRequest(request);
+  if (blocked) return blocked;
   const body = (await request.json().catch(() => null)) as { text?: unknown; trip?: unknown } | null;
   const text = typeof body?.text === "string" ? body.text.trim().slice(0, MAX_TEXT_LENGTH) : "";
   if (!text || !looksLikeTrip(body?.trip)) return Response.json({ error: "Missing text or trip" }, { status: 400 });

@@ -86,7 +86,7 @@ test("install saves the precached pages and the scripts and styles they use", as
   const { settle } = await dispatch(handlers, "install");
   await settle();
   const pages = await store("yatra-pages")!.keys();
-  assert.deepEqual(pages.map((k) => new URL(k.url).pathname).sort(), ["/", "/offline", "/plan/itinerary"]);
+  assert.deepEqual(pages.map((k) => new URL(k.url).pathname).sort(), ["/", "/essentials", "/offline", "/plan/itinerary"]);
   const assets = (await store("yatra-static")!.keys()).map((k) => new URL(k.url).pathname).sort();
   assert.deepEqual(assets, ["/_next/static/chunks/page-1.js", "/_next/static/css/app.css"]);
 });

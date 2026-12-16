@@ -13,14 +13,15 @@
 //
 // Bump VERSION to drop old caches after changing this file.
 
-const VERSION = "v2";
+const VERSION = "v3";
 const PAGES = `yatra-pages-${VERSION}`;
 const STATIC = `yatra-static-${VERSION}`;
 const MAX_PAGES = 50;
 const MAX_STATIC = 300;
 const NAV_TIMEOUT_MS = 4000;
 // /plan/itinerary without query params renders the trip stored on the device.
-const PRECACHE = ["/", "/offline", "/plan/itinerary"];
+// /essentials holds the helpline card, which must open with no signal.
+const PRECACHE = ["/", "/offline", "/plan/itinerary", "/essentials"];
 
 const assetsIn = (html) => [...new Set(html.match(/\/_next\/static\/[^"'\s)<>]+/g) ?? [])];
 

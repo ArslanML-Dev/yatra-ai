@@ -4,6 +4,7 @@
 
 import type { Metadata } from "next";
 import { EssentialsExplorer } from "@/components/essentials/EssentialsExplorer";
+import { SafetyCard } from "@/components/safety/SafetyCard";
 
 export const metadata: Metadata = {
   title: "Nearby Essentials — Yatra AI",
@@ -20,6 +21,9 @@ export default function EssentialsPage() {
         location or where you&rsquo;re staying. Live data from OpenStreetMap, not curated like the
         rest of Yatra AI.
       </p>
+      <div className="mt-10">
+        <SafetyCard />
+      </div>
       <div className="mt-10">
         <EssentialsExplorer />
       </div>

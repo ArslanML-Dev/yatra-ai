@@ -19,6 +19,9 @@ import { useTripConditions } from "@/lib/trip/use-trip-weather";
 import { tripDayDate } from "@/lib/trip/auto-checks";
 import { BudgetSummary } from "./BudgetSummary";
 import { ShareTripButton } from "./ShareTripButton";
+import { CalendarExportButton } from "./CalendarExportButton";
+import { ExpenseSplitter } from "./ExpenseSplitter";
+import { SafetyCard } from "@/components/safety/SafetyCard";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 
@@ -110,6 +113,12 @@ export function ItineraryPageClient({
         />
       </div>
 
+      {trip && (
+        <div className="mt-8">
+          <ExpenseSplitter tripId={trip.id} />
+        </div>
+      )}
+
       <div className="mt-8 flex flex-col gap-6">
         {itinerary.days.map((day) => (
           <EditableItineraryDayCard
@@ -134,7 +143,14 @@ export function ItineraryPageClient({
             Start over
           </Button>
         </div>
-        <ShareTripButton itinerary={itinerary} placesById={placesById} />
+        <div className="flex min-w-0 flex-wrap items-center gap-3 [&>*]:min-w-0">
+          <CalendarExportButton itinerary={itinerary} placesById={placesById} startDate={trip?.startDate} />
+          <ShareTripButton itinerary={itinerary} placesById={placesById} />
+        </div>
+      </div>
+
+      <div className="mt-10">
+        <SafetyCard compact />
       </div>
     </div>
   );
