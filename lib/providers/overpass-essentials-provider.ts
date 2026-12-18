@@ -38,7 +38,9 @@ import type { EssentialsProvider, EssentialsQueryResult } from "./essentials-pro
  * "timestamp_osm_base" and empty results for a real query), which would
  * trade an honest "unreachable" for a silently-wrong "nothing nearby".
  */
-const OVERPASS_ENDPOINTS = ["https://overpass.kumi.systems/api/interpreter"];
+// The same-origin relay (app/api/overpass) reaches every public mirror
+// from the server; kumi.systems is also raced directly from the browser.
+const OVERPASS_ENDPOINTS = ["/api/overpass", "https://overpass.kumi.systems/api/interpreter"];
 // Confirmed via real testing against the public server: a wide radius
 // (3km) combined with `way` queries across all 6 categories reliably
 // 504s. 1.5km with a 15s internal budget resolved in ~2s consistently;
@@ -78,7 +80,7 @@ interface OverpassElement {
  * clauses (amenity node/way + shop node/way) regardless of how many
  * categories are active, and that resolves reliably.
  */
-function buildQuery(center: Coordinates, categories: EssentialCategory[], radiusMeters: number): string {
+export function buildQuery(center: Coordinates, categories: EssentialCategory[], radiusMeters: number): string {
   const valuesByKey: Record<"amenity" | "shop", Set<string>> = { amenity: new Set(), shop: new Set() };
   for (const category of categories) {
     const { key, values } = CATEGORY_OSM_VALUES[category];

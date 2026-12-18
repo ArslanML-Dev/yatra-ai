@@ -16,7 +16,7 @@ const ANCHOR_HERITAGE_TAGS = ["anchor"];
  * only these constants are category-specific.
  */
 export const CATEGORY_REPETITION_TOLERANCE: Record<PlaceCategory, number> = {
-  modern: 0.35,
+  culture: 0.35,
   shopping: 0.5,
   parks: 0.6,
   riverfront_evening: 0.6,

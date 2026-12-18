@@ -21,7 +21,7 @@ const CATEGORY_CLUSTER_LABELS: Record<PlaceCategory, string> = {
   shopping: "Markets & Chikankari",
   parks: "Parks & Green Spaces",
   riverfront_evening: "Riverfront & Evening",
-  modern: "Modern Lucknow & Leisure",
+  culture: "Culture & Leisure",
   transport: "Getting Around",
 };
 

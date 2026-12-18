@@ -21,7 +21,7 @@ const scriptSrc =
 
 const CSP = [
   "default-src 'self'",
-  "img-src 'self' data: blob: https://upload.wikimedia.org https://*.tile.openstreetmap.org",
+  "img-src 'self' data: blob: https://upload.wikimedia.org https://thumb.wikimedia.org https://*.tile.openstreetmap.org",
   // tiles.openfreemap.org: free, keyless vector tiles for the 3D god's-eye map.
   // MapLibre runs its tile parser in a blob: worker.
   "worker-src 'self' blob:",
@@ -51,8 +51,16 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "upload.wikimedia.org",
       },
+      {
+        protocol: "https",
+        hostname: "thumb.wikimedia.org",
+      },
     ],
     minimumCacheTTL: ONE_YEAR_SECONDS,
+  },
+  async redirects() {
+    // The "modern" category was renamed to "culture" in 0.3.0.
+    return [{ source: "/explore/modern", destination: "/explore/culture", permanent: true }];
   },
   async headers() {
     return [

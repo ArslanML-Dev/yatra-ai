@@ -35,11 +35,12 @@ A big Call 112 button, location sharing (once or live while the screen is open) 
 Hospitals, medical stores, grocery, food, ATMs, toilets, police and malls around your location or your stay, on an OpenStreetMap map. Search results link straight to one category (`/essentials?category=food`).
 
 - Code: `features/essentials/`, `lib/providers/overpass-essentials-provider.ts`
+- Relay: `POST /api/overpass` (server-side, reaches every public Overpass mirror)
 - Fallback API: [`GET /api/nearby-essentials`](API.md#get-apinearby-essentials)
 
 ## Trip planner
 
-One sentence in English, Hindi or Hinglish becomes a day-wise plan. Gemini plans when a key is set; the rule engine plans otherwise.
+Five taps: time available (2 hours to several days), start time, places and/or food, mood, diet (veg, non-veg, vegan, Jain), budget and group. Short outings are fitted to the clock by `plan-outing.ts`; 2+ days use the day engine. Choices are saved on the device with a Change button. Typing or speaking a sentence (English, Hindi, Hinglish) still works; Gemini plans when a key is set.
 
 - Code: `features/planner/`, `features/itinerary/engine/`
 - API: [`POST /api/ai/plan`](API.md#post-apiaiplan)
@@ -58,7 +59,7 @@ A Leaflet map of every curated place, and a MapLibre 3D flyover of each day's ro
 
 ## Metro and getting around
 
-Lucknow Metro Red Line tours with sights near each station, metro-versus-cab suggestions and typical fares.
+A guide card for all 21 Red Line stations (places within a walk, short rides, fares, directions), walking tours from the best stations, metro-versus-cab suggestions and typical fares.
 
 - Code: `features/transport/`
 

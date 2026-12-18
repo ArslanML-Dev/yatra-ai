@@ -5,14 +5,13 @@
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { ruleBasedAIProvider } from "@/lib/providers/rule-based-ai-provider";
 import { selectMonumentHighlights } from "@/lib/data/select-homepage-highlights";
-import { selectRepresentativePlace } from "@/lib/data/select-representative-place";
 import { CinematicHero } from "@/features/home/components/CinematicHero";
 import { ScrollScene } from "@/features/home/components/ScrollScene";
 import { GodsEyeMap, type FlyStop } from "@/features/map/components/GodsEyeMap";
 import { MetroTeaser } from "@/features/transport/metro/MetroTeaser";
 import { PlanStoryboard, type StoryDay } from "@/features/home/components/PlanStoryboard";
 import { HighlightsGrid } from "@/features/home/components/HighlightsGrid";
-import { TwoSidesSection } from "@/features/home/components/TwoSidesSection";
+import { MoodGrid } from "@/features/home/components/MoodGrid";
 import { Button } from "@/components/ui/Button";
 
 /** The sentence the homepage storyboard plans, live, with the real engine. */
@@ -89,11 +88,8 @@ export default async function Home() {
 
       <MetroTeaser />
 
+      <MoodGrid places={places} />
       <HighlightsGrid places={highlights} />
-      <TwoSidesSection
-        heritagePlace={selectRepresentativePlace(places, "heritage")}
-        modernPlace={selectRepresentativePlace(places, "modern")}
-      />
 
       <section className="bg-jaali-light relative overflow-hidden bg-navy-950 px-6 py-20 text-center">
         <div className="relative mx-auto max-w-2xl">

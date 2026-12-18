@@ -6,7 +6,7 @@ export type PlaceCategory =
   | "shopping"
   | "parks"
   | "riverfront_evening"
-  | "modern"
+  | "culture"
   | "transport";
 
 export type TimeOfDaySuitability = "morning" | "afternoon" | "evening" | "night";

@@ -5,7 +5,8 @@
 // Note: Architected and developed solely by ArslanML-Dev.
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { pickVoice, splitForSpeech } from "./speech";
+import { pickVoice } from "./speech";
+import { speakText, stopSpeaking } from "./speak-text";
 
 export type AudioStatus = "idle" | "playing" | "paused";
 
@@ -26,15 +27,6 @@ function getVoices() {
 }
 const noVoices: SpeechSynthesisVoice[] = [];
 
-// Chromium keeps the paused flag across cancel(), so the next speak() would
-// stay silent after Pause -> Stop; resume first, then cancel.
-function cancelAll() {
-  const s = synth();
-  if (!s) return;
-  s.resume();
-  s.cancel();
-}
-
 /** Reads text aloud with the browser's speech synthesis (no server, works offline). */
 export function useAudioGuide() {
   const supported = useSyncExternalStore(subscribeVoices, () => synth() !== null, () => false);
@@ -43,54 +35,26 @@ export function useAudioGuide() {
   // True when the last reading stopped on a synthesis error (e.g. a network
   // voice while offline), so the UI can say so instead of going quiet.
   const [failed, setFailed] = useState(false);
-  // Chromium can garbage-collect an utterance nothing references, and then
-  // its onend never fires; keep the one being spoken.
-  const current = useRef<SpeechSynthesisUtterance | null>(null);
-  // Each play gets a run id; callbacks from a cancelled run are ignored
-  // (Chromium fires onend/onerror for utterances dropped by cancel()).
+  // Each play gets a run id, so a finished or failed older run can't
+  // overwrite the state of a newer one.
   const run = useRef(0);
 
   const stop = useCallback(() => {
     run.current += 1;
-    cancelAll();
-    current.current = null;
+    stopSpeaking();
     setStatus("idle");
   }, []);
 
-  const play = useCallback(
-    (text: string, lang: string) => {
-      const s = synth();
-      if (!s) return;
-      cancelAll();
-      setFailed(false);
-      const id = ++run.current;
-      const chunks = splitForSpeech(text);
-      const voice = pickVoice(voices, lang);
-      const speakFrom = (i: number) => {
-        if (run.current !== id) return;
-        if (i >= chunks.length) {
-          current.current = null;
-          return setStatus("idle");
-        }
-        const u = new SpeechSynthesisUtterance(chunks[i]);
-        current.current = u;
-        u.lang = lang;
-        if (voice) u.voice = voice;
-        u.onend = () => speakFrom(i + 1);
-        u.onerror = (e) => {
-          if (run.current !== id) return;
-          current.current = null;
-          setStatus("idle");
-          // "interrupted"/"canceled" come from our own stop or a new play.
-          if (e.error !== "interrupted" && e.error !== "canceled") setFailed(true);
-        };
-        s.speak(u);
-      };
-      setStatus("playing");
-      speakFrom(0);
-    },
-    [voices],
-  );
+  const play = useCallback((text: string, lang: string) => {
+    const id = ++run.current;
+    setFailed(false);
+    setStatus("playing");
+    void speakText(text, lang).then((result) => {
+      if (run.current !== id) return;
+      setStatus("idle");
+      if (result === "failed") setFailed(true);
+    });
+  }, []);
 
   const pause = useCallback(() => {
     synth()?.pause();
@@ -105,7 +69,7 @@ export function useAudioGuide() {
   // Stop speaking when the component goes away (e.g. leaving the page).
   useEffect(() => () => {
     run.current += 1;
-    cancelAll();
+    stopSpeaking();
   }, []);
 
   const hasVoice = (lang: string) => pickVoice(voices, lang) !== null;

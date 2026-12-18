@@ -37,9 +37,9 @@ export function useProfileUI(): ProfileUIContextValue {
 
 const GROUPS: GroupType[] = ["solo", "couple", "family", "friends", "business"];
 const PACES: Pace[] = ["relaxed", "moderate", "packed"];
-const INTERESTS: PlaceCategory[] = ["heritage", "food", "shopping", "parks", "modern"];
+const INTERESTS: PlaceCategory[] = ["heritage", "food", "shopping", "parks", "culture"];
 const WALKING_TOLERANCES: WalkingTolerance[] = ["minimal", "moderate", "high"];
-const DIETARY_OPTIONS = ["no-preference", "veg", "non-veg"] as const;
+const DIETARY_OPTIONS = ["no-preference", "veg", "non-veg", "vegan", "jain"] as const;
 const SPICE_OPTIONS = ["mild", "medium", "spicy"] as const;
 
 function pillClass(active: boolean): string {

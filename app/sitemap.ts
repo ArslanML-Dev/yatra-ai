@@ -11,7 +11,7 @@ const STATIC_ROUTES = [
   "/explore/shopping",
   "/explore/parks",
   "/explore/riverfront_evening",
-  "/explore/modern",
+  "/explore/culture",
   "/explore/transport",
   "/map",
   "/transport",

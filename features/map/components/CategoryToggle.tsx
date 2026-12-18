@@ -3,7 +3,7 @@ import type { PlaceCategory } from "@/types/place";
 import { formatCategoryLabel } from "@/lib/utils/format";
 import { cn } from "@/lib/utils/cn";
 
-const CATEGORIES: PlaceCategory[] = ["heritage", "food", "shopping", "parks", "modern", "transport"];
+const CATEGORIES: PlaceCategory[] = ["heritage", "food", "shopping", "parks", "culture", "transport"];
 
 interface CategoryToggleProps {
   active: CategoryFilter;

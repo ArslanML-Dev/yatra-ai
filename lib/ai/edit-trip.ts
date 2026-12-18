@@ -9,7 +9,7 @@ import type { Trip } from "@/types/trip";
 import type { AgentIntent } from "@/types/conversation";
 import { callFunctions, matchesSchema, type FunctionCall, type FunctionSpec, type JsonSchema } from "./gemini";
 
-const CATEGORIES: PlaceCategory[] = ["heritage", "food", "shopping", "parks", "riverfront_evening", "modern", "transport"];
+const CATEGORIES: PlaceCategory[] = ["heritage", "food", "shopping", "parks", "riverfront_evening", "culture", "transport"];
 const PACES: Pace[] = ["relaxed", "moderate", "packed"];
 const TIMES: TimeOfDaySuitability[] = ["morning", "afternoon", "evening", "night"];
 const MAX_INTENTS = 3;

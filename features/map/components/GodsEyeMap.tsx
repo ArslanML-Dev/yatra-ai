@@ -8,6 +8,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { GeoJSONSource, Map as MlMap, Marker } from "maplibre-gl";
 import { postAi } from "@/lib/ai/client";
+import { primeSpeech, speakText, stopSpeaking } from "@/features/audio-guide/lib/speak-text";
 import { arcBetween, bearingDeg, boundsOf, type LngLat } from "@/lib/geo/flyover";
 
 /**
@@ -109,6 +110,10 @@ export function GodsEyeMap({ stops, line, autoPlay = false, narration = false, c
   const [playing, setPlaying] = useState(false);
   const [active, setActive] = useState(-1);
   const [guideOn, setGuideOn] = useState(false);
+  // Read inside the running flight, so turning the guide on mid-flight
+  // narrates the next stop instead of waiting for a new flight.
+  const guideOnRef = useRef(false);
+  const [guideError, setGuideError] = useState(false);
   const [story, setStory] = useState<{ text: string; ai: boolean } | null>(null);
   const reduced = useRef(false);
 
@@ -174,7 +179,7 @@ export function GodsEyeMap({ stops, line, autoPlay = false, narration = false, c
       markers.current = [];
       map?.remove();
       mapRef.current = null;
-      if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
+      stopSpeaking();
     };
     // Stops are fixed for one mount; callers key the component to change them.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -209,19 +214,11 @@ export function GodsEyeMap({ stops, line, autoPlay = false, narration = false, c
     return { text: s.note ?? s.name, ai: false };
   }, []);
 
-  function speak(text: string): Promise<void> {
-    if (typeof speechSynthesis === "undefined") return wait(Math.min(12_000, 2500 + text.length * 45));
-    return new Promise((resolve) => {
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = "en-IN";
-      u.rate = 1;
-      const done = () => resolve();
-      u.onend = done;
-      u.onerror = done;
-      speechSynthesis.cancel();
-      speechSynthesis.speak(u);
-      setTimeout(done, 30_000);
-    });
+  async function speak(text: string): Promise<void> {
+    const result = await speakText(text, "en-IN");
+    // No voice or speech blocked: leave the caption up long enough to read.
+    if (result === "unsupported" || result === "failed") await wait(Math.min(12_000, 2500 + text.length * 45));
+    if (result === "failed") setGuideError(true);
   }
 
   const play = useCallback(async () => {
@@ -253,7 +250,7 @@ export function GodsEyeMap({ stops, line, autoPlay = false, narration = false, c
       if (run !== runId.current) return;
       setActive(i);
       markers.current.forEach((m, j) => m.getElement().classList.toggle("is-active", j === i));
-      if (guideOn) {
+      if (guideOnRef.current) {
         const st = await storyFor(s);
         if (run !== runId.current) return;
         setStory(st);
@@ -267,11 +264,11 @@ export function GodsEyeMap({ stops, line, autoPlay = false, narration = false, c
     if (run !== runId.current) return;
     map.fitBounds(boundsOf(stops.map((s) => [s.lng, s.lat] as LngLat)), { padding: 70, pitch: 55, bearing: bearing - 30, duration: fast ? 0 : 3000 });
     setPlaying(false);
-  }, [stops, guideOn, storyFor]);
+  }, [stops, storyFor]);
 
   function stop() {
     runId.current++;
-    if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
+    stopSpeaking();
     setPlaying(false);
   }
 
@@ -319,7 +316,11 @@ export function GodsEyeMap({ stops, line, autoPlay = false, narration = false, c
         <div className="absolute left-4 top-4 flex flex-wrap gap-2">
           <button
             type="button"
-            onClick={() => (playing ? stop() : void play())}
+            onClick={() => {
+              if (playing) return stop();
+              if (guideOnRef.current) primeSpeech();
+              void play();
+            }}
             className="rounded-full bg-gradient-to-br from-gold-400 to-saffron-500 px-4 py-2 text-sm font-bold text-navy-950 shadow-lg transition hover:brightness-110"
           >
             {playing ? "■ Stop" : "▶ Fly over"}
@@ -328,11 +329,23 @@ export function GodsEyeMap({ stops, line, autoPlay = false, narration = false, c
             <button
               type="button"
               aria-pressed={guideOn}
-              onClick={() => setGuideOn((v) => !v)}
+              onClick={() => {
+                const next = !guideOnRef.current;
+                guideOnRef.current = next;
+                setGuideOn(next);
+                setGuideError(false);
+                if (next) primeSpeech();
+                else stopSpeaking();
+              }}
               className={`rounded-full px-4 py-2 text-sm font-semibold backdrop-blur transition ${guideOn ? "bg-ivory text-navy-950" : "bg-navy-950/60 text-ivory ring-1 ring-ivory/40"}`}
             >
               {guideOn ? "🔊 AI guide on" : "🔈 AI guide"}
             </button>
+          )}
+          {guideError && (
+            <span role="status" className="rounded-full bg-navy-950/70 px-3 py-2 text-xs text-ivory">
+              This browser has no voice for the guide; read the captions instead.
+            </span>
           )}
         </div>
       )}

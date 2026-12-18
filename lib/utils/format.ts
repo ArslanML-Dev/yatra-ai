@@ -13,7 +13,7 @@ export function formatCategoryLabel(category: string): string {
     shopping: "Shopping & Chikankari",
     parks: "Parks & Green Spaces",
     riverfront_evening: "Riverfront & Evening",
-    modern: "Modern Lucknow",
+    culture: "Culture & Leisure",
     transport: "Getting Around",
   };
   return labels[category] ?? category;

@@ -4,6 +4,7 @@
 
 import type { Itinerary } from "@/types/itinerary";
 import type { Place } from "@/types/place";
+import { isVegLike } from "@/types/user-preferences";
 import { haversineDistanceKm } from "@/lib/geo/distance";
 
 export interface Swap {
@@ -32,7 +33,7 @@ export function isValidSwap(swap: Swap, itinerary: Itinerary, placesById: Map<st
   const to = placesById.get(swap.toPlaceId);
   if (!fromSlot || fromSlot.locked || !from || !to) return false;
   if (slots.some((s) => s.placeId === to.id)) return false;
-  if (itinerary.preferences.foodPreferences?.dietary === "veg" && to.dietary === "non-veg") return false;
+  if (isVegLike(itinerary.preferences.foodPreferences?.dietary) && to.dietary === "non-veg") return false;
   return to.category === from.category && isUnverifiedPrice(from) && isVerifiedCheap(to);
 }
 

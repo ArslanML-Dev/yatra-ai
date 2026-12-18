@@ -44,7 +44,7 @@ const CATEGORY_ICON: Record<PlaceCategory, React.ReactNode> = {
       <path d="M3 19q2-2 4 0t4 0 4 0 4 0" />
     </svg>
   ),
-  modern: (
+  culture: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
       <path d="M5 21V7l6-4 6 4v14" />
       <path d="M9 21v-5h4v5M9 10h.01M13 10h.01M9 14h.01M13 14h.01" />
@@ -63,28 +63,16 @@ const CATEGORY_ICON: Record<PlaceCategory, React.ReactNode> = {
 /** Soft, category-tinted ground for the icon on a light (card/thumbnail)
  * surface — reuses the app's existing palette so a fallback never looks
  * like a foreign/decorative element. */
-const CATEGORY_TINT_LIGHT: Record<PlaceCategory, string> = {
-  heritage: "bg-saffron-400/15 text-saffron-600",
-  food: "bg-leaf-500/15 text-leaf-600",
-  shopping: "bg-sandstone-300/40 text-saffron-600",
-  parks: "bg-leaf-500/15 text-leaf-600",
-  riverfront_evening: "bg-navy-700/15 text-navy-700",
-  modern: "bg-navy-700/15 text-navy-700",
-  transport: "bg-sandstone-300/40 text-ink-soft",
-};
-
-/** Same icon set, tinted for a dark hero band — used where the surrounding
- * copy expects a photographic backdrop with light overlay text (place
- * detail hero), so a missing photo still reads as a deliberate hero, not
- * an absent one. */
-const CATEGORY_TINT_DARK: Record<PlaceCategory, string> = {
-  heritage: "bg-navy-950 text-saffron-400",
-  food: "bg-navy-950 text-leaf-500",
-  shopping: "bg-navy-950 text-saffron-400",
-  parks: "bg-navy-950 text-leaf-500",
-  riverfront_evening: "bg-navy-950 text-sandstone-200",
-  modern: "bg-navy-950 text-sandstone-200",
-  transport: "bg-navy-950 text-sandstone-200",
+/** A category-coloured gradient used when a place has no photo (or the
+ * photo fails), so a missing image still reads as a designed tile. */
+const CATEGORY_GRADIENT: Record<PlaceCategory, string> = {
+  heritage: "from-[#7a3b12] via-[#b5651d] to-[#e8a849]",
+  food: "from-[#5b2a0e] via-[#a4471b] to-[#e07a3a]",
+  shopping: "from-[#4a1d4f] via-[#8a3b7a] to-[#d27aa8]",
+  parks: "from-[#123d2a] via-[#2f7a4f] to-[#7cc08a]",
+  riverfront_evening: "from-[#0d1b3d] via-[#24407a] to-[#e3925a]",
+  culture: "from-[#1b2447] via-[#3b4f8f] to-[#8aa3e0]",
+  transport: "from-[#1f2933] via-[#3e4c59] to-[#9aa5b1]",
 };
 
 interface PlaceImageProps {
@@ -106,27 +94,40 @@ interface PlaceImageProps {
  * glyph or blank box.
  */
 export function PlaceImage({ place, sizes, priority, className, iconSize = "lg", tone = "light" }: PlaceImageProps) {
-  const [failed, setFailed] = useState(false);
-  const image = failed ? undefined : place.images[0];
+  // 0 = first choice (resized thumbnail), 1 = full-size original, 2 = give up.
+  const [attempt, setAttempt] = useState(0);
+  const image = place.images[0];
+  const src = image ? (attempt === 0 ? image.url : attempt === 1 ? originalOf(image.url) : undefined) : undefined;
 
-  if (image) {
+  if (image && src) {
     return (
       <Image
-        src={image.url}
+        key={src}
+        src={src}
         alt={image.alt}
         fill
+        unoptimized
         priority={priority}
         sizes={sizes}
-        className={className}
-        onError={() => setFailed(true)}
+        className={`object-cover ${className ?? ""}`}
+        onError={() => setAttempt((a) => (a === 0 && originalOf(image.url) !== image.url ? 1 : 2))}
       />
     );
   }
 
-  const tint = tone === "dark" ? CATEGORY_TINT_DARK : CATEGORY_TINT_LIGHT;
   return (
-    <div className={`flex h-full w-full items-center justify-center ${tint[place.category]}`}>
-      <span className={iconSize === "sm" ? "h-6 w-6" : "h-12 w-12"}>{CATEGORY_ICON[place.category]}</span>
+    <div
+      className={`relative flex h-full w-full items-center justify-center overflow-hidden bg-gradient-to-br text-white/90 ${CATEGORY_GRADIENT[place.category]} ${tone === "dark" ? "brightness-75" : ""}`}
+    >
+      <div className="bg-jaali-light pointer-events-none absolute inset-0 opacity-25" aria-hidden="true" />
+      <span className={`relative ${iconSize === "sm" ? "h-6 w-6" : "h-14 w-14 drop-shadow"}`}>{CATEGORY_ICON[place.category]}</span>
     </div>
   );
+}
+
+/** Wikimedia thumbnail URL → the original file URL, used as a second try
+ * when a resized thumbnail is unavailable. Other URLs are returned as is. */
+export function originalOf(url: string): string {
+  const m = url.match(/^https:\/\/(?:thumb|upload)\.wikimedia\.org\/wikipedia\/commons\/thumb\/(.\/..\/[^/]+)\/[^/]+$/);
+  return m ? `https://upload.wikimedia.org/wikipedia/commons/${m[1]}` : url;
 }

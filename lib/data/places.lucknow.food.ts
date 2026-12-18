@@ -59,7 +59,7 @@ export const foodPlaces: Place[] = [
     address: "Akbari Gate, Shahganj, Lucknow 226003",
     images: [
       {
-        url: "https://upload.wikimedia.org/wikipedia/commons/b/bf/Nihari_and_roti.jpg",
+        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Nihari_and_roti.jpg/960px-Nihari_and_roti.jpg",
         alt: "Nihari stew served with bread, the same style of dish Raheem's is known for",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Nihari_and_roti.jpg",
@@ -131,7 +131,7 @@ export const foodPlaces: Place[] = [
     coordinates: { lat: 26.8621638, lng: 80.9072922 },
     images: [
       {
-        url: "https://upload.wikimedia.org/wikipedia/commons/b/b7/Welcome_to_a_typical_chaat_stall_in_Delhi-6.jpg",
+        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Welcome_to_a_typical_chaat_stall_in_Delhi-6.jpg/960px-Welcome_to_a_typical_chaat_stall_in_Delhi-6.jpg",
         alt: "A typical North Indian street-food chaat stall, representative of Chowk Food Street's stalls",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Welcome_to_a_typical_chaat_stall_in_Delhi-6.jpg",
@@ -171,7 +171,7 @@ export const foodPlaces: Place[] = [
     address: "Raja Bazar, opposite Patanala Police Station, Chowk, Lucknow 226003",
     images: [
       {
-        url: "https://upload.wikimedia.org/wikipedia/commons/e/e9/Mutton_Biryani_at_Idris.JPG",
+        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Mutton_Biryani_at_Idris.JPG/960px-Mutton_Biryani_at_Idris.JPG",
         alt: "Mutton biryani photographed at Idrees Biryani, Lucknow",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Mutton_Biryani_at_Idris.JPG",
@@ -209,7 +209,7 @@ export const foodPlaces: Place[] = [
     address: "34 Trilok Nath Road, Lalbagh, Lucknow 226001",
     images: [
       {
-        url: "https://upload.wikimedia.org/wikipedia/commons/d/d3/Kulhad_chai.jpg",
+        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Kulhad_chai.jpg/960px-Kulhad_chai.jpg",
         alt: "Indian chai served in a kulhad clay cup, the style Sharma Ji Ki Chai is known for",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Kulhad_chai.jpg",
@@ -246,7 +246,7 @@ export const foodPlaces: Place[] = [
     address: "12-13 Fruit Lane, Aminabad Market, Aminabad, Lucknow 226018",
     images: [
       {
-        url: "https://upload.wikimedia.org/wikipedia/commons/d/d3/Matka_Kulfi_2.jpg",
+        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Matka_Kulfi_2.jpg/960px-Matka_Kulfi_2.jpg",
         alt: "Matka kulfi, a traditional style of Indian frozen dessert served in an earthenware pot",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Matka_Kulfi_2.jpg",

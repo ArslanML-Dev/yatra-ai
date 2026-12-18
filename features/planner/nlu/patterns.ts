@@ -62,9 +62,9 @@ export const INTEREST_KEYWORDS: Record<PlaceCategory, string[]> = {
     "biryani",
     "kababi",
   ],
-  shopping: ["shopping", "chikankari", "chikan", "markets", "market", "bazaar", "souvenirs"],
+  shopping: ["shopping", "mall", "malls", "chikankari", "chikan", "markets", "market", "bazaar", "souvenirs"],
   parks: ["park", "parks", "garden", "gardens", "green", "nature", "walk", "riverfront"],
-  modern: ["mall", "malls", "modern", "entertainment", "stadium", "contemporary"],
+  culture: ["museum", "museums", "zoo", "stadium", "art", "gallery", "leisure", "kids"],
   riverfront_evening: ["evening", "gomti", "riverside", "sunset"],
   transport: ["airport", "station", "transport"],
 };
