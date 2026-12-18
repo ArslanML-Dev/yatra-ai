@@ -5,7 +5,7 @@
 // OpenStreetMap knows inside Lucknow. The app reads this file first, so
 // Nearby and Hotels answer instantly instead of waiting on a live
 // Overpass query. Run by .github/workflows/osm-snapshot.yml (monthly).
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 
 const BBOX = "26.70,80.78,27.02,81.12"; // south,west,north,east
 const MIRRORS = [
@@ -82,4 +82,5 @@ for (const [cat, [key, values]] of Object.entries(CATEGORIES)) {
   out.cats[cat] = rows;
   console.log(cat, rows.length);
 }
+mkdirSync("public/data", { recursive: true });
 writeFileSync("public/data/lucknow-osm.json", JSON.stringify(out));

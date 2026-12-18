@@ -244,7 +244,7 @@ class OverpassEssentialsProvider implements EssentialsProvider {
   }
 }
 
-function categoryFallbackName(category: EssentialCategory): string {
+export function categoryFallbackName(category: EssentialCategory): string {
   const labels: Record<EssentialCategory, string> = {
     hospital: "Hospital",
     pharmacy: "Pharmacy",

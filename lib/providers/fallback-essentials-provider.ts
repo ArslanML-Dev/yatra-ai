@@ -5,6 +5,7 @@
 import type { Coordinates } from "@/types/place";
 import type { EssentialCategory } from "@/types/essentials";
 import type { EssentialsProvider, EssentialsQueryResult } from "./essentials-provider";
+import { snapshotEssentialsProvider } from "./snapshot-essentials-provider";
 import { overpassEssentialsProvider } from "./overpass-essentials-provider";
 import { locationIQEssentialsProvider } from "./locationiq-essentials-provider";
 
@@ -24,6 +25,9 @@ class FallbackEssentialsProvider implements EssentialsProvider {
     categories: EssentialCategory[],
     radiusKm: number,
   ): Promise<EssentialsQueryResult> {
+    const snapshot = await snapshotEssentialsProvider.findNearby(center, categories, radiusKm);
+    if (snapshot.status === "ok") return snapshot;
+
     const primary = await overpassEssentialsProvider.findNearby(center, categories, radiusKm);
     if (primary.status === "ok") return primary;
 
