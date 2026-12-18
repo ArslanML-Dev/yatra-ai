@@ -2,13 +2,14 @@
 # attaches the APK and the Play Store bundle (AAB) to a GitHub Release.
 # Runs by hand (Actions > Android app > Run workflow) or when android/ changes.
 # Needs repository secrets ANDROID_KEYSTORE_B64 (base64 of the .jks) and
-# ANDROID_KEYSTORE_PASSWORD; without them the job stops before building.
+# ANDROID_KEYSTORE_PASSWORD. Without them it builds an unsigned APK into a
+# draft release, to be signed offline with the same key.
 name: Android app
 
 on:
   workflow_dispatch:
   push:
-    branches: [master]
+    branches: [master, "claude/**"]
     paths: ["android/**", ".github/workflows/android.yml"]
 
 permissions:
@@ -20,13 +21,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Check signing key
+        id: key
         env:
           ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
-        run: |
-          if [ -z "$ANDROID_KEYSTORE_B64" ]; then
-            echo "::error::Add the ANDROID_KEYSTORE_B64 and ANDROID_KEYSTORE_PASSWORD repository secrets first."
-            exit 1
-          fi
+        run: if [ -n "$ANDROID_KEYSTORE_B64" ]; then echo "signed=true" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -35,17 +33,34 @@ jobs:
         with:
           gradle-version: "8.9"
       - name: Restore signing key
+        if: steps.key.outputs.signed == 'true'
         env:
           ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
         run: echo "$ANDROID_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/yatra-release.jks"
       - name: Build APK and AAB
+        if: steps.key.outputs.signed == 'true'
         env:
           ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/yatra-release.jks
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           VERSION_CODE: ${{ github.run_number }}
           VERSION_NAME: 1.0.${{ github.run_number }}
         run: gradle -p android --no-daemon assembleRelease bundleRelease
+      - name: Build unsigned APK (no signing secrets yet)
+        if: steps.key.outputs.signed != 'true'
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: 1.0.${{ github.run_number }}
+        run: gradle -p android --no-daemon assembleRelease
+      - name: Draft release with the unsigned APK
+        if: steps.key.outputs.signed != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release-unsigned.apk yatra-ai-unsigned.apk
+          gh release create "android-unsigned-${{ github.run_number }}" yatra-ai-unsigned.apk --draft \
+            --target "${{ github.sha }}" --title "Unsigned build ${{ github.run_number }}" --notes "Sign offline before sharing."
       - name: Publish release
+        if: steps.key.outputs.signed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
