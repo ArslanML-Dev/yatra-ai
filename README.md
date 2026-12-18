@@ -4,15 +4,17 @@
 
 <h3 align="center">
   <a href="https://yatra-ai-five.vercel.app">Open the live app</a> &nbsp;·&nbsp;
-  <a href="docs/SYSTEM_DESIGN.md">System design</a> &nbsp;·&nbsp;
-  <a href="docs/eval-results.md">Gemini eval</a>
+  <a href="docs/ARCHITECTURE.md">Architecture</a> &nbsp;·&nbsp;
+  <a href="docs/FEATURES.md">Features</a> &nbsp;·&nbsp;
+  <a href="docs/API.md">API</a> &nbsp;·&nbsp;
+  <a href="CHANGELOG.md">Changelog</a>
 </h3>
 
 <p align="center">
   <a href="https://github.com/ArslanML-Dev/yatra-ai/actions/workflows/ci.yml"><img src="https://github.com/ArslanML-Dev/yatra-ai/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
   <img src="https://img.shields.io/badge/Next.js-16-0e3a41?style=flat-square" alt="Next.js 16">
   <img src="https://img.shields.io/badge/Gemini-Flash--Lite-e0702a?style=flat-square" alt="Gemini Flash-Lite">
-  <img src="https://img.shields.io/badge/works-offline-3d6a48?style=flat-square" alt="Works offline">
+  <img src="https://img.shields.io/badge/SOS-works_offline-3d6a48?style=flat-square" alt="SOS works offline">
   <img src="https://img.shields.io/badge/Smart_India_Hackathon-2026-c33f67?style=flat-square" alt="Smart India Hackathon 2026">
 </p>
 
@@ -134,21 +136,21 @@ flowchart LR
 
 Three rules I held myself to:
 
-1. **A place you lock never gets dropped.** If its area doesn't fit the trip, it moves to the nearest day instead. See `guaranteeLockedPlacement` in [`generate-itinerary.ts`](lib/itinerary/generate-itinerary.ts).
-2. **It doesn't guess on anything destructive.** "Remove it" only works if exactly one place was mentioned recently. Otherwise it asks. See [`resolve-reference.ts`](lib/agent/resolve-reference.ts).
+1. **A place you lock never gets dropped.** If its area doesn't fit the trip, it moves to the nearest day instead. See `guaranteeLockedPlacement` in [`generate-itinerary.ts`](features/itinerary/engine/generate-itinerary.ts).
+2. **It doesn't guess on anything destructive.** "Remove it" only works if exactly one place was mentioned recently. Otherwise it asks. See [`resolve-reference.ts`](features/planner/agent/resolve-reference.ts).
 3. **No made-up facts.** Each of the 26 Lucknow places has a source, a link and a verification status. Where I couldn't verify something, the app says "reportedly" instead of stating it. See [`DATA_SOURCES_AND_TRUST.md`](docs/DATA_SOURCES_AND_TRUST.md).
 
 <h2><img src="docs/assets/h/say.svg" height="64" alt="Things you can say to it"></h2>
 
 | You say | What it picks up | Where that happens |
 |---|---|---|
-| "a long weekend", "4 nights", "two weeks" | trip length (4 nights → 5 days) | [`parse-preferences.ts`](lib/nlu/parse-preferences.ts) |
-| "with my parents", "honeymoon", "work trip" | family / couple / business | [`patterns.ts`](lib/nlu/patterns.ts) |
-| "kebabs", "imambara", "chikankari" | food / heritage / shopping | [`patterns.ts`](lib/nlu/patterns.ts) |
-| "remove shopping", "keep Tunday Kababi" | edit and lock | [`parse-edit-command.ts`](lib/nlu/parse-edit-command.ts) |
-| "make day 2 more relaxed", "cheaper" | pace and budget changes | [`edit-command-patterns.ts`](lib/nlu/edit-command-patterns.ts) |
-| "what's next", "how far", "take me to…" | live navigation | [`intent-router.ts`](lib/agent/intent-router.ts) |
-| "veg only", "not spicy", "minimal walking" | food and walking preferences | [`agent-intent-patterns.ts`](lib/agent/agent-intent-patterns.ts) |
+| "a long weekend", "4 nights", "two weeks" | trip length (4 nights → 5 days) | [`parse-preferences.ts`](features/planner/nlu/parse-preferences.ts) |
+| "with my parents", "honeymoon", "work trip" | family / couple / business | [`patterns.ts`](features/planner/nlu/patterns.ts) |
+| "kebabs", "imambara", "chikankari" | food / heritage / shopping | [`patterns.ts`](features/planner/nlu/patterns.ts) |
+| "remove shopping", "keep Tunday Kababi" | edit and lock | [`parse-edit-command.ts`](features/planner/nlu/parse-edit-command.ts) |
+| "make day 2 more relaxed", "cheaper" | pace and budget changes | [`edit-command-patterns.ts`](features/planner/nlu/edit-command-patterns.ts) |
+| "what's next", "how far", "take me to…" | live navigation | [`intent-router.ts`](features/planner/agent/intent-router.ts) |
+| "veg only", "not spicy", "minimal walking" | food and walking preferences | [`agent-intent-patterns.ts`](features/planner/agent/agent-intent-patterns.ts) |
 
 You can also speak instead of typing (Web Speech API, [`use-speech-recognition.ts`](lib/hooks/use-speech-recognition.ts)).
 
@@ -163,13 +165,13 @@ Planning is the first hour. These are for the next three days, and none of them 
 <td width="25%" valign="top"><img src="docs/assets/trip-poster.png" alt="A story-size trip poster: a peacock-teal arch with लखनऊ and '3 days in Lucknow', then one coloured ticket per day"></td>
 </tr>
 <tr>
-<td valign="top"><b>Split the kharcha.</b> Log who paid for the kebabs and the auto. It works out the fewest payments to settle up, and on Android opens GPay, PhonePe or Paytm with the amount filled in (<code>upi://pay</code>). Money is counted in paise, so ₹100 split three ways still adds up. <a href="lib/trip/expense-split.ts"><code>expense-split.ts</code></a></td>
+<td valign="top"><b>Split the kharcha.</b> Log who paid for the kebabs and the auto. It works out the fewest payments to settle up, and on Android opens GPay, PhonePe or Paytm with the amount filled in (<code>upi://pay</code>). Money is counted in paise, so ₹100 split three ways still adds up. <a href="features/itinerary/trip/expense-split.ts"><code>expense-split.ts</code></a></td>
 <td valign="top"><b>In case of trouble.</b> 112, the tourist helpline 1363 and the women's helpline 1091 as tap-to-call buttons, from the <a href="https://www.incredibleindia.gov.in/en/emergency">Ministry of Tourism</a>, plus "send my location". Cached for offline.</td>
-<td valign="top"><b>Trip poster.</b> A 1080×1920 image for your story or the family group, drawn in the browser. With Gemini on, its one-line trip summary becomes the tagline. <a href="lib/trip/trip-poster.ts"><code>trip-poster.ts</code></a></td>
+<td valign="top"><b>Trip poster.</b> A 1080×1920 image for your story or the family group, drawn in the browser. With Gemini on, its one-line trip summary becomes the tagline. <a href="features/itinerary/trip/trip-poster.ts"><code>trip-poster.ts</code></a></td>
 </tr>
 </table>
 
-**Add to calendar** downloads the plan as an `.ics` file, so every stop lands in Google Calendar, Apple Calendar or Outlook with a map link and a reminder 30 minutes before ([`calendar-export.ts`](lib/trip/calendar-export.ts)).
+**Add to calendar** downloads the plan as an `.ics` file, so every stop lands in Google Calendar, Apple Calendar or Outlook with a map link and a reminder 30 minutes before ([`calendar-export.ts`](features/itinerary/trip/calendar-export.ts)).
 
 <h2><img src="docs/assets/h/traffic.svg" height="64" alt="Built to take real traffic"></h2>
 
@@ -177,23 +179,22 @@ Most of Yatra AI is static pages and code that runs on your phone, so a thousand
 
 <h2><img src="docs/assets/h/code.svg" height="64" alt="If you want to read the code"></h2>
 
-Start with [`lib/README.md`](lib/README.md). The README headings are SVGs drawn by [`scripts/readme-headings.mjs`](scripts/readme-headings.mjs). In short:
+Start with [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the diagram and data flow, and [`docs/FEATURES.md`](docs/FEATURES.md) for where each feature lives. The README headings are SVGs drawn by [`scripts/readme-headings.mjs`](scripts/readme-headings.mjs). In short:
 
 ```
-lib/
-  nlu/          sentence → preferences, sentence → edit command   ← start here
-  agent/        decides what a chat message is asking for
-  itinerary/    scoring, 4 km clustering, time slots, the plan     ← the engine
-  trip/         trip state, budget, kharcha split, calendar export, sharing
-  security/     the guard in front of every API route
-  safety/       emergency numbers, offline
-  geo/          haversine distance, bearing, nearest places, flyover arcs
-  transport/    metro suggestions, metro tours, fares, OSRM legs
-  data/         26 curated Lucknow places, each with a source
-  providers/    swappable sources for places, AI, maps, nearby essentials
-app/            pages: plan · explore · map · metro · place/[id] · saved · essentials · transport
-components/     UI, one folder per feature
-docs/           PRD, design, data sourcing, adding a second city
+app/            routes: plan · explore · map · metro · place/[id] · essentials · sos · search · saved
+features/
+  search/       typo-tolerant, Hindi-aware, voice search across the whole app
+  emergency/    SOS: call 112, live location to trusted contacts, helplines (works offline)
+  essentials/   hospitals, medical stores, grocery, food near you on an open map
+  planner/      sentence → preferences (nlu), chat intents (agent)      ← start here
+  itinerary/    scoring, 4 km clustering, time slots (engine); trip state, budget, sharing (trip)
+  map/          Leaflet map and the 3D god's-eye flyover
+  transport/    metro tours, fares, live navigation
+  places/, home/, profile/, audio-guide/
+components/     shared layout (header, bottom nav, footer) and UI primitives
+lib/            shared logic: AI client, providers, curated data, security, geo, weather
+docs/           architecture, features, API, PRD, design, data sourcing
 ```
 
 Server code is small: [`app/api/ai/`](app/api/ai) holds the Gemini routes (the key never reaches the browser), and [`app/api/nearby-essentials/route.ts`](app/api/nearby-essentials/route.ts) finds hospitals, ATMs and pharmacies near you. Every one of them goes through [`lib/security/api-guard.ts`](lib/security/api-guard.ts) first. The rest runs in the browser.
