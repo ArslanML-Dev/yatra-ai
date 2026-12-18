@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { aqiBand, parseDailyAqi, weatherLabel } from "@/lib/weather/open-meteo";
-import { closureOn } from "@/lib/trip/closures";
+import { closureOn } from "@/features/itinerary/trip/closures";
 import { allLucknowPlaces } from "@/lib/data";
 
 test("weatherLabel names WMO weather codes", () => {

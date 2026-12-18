@@ -37,6 +37,8 @@ function load(fetchImpl: (url: string) => Promise<Response>) {
       return stores.get(name)!;
     },
     keys: async () => [...stores.keys()],
+    match: async (r: string | Req, opts?: { cacheName?: string }) =>
+      opts?.cacheName ? stores.get(opts.cacheName)?.match(r) : undefined,
     delete: async (name: string) => stores.delete(name),
   };
   const self = {
@@ -86,51 +88,39 @@ test("install saves the precached pages and the scripts and styles they use", as
   const { settle } = await dispatch(handlers, "install");
   await settle();
   const pages = await store("yatra-pages")!.keys();
-  assert.deepEqual(pages.map((k) => new URL(k.url).pathname).sort(), ["/", "/essentials", "/offline", "/plan/itinerary"]);
+  assert.deepEqual(pages.map((k) => new URL(k.url).pathname).sort(), ["/offline", "/sos"]);
   const assets = (await store("yatra-static")!.keys()).map((k) => new URL(k.url).pathname).sort();
   assert.deepEqual(assets, ["/_next/static/chunks/page-1.js", "/_next/static/css/app.css"]);
 });
 
-test("offline navigation serves the saved page, else the offline page", async () => {
+test("offline, the SOS page opens from the cache and every other page gets /offline", async () => {
   let online = true;
   const { handlers, store } = load(async (url) => (online ? html(`page ${new URL(url).pathname}`) : offline()));
   await (await dispatch(handlers, "install")).settle();
   const visit = await dispatch(handlers, "fetch", nav("/place/bara-imambara"));
   await visit.response;
   await visit.settle();
-  assert.ok(await store("yatra-pages")!.match("/place/bara-imambara"));
+  assert.equal(await store("yatra-pages")!.match("/place/bara-imambara"), undefined, "online-only pages are not cached");
 
   online = false;
-  const again = await dispatch(handlers, "fetch", nav("/place/bara-imambara"));
-  assert.equal(await (await again.response)!.text(), "page /place/bara-imambara");
-  const unseen = await dispatch(handlers, "fetch", nav("/explore"));
-  assert.equal(await (await unseen.response)!.text(), "page /offline");
+  const sos = await dispatch(handlers, "fetch", nav("/sos"));
+  assert.equal(await (await sos.response)!.text(), "page /sos");
+  const place = await dispatch(handlers, "fetch", nav("/place/bara-imambara"));
+  assert.equal(await (await place.response)!.text(), "page /offline");
 });
 
-test("a stalled network falls back to the saved page instead of hanging", async () => {
+test("a stalled network falls back to the saved SOS page instead of hanging", async () => {
   mock.timers.enable({ apis: ["setTimeout"] });
   try {
     let stall = false;
     const { handlers } = load((url) => (stall ? new Promise<Response>(() => {}) : Promise.resolve(html(`page ${new URL(url).pathname}`))));
     await (await dispatch(handlers, "install")).settle();
     stall = true;
-    const { response } = await dispatch(handlers, "fetch", nav("/plan/itinerary"));
+    const { response } = await dispatch(handlers, "fetch", nav("/sos"));
     for (let i = 0; i < 10; i++) await Promise.resolve();
     mock.timers.tick(5000);
-    assert.equal(await (await response)!.text(), "page /plan/itinerary");
+    assert.equal(await (await response)!.text(), "page /sos");
   } finally {
     mock.timers.reset();
   }
-});
-
-test("the page cache keeps only the most recent pages", async () => {
-  const { handlers, store } = load(async (url) => html(`page ${new URL(url).pathname}`));
-  for (let i = 0; i < 80; i++) {
-    const visit = await dispatch(handlers, "fetch", nav(`/place/p${i}`));
-    await visit.response;
-    await visit.settle();
-  }
-  const pages = await store("yatra-pages")!.keys();
-  assert.ok(pages.length <= 50, `kept ${pages.length}`);
-  assert.ok(await store("yatra-pages")!.match("/place/p79"));
 });

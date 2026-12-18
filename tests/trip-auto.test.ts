@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Trip } from "@/types/trip";
-import { tripReducer } from "@/lib/trip/trip-reducer";
-import { simulateTrip } from "@/lib/trip/trip-actions";
+import { tripReducer } from "@/features/itinerary/trip/trip-reducer";
+import { simulateTrip } from "@/features/itinerary/trip/trip-actions";
 
 function makeTrip(): Trip {
   return {

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { balancesInPaise, isUpiId, settleUp, settlementText, totalSpent, upiPayLink, type Expense } from "@/lib/trip/expense-split";
+import { balancesInPaise, isUpiId, settleUp, settlementText, totalSpent, upiPayLink, type Expense } from "@/features/itinerary/trip/expense-split";
 
 const members = ["Arslan", "Riya", "Kabir"];
 const e = (id: string, amount: number, paidBy: string, splitAmong: string[] = []): Expense => ({ id, label: id, amount, paidBy, splitAmong });

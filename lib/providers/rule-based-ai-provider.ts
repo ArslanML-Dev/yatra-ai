@@ -5,9 +5,9 @@
 import type { Itinerary } from "@/types/itinerary";
 import type { Place } from "@/types/place";
 import type { UserPreferences } from "@/types/user-preferences";
-import { parsePreferences } from "@/lib/nlu/parse-preferences";
-import { matchNamedPlaces } from "@/lib/nlu/named-place-matcher";
-import { generateItinerary } from "@/lib/itinerary/generate-itinerary";
+import { parsePreferences } from "@/features/planner/nlu/parse-preferences";
+import { matchNamedPlaces } from "@/features/planner/nlu/named-place-matcher";
+import { generateItinerary } from "@/features/itinerary/engine/generate-itinerary";
 import { formatCategoryLabel } from "@/lib/utils/format";
 import type { AIProvider, TripPlan } from "./ai-provider";
 

@@ -2,6 +2,11 @@
 
 | File | What it covers |
 |---|---|
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Diagram, folder structure, data flow, offline and security |
+| [FEATURES.md](FEATURES.md) | Every feature, where its code is and how it is tested |
+| [API.md](API.md) | The server routes, their inputs and responses |
+| [../CONTRIBUTING.md](../CONTRIBUTING.md) | Setup, checks, where code goes, naming |
+| [../CHANGELOG.md](../CHANGELOG.md) | What changed in each version |
 | [PRD.md](PRD.md) | The problem, target users, scope and non-goals |
 | [TECHNICAL_REQUIREMENTS.md](TECHNICAL_REQUIREMENTS.md) | Stack, architecture and data model |
 | [DESIGN_DOCUMENT.md](DESIGN_DOCUMENT.md) | Visual language and every screen |

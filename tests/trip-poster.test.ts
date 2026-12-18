@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Itinerary } from "@/types/itinerary";
 import { allLucknowPlaces } from "@/lib/data";
-import { posterContent, wrapText } from "@/lib/trip/trip-poster";
+import { posterContent, wrapText } from "@/features/itinerary/trip/trip-poster";
 
 const placesById = new Map(allLucknowPlaces.map((p) => [p.id, p]));
 const day = (n: number) => ({ dayNumber: n, theme: `Theme ${n}`, clusterId: "c", slots: [{ id: `s${n}`, placeId: "bara-imambara", timeOfDay: "morning" as const }] });

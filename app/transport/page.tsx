@@ -4,7 +4,7 @@
 
 import type { Metadata } from "next";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
-import { PlaceCard } from "@/components/place/PlaceCard";
+import { PlaceCard } from "@/features/places/components/PlaceCard";
 import { EmptyState } from "@/components/ui/EmptyState";
 
 export const metadata: Metadata = {

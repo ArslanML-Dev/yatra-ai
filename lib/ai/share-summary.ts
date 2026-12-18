@@ -5,7 +5,7 @@
 import "server-only";
 import type { Itinerary } from "@/types/itinerary";
 import type { Place } from "@/types/place";
-import type { ShareSummary } from "@/lib/trip/share-formatter";
+import type { ShareSummary } from "@/features/itinerary/trip/share-formatter";
 import { generateJson, type JsonSchema } from "./gemini";
 
 const schema: JsonSchema = {

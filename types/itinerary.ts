@@ -1,5 +1,5 @@
 import type { TimeOfDaySuitability } from "./place";
-import type { RhythmPhase } from "@/lib/itinerary/day-rhythm";
+import type { RhythmPhase } from "@/features/itinerary/engine/day-rhythm";
 import type { UserPreferences } from "./user-preferences";
 
 export interface ItinerarySlot {

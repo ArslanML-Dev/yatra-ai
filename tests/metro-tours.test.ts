@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { allLucknowPlaces } from "@/lib/data/index";
-import { beyondTheLine, CHARBAGH_INDEX, fareEstimate, metroTours, WALK_RADIUS_KM } from "@/lib/transport/metro-tours";
+import { beyondTheLine, CHARBAGH_INDEX, fareEstimate, metroTours, WALK_RADIUS_KM } from "@/features/transport/lib/metro-tours";
 import { haversineDistanceKm } from "@/lib/geo/distance";
 
 test("fare slabs run from ₹10 to ₹60", () => {

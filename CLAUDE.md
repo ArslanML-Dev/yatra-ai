@@ -21,10 +21,11 @@ AI-assisted trip planner (Lucknow pilot), live at https://yatra-ai-five.vercel.a
 Next.js 16.3 (App Router), React 19, TypeScript, Tailwind CSS v4, Leaflet + react-leaflet (OpenStreetMap), MapLibre GL with OpenFreeMap tiles (3D flyover), framer-motion, Web Speech API. Deployed on Vercel.
 
 ## Key directories
-- `app/`: routes (`plan`, `explore`, `map`, `place`, `saved`, `essentials`, `transport`); `app/api/nearby-essentials` is the only server route (Overpass, LocationIQ fallback).
-- `lib/itinerary/`: scoring, clustering and time-slot engine. `lib/nlu/`, `lib/conversation/`, `lib/agent/`: parsing the user's request.
-- `app/metro`: metro tours; `components/map/GodsEyeMap.tsx`: the 3D flyover.
-- `lib/data/`: city data. `lib/providers/`: external data sources. `types/`: shared types. `components/`: UI by feature.
+- `app/`: routes (`plan`, `explore`, `map`, `place`, `saved`, `essentials`, `transport`, `sos`, `search`); `app/api/ai/*` (Gemini) and `app/api/nearby-essentials` (LocationIQ fallback) are the server routes.
+- `features/<name>/`: code grouped by feature (search, emergency, essentials, planner, itinerary, map, places, transport, home, profile, audio-guide). See `docs/ARCHITECTURE.md`.
+- `features/itinerary/engine/`: scoring, clustering and time-slot engine. `features/planner/nlu/`, `features/planner/conversation/`, `features/planner/agent/`: parsing the user's request.
+- `app/metro`: metro tours; `features/map/components/GodsEyeMap.tsx`: the 3D flyover.
+- `lib/data/`: city data. `lib/providers/`: external data sources. `types/`: shared types. `components/`: shared layout and UI primitives.
 - `docs/`: design docs; `docs/adding-a-city.md` for new cities.
 
 ## Commands

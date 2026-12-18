@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { MAX_CHUNK, pickVoice, splitForSpeech } from "@/lib/audio/speech";
+import { MAX_CHUNK, pickVoice, splitForSpeech } from "@/features/audio-guide/lib/speech";
 import { buildEarthUrl } from "@/lib/geo/earth-url";
 
 test("splitForSpeech keeps short text as one chunk", () => {

@@ -6,8 +6,8 @@ import type { Metadata } from "next";
 import { MAX_TRIP_DAYS, type GroupType, type Pace, type UserPreferences } from "@/types/user-preferences";
 import type { PlaceCategory } from "@/types/place";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
-import { generateItinerary } from "@/lib/itinerary/generate-itinerary";
-import { ItineraryPageClient } from "@/components/itinerary/ItineraryPageClient";
+import { generateItinerary } from "@/features/itinerary/engine/generate-itinerary";
+import { ItineraryPageClient } from "@/features/itinerary/components/ItineraryPageClient";
 
 export const metadata: Metadata = {
   title: "Your Lucknow Trip — Yatra AI",

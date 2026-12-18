@@ -2,28 +2,50 @@
 // Project: Yatra AI
 // Note: Architected and developed solely by ArslanML-Dev.
 
-import type { Metadata } from "next";
-import { Mukta, Yatra_One } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Manrope, Mukta, Playfair_Display, Yatra_One } from "next/font/google";
 import "./globals.css";
 import { NavBar } from "@/components/layout/NavBar";
 import { Footer } from "@/components/layout/Footer";
+import { BottomNav } from "@/components/layout/BottomNav";
+import { CookieNotice } from "@/components/layout/CookieNotice";
 import { AppProviders } from "@/components/providers/AppProviders";
 import { ServiceWorkerRegistrar } from "@/components/pwa/ServiceWorkerRegistrar";
 
-// Yatra One: a display face drawn from Indian hand-painted signs and
-// travel posters, with Devanagari. Mukta: an Indian-made sans for
-// Latin and Devanagari body text, so Hindi and English sit together.
+// Playfair Display (headings) and Manrope (body) are variable fonts, so
+// every weight comes from one file each. Yatra One stays for the
+// Devanagari wordmark; Mukta covers Devanagari body text, so Hindi and
+// English sit together. Only Latin is preloaded to keep first paint fast.
+const playfair = Playfair_Display({
+  variable: "--font-playfair",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const manrope = Manrope({
+  variable: "--font-manrope",
+  subsets: ["latin"],
+  display: "swap",
+});
+
 const yatra = Yatra_One({
   variable: "--font-yatra",
-  subsets: ["latin", "devanagari"],
+  subsets: ["devanagari"],
   weight: "400",
+  display: "swap",
+  preload: false,
 });
 
 const mukta = Mukta({
   variable: "--font-mukta",
-  subsets: ["latin", "devanagari"],
-  weight: ["400", "500", "600", "700"],
+  subsets: ["devanagari"],
+  weight: ["400", "600"],
+  display: "swap",
+  preload: false,
 });
+
+// Runs before first paint so a dark-mode visitor never sees a light flash.
+const themeScript = `try{var t=localStorage.getItem("yatra-theme");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}`;
 
 export const metadata: Metadata = {
   title: "Yatra AI — AI-Powered Tourism, Now in Lucknow",
@@ -31,14 +53,30 @@ export const metadata: Metadata = {
     "Yatra AI is an AI-powered tourism platform, currently showcased in Lucknow — heritage, food, shopping, parks, and a day-wise itinerary built around how you actually want to travel.",
 };
 
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fbf4e6" },
+    { media: "(prefers-color-scheme: dark)", color: "#14110f" },
+  ],
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${yatra.variable} ${mukta.variable} h-full`}>
-      <body className="paper flex min-h-full flex-col antialiased">
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${playfair.variable} ${manrope.variable} ${yatra.variable} ${mukta.variable} h-full`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body className="paper flex min-h-full flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] antialiased sm:pb-0">
         <AppProviders>
           <NavBar />
-          <main className="flex-1">{children}</main>
+          <main id="main" className="flex-1">{children}</main>
           <Footer />
+          <BottomNav />
+          <CookieNotice />
         </AppProviders>
         <ServiceWorkerRegistrar />
       </body>

@@ -4,7 +4,7 @@
 
 import type { Metadata } from "next";
 import { getMapProvider, getPlaceProvider } from "@/lib/providers/provider-registry";
-import { MapExplorer } from "@/components/map/MapExplorer";
+import { MapExplorer } from "@/features/map/components/MapExplorer";
 
 export const metadata: Metadata = {
   title: "Map — Yatra AI",

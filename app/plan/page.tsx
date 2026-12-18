@@ -4,7 +4,7 @@
 
 import type { Metadata } from "next";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
-import { PlannerForm } from "@/components/planner/PlannerForm";
+import { PlannerForm } from "@/features/planner/components/PlannerForm";
 
 export const metadata: Metadata = {
   title: "Plan My Lucknow Trip — Yatra AI",

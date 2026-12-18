@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseOsrmLegs, straightLineLegs } from "@/lib/transport/osrm";
-import { estimateAutoFare } from "@/lib/transport/fare";
-import { olaLink, uberLink } from "@/lib/transport/ride-links";
+import { parseOsrmLegs, straightLineLegs } from "@/features/transport/lib/osrm";
+import { estimateAutoFare } from "@/features/transport/lib/fare";
+import { olaLink, uberLink } from "@/features/transport/lib/ride-links";
 import { buildGoogleMapsDirectionsUrl } from "@/lib/geo/directions-url";
 
 const a = { lat: 26.86917, lng: 80.91278 };

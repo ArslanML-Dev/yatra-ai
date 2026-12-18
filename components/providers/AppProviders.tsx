@@ -1,10 +1,10 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { TripProvider } from "@/lib/trip/trip-store";
-import { ConversationProvider } from "@/lib/conversation/conversation-provider";
-import { ProfileProvider } from "@/lib/profile/profile-store";
-import { ProfileUIProvider, ProfilePanel } from "@/components/profile/ProfilePanel";
+import { TripProvider } from "@/features/itinerary/trip/trip-store";
+import { ConversationProvider } from "@/features/planner/conversation/conversation-provider";
+import { ProfileProvider } from "@/features/profile/lib/profile-store";
+import { ProfileUIProvider, ProfilePanel } from "@/features/profile/components/ProfilePanel";
 
 export function AppProviders({ children }: { children: ReactNode }) {
   return (

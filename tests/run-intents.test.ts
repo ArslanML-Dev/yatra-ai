@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import type { Trip } from "@/types/trip";
 import type { AgentIntent } from "@/types/conversation";
 import { allLucknowPlaces } from "@/lib/data";
-import { runIntentsInSequence } from "@/lib/agent/run-intents";
+import { runIntentsInSequence } from "@/features/planner/agent/run-intents";
 
 const slot = (id: string, placeId: string, timeOfDay: "morning" | "afternoon" | "evening" = "morning") => ({ id, placeId, timeOfDay });
 

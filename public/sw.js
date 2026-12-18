@@ -1,27 +1,26 @@
-// Yatra AI service worker: offline support without any library.
+// Yatra AI service worker. No library; offline is for emergencies only.
 // Author: ArslanML-Dev
 //
-// - /_next/static/* and icons: cache-first (content-hashed, immutable).
-// - Page navigations: network-first; good responses are cached, so pages
-//   you've visited open offline. A stalled network (no answer in
-//   NAV_TIMEOUT_MS) gets the saved copy if there is one. Not cached -> /offline.
-// - Precached pages also save the scripts and styles their HTML uses, so
-//   they start (and read the trip from this device) offline even if the
-//   worker wasn't running yet when they were first opened.
+// Yatra AI is online-first by design: plans, maps, search and essentials
+// always come from the network, like YouTube. Only the emergency tools
+// work with no connection:
+// - /sos and /offline are precached with the scripts and styles they use,
+//   and refreshed (network-first) whenever they are opened online. A
+//   stalled network (no answer in NAV_TIMEOUT_MS) gets the saved copy.
+// - Any other page opened offline gets /offline, which shows the SOS tools.
+// - /_next/static/* and icons: cache-first (content-hashed, immutable), so
+//   repeat visits load fast on slow networks.
 // - /api/* and every cross-origin request (AI, weather, routing, map tiles,
 //   Overpass): never touched here; the app shows its own "unavailable" states.
 //
 // Bump VERSION to drop old caches after changing this file.
 
-const VERSION = "v3";
+const VERSION = "v4";
 const PAGES = `yatra-pages-${VERSION}`;
 const STATIC = `yatra-static-${VERSION}`;
-const MAX_PAGES = 50;
 const MAX_STATIC = 300;
 const NAV_TIMEOUT_MS = 4000;
-// /plan/itinerary without query params renders the trip stored on the device.
-// /essentials holds the helpline card, which must open with no signal.
-const PRECACHE = ["/", "/offline", "/plan/itinerary", "/essentials"];
+const OFFLINE_PAGES = ["/sos", "/offline"];
 
 const assetsIn = (html) => [...new Set(html.match(/\/_next\/static\/[^"'\s)<>]+/g) ?? [])];
 
@@ -59,7 +58,7 @@ async function trim(cache, max) {
 self.addEventListener("install", (event) => {
   event.waitUntil(
     // One failed page must not block installing the worker.
-    Promise.allSettled(PRECACHE.map(precachePage)).then(() => self.skipWaiting()),
+    Promise.allSettled(OFFLINE_PAGES.map(precachePage)).then(() => self.skipWaiting()),
   );
 });
 
@@ -82,7 +81,7 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
 
   if (request.mode === "navigate") {
-    event.respondWith(networkFirstPage(event));
+    event.respondWith(OFFLINE_PAGES.includes(url.pathname) ? networkFirstPage(event) : onlinePage(request));
   } else if (isStatic(url)) {
     event.respondWith(cacheFirst(event));
   }
@@ -94,7 +93,7 @@ async function networkFirstPage(event) {
   const network = fetch(request).then((response) => {
     if (response.ok) {
       const copy = response.clone();
-      keepAlive(event, cache.put(request, copy).then(() => trim(cache, MAX_PAGES)));
+      keepAlive(event, cache.put(request, copy));
     }
     return response;
   });
@@ -111,6 +110,16 @@ async function networkFirstPage(event) {
     return (await saved) ?? (await cache.match("/offline")) ?? Response.error();
   } finally {
     clearTimeout(timer);
+  }
+}
+
+// Online-only pages: straight to the network; with no connection, the
+// offline page with the emergency tools.
+async function onlinePage(request) {
+  try {
+    return await fetch(request);
+  } catch {
+    return (await caches.match("/offline", { cacheName: PAGES })) ?? Response.error();
   }
 }
 

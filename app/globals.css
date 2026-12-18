@@ -35,8 +35,9 @@
   --color-brick-700: #8c2f1c;
   --color-gold-400: #e7b54a;
 
-  --font-display: var(--font-yatra), "Mukta", Georgia, serif;
-  --font-body: var(--font-mukta), system-ui, sans-serif;
+  --font-display: var(--font-playfair), var(--font-yatra), Georgia, serif;
+  --font-body: var(--font-manrope), var(--font-mukta), system-ui, sans-serif;
+  --font-devanagari: var(--font-yatra), var(--font-mukta), serif;
 
   /* Semantic type scale — layered on top of Tailwind's default scale,
      not a replacement for it. Used where a section needs deliberate
@@ -111,15 +112,68 @@ h4 {
   font-family: var(--font-display), Georgia, serif;
 }
 
-/* Tailwind's preflight resets heading weight; set it explicitly. */
-.font-display {
-  /* Yatra One ships one weight; faux-bold would smear its brush shapes. */
-  font-weight: 400;
-  letter-spacing: 0.005em;
+/* Tailwind's preflight resets heading weight; set it explicitly.
+   Playfair is high-contrast, so a semibold with slightly tight tracking
+   reads as editorial rather than heavy. */
+.font-display,
+h1, h2, h3, h4 {
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  font-optical-sizing: auto;
+  text-wrap: balance;
 }
 
-h1, h2, h3, h4 {
-  font-weight: 400;
+p {
+  text-wrap: pretty;
+}
+
+/* Hindi lines keep the Indian display face rather than Playfair's fallback. */
+[lang="hi"] {
+  font-family: var(--font-devanagari);
+  letter-spacing: 0;
+}
+
+/* ---------- Dark mode ----------
+   Tokens are swapped, not classes: every page re-themes with no dark:
+   variants. Surfaces (ivory, white, sandstone) go dark and ink goes light;
+   navy, used for both headings and primary buttons, turns light so
+   headings stay readable and buttons invert (light button, dark label).
+   Anything dark by design (footer, photo heroes, anything set in ivory
+   text) restores the light-mode tokens so it looks the same in both. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-ivory: #14110f;
+  --color-ivory-dim: #1d1916;
+  --color-ink: #efe4d2;
+  --color-ink-soft: #c9b9a3;
+  --color-white: #1f1b18;
+  --color-navy-900: #f1dfbd;
+  --color-navy-800: #e3cb9e;
+  --color-navy-700: #d6b67f;
+  --color-sandstone-100: #2a231d;
+  --color-sandstone-200: #3a3027;
+  --color-sandstone-300: #5a4a3a;
+  --color-saffron-600: #f08a4b;
+  --color-gulabi-100: #3a1d26;
+}
+
+[data-theme="dark"] :is(.bg-navy-950, footer, [class*="text-ivory"]) {
+  --color-ivory: #fbf4e6;
+  --color-ivory-dim: #f3e6cf;
+  --color-ink: #2a1a1f;
+  --color-ink-soft: #46323a;
+  --color-white: #fffaf0;
+  --color-navy-900: #0e3a41;
+  --color-navy-800: #155058;
+  --color-navy-700: #1f6a73;
+  --color-sandstone-100: #f6e5cb;
+  --color-sandstone-200: #ecd0a7;
+  --color-sandstone-300: #d9ab74;
+  --color-saffron-600: #b0431a;
+}
+
+[data-theme="dark"] .paper {
+  background-image: none;
 }
 
 /* ---------- Awadh motifs ---------- */
@@ -168,6 +222,11 @@ h1, h2, h3, h4 {
 :focus-visible {
   outline: 2px solid var(--color-saffron-600);
   outline-offset: 2px;
+}
+
+/* The search box's wrapper already shows focus with its border. */
+input[role="combobox"]:focus-visible {
+  outline: none;
 }
 
 /* Shimmer on the trip box while the AI planner is working. */

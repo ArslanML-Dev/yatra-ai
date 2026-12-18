@@ -5,10 +5,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
-import { LUCKNOW_METRO_RED_LINE, METRO_SOURCE } from "@/lib/data/metro-stations.lucknow";
-import { beyondTheLine, fareEstimate, metroTours } from "@/lib/transport/metro-tours";
-import { MetroLineDiagram } from "@/components/metro/MetroLineDiagram";
-import { MetroToursClient, type TourView } from "@/components/metro/MetroToursClient";
+import { LUCKNOW_METRO_RED_LINE } from "@/lib/data/metro-stations.lucknow";
+import { beyondTheLine, fareEstimate, metroTours } from "@/features/transport/lib/metro-tours";
+import { MetroLineDiagram } from "@/features/transport/metro/MetroLineDiagram";
+import { MetroToursClient, type TourView } from "@/features/transport/metro/MetroToursClient";
 
 export const metadata: Metadata = {
   title: "Metro tours of Lucknow — Yatra AI",
@@ -95,7 +95,6 @@ export default async function MetroPage() {
               </li>
             ))}
           </ul>
-          <p className="mt-8 text-xs text-ink-soft">Stations: {METRO_SOURCE}. Distances are straight-line.</p>
         </div>
       </section>
     </div>

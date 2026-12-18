@@ -15,8 +15,8 @@ UI (app/, components/)
        -> lib/providers/rule-based-ai-provider.ts      (implements AIProvider)
        -> lib/providers/leaflet-map-provider.ts         (implements MapProvider)
   -> lib/data/*              typed, sourced Lucknow records (destination-scoped)
-  -> lib/itinerary/*         scoring -> clustering -> slot assignment -> Itinerary
-  -> lib/nlu/*                free-text -> UserPreferences (regex/keyword, no ML)
+  -> features/itinerary/engine/*         scoring -> clustering -> slot assignment -> Itinerary
+  -> features/planner/nlu/*                free-text -> UserPreferences (regex/keyword, no ML)
 ```
 
 `lib/providers/provider-registry.ts` is the single place callers resolve a provider from
@@ -37,11 +37,11 @@ match, family/pace bonuses, anchor landmarks) → greedy geographic clustering
 (haversine distance, no external geocoding) → best-cluster-first day assignment with a
 global `usedPlaceIds` set so longer trips never repeat a place → time-of-day slot
 assignment respecting each place's `suitableTimesOfDay` and the requested pace. See
-`lib/itinerary/generate-itinerary.ts`.
+`features/itinerary/engine/generate-itinerary.ts`.
 
 ## NLU
 
-`lib/nlu/parse-preferences.ts` — pure regex/keyword extraction for duration, group
+`features/planner/nlu/parse-preferences.ts` — pure regex/keyword extraction for duration, group
 type, interests, pace, and budget, with a confidence score and an `unresolvedFields`
 list driving the UI's structured-fallback nudge. No network call, no API key.
 

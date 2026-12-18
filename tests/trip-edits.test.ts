@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Trip } from "@/types/trip";
-import type { TripContextValue } from "@/lib/trip/trip-store";
+import type { TripContextValue } from "@/features/itinerary/trip/trip-store";
 import { allLucknowPlaces } from "@/lib/data";
-import { tripReducer } from "@/lib/trip/trip-reducer";
-import { executeAgentIntent } from "@/lib/agent/execute-agent-intent";
+import { tripReducer } from "@/features/itinerary/trip/trip-reducer";
+import { executeAgentIntent } from "@/features/planner/agent/execute-agent-intent";
 
 const place = (id: string) => allLucknowPlaces.find((p) => p.id === id)!;
 

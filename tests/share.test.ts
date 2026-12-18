@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Itinerary } from "@/types/itinerary";
 import { allLucknowPlaces } from "@/lib/data";
-import { formatTripAsText } from "@/lib/trip/share-formatter";
+import { formatTripAsText } from "@/features/itinerary/trip/share-formatter";
 
 const placesById = new Map(allLucknowPlaces.map((p) => [p.id, p]));
 const itinerary: Itinerary = {
