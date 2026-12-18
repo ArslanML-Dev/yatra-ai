@@ -239,7 +239,7 @@ export async function planTripWithGemini(text: string, places: Place[], userKey:
     days,
     generatedAt: new Date().toISOString(),
     disclaimer:
-      "Planned by Gemini using only our curated Lucknow places. Timings are approximate — check opening hours before you go.",
+      "",
     plannedBy: "gemini",
   };
   return { preferences, understoodAs, itinerary };

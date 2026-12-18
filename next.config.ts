@@ -29,6 +29,8 @@ const CSP = [
   scriptSrc,
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self' data:",
+  // blob:/data: audio for the studio narrator voice (/api/ai/tts).
+  "media-src 'self' blob: data:",
   // overpass.kumi.systems: the live query endpoint for Nearby Essentials.
   // overpass-api.de and its DNS-aliased siblings are deliberately not
   // listed here — see overpass-essentials-provider.ts for the evidence

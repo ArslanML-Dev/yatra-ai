@@ -82,7 +82,6 @@ export default async function Home() {
           <ScrollScene>
             <GodsEyeMap stops={flyStops} autoPlay narration className="h-[30rem] md:h-[38rem]" />
           </ScrollScene>
-          <p className="mt-3 text-xs text-ivory/60">Map © OpenStreetMap contributors, tiles by OpenFreeMap. Lines show the order of stops, not the road route.</p>
         </div>
       </section>
 

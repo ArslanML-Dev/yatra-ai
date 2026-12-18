@@ -51,7 +51,7 @@ export function TripFlyover({ itinerary, placesById }: { itinerary: Itinerary; p
         )}
       </div>
       <GodsEyeMap key={String(day)} stops={stops} narration className="mt-4 h-[24rem] md:h-[30rem]" />
-      <p className="mt-2 text-xs text-ink-soft">Map © OpenStreetMap contributors, tiles by OpenFreeMap. Turn on the AI guide to hear each stop&rsquo;s story.</p>
+      <p className="mt-2 text-sm text-ink-soft">Turn on the AI guide to hear each stop&rsquo;s story.</p>
     </section>
   );
 }

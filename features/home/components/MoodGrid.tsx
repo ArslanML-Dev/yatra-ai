@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Place, PlaceCategory } from "@/types/place";
 import { PlaceImage } from "@/features/places/components/PlaceImage";
+import { selectRepresentativePlace } from "@/lib/data/select-representative-place";
 
 interface Mood {
   category: PlaceCategory;
@@ -29,7 +30,7 @@ export function MoodGrid({ places }: { places: Place[] }) {
       <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5">
         {MOODS.map((mood) => {
           const inMood = places.filter((p) => p.category === mood.category);
-          const cover = inMood.find((p) => p.images.length > 0) ?? inMood[0];
+          const cover = selectRepresentativePlace(places, mood.category);
           return (
             <div key={mood.category} className="group relative h-48 overflow-hidden rounded-card shadow-soft md:h-64">
               <div className="absolute inset-0 transition-transform duration-500 group-hover:scale-105">

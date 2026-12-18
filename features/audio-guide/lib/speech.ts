@@ -55,12 +55,17 @@ const norm = (lang: string) => lang.replace("_", "-").toLowerCase();
 
 /** Exact language match (e.g. hi-IN), else same base language (hi), else
  * null; within each, an on-device voice wins so the guide works offline. */
+const NEURAL = /natural|neural|premium|enhanced/i;
+
 export function pickVoice<V extends VoiceLike>(voices: V[], lang: string): V | null {
   const want = norm(lang);
   const base = want.split("-")[0];
+  // Neural voices ("Natural", "Neural", "Premium", "Enhanced") are far
+  // clearer than the robotic defaults, so they win; otherwise an on-device
+  // voice, which also works offline.
   const best = (match: (v: V) => boolean) => {
     const found = voices.filter(match);
-    return found.find((v) => v.localService !== false) ?? found[0];
+    return found.find((v) => NEURAL.test(v.name ?? "")) ?? found.find((v) => v.localService !== false) ?? found[0];
   };
   return best((v) => norm(v.lang) === want) ?? best((v) => norm(v.lang).split("-")[0] === base) ?? null;
 }

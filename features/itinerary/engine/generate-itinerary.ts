@@ -322,8 +322,8 @@ export function generateItinerary(
   guaranteeMealCoverage(days, allPlaces, preferences, usedPlaceIds);
 
   const disclaimer = dataRanOut
-    ? "Timings and pairings are approximate. For the later days of this trip, our curated Lucknow data ran out of fresh recommendations, so we've suggested a lighter leisure day instead of repeating earlier stops."
-    : "Timings and pairings are approximate — allow extra time to enjoy each stop, especially during festivals or peak season.";
+    ? "The last days are kept light so no stop repeats."
+    : "";
 
   return {
     destinationId: preferences.destinationId,

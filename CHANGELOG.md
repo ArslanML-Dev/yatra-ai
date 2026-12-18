@@ -4,9 +4,23 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 
 ## Contents
 
+- [0.4.0 - 2026-12-18](#040---2026-12-18)
 - [0.3.0 - 2026-12-18](#030---2026-12-18)
 - [0.2.0 - 2026-12-18](#020---2026-12-18)
 - [0.1.0 - 2026-12-17](#010---2026-12-17)
+
+## [0.4.0] - 2026-12-18
+
+### Added
+- Studio narrator voice for the audio guide and flyover (`/api/ai/tts`, Gemini text-to-speech); falls back to the clearest neural voice the browser has.
+- Preferences save automatically to Postgres (Supabase, `supabase/migrations/`) through `/api/preferences`, keyed by a random device id; no Save button.
+- Standard cookie consent banner (Accept all / Necessary only).
+- Page fade-in, scroll-in sections, card hover lift and press feedback, all off for reduced motion.
+
+### Changed
+- Larger 18px base text and roomier spacing across the site.
+- Hand-picked category cover photos; photos for Marine Drive, Lucknow Zoo, Sahara Ganj Mall and Lohia Park.
+- Product footer; explanatory disclaimers removed from pages.
 
 ## [0.3.0] - 2026-12-18
 

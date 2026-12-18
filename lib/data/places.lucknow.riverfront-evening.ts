@@ -48,7 +48,14 @@ export const riverfrontEveningPlaces: Place[] = [
     suitableTimesOfDay: ["evening", "night"],
     area: "riverfront",
     coordinates: { lat: 26.8528473, lng: 80.9721517 },
-    images: [],
+    images: [
+      {
+        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Gomtinagarmohit1.jpg/960px-Gomtinagarmohit1.jpg",
+        alt: "The Gomti and its riverside in Lucknow",
+        source: "Wikimedia Commons",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Gomtinagarmohit1.jpg",
+      },
+    ],
     priceRange: "free",
     knownFor: ["Evening drives and walks by the Gomti"],
     tags: ["riverfront_evening", "walk", "night"],

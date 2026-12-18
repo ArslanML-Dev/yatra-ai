@@ -47,7 +47,7 @@ export function formatTripAsText(
     lines.push("");
   }
 
-  lines.push(itinerary.disclaimer);
+  if (itinerary.disclaimer) lines.push(itinerary.disclaimer);
   lines.push("");
   lines.push("Planned with Yatra AI — yatra-ai-five.vercel.app");
 

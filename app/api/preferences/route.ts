@@ -1,0 +1,53 @@
+// Author: ArslanML-Dev
+// Project: Yatra AI
+// Note: Architected and developed solely by ArslanML-Dev.
+
+import { guardApiRequest } from "@/lib/security/api-guard";
+import { isDeviceId, readPreferences, writePreferences } from "@/lib/db/preferences-db";
+
+/**
+ * GET ?device=<uuid> -> { profile } and PUT { device, profile } -> 204.
+ * Saves a traveller's preferences automatically, without an account.
+ */
+
+const MAX_BYTES = 6 * 1024;
+
+export async function GET(request: Request): Promise<Response> {
+  const blocked = guardApiRequest(request);
+  if (blocked) return blocked;
+  const device = new URL(request.url).searchParams.get("device");
+  if (!isDeviceId(device)) return Response.json({ error: "Bad device id" }, { status: 400 });
+  try {
+    const profile = await readPreferences(device);
+    return Response.json({ profile }, { headers: { "Cache-Control": "no-store" } });
+  } catch {
+    return Response.json({ error: "Database unavailable" }, { status: 503 });
+  }
+}
+
+export async function PUT(request: Request): Promise<Response> {
+  const blocked = guardApiRequest(request, { maxBodyBytes: MAX_BYTES + 512 });
+  if (blocked) return blocked;
+  let body: { device?: unknown; profile?: unknown };
+  try {
+    body = await request.json();
+  } catch {
+    return Response.json({ error: "Bad JSON" }, { status: 400 });
+  }
+  const profile = body.profile;
+  if (
+    !isDeviceId(body.device) ||
+    !profile ||
+    typeof profile !== "object" ||
+    Array.isArray(profile) ||
+    JSON.stringify(profile).length > MAX_BYTES
+  ) {
+    return Response.json({ error: "Bad request" }, { status: 400 });
+  }
+  try {
+    await writePreferences(body.device, profile);
+    return new Response(null, { status: 204 });
+  } catch {
+    return Response.json({ error: "Database unavailable" }, { status: 503 });
+  }
+}

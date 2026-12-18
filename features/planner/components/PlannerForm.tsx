@@ -119,7 +119,6 @@ export function PlannerForm({
   const { startTrip } = useTrip();
   const [choices, setChoices] = useState<Choices>(() => fromProfile(undefined, initialMood));
   const [start, setStart] = useState<StartId>("now");
-  const [remember, setRemember] = useState(true);
   const [editing, setEditing] = useState(true);
   const [applied, setApplied] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -147,7 +146,7 @@ export function PlannerForm({
       setError("Pick at least one mood, or choose Just food.");
       return;
     }
-    if (remember) {
+    {
       saveProfile(profile?.name, {
         ...profile?.preferences,
         outingLength: choices.length,
@@ -311,10 +310,7 @@ export function PlannerForm({
         </div>
       </Step>
 
-      <label className="flex items-center gap-2 text-sm text-ink-soft">
-        <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-4 w-4 accent-saffron-600" />
-        Remember these for next time (saved only on this device)
-      </label>
+      <p className="text-sm text-ink-soft">Your choices save automatically for next time.</p>
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
       <button type="button" onClick={build} className={`${primaryBtn} self-stretch sm:self-start`}>
         Build my plan
