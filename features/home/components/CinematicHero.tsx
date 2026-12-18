@@ -151,7 +151,7 @@ export function CinematicHero() {
         <motion.p {...rise(0)} className="flex items-center justify-center gap-3 text-xs font-semibold uppercase tracking-[0.35em] text-gold-400 md:text-sm">
           <span aria-hidden="true">✦</span>
           <span lang="hi" className="font-display text-lg normal-case tracking-normal text-[#ffd9a0]">लखनऊ</span>
-          Your AI trip planner
+          Your personalised AI travelling agent
           <span aria-hidden="true">✦</span>
         </motion.p>
         <h1 className="no-ornament mt-5 font-display text-[clamp(3.2rem,11vw,7.5rem)] leading-[0.92]">

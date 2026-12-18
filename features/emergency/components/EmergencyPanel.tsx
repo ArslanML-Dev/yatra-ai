@@ -121,7 +121,6 @@ export function EmergencyPanel() {
         body: JSON.stringify({
           phones: contacts.map((c) => c.phone),
           emails: contacts.flatMap((c) => (c.email ? [c.email] : [])),
-          telegramCodes: contacts.flatMap((c) => (c.telegramCode ? [c.telegramCode] : [])),
           subject: `SOS${sender ? ` from ${sender}` : ""}: ${situation.label}`,
           message,
         }),

@@ -69,6 +69,11 @@ export function Footer() {
                 Saved Places
               </Link>
             </li>
+            <li>
+              <Link href="/app" className="text-body-sm font-semibold text-saffron-400 transition-colors hover:text-ivory">
+                Get the app
+              </Link>
+            </li>
           </ul>
         </nav>
       </div>

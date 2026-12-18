@@ -8,7 +8,7 @@ import { enabledChannels, sendAlert } from "@/lib/sos/alert-channels";
 
 /**
  * GET -> { channels } (which free/paid channels are switched on).
- * POST { phones, emails, telegramCodes, subject, message } -> { sent, byChannel }.
+ * POST { phones, emails, subject, message } -> { sent, byChannel }.
  * Alerts up to five trusted contacts from the server (lib/sos/alert-channels.ts).
  * Each address may send three alerts per ten minutes, so this can't be used to
  * spam people. When nothing was sent, the SOS screen opens the phone's SMS app.
@@ -18,7 +18,6 @@ const WINDOW_MS = 10 * 60_000;
 const MAX_ALERTS = 3;
 const recent = new Map<string, number[]>();
 const EMAIL = /^[^\s@<>]{1,64}@[^\s@<>]{1,190}\.[a-z]{2,}$/i;
-const CODE = /^[A-Za-z0-9_-]{16,40}$/;
 
 function allow(ip: string, now = Date.now()): boolean {
   const hits = (recent.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
@@ -45,11 +44,10 @@ export async function POST(request: Request): Promise<Response> {
   const target = {
     phones: strings(b?.phones).map((p) => normalizeIndianMobile(p)).filter((p): p is string => Boolean(p)).slice(0, 5),
     emails: strings(b?.emails).filter((e) => EMAIL.test(e)).slice(0, 5),
-    telegramCodes: strings(b?.telegramCodes).filter((c) => CODE.test(c)).slice(0, 5),
   };
   const message = typeof b?.message === "string" ? b.message.slice(0, 800) : "";
   const subject = typeof b?.subject === "string" ? b.subject.slice(0, 120) : "SOS alert";
-  if (!message || target.phones.length + target.emails.length + target.telegramCodes.length === 0) {
+  if (!message || target.phones.length + target.emails.length === 0) {
     return Response.json({ error: "Bad request" }, { status: 400 });
   }
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";

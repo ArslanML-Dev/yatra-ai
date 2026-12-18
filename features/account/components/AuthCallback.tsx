@@ -1,0 +1,39 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { emailFromToken, finishSignIn } from "../lib/supabase-auth";
+
+/** Where Google sign-in and email confirmation links land. */
+export function AuthCallback() {
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.hash.slice(1));
+    const token = params.get("access_token");
+    const failure = params.get("error_description") ?? new URLSearchParams(window.location.search).get("error_description");
+    if (!token) {
+      queueMicrotask(() => setError(failure ?? "This sign-in link has expired. Please try again."));
+      return;
+    }
+    history.replaceState(null, "", window.location.pathname);
+    void finishSignIn(token, emailFromToken(token)).then((e) => e && setError(e));
+  }, []);
+
+  if (error) {
+    return (
+      <>
+        <h1 className="font-display text-h3 text-navy-900">Sign-in didn&rsquo;t finish</h1>
+        <p className="mt-3 text-ink-soft">{error}</p>
+        <Link href="/" className="mt-6 inline-flex min-h-12 items-center rounded-xl bg-navy-900 px-6 font-semibold text-ivory">Back to Yatra AI</Link>
+      </>
+    );
+  }
+  return (
+    <>
+      <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-saffron-500 border-t-transparent" aria-hidden="true" />
+      <h1 className="mt-6 font-display text-h3 text-navy-900">Signing you in…</h1>
+      <p className="mt-2 text-ink-soft">Loading your trips and saved places.</p>
+    </>
+  );
+}

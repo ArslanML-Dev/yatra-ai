@@ -37,7 +37,7 @@ const CSP = [
   // that they 406 every real browser request regardless of app code.
   // api.open-meteo.com / air-quality-api.open-meteo.com: trip weather and
   // AQI (no key). routing.openstreetmap.de: FOSSGIS OSRM walk/drive routes.
-  "connect-src 'self' https://tiles.openfreemap.org https://*.tile.openstreetmap.org https://overpass.kumi.systems https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de",
+  "connect-src 'self' https://yhrkfzpwckzkiwybkmxf.supabase.co https://tiles.openfreemap.org https://*.tile.openstreetmap.org https://overpass.kumi.systems https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

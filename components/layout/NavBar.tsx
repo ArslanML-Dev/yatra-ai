@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ProfileTrigger } from "@/features/profile/components/ProfileTrigger";
 import { SiteSearch } from "@/features/search/components/SiteSearch";
 import { ThemeToggle } from "./ThemeToggle";
+import { InstallButton } from "@/components/pwa/InstallButton";
 
 const links = [
   { href: "/explore", label: "Explore" },
@@ -37,6 +38,7 @@ export function NavBar() {
 
         <div className="flex items-center gap-1 sm:gap-2">
           <SiteSearch />
+          <InstallButton />
           <ThemeToggle />
           <ProfileTrigger />
           <Link

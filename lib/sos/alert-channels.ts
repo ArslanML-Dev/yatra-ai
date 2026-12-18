@@ -3,14 +3,12 @@
 // Note: Architected and developed solely by ArslanML-Dev.
 
 import "server-only";
-import { telegramChats } from "@/lib/db/preferences-db";
 
 /**
  * Ways the server can send an SOS alert by itself, tried together. Each is
  * switched on by its own environment variables, so a new one (WhatsApp,
  * another SMS gateway) is one more entry in CHANNELS:
  *
- * - telegram: free. TELEGRAM_BOT_TOKEN. Contacts link once via t.me/<bot>?start=<code>.
  * - email: free tier. RESEND_API_KEY and SOS_EMAIL_FROM (a verified sender).
  * - whatsapp: paid slot for later. WHATSAPP_TOKEN and WHATSAPP_PHONE_ID (Meta's
  *   WhatsApp Business Cloud API; first messages to a contact need an approved
@@ -25,11 +23,10 @@ export interface AlertTarget {
   /** Ten-digit Indian mobile numbers. */
   phones: string[];
   emails: string[];
-  telegramCodes: string[];
 }
 
 interface Channel {
-  name: "telegram" | "email" | "whatsapp" | "sms";
+  name: "email" | "whatsapp" | "sms";
   enabled: () => boolean;
   /** Returns how many people it reached. */
   send: (target: AlertTarget, subject: string, message: string) => Promise<number>;
@@ -41,26 +38,6 @@ async function countOk(requests: Promise<Response>[]): Promise<number> {
   const results = await Promise.allSettled(requests);
   return results.filter((r) => r.status === "fulfilled" && r.value.ok).length;
 }
-
-const telegram: Channel = {
-  name: "telegram",
-  enabled: () => Boolean(process.env.TELEGRAM_BOT_TOKEN),
-  async send(target, _subject, message) {
-    if (target.telegramCodes.length === 0) return 0;
-    const chats = await telegramChats(target.telegramCodes);
-    const url = `https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`;
-    return countOk(
-      chats.map((chat_id) =>
-        fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ chat_id, text: message, disable_web_page_preview: false }),
-          signal: AbortSignal.timeout(TIMEOUT),
-        }),
-      ),
-    );
-  },
-};
 
 const email: Channel = {
   name: "email",
@@ -127,7 +104,7 @@ const whatsapp: Channel = {
   },
 };
 
-const CHANNELS: Channel[] = [telegram, email, whatsapp, sms];
+const CHANNELS: Channel[] = [email, whatsapp, sms];
 
 export function enabledChannels(): Channel["name"][] {
   return CHANNELS.filter((c) => c.enabled()).map((c) => c.name);

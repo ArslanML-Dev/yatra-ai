@@ -1,0 +1,62 @@
+// Yatra AI for Android: a Trusted Web Activity. It opens
+// https://yatra-ai-five.vercel.app full screen in Chrome's engine, so the
+// app is always the latest website, with the browser's speed and security.
+// Release signing comes from environment variables set by CI
+// (.github/workflows/android.yml); the keystore is never committed.
+plugins {
+    id "com.android.application"
+}
+
+def host = "yatra-ai-five.vercel.app"
+
+android {
+    namespace "app.yatraai.twa"
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "app.yatraai.twa"
+        minSdk 21
+        targetSdk 34
+        versionCode Integer.parseInt(System.getenv("VERSION_CODE") ?: "1")
+        versionName System.getenv("VERSION_NAME") ?: "1.0.0"
+
+        manifestPlaceholders = [
+            hostName         : host,
+            defaultUrl       : "https://" + host + "/?source=android",
+            launcherName     : "Yatra AI",
+            themeColor       : "#0b1626",
+            backgroundColor  : "#0b1626",
+        ]
+        resValue "string", "asset_statements",
+            "[{ \\\"relation\\\": [\\\"delegate_permission/common.handle_all_urls\\\"], \\\"target\\\": { \\\"namespace\\\": \\\"web\\\", \\\"site\\\": \\\"https://" + host + "\\\" } }]"
+    }
+
+    signingConfigs {
+        release {
+            def store = System.getenv("ANDROID_KEYSTORE_PATH")
+            if (store) {
+                storeFile file(store)
+                storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("ANDROID_KEY_ALIAS") ?: "yatra"
+                keyPassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt")
+            if (System.getenv("ANDROID_KEYSTORE_PATH")) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.5.0"
+}

@@ -12,8 +12,6 @@ export interface TrustedContact {
   phone: string;
   /** Optional: alerts also go here by email when the server has email switched on. */
   email?: string;
-  /** Random code this contact uses once to link the Telegram alert bot. */
-  telegramCode?: string;
 }
 
 export interface LastKnownLocation {
@@ -28,10 +26,6 @@ export const EMAIL = /^[^\s@<>]{1,64}@[^\s@<>]{1,190}\.[a-z]{2,}$/i;
 
 /** The traveller's own name, used to sign alerts ("This is Arslan"). */
 export const senderNameStore = createLocalStore("yatra-sos-name", (raw) => sanitizeContactName(String(raw ?? "")), "");
-
-export function newTelegramCode(): string {
-  return crypto.randomUUID().replace(/-/g, "");
-}
 const NO_CONTACTS: TrustedContact[] = [];
 
 /** Contacts are re-validated on read, so a hand-edited entry can't reach a tel: link. */
@@ -42,7 +36,6 @@ export function parseContacts(raw: unknown): TrustedContact[] {
       name: sanitizeContactName(String(c?.name ?? "")),
       phone: normalizeIndianMobile(String(c?.phone ?? "")),
       ...(typeof c?.email === "string" && EMAIL.test(c.email) ? { email: c.email as string } : {}),
-      ...(typeof c?.telegramCode === "string" && /^[A-Za-z0-9_-]{16,40}$/.test(c.telegramCode) ? { telegramCode: c.telegramCode as string } : {}),
     }))
     .filter((c): c is TrustedContact => Boolean(c.name && c.phone))
     .slice(0, MAX_CONTACTS);
