@@ -9,6 +9,23 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 - [0.2.0 - 2026-12-18](#020---2026-12-18)
 - [0.1.0 - 2026-12-17](#010---2026-12-17)
 
+## [0.5.0] - 2026-12-18
+
+### Added
+- SOS rebuilt: situation picker, one-tap alert to saved contacts with a live-tracking link, prefilled WhatsApp per contact, SMS fallback, silent text to 112, and a call button for only the right service.
+- Automatic alerts through a free Telegram bot and email when configured (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET`, `RESEND_API_KEY`, `SOS_EMAIL_FROM`); paid WhatsApp Cloud API and Twilio slots.
+- Live tracking page for contacts (`/track/[id]`).
+- Accounts: sign up or log in from the header; trip, saved places, contacts and preferences follow you to any device.
+- Hotels page: choose by area or by the sights you want, typical prices, live-price links, and plans that start from your hotel.
+- Getting Around: every way into Lucknow, transport guide, fair-fare checker and anti-scam tips.
+- Explore: cinematic city intro and a proper city introduction.
+- Install card and SOS home-screen shortcut.
+
+### Changed
+- Map moved to MapLibre vector maps with light and dark styles and category badges.
+- Nearby: 5 km search for malls, shops, grocery, medical stores, hospitals and gyms; SOS banner removed.
+- Footer copy rewritten.
+
 ## [0.4.0] - 2026-12-18
 
 ### Added

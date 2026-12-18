@@ -11,6 +11,7 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     background_color: "#0b1626",
     theme_color: "#0b1626",
+    shortcuts: [{ name: "SOS: get help now", short_name: "SOS", url: "/sos", icons: [{ src: "/pwa-icon/192", sizes: "192x192" }] }],
     icons: [
       { src: "/pwa-icon/192", sizes: "192x192", type: "image/png", purpose: "any" },
       { src: "/pwa-icon/512", sizes: "512x512", type: "image/png", purpose: "any" },

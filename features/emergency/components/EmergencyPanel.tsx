@@ -1,21 +1,24 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { HELPLINES, HELPLINES_CHECKED_ON, locationMessage } from "../lib/helplines";
+import { HELPLINES, HELPLINES_CHECKED_ON } from "../lib/helplines";
+import { SERVICES, SITUATIONS, alertMessage, type Situation } from "../lib/situations";
 import {
-  MAX_CONTACTS,
   contactsStore,
   lastLocationStore,
+  senderNameStore,
   smsLink,
+  whatsappLink,
   type LastKnownLocation,
 } from "../lib/emergency-storage";
-import { normalizeIndianMobile, sanitizeContactName } from "@/lib/security/input";
+import { TrustedContacts } from "./TrustedContacts";
+import { InstallAppCard } from "@/components/pwa/InstallAppCard";
 
-const subscribeNever = () => () => {};
+type LocateState = "idle" | "locating" | "live" | "denied" | "unsupported";
+type AlertState = { kind: "idle" } | { kind: "sending" } | { kind: "done"; sent: number };
 
-type LocateState = "idle" | "locating" | "tracking" | "denied" | "unsupported";
-
-const timeFormat = new Intl.DateTimeFormat("en-IN", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
+const timeFormat = new Intl.DateTimeFormat("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Asia/Kolkata" });
+const TRACK_EVERY_MS = 10_000;
 
 function toLastKnown(position: GeolocationPosition): LastKnownLocation {
   return {
@@ -27,126 +30,250 @@ function toLastKnown(position: GeolocationPosition): LastKnownLocation {
 }
 
 /**
- * The SOS screen. Everything here works with no data connection: numbers
- * are bundled, contacts and the last location live on the device, and
- * calls and SMS go over the phone network. The service worker precaches
- * this page (public/sw.js).
+ * The SOS screen. Pick what is happening, then one tap alerts your people
+ * (automatically where the server can, and a prefilled WhatsApp or SMS
+ * otherwise) with a live-tracking link, and one more tap calls the one
+ * service that situation needs. Calls, SMS and GPS work with no data;
+ * the service worker keeps this page offline (public/sw.js).
  */
 export function EmergencyPanel() {
   const contacts = useSyncExternalStore(contactsStore.subscribe, contactsStore.get, contactsStore.getServer);
-  const lastLocation = useSyncExternalStore(lastLocationStore.subscribe, lastLocationStore.get, lastLocationStore.getServer);
-  const [locateState, setLocateState] = useState<LocateState>("idle");
+  const location = useSyncExternalStore(lastLocationStore.subscribe, lastLocationStore.get, lastLocationStore.getServer);
+  const sender = useSyncExternalStore(senderNameStore.subscribe, senderNameStore.get, senderNameStore.getServer);
+  const [situation, setSituation] = useState<Situation | null>(null);
+  const [locate, setLocate] = useState<LocateState>("idle");
+  const [trackId, setTrackId] = useState<string | null>(null);
+  const [alert, setAlert] = useState<AlertState>({ kind: "idle" });
   const watchId = useRef<number | null>(null);
-  const canShare = useSyncExternalStore(subscribeNever, () => "share" in navigator, () => false);
+  const lastPush = useRef(0);
+  const actionsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => () => {
     if (watchId.current !== null) navigator.geolocation.clearWatch(watchId.current);
   }, []);
 
-  function locateOnce() {
-    if (!("geolocation" in navigator)) return setLocateState("unsupported");
-    setLocateState("locating");
-    navigator.geolocation.getCurrentPosition(
+  // While an alert is live, send the newest position to the tracking page.
+  useEffect(() => {
+    if (!trackId || !location || !situation) return;
+    const now = Date.now();
+    if (now - lastPush.current < TRACK_EVERY_MS) return;
+    lastPush.current = now;
+    void fetch("/api/sos/track", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: trackId, situation: situation.label, sender, lat: location.lat, lng: location.lng, accuracy: location.accuracyM }),
+      keepalive: true,
+    }).catch(() => {});
+  }, [trackId, location, situation, sender]);
+
+  function startLive() {
+    if (!("geolocation" in navigator)) return setLocate("unsupported");
+    if (watchId.current !== null) return;
+    setLocate("locating");
+    watchId.current = navigator.geolocation.watchPosition(
       (position) => {
         lastLocationStore.set(toLastKnown(position));
-        setLocateState("idle");
+        setLocate("live");
       },
-      () => setLocateState("denied"),
-      { enableHighAccuracy: true, timeout: 15_000, maximumAge: 30_000 },
+      () => setLocate("denied"),
+      { enableHighAccuracy: true, maximumAge: 10_000, timeout: 20_000 },
     );
   }
 
-  function toggleTracking() {
-    if (watchId.current !== null) {
-      navigator.geolocation.clearWatch(watchId.current);
-      watchId.current = null;
-      return setLocateState("idle");
-    }
-    if (!("geolocation" in navigator)) return setLocateState("unsupported");
-    setLocateState("tracking");
-    watchId.current = navigator.geolocation.watchPosition(
-      (position) => lastLocationStore.set(toLastKnown(position)),
-      () => setLocateState("denied"),
-      { enableHighAccuracy: true, maximumAge: 10_000 },
-    );
+  function stopLive() {
+    if (watchId.current !== null) navigator.geolocation.clearWatch(watchId.current);
+    watchId.current = null;
+    setLocate("idle");
+    setTrackId(null);
   }
 
-  const message = lastLocation ? locationMessage(lastLocation.lat, lastLocation.lng, new Date(lastLocation.at)) : null;
+  function choose(s: Situation) {
+    setSituation(s);
+    setAlert({ kind: "idle" });
+    startLive();
+    requestAnimationFrame(() => actionsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  }
 
-  async function shareNative() {
-    if (!message) return;
+  const trackUrl = trackId && typeof window !== "undefined" ? `${window.location.origin}/track/${trackId}` : undefined;
+  const facts = situation && location
+    ? { situation, sender: sender || undefined, lat: location.lat, lng: location.lng, accuracyM: location.accuracyM, at: new Date(location.at), trackUrl }
+    : null;
+  const groupMessage = facts ? alertMessage(facts) : "";
+
+  async function alertEveryone() {
+    if (!situation || !location) return;
+    setAlert({ kind: "sending" });
+    const id = trackId ?? crypto.randomUUID();
+    if (!trackId) setTrackId(id);
+    lastPush.current = Date.now();
+    const url = `${window.location.origin}/track/${id}`;
+    const message = alertMessage({ situation, sender: sender || undefined, lat: location.lat, lng: location.lng, accuracyM: location.accuracyM, at: new Date(location.at), trackUrl: url });
+    let sent = 0;
     try {
-      await navigator.share({ text: message });
+      await fetch("/api/sos/track", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, situation: situation.label, sender, lat: location.lat, lng: location.lng, accuracy: location.accuracyM }),
+      });
+      const res = await fetch("/api/sos/alert", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          phones: contacts.map((c) => c.phone),
+          emails: contacts.flatMap((c) => (c.email ? [c.email] : [])),
+          telegramCodes: contacts.flatMap((c) => (c.telegramCode ? [c.telegramCode] : [])),
+          subject: `SOS${sender ? ` from ${sender}` : ""}: ${situation.label}`,
+          message,
+        }),
+      });
+      sent = res.ok ? (((await res.json()) as { sent?: number }).sent ?? 0) : 0;
     } catch {
-      // Cancelled by the user; nothing to do.
+      // Offline: the WhatsApp and SMS buttons below still work.
     }
+    setAlert({ kind: "done", sent });
   }
+
+  const service = situation ? SERVICES[situation.service] : null;
 
   return (
     <div className="flex flex-col gap-8">
-      <section aria-labelledby="sos-call" className="flex flex-col items-center gap-4 text-center">
-        <h2 id="sos-call" className="sr-only">
-          Call for help
+      <section aria-labelledby="sos-what" className="rounded-2xl border-2 border-red-600/30 bg-white p-5">
+        <h2 id="sos-what" className="font-display text-h4 text-navy-900">
+          What&rsquo;s happening?
         </h2>
-        <a
-          href="tel:112"
-          className="flex h-44 w-44 flex-col items-center justify-center rounded-full bg-red-600 text-white shadow-[0_0_0_12px_rgba(220,38,38,0.15),0_20px_40px_-12px_rgba(220,38,38,0.6)] transition-transform active:scale-95"
-        >
-          <span className="text-5xl font-extrabold tracking-wider">SOS</span>
-          <span className="mt-1 text-lg font-semibold">Call 112</span>
-        </a>
-        <p className="max-w-sm text-sm text-ink-soft">
-          112 reaches police, ambulance and fire anywhere in India. Calls work without mobile data.
-        </p>
+        <p className="mt-1 text-sm text-ink-soft">Tap one. We&rsquo;ll get your location and ready your alert.</p>
+        <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
+          {SITUATIONS.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => choose(s)}
+              aria-pressed={situation?.id === s.id}
+              className={`flex min-h-16 items-center gap-3 rounded-xl border-2 px-4 py-3 text-left transition-colors ${
+                situation?.id === s.id ? "border-red-600 bg-red-600 text-white" : "border-sandstone-200 bg-ivory text-ink hover:border-red-300"
+              }`}
+            >
+              <span aria-hidden="true" className="text-2xl">{s.emoji}</span>
+              <span className="leading-tight">
+                <span className="block font-semibold">{s.label}</span>
+                <span lang="hi" className={`block text-sm ${situation?.id === s.id ? "text-white/85" : "text-ink-soft"}`}>{s.labelHi}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+        {!situation && (
+          <a href="tel:112" className="mt-4 flex min-h-14 items-center justify-center gap-2 rounded-xl bg-red-600 text-lg font-bold text-white">
+            No time? Call 112 now
+          </a>
+        )}
       </section>
 
-      <section aria-labelledby="sos-location" className="rounded-2xl border border-sandstone-200 bg-white p-5">
-        <h2 id="sos-location" className="font-display text-h4 text-navy-900">
-          Share where you are
-        </h2>
-        {lastLocation ? (
-          <p className="mt-2 text-sm text-ink-soft">
-            Last known location: {lastLocation.lat.toFixed(5)}, {lastLocation.lng.toFixed(5)} (±{lastLocation.accuracyM} m),{" "}
-            {timeFormat.format(new Date(lastLocation.at))}
-            {locateState === "tracking" && <span className="font-semibold text-leaf-600"> · updating live</span>}
-          </p>
-        ) : (
-          <p className="mt-2 text-sm text-ink-soft">Find your location once while you have signal; it stays saved here for offline use.</p>
-        )}
-        <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <button type="button" onClick={locateOnce} disabled={locateState === "locating"} className="min-h-12 rounded-xl bg-navy-900 px-4 font-semibold text-ivory disabled:opacity-60">
-            {locateState === "locating" ? "Finding you…" : lastLocation ? "Update my location" : "Find my location"}
-          </button>
-          <button type="button" onClick={toggleTracking} aria-pressed={locateState === "tracking"} className="min-h-12 rounded-xl border-2 border-navy-900/20 px-4 font-semibold text-navy-900">
-            {locateState === "tracking" ? "Stop live tracking" : "Track me live"}
-          </button>
-        </div>
-        {locateState === "denied" && <p className="mt-2 text-sm text-red-700">Location is off or blocked. Turn it on in settings, or call 112 and tell them a landmark.</p>}
-        {locateState === "unsupported" && <p className="mt-2 text-sm text-red-700">This browser can&rsquo;t read your location. Call 112.</p>}
-
-        {message && (
-          <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
-            {contacts.length > 0 && (
-              <a href={smsLink(contacts.map((c) => c.phone), `SOS. ${message}`)} className="flex min-h-12 items-center justify-center rounded-xl bg-red-600 px-4 font-semibold text-white">
-                SMS all contacts
-              </a>
-            )}
-            <a href={`https://wa.me/?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer" className="flex min-h-12 items-center justify-center rounded-xl border-2 border-leaf-600/40 px-4 font-semibold text-leaf-600">
-              WhatsApp
-            </a>
-            {canShare && (
-              <button type="button" onClick={shareNative} className="min-h-12 rounded-xl border-2 border-sandstone-300 px-4 font-semibold text-navy-900">
-                Share…
+      {situation && service && (
+        <div ref={actionsRef} className="flex scroll-mt-24 flex-col gap-4 animate-rise">
+          <section aria-labelledby="sos-alert" className="rounded-2xl bg-red-600 p-5 text-white">
+            <h2 id="sos-alert" className="font-display text-h4">
+              1. Alert my people
+            </h2>
+            <LocationLine location={location} locate={locate} />
+            {contacts.length === 0 ? (
+              <p className="mt-3 rounded-xl bg-white/15 p-3 text-sm">
+                Add a parent, sibling or friend below first. Until then, use WhatsApp or Share to send your location to anyone.
+              </p>
+            ) : (
+              <button
+                type="button"
+                onClick={alertEveryone}
+                disabled={!location || alert.kind === "sending"}
+                className="mt-4 min-h-16 w-full rounded-xl bg-white text-lg font-extrabold text-red-700 shadow-lg transition-transform active:scale-[0.98] disabled:opacity-60"
+              >
+                {!location ? "Finding your location…" : alert.kind === "sending" ? "Sending alert…" : `Send SOS to ${contacts.length === 1 ? contacts[0].name : `all ${contacts.length} contacts`}`}
               </button>
             )}
-          </div>
-        )}
-        <p className="mt-3 text-xs text-ink-soft">
-          SMS works without data. Live tracking keeps updating while this screen is open; share again to send the newest pin.
-        </p>
+            {alert.kind === "done" && (
+              <p role="status" className="mt-3 rounded-xl bg-white/15 p-3 text-sm font-semibold">
+                {alert.sent > 0
+                  ? `✓ Alert delivered automatically to ${alert.sent} ${alert.sent === 1 ? "contact" : "contacts"}. Also tap WhatsApp below so they see it fast.`
+                  : "Now tap WhatsApp for each person below. Your message is already written; just press Send."}
+              </p>
+            )}
+            {facts && (
+              <div className="mt-4 flex flex-col gap-2">
+                {contacts.map((c) => (
+                  <a
+                    key={c.phone}
+                    href={whatsappLink(c.phone, alertMessage({ ...facts, to: c.name }))}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex min-h-12 items-center justify-between rounded-xl bg-[#1fa855] px-4 font-semibold text-white"
+                  >
+                    <span>WhatsApp {c.name}</span>
+                    <span aria-hidden="true">→</span>
+                  </a>
+                ))}
+                <div className="grid grid-cols-2 gap-2">
+                  {contacts.length > 0 && (
+                    <a href={smsLink(contacts.map((c) => c.phone), groupMessage)} className="flex min-h-12 items-center justify-center rounded-xl border-2 border-white/60 px-3 text-center font-semibold">
+                      SMS all (no internet needed)
+                    </a>
+                  )}
+                  <ShareButton text={groupMessage} />
+                </div>
+              </div>
+            )}
+            {trackId && (
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-black/20 px-4 py-3 text-sm">
+                <span>
+                  <span className="mr-2 inline-block h-2.5 w-2.5 animate-pulse rounded-full bg-white align-middle" />
+                  Sharing live location. Keep this screen open.
+                </span>
+                <button type="button" onClick={stopLive} className="min-h-10 rounded-full border border-white/60 px-4 font-semibold">
+                  Stop sharing
+                </button>
+              </div>
+            )}
+          </section>
+
+          <section aria-labelledby="sos-call" className="rounded-2xl border border-sandstone-200 bg-white p-5">
+            <h2 id="sos-call" className="font-display text-h4 text-navy-900">
+              2. Call for help (if you want)
+            </h2>
+            <a href={`tel:${service.number}`} className="mt-3 flex min-h-16 items-center justify-center rounded-xl bg-navy-900 text-xl font-bold text-ivory">
+              Call {service.name}
+            </a>
+            <p className="mt-2 text-sm text-ink-soft">Your phone asks you to confirm the call; websites can&rsquo;t dial on their own. Calls work without mobile data.</p>
+
+            <h3 className="mt-5 font-semibold text-navy-900">Can&rsquo;t speak?</h3>
+            <a href={smsLink(["112"], groupMessage || `SOS. ${situation.phrase}.`)} className="mt-2 flex min-h-12 items-center justify-center rounded-xl border-2 border-navy-900/25 font-semibold text-navy-900">
+              Send a silent text to 112
+            </a>
+            <p className="mt-2 text-sm text-ink-soft">
+              Texting 112 is not answered in every state, so also alert your people above. On most Android phones, pressing the power
+              button 3 times quickly (5 on iPhone) starts an emergency call without unlocking.
+            </p>
+          </section>
+        </div>
+      )}
+
+      <section aria-labelledby="sos-me" className="rounded-2xl border border-sandstone-200 bg-white p-5">
+        <h2 id="sos-me" className="font-display text-h4 text-navy-900">
+          Get ready before you need it
+        </h2>
+        <label className="mt-3 flex flex-col gap-1 text-sm font-medium text-ink">
+          Your name (signs your alerts)
+          <input
+            value={sender}
+            onChange={(e) => senderNameStore.set(e.target.value.slice(0, 40))}
+            maxLength={40}
+            autoComplete="given-name"
+            placeholder="e.g. Arslan"
+            className="min-h-12 rounded-xl border border-sandstone-300 bg-ivory px-4 font-normal outline-none focus:border-saffron-500"
+          />
+        </label>
       </section>
 
-      <TrustedContacts contacts={contacts} />
+      <TrustedContacts contacts={contacts} sender={sender} />
+
+      <InstallAppCard />
 
       <section aria-labelledby="sos-numbers">
         <h2 id="sos-numbers" className="font-display text-h4 text-navy-900">
@@ -167,77 +294,49 @@ export function EmergencyPanel() {
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-xs text-ink-soft">India-wide numbers, checked {HELPLINES_CHECKED_ON}.</p>
+        <p className="mt-2 text-xs text-ink-soft">India-wide numbers, checked {HELPLINES_CHECKED_ON}. 108 and 1090 serve Uttar Pradesh.</p>
       </section>
     </div>
   );
 }
 
-function TrustedContacts({ contacts }: { contacts: { name: string; phone: string }[] }) {
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [error, setError] = useState<string | null>(null);
-
-  function add(event: React.FormEvent) {
-    event.preventDefault();
-    const cleanName = sanitizeContactName(name);
-    const cleanPhone = normalizeIndianMobile(phone);
-    if (!cleanName) return setError("Add a name.");
-    if (!cleanPhone) return setError("Enter a 10-digit Indian mobile number.");
-    if (contacts.some((c) => c.phone === cleanPhone)) return setError("That number is already saved.");
-    contactsStore.set([...contacts, { name: cleanName, phone: cleanPhone }]);
-    setName("");
-    setPhone("");
-    setError(null);
+function LocationLine({ location, locate }: { location: LastKnownLocation | null; locate: LocateState }) {
+  if (locate === "denied" && location) {
+    return (
+      <p className="mt-2 text-sm text-white/90">
+        📍 Using your last saved location ({location.lat.toFixed(5)}, {location.lng.toFixed(5)}) from {timeFormat.format(new Date(location.at))}. Turn on location for live updates.
+      </p>
+    );
   }
-
+  if (locate === "denied") return <p className="mt-2 text-sm">Location is blocked. Turn it on in your phone settings, or tell the person a nearby landmark.</p>;
+  if (locate === "unsupported") return <p className="mt-2 text-sm">This browser can&rsquo;t read your location. Call for help below.</p>;
+  if (!location) return <p className="mt-2 text-sm">Finding your location… GPS works even without internet.</p>;
   return (
-    <section aria-labelledby="sos-contacts" className="rounded-2xl border border-sandstone-200 bg-white p-5">
-      <h2 id="sos-contacts" className="font-display text-h4 text-navy-900">
-        Trusted contacts
-      </h2>
-      <p className="mt-1 text-sm text-ink-soft">Parents, siblings or friends. Saved on this phone only.</p>
-      {contacts.length > 0 && (
-        <ul className="mt-3 flex flex-col divide-y divide-sandstone-200">
-          {contacts.map((c) => (
-            <li key={c.phone} className="flex items-center justify-between gap-2 py-2">
-              <span>
-                <span className="font-semibold text-ink">{c.name}</span>
-                <span className="ml-2 text-sm text-ink-soft">+91 {c.phone}</span>
-              </span>
-              <span className="flex gap-1">
-                <a href={`tel:+91${c.phone}`} className="flex min-h-11 items-center rounded-full bg-navy-900 px-4 text-sm font-semibold text-ivory">
-                  Call
-                </a>
-                <button
-                  type="button"
-                  onClick={() => contactsStore.set(contacts.filter((x) => x.phone !== c.phone))}
-                  aria-label={`Remove ${c.name}`}
-                  className="min-h-11 rounded-full px-3 text-sm text-ink-soft hover:text-red-700"
-                >
-                  Remove
-                </button>
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-      {contacts.length < MAX_CONTACTS && (
-        <form onSubmit={add} noValidate className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-[1fr_1fr_auto]">
-          <label className="sr-only" htmlFor="contact-name">Name</label>
-          <input id="contact-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} autoComplete="name" placeholder="Name" className="min-h-12 rounded-xl border border-sandstone-300 bg-ivory px-4 text-ink outline-none focus:border-saffron-500" />
-          <label className="sr-only" htmlFor="contact-phone">Mobile number</label>
-          <input id="contact-phone" value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" maxLength={16} autoComplete="tel" placeholder="Mobile number" className="min-h-12 rounded-xl border border-sandstone-300 bg-ivory px-4 text-ink outline-none focus:border-saffron-500" />
-          <button type="submit" className="min-h-12 rounded-xl bg-saffron-600 px-5 font-semibold text-white">
-            Add
-          </button>
-        </form>
-      )}
-      {error && (
-        <p role="alert" className="mt-2 text-sm text-red-700">
-          {error}
-        </p>
-      )}
-    </section>
+    <p className="mt-2 text-sm text-white/90">
+      📍 {location.lat.toFixed(5)}, {location.lng.toFixed(5)} (±{location.accuracyM} m) at {timeFormat.format(new Date(location.at))}
+      {locate === "live" && " · updating live"}
+    </p>
+  );
+}
+
+const subscribeNever = () => () => {};
+
+function ShareButton({ text }: { text: string }) {
+  const canShare = useSyncExternalStore(subscribeNever, () => "share" in navigator, () => false);
+  if (!canShare) {
+    return (
+      <a href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer" className="flex min-h-12 items-center justify-center rounded-xl border-2 border-white/60 px-3 font-semibold">
+        WhatsApp anyone
+      </a>
+    );
+  }
+  return (
+    <button
+      type="button"
+      onClick={() => navigator.share({ text }).catch(() => {})}
+      className="min-h-12 rounded-xl border-2 border-white/60 px-3 font-semibold"
+    >
+      Share to any app…
+    </button>
   );
 }

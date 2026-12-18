@@ -48,6 +48,23 @@ const ICONS: Record<EssentialCategory, React.ReactNode> = {
       <path d="M9 8V6a3 3 0 0 1 6 0v2" />
     </svg>
   ),
+  shop: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 9l1.5-5h13L20 9M4 9h16M4 9v11h16V9" />
+      <path d="M10 20v-6h4v6" />
+    </svg>
+  ),
+  gym: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" />
+    </svg>
+  ),
+  hotel: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 19V7M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-7v6" />
+      <circle cx="7" cy="11" r="2" />
+    </svg>
+  ),
   toilet: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
       <circle cx="7.5" cy="5" r="1.5" />

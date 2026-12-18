@@ -69,6 +69,9 @@ function categoryFallbackName(category: EssentialCategory): string {
     grocery: "Grocery store",
     food: "Restaurant",
     mall: "Shopping mall",
+    shop: "Shop",
+    gym: "Gym",
+    hotel: "Hotel",
     toilet: "Public toilet",
   };
   return labels[category];

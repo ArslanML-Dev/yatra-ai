@@ -24,7 +24,7 @@ const FEATURES: SearchEntry[] = [
   { id: "map", kind: "feature", title: "Map", subtitle: "Every curated place on one map", href: "/map", keywords: "map location where नक्शा" },
   { id: "metro", kind: "feature", title: "Metro tours", subtitle: "Red Line stations and sights near each", href: "/metro", keywords: "metro train station red line मेट्रो" },
   { id: "transport", kind: "feature", title: "Getting around", subtitle: "Auto, cab and metro fares", href: "/transport", keywords: "transport auto rickshaw cab taxi fare ola uber travel ऑटो किराया" },
-  { id: "nearby", kind: "feature", title: "Nearby essentials", subtitle: "Hospitals, pharmacies, food, ATMs near you", href: "/essentials", keywords: "nearby near me essentials पास" },
+  { id: "nearby", kind: "feature", title: "Nearby essentials", subtitle: "Malls, shops, groceries, medical stores, hospitals and gyms within 5 km", href: "/essentials", keywords: "nearby near me essentials पास" },
   { id: "saved", kind: "feature", title: "Saved places", subtitle: "Places you bookmarked", href: "/saved", keywords: "saved bookmarks favourites favorites" },
 ];
 
@@ -37,6 +37,9 @@ const NEARBY_KEYWORDS: Record<EssentialCategory, string> = {
   toilet: "toilet washroom restroom bathroom शौचालय",
   police: "police station thana पुलिस थाना",
   mall: "mall shopping centre मॉल",
+  shop: "shop store clothes electronics sweets दुकान",
+  gym: "gym fitness workout exercise जिम",
+  hotel: "hotel stay room guest house होटल",
 };
 
 function buildIndex(): SearchEntry[] {

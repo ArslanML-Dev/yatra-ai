@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import type { Place, PlaceCategory } from "@/types/place";
 import type { BudgetTier, OutingFocus, OutingLength, ProfilePreferences } from "@/types/profile";
@@ -9,6 +9,8 @@ import { getAIProvider } from "@/lib/providers/provider-registry";
 import { useProfile } from "@/features/profile/lib/use-profile";
 import { useTrip } from "@/features/itinerary/trip/use-trip";
 import { wrapItineraryAsTrip } from "@/features/itinerary/trip/wrap-itinerary";
+import { stayAsAccommodation, stayStore } from "@/features/hotels/lib/stay";
+import type { Trip } from "@/types/trip";
 import { planOuting } from "@/features/itinerary/engine/plan-outing";
 import { generateItinerary } from "@/features/itinerary/engine/generate-itinerary";
 import { FreeTextInput } from "./FreeTextInput";
@@ -116,7 +118,10 @@ export function PlannerForm({
 }) {
   const router = useRouter();
   const { profile, hydrated, saveProfile } = useProfile();
-  const { startTrip } = useTrip();
+  const { startTrip: beginTrip } = useTrip();
+  const stay = useSyncExternalStore(stayStore.subscribe, stayStore.get, stayStore.getServer);
+  // Every new plan starts from the hotel the traveller picked, if any.
+  const startTrip = (trip: Trip) => beginTrip(stay ? { ...trip, accommodationLocation: stayAsAccommodation(stay) } : trip);
   const [choices, setChoices] = useState<Choices>(() => fromProfile(undefined, initialMood));
   const [start, setStart] = useState<StartId>("now");
   const [editing, setEditing] = useState(true);
@@ -193,6 +198,7 @@ export function PlannerForm({
       dietary: choices.dietary,
       budgetTier: choices.budget,
       group: choices.group,
+      ...(stay ? { from: { name: stay.label, coordinates: stay.coordinates } } : {}),
     });
     if (itinerary.days[0].slots.length === 0) {
       setError("Nothing fits that time and mood right now. Try a later start, more time, or another mood.");

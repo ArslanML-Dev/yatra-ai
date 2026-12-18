@@ -10,6 +10,10 @@ export interface TrustedContact {
   name: string;
   /** Ten-digit Indian mobile number. */
   phone: string;
+  /** Optional: alerts also go here by email when the server has email switched on. */
+  email?: string;
+  /** Random code this contact uses once to link the Telegram alert bot. */
+  telegramCode?: string;
 }
 
 export interface LastKnownLocation {
@@ -20,13 +24,26 @@ export interface LastKnownLocation {
 }
 
 export const MAX_CONTACTS = 5;
+export const EMAIL = /^[^\s@<>]{1,64}@[^\s@<>]{1,190}\.[a-z]{2,}$/i;
+
+/** The traveller's own name, used to sign alerts ("This is Arslan"). */
+export const senderNameStore = createLocalStore("yatra-sos-name", (raw) => sanitizeContactName(String(raw ?? "")), "");
+
+export function newTelegramCode(): string {
+  return crypto.randomUUID().replace(/-/g, "");
+}
 const NO_CONTACTS: TrustedContact[] = [];
 
 /** Contacts are re-validated on read, so a hand-edited entry can't reach a tel: link. */
 export function parseContacts(raw: unknown): TrustedContact[] {
   if (!Array.isArray(raw)) return NO_CONTACTS;
   return raw
-    .map((c) => ({ name: sanitizeContactName(String(c?.name ?? "")), phone: normalizeIndianMobile(String(c?.phone ?? "")) }))
+    .map((c) => ({
+      name: sanitizeContactName(String(c?.name ?? "")),
+      phone: normalizeIndianMobile(String(c?.phone ?? "")),
+      ...(typeof c?.email === "string" && EMAIL.test(c.email) ? { email: c.email as string } : {}),
+      ...(typeof c?.telegramCode === "string" && /^[A-Za-z0-9_-]{16,40}$/.test(c.telegramCode) ? { telegramCode: c.telegramCode as string } : {}),
+    }))
     .filter((c): c is TrustedContact => Boolean(c.name && c.phone))
     .slice(0, MAX_CONTACTS);
 }
@@ -45,5 +62,10 @@ export const lastLocationStore = createLocalStore<LastKnownLocation | null>("yat
  * with commas and takes "?body="; iOS reads the same form.
  */
 export function smsLink(phones: string[], body: string): string {
-  return `sms:${phones.map((p) => `+91${p}`).join(",")}?body=${encodeURIComponent(body)}`;
+  return `sms:${phones.map((p) => (/^\d{10}$/.test(p) ? `+91${p}` : p)).join(",")}?body=${encodeURIComponent(body)}`;
+}
+
+/** A WhatsApp chat with this contact, message already typed. */
+export function whatsappLink(phone: string, body: string): string {
+  return `https://wa.me/91${phone}?text=${encodeURIComponent(body)}`;
 }

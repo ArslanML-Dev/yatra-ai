@@ -1,132 +1,268 @@
 "use client";
 
-import "leaflet/dist/leaflet.css";
-import L from "leaflet";
-import { useEffect, useRef } from "react";
-import { CircleMarker, MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
-import type { Coordinates, Place } from "@/types/place";
-import type { EssentialPOI } from "@/types/essentials";
-import { getMapProvider } from "@/lib/providers/provider-registry";
-import { formatEssentialCategoryLabel } from "@/lib/utils/format";
-import { MarkerPopup } from "./MarkerPopup";
+import "maplibre-gl/dist/maplibre-gl.css";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useRouter } from "next/navigation";
+import type { Map as MlMap, Marker, Popup } from "maplibre-gl";
+import type { Coordinates, Place, PlaceCategory } from "@/types/place";
+import type { EssentialCategory, EssentialPOI } from "@/types/essentials";
+import { formatCategoryLabel, formatEssentialCategoryLabel } from "@/lib/utils/format";
 
-// Served from /public (copied from leaflet/dist/images) rather than
-// imported from node_modules — confirmed via real browser testing that
-// Turbopack's static-asset resolution for a third-party package's own
-// PNGs doesn't reliably produce a working .src here, which threw
-// "iconUrl not set in Icon options" on every marker and crashed the
-// map. Plain, predictable string paths sidestep that entirely.
-delete (L.Icon.Default.prototype as unknown as { _getIconUrl?: unknown })._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: "/leaflet/marker-icon-2x.png",
-  iconUrl: "/leaflet/marker-icon.png",
-  shadowUrl: "/leaflet/marker-shadow.png",
-});
+/**
+ * The app's 2D map: MapLibre with OpenFreeMap's free vector styles (crisp
+ * at any zoom, a light and a dark look that follow the site theme), colour
+ * badges per category, and a compact attribution button instead of a
+ * credits line.
+ */
+
+const STYLE = {
+  light: "https://tiles.openfreemap.org/styles/liberty",
+  dark: "https://tiles.openfreemap.org/styles/dark",
+};
+
+const PLACE_BADGE: Record<PlaceCategory, { color: string; icon: string }> = {
+  heritage: { color: "#b5651d", icon: "🏛️" },
+  food: { color: "#c2410c", icon: "🍛" },
+  shopping: { color: "#9d3b8a", icon: "🛍️" },
+  parks: { color: "#2f7a4f", icon: "🌳" },
+  riverfront_evening: { color: "#24407a", icon: "🌅" },
+  culture: { color: "#3b4f8f", icon: "🎭" },
+  transport: { color: "#3e4c59", icon: "🚉" },
+};
+
+const ESSENTIAL_BADGE: Record<EssentialCategory, { color: string; icon: string }> = {
+  hospital: { color: "#dc2626", icon: "🏥" },
+  pharmacy: { color: "#059669", icon: "💊" },
+  grocery: { color: "#ca8a04", icon: "🛒" },
+  food: { color: "#c2410c", icon: "🍽️" },
+  atm: { color: "#2563eb", icon: "🏧" },
+  toilet: { color: "#64748b", icon: "🚻" },
+  police: { color: "#1e3a8a", icon: "👮" },
+  mall: { color: "#9d3b8a", icon: "🏬" },
+  shop: { color: "#db2777", icon: "🏪" },
+  gym: { color: "#7c3aed", icon: "🏋️" },
+  hotel: { color: "#0f766e", icon: "🏨" },
+};
+
+export interface MapPin {
+  coordinates: Coordinates;
+  label: string;
+}
 
 interface MapViewProps {
   places: Place[];
   center: Coordinates;
   highlightPlaceId?: string;
-  /** Live POI results (Nearby Essentials) — rendered as small filled
-   * circles rather than the curated-place pin icon, so it's visually
-   * obvious these come from a different, live data source. */
   essentials?: EssentialPOI[];
+  /** A single live point (you, or a traveller's SOS position). */
+  pin?: MapPin;
+  /** Draws a search circle of this many km around `center`. */
+  radiusKm?: number;
 }
 
-function HighlightEffect({
-  highlightPlaceId,
-  markersRef,
-}: {
-  highlightPlaceId: string;
-  markersRef: React.RefObject<Map<string, L.Marker>>;
-}) {
-  const map = useMap();
+type Theme = "light" | "dark";
+const subscribeTheme = (cb: () => void) => {
+  const observer = new MutationObserver(cb);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  return () => observer.disconnect();
+};
+const getTheme = (): Theme => (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
 
+function badge(color: string, icon: string, size: number, title: string): HTMLButtonElement {
+  const el = document.createElement("button");
+  el.type = "button";
+  el.className = "yatra-badge";
+  el.title = title;
+  el.setAttribute("aria-label", title);
+  el.style.cssText = `width:${size}px;height:${size}px;background:${color};font-size:${Math.round(size * 0.5)}px`;
+  el.textContent = icon;
+  return el;
+}
+
+function popupBody(kicker: string, title: string, links: { label: string; href: string; internal?: boolean }[], go: (href: string) => void): HTMLElement {
+  const root = document.createElement("div");
+  root.className = "yatra-popup";
+  const k = document.createElement("p");
+  k.className = "yatra-popup-kicker";
+  k.textContent = kicker;
+  const t = document.createElement("p");
+  t.className = "yatra-popup-title";
+  t.textContent = title;
+  root.append(k, t);
+  for (const link of links) {
+    const a = document.createElement("a");
+    a.href = link.href;
+    a.textContent = link.label;
+    if (link.internal) {
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        go(link.href);
+      });
+    } else {
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+    }
+    root.append(a);
+  }
+  return root;
+}
+
+const directionsUrl = (c: Coordinates) => `https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}`;
+
+function circle(center: Coordinates, km: number): GeoJSON.Feature<GeoJSON.Polygon> {
+  const points: [number, number][] = [];
+  for (let i = 0; i <= 64; i++) {
+    const a = (i / 64) * 2 * Math.PI;
+    points.push([center.lng + (km / (111.32 * Math.cos((center.lat * Math.PI) / 180))) * Math.cos(a), center.lat + (km / 110.57) * Math.sin(a)]);
+  }
+  return { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [points] } };
+}
+
+export function MapView({ places, center, highlightPlaceId, essentials, pin, radiusKm }: MapViewProps) {
+  const box = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<MlMap | null>(null);
+  const libRef = useRef<typeof import("maplibre-gl") | null>(null);
+  const markers = useRef<Marker[]>([]);
+  const byId = useRef(new Map<string, Marker>());
+  const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const theme = useSyncExternalStore(subscribeTheme, getTheme, () => "light" as Theme);
+  const router = useRouter();
+
+  // Create the map once.
   useEffect(() => {
-    const marker = markersRef.current.get(highlightPlaceId);
-    if (!marker) return;
-    map.flyTo(marker.getLatLng(), 15, { duration: 0.8 });
-    marker.openPopup();
-    // Runs once when the highlighted place changes — not on every render.
+    let cancelled = false;
+    let map: MlMap | null = null;
+    import("maplibre-gl")
+      .then((lib) => {
+        if (cancelled || !box.current) return;
+        libRef.current = lib;
+        map = new lib.Map({
+          container: box.current,
+          style: STYLE[getTheme()],
+          center: [center.lng, center.lat],
+          zoom: 12,
+          attributionControl: { compact: true },
+          cooperativeGestures: false,
+        });
+        map.addControl(new lib.NavigationControl({ showCompass: true }), "top-right");
+        map.addControl(new lib.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: true }), "top-right");
+        map.addControl(new lib.FullscreenControl(), "top-right");
+        map.on("load", () => {
+          if (cancelled) return;
+          mapRef.current = map;
+          setReady(true);
+        });
+        map.on("error", () => {
+          if (!mapRef.current) setFailed(true);
+        });
+      })
+      .catch(() => !cancelled && setFailed(true));
+    return () => {
+      cancelled = true;
+      map?.remove();
+      mapRef.current = null;
+    };
+    // The map is created once; later prop changes are applied below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [highlightPlaceId]);
+  }, []);
 
-  return null;
-}
+  // Follow the site's light/dark theme.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map) return;
+    map.setStyle(STYLE[theme]);
+  }, [theme, ready]);
 
-/**
- * Rendered inside Leaflet's own bottom-right control slot (the standard
- * `leaflet-bottom`/`leaflet-control` classes), so it's positioned and
- * layered by Leaflet itself — never collides with the default top-left
- * zoom control, and needs no custom z-index bookkeeping.
- */
-function RecenterControl({ center }: { center: Coordinates }) {
-  const map = useMap();
+  // Markers and the view.
+  useEffect(() => {
+    const map = mapRef.current;
+    const lib = libRef.current;
+    if (!ready || !map || !lib) return;
+    markers.current.forEach((m) => m.remove());
+    markers.current = [];
+    byId.current.clear();
+    const go = (href: string) => router.push(href);
+    const bounds = new lib.LngLatBounds();
+    const add = (el: HTMLElement, c: Coordinates, popup: Popup) => {
+      const marker = new lib.Marker({ element: el }).setLngLat([c.lng, c.lat]).setPopup(popup).addTo(map);
+      markers.current.push(marker);
+      bounds.extend([c.lng, c.lat]);
+      return marker;
+    };
+    const popup = () => new lib.Popup({ offset: 18, closeButton: true, maxWidth: "260px" });
+
+    for (const p of places) {
+      const b = PLACE_BADGE[p.category];
+      const big = p.id === highlightPlaceId;
+      const m = add(
+        badge(b.color, b.icon, big ? 44 : 34, p.name),
+        p.coordinates,
+        popup().setDOMContent(
+          popupBody(formatCategoryLabel(p.category), p.name, [
+            { label: "View details →", href: `/place/${p.id}`, internal: true },
+            { label: "Directions", href: directionsUrl(p.coordinates) },
+          ], go),
+        ),
+      );
+      byId.current.set(p.id, m);
+    }
+    for (const e of essentials ?? []) {
+      const b = ESSENTIAL_BADGE[e.category];
+      add(
+        badge(b.color, b.icon, 30, e.name),
+        e.coordinates,
+        popup().setDOMContent(popupBody(formatEssentialCategoryLabel(e.category), e.name, [{ label: "Directions", href: directionsUrl(e.coordinates) }], go)),
+      );
+    }
+    if (pin) {
+      const el = document.createElement("div");
+      el.className = "yatra-pulse";
+      el.setAttribute("aria-label", pin.label);
+      add(el, pin.coordinates, popup().setText(pin.label));
+    }
+
+    const highlighted = highlightPlaceId ? byId.current.get(highlightPlaceId) : undefined;
+    if (highlighted) {
+      map.flyTo({ center: highlighted.getLngLat(), zoom: 15, duration: 900 });
+      highlighted.togglePopup();
+    } else if (pin && !places.length && !essentials?.length) {
+      map.easeTo({ center: [pin.coordinates.lng, pin.coordinates.lat], zoom: 15, duration: 700 });
+    } else if (!bounds.isEmpty()) {
+      if (radiusKm) bounds.extend([center.lng, center.lat]);
+      map.fitBounds(bounds, { padding: 60, maxZoom: 15, duration: 700 });
+    } else {
+      map.easeTo({ center: [center.lng, center.lat], zoom: radiusKm ? 13 : 12, duration: 500 });
+    }
+  }, [ready, places, essentials, pin, highlightPlaceId, center, radiusKm, router]);
+
+  // The search radius, redrawn after style changes.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map || !radiusKm) return;
+    const draw = () => {
+      const data = circle(center, radiusKm);
+      const source = map.getSource("radius") as import("maplibre-gl").GeoJSONSource | undefined;
+      if (source) return source.setData(data);
+      map.addSource("radius", { type: "geojson", data });
+      map.addLayer({ id: "radius-fill", type: "fill", source: "radius", paint: { "fill-color": "#e8803a", "fill-opacity": 0.07 } });
+      map.addLayer({ id: "radius-line", type: "line", source: "radius", paint: { "line-color": "#e8803a", "line-width": 2, "line-dasharray": [2, 2] } });
+    };
+    if (map.isStyleLoaded()) draw();
+    map.on("style.load", draw);
+    return () => {
+      map.off("style.load", draw);
+    };
+  }, [ready, center, radiusKm]);
 
   return (
-    <div className="leaflet-bottom leaflet-right">
-      <div className="leaflet-control leaflet-bar">
-        <button
-          type="button"
-          onClick={() => map.flyTo([center.lat, center.lng], 12, { duration: 0.6 })}
-          aria-label="Recenter map"
-          title="Recenter map"
-          className="flex h-8 w-8 items-center justify-center bg-white text-base text-navy-900 transition-colors hover:bg-sandstone-100"
-        >
-          🎯
-        </button>
-      </div>
-    </div>
-  );
-}
-
-export function MapView({ places, center, highlightPlaceId, essentials }: MapViewProps) {
-  const mapProvider = getMapProvider();
-  const tileConfig = mapProvider.getTileConfig();
-  const markers = mapProvider.toMarkers(places);
-  const markersRef = useRef(new Map<string, L.Marker>());
-
-  return (
-    <MapContainer
-      center={[center.lat, center.lng]}
-      zoom={12}
-      scrollWheelZoom
-      className="h-full w-full"
-    >
-      <TileLayer url={tileConfig.url} attribution={tileConfig.attribution} />
-      {markers.map((marker) => (
-        <Marker
-          key={marker.id}
-          position={[marker.coordinates.lat, marker.coordinates.lng]}
-          ref={(instance) => {
-            if (instance) markersRef.current.set(marker.id, instance);
-            else markersRef.current.delete(marker.id);
-          }}
-        >
-          <Popup>
-            <MarkerPopup place={marker.place} />
-          </Popup>
-        </Marker>
-      ))}
-      {essentials?.map((poi) => (
-        <CircleMarker
-          key={poi.id}
-          center={[poi.coordinates.lat, poi.coordinates.lng]}
-          radius={7}
-          pathOptions={{ color: "#1F497D", fillColor: "#1F497D", fillOpacity: 0.85, weight: 2 }}
-        >
-          <Popup>
-            <p className="text-xs font-medium uppercase tracking-wide text-saffron-600">
-              {formatEssentialCategoryLabel(poi.category)}
-            </p>
-            <p className="mt-1 font-display text-base text-navy-900">{poi.name}</p>
-          </Popup>
-        </CircleMarker>
-      ))}
-      {highlightPlaceId && (
-        <HighlightEffect highlightPlaceId={highlightPlaceId} markersRef={markersRef} />
+    <div className="relative h-full w-full">
+      <div ref={box} className="yatra-map h-full w-full" />
+      {failed && (
+        <div className="absolute inset-0 flex items-center justify-center bg-sandstone-100 p-6 text-center text-sm text-ink-soft">
+          The map couldn&rsquo;t load. Check your connection and refresh.
+        </div>
       )}
-      <RecenterControl center={center} />
-    </MapContainer>
+    </div>
   );
 }

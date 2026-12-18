@@ -3,78 +3,149 @@
 // Note: Architected and developed solely by ArslanML-Dev.
 
 import type { Metadata } from "next";
+import Link from "next/link";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { PlaceCard } from "@/features/places/components/PlaceCard";
-import { EmptyState } from "@/components/ui/EmptyState";
+import { FareEstimator } from "@/features/transport/components/FareEstimator";
 
 export const metadata: Metadata = {
   title: "Getting Around Lucknow — Yatra AI",
-  description: "Airports, railway stations, and practical mobility guidance for Lucknow.",
+  description: "How to reach Lucknow by air, train, bus or road, how to move around the city, and what a fair auto or cab fare is.",
 };
 
-const GUIDANCE = [
+const ARRIVE = [
   {
-    area: "Old Lucknow (Chowk, Aminabad, Akbari Gate)",
-    advice:
-      "Lanes here are narrow and busy, especially around Chowk. Consider being dropped near your destination and walking the final stretch. An e-rickshaw or auto is usually the most practical way to cover short distances between stops.",
+    icon: "✈️",
+    title: "By air",
+    body: "Chaudhary Charan Singh International Airport (LKO) is in Amausi, about 14 km south of Hazratganj. Direct flights connect Delhi, Mumbai, Bengaluru, Kolkata and the Gulf.",
+    tips: [
+      "Lucknow Metro (Red Line) starts at the airport and runs through Charbagh and Hazratganj: the cheapest and calmest way into the city.",
+      "App cabs pick up from the marked zone outside arrivals. Use the official prepaid taxi counter if your phone has no data.",
+      "Allow 35–60 minutes by road to Hazratganj or Gomti Nagar at rush hour.",
+    ],
   },
   {
-    area: "Modern Lucknow (Gomti Nagar, Hazratganj)",
-    advice:
-      "Wider roads and more parking make a cab or your own vehicle more practical here. App-based cabs are commonly available in these areas.",
+    icon: "🚆",
+    title: "By train",
+    body: "Most trains stop at Charbagh, where two stations stand side by side: Lucknow Charbagh (LKO) and Lucknow Junction (LJN). Some also stop at Gomti Nagar (GTNR) in the east of the city.",
+    tips: [
+      "Charbagh metro station is right outside: take the Red Line to Hazratganj in about 10 minutes.",
+      "Ignore touts inside the station offering hotels or taxis. Book an app cab or walk to the metro.",
+      "Check which station your train uses: LKO and LJN have separate entrances.",
+    ],
   },
   {
-    area: "Between old and modern Lucknow",
-    advice:
-      "The two halves of the city are several kilometres apart. Plan a cab or auto for the journey between them rather than walking, and build transit time into your itinerary.",
+    icon: "🚌",
+    title: "By bus",
+    body: "UPSRTC government buses arrive at Alambagh bus terminal (for Delhi, Agra, Kanpur and the west) and Kaiserbagh bus station (for routes to the north and east).",
+    tips: [
+      "Alambagh has its own metro station on the Red Line.",
+      "AC Volvo and Janrath buses run from Delhi overnight; book on the UPSRTC website or app.",
+    ],
   },
+  {
+    icon: "🚗",
+    title: "By road",
+    body: "The Agra–Lucknow Expressway links Lucknow with Agra, and through the Yamuna Expressway with Delhi (roughly 6–7 hours). NH-27 brings you from Kanpur (about 90 km), and the Purvanchal Expressway from the east.",
+    tips: [
+      "Expressways have tolls: keep FASTag topped up.",
+      "Old Lucknow's lanes are tight. Park near Rumi Darwaza or in Hazratganj's multi-level parking and walk.",
+    ],
+  },
+];
+
+const AROUND = [
+  { icon: "🚇", title: "Metro", body: "One line (Red Line) from the airport through Charbagh, Hazratganj and up to Munshi Pulia. Fares about ₹10–60, clean and air-conditioned. Best for long north–south trips." },
+  { icon: "🛺", title: "Auto-rickshaw", body: "Everywhere, for short and medium hops. Meters are rarely used: agree the price first. Shared autos on main roads cost far less." },
+  { icon: "🔋", title: "E-rickshaw", body: "Cheap shared rides on fixed routes, perfect for the old city (Chowk, Aminabad, Imambaras). Pay per seat." },
+  { icon: "🚕", title: "App cabs and bike taxis", body: "Uber, Ola and Rapido work across the city. The app price is a good honest reference even if you then take an auto." },
+  { icon: "🚶", title: "On foot", body: "Old Lucknow is best walked: Bara Imambara, Rumi Darwaza, Chota Imambara and the clock tower are a short stroll apart." },
+];
+
+const SCAM_TIPS = [
+  "Open an app cab quote first. It tells you the fair price even if you take an auto.",
+  "Agree the fare before the ride starts, and confirm it is for the whole auto, not per person.",
+  "Carry small notes (₹10, ₹20, ₹50). \"No change\" is the most common way to overpay.",
+  "If a driver says your hotel is closed or full and offers another, say no and call the hotel.",
+  "Use prepaid counters at the airport and Charbagh when you have no data.",
+  "Prices are the same for everyone. If a quote feels high, walk away calmly: another auto will stop.",
 ];
 
 export default async function TransportPage() {
   const provider = getPlaceProvider("lucknow");
-  const places = await provider.getPlacesByCategory("lucknow", "transport");
+  const [hubs, all] = await Promise.all([provider.getPlacesByCategory("lucknow", "transport"), provider.getAllPlaces("lucknow")]);
+  const spots = [...hubs, ...all.filter((p) => p.category !== "transport")].map((p) => ({ id: p.id, name: p.name, coordinates: p.coordinates }));
 
   return (
-    <div className="mx-auto max-w-4xl px-6 py-16">
-      <p className="text-sm font-medium uppercase tracking-widest text-saffron-600">
-        Getting around
-      </p>
-      <h1 className="mt-3 font-display text-[clamp(2.25rem,7vw,3rem)] leading-[1.05] text-navy-900">Practical travel in Lucknow</h1>
-      <p className="mt-4 text-ink-soft">
-        Yatra AI won&rsquo;t book your travel, but it will tell you what to realistically expect
-        moving around the city.
+    <div className="mx-auto max-w-5xl px-6 py-16">
+      <p className="text-sm font-semibold uppercase tracking-widest text-saffron-600">Getting around</p>
+      <h1 className="mt-3 font-display text-[clamp(2.25rem,7vw,3.25rem)] leading-[1.05] text-navy-900">Arrive easy, ride fair</h1>
+      <p className="mt-4 max-w-2xl text-lg text-ink-soft">
+        How to reach Lucknow, the best way to move around once you&rsquo;re here, and what a ride should really cost, so nobody overcharges you.
       </p>
 
-      <section className="mt-10">
-        <h2 className="font-display text-xl text-navy-900">Arriving in the city</h2>
-        {places.length === 0 ? (
-          <div className="mt-4">
-            <EmptyState
-              title="Still curating this section"
-              description="Airport and railway station details are on the way."
-            />
-          </div>
-        ) : (
-          <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2">
-            {places.map((place) => (
+      <section className="mt-12" aria-labelledby="arrive">
+        <h2 id="arrive" className="font-display text-h3 text-navy-900">Reaching Lucknow</h2>
+        <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+          {ARRIVE.map((a) => (
+            <article key={a.title} className="rounded-2xl border border-sandstone-200 bg-white p-5">
+              <p className="flex items-center gap-3 font-display text-h4 text-navy-900">
+                <span aria-hidden="true" className="text-3xl">{a.icon}</span>
+                {a.title}
+              </p>
+              <p className="mt-3 text-ink">{a.body}</p>
+              <ul className="mt-3 flex list-disc flex-col gap-1.5 pl-5 text-sm text-ink-soft">
+                {a.tips.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+        {hubs.length > 0 && (
+          <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {hubs.map((place) => (
               <PlaceCard key={place.id} place={place} />
             ))}
           </div>
         )}
       </section>
 
-      <section className="mt-12">
-        <h2 className="font-display text-xl text-navy-900">Moving around once you&rsquo;re here</h2>
-        <div className="mt-4 flex flex-col gap-4">
-          {GUIDANCE.map((item) => (
-            <div key={item.area} className="rounded-2xl border border-sandstone-200/70 bg-white p-5">
-              <p className="font-display text-base text-navy-900">{item.area}</p>
-              <p className="mt-2 text-sm text-ink-soft">{item.advice}</p>
+      <section className="mt-14" aria-labelledby="fares">
+        <h2 id="fares" className="font-display text-h3 text-navy-900">What should my ride cost?</h2>
+        <p className="mt-2 max-w-2xl text-ink-soft">Pick where you are and where you&rsquo;re going. Type what the driver asked and we&rsquo;ll tell you if it&rsquo;s fair.</p>
+        <div className="mt-5">
+          <FareEstimator spots={spots} />
+        </div>
+        <div className="mt-6 rounded-2xl bg-navy-900 p-6 text-ivory">
+          <h3 className="font-display text-h4">Don&rsquo;t get overcharged</h3>
+          <ul className="mt-3 grid grid-cols-1 gap-2 text-ivory/90 sm:grid-cols-2">
+            {SCAM_TIPS.map((t) => (
+              <li key={t} className="flex gap-2">
+                <span aria-hidden="true" className="text-saffron-400">✓</span>
+                {t}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="mt-14" aria-labelledby="around">
+        <h2 id="around" className="font-display text-h3 text-navy-900">Moving around the city</h2>
+        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {AROUND.map((m) => (
+            <div key={m.title} className="rounded-2xl border border-sandstone-200 bg-white p-5">
+              <p className="flex items-center gap-2 font-display text-lg text-navy-900">
+                <span aria-hidden="true" className="text-2xl">{m.icon}</span>
+                {m.title}
+              </p>
+              <p className="mt-2 text-sm text-ink-soft">{m.body}</p>
             </div>
           ))}
         </div>
-        <p className="mt-4 text-xs text-ink-soft/60">
-          General guidance based on the city&rsquo;s layout, not live traffic or parking data.
+        <p className="mt-5 text-ink-soft">
+          Planning the metro?{" "}
+          <Link href="/metro" className="font-semibold text-saffron-600 underline-offset-2 hover:underline">See every station and what&rsquo;s near it →</Link>
         </p>
       </section>
     </div>

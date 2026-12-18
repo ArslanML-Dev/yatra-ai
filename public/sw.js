@@ -15,7 +15,7 @@
 //
 // Bump VERSION to drop old caches after changing this file.
 
-const VERSION = "v4";
+const VERSION = "v5";
 const PAGES = `yatra-pages-${VERSION}`;
 const STATIC = `yatra-static-${VERSION}`;
 const MAX_STATIC = 300;

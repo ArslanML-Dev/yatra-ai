@@ -1,0 +1,44 @@
+// Author: ArslanML-Dev
+// Project: Yatra AI
+// Note: Architected and developed solely by ArslanML-Dev.
+
+import { guardApiRequest } from "@/lib/security/api-guard";
+import { isDeviceId, readSosTrack, writeSosTrack } from "@/lib/db/preferences-db";
+
+/** GET ?id=<uuid> -> { track } for the /track page; POST updates the live position. */
+
+export async function GET(request: Request): Promise<Response> {
+  const blocked = guardApiRequest(request);
+  if (blocked) return blocked;
+  const id = new URL(request.url).searchParams.get("id");
+  if (!isDeviceId(id)) return Response.json({ error: "Bad id" }, { status: 400 });
+  try {
+    return Response.json({ track: await readSosTrack(id) }, { headers: { "Cache-Control": "no-store" } });
+  } catch {
+    return Response.json({ error: "Unavailable" }, { status: 503 });
+  }
+}
+
+export async function POST(request: Request): Promise<Response> {
+  const blocked = guardApiRequest(request, { maxBodyBytes: 1024 });
+  if (blocked) return blocked;
+  const b = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+  const lat = Number(b?.lat);
+  const lng = Number(b?.lng);
+  if (!b || !isDeviceId(b.id) || !Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
+    return Response.json({ error: "Bad request" }, { status: 400 });
+  }
+  try {
+    await writeSosTrack({
+      id: b.id,
+      situation: String(b.situation ?? "Needs help").slice(0, 60),
+      sender: String(b.sender ?? "").slice(0, 40),
+      lat,
+      lng,
+      accuracy: Number(b.accuracy) || 0,
+    });
+    return new Response(null, { status: 204 });
+  } catch {
+    return Response.json({ error: "Unavailable" }, { status: 503 });
+  }
+}

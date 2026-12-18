@@ -9,6 +9,7 @@ import { ThemeToggle } from "./ThemeToggle";
 const links = [
   { href: "/explore", label: "Explore" },
   { href: "/map", label: "Map" },
+  { href: "/hotels", label: "Hotels" },
   { href: "/metro", label: "Metro" },
   { href: "/transport", label: "Getting Around" },
   { href: "/essentials", label: "Nearby" },
@@ -26,7 +27,7 @@ export function NavBar() {
           <span className="hidden font-display text-xl leading-none min-[400px]:inline">Yatra AI</span>
         </Link>
 
-        <nav aria-label="Sections" className="hidden items-center gap-6 text-sm font-semibold text-ink-soft lg:flex">
+        <nav aria-label="Sections" className="hidden items-center gap-5 text-sm font-semibold text-ink-soft lg:flex">
           {links.map((link) => (
             <Link key={link.href} href={link.href} className="transition-colors hover:text-navy-900">
               {link.label}
