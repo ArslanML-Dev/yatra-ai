@@ -42,7 +42,12 @@
   /* Semantic type scale — layered on top of Tailwind's default scale,
      not a replacement for it. Used where a section needs deliberate
      display/body hierarchy rather than an ad hoc text-* size. */
-  --text-caption: 0.75rem;
+  /* Readability: small text is never tiny (older readers, first-time visitors). */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.6;
+  --text-caption: 0.8125rem;
   --text-caption--line-height: 1.4;
   --text-caption--letter-spacing: 0.08em;
 
@@ -99,10 +104,64 @@
   }
 }
 
+/* 18px base on every screen: every rem size scales up together. */
+html {
+  font-size: 112.5%;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   background: var(--color-ivory);
   color: var(--color-ink);
   font-family: var(--font-body), system-ui, sans-serif;
+  line-height: 1.65;
+  letter-spacing: 0.006em;
+  word-spacing: 0.03em;
+}
+
+/* Motion: pages fade up on arrival, sections rise into view as you
+   scroll, and cards lift on hover. All of it is off for reduced motion. */
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+.page-in {
+  animation: page-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.animate-rise {
+  animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@supports (animation-timeline: view()) {
+  main section {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 35%;
+  }
+}
+a, button {
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+:is(a, button):active {
+  transform: scale(0.98);
+}
+.rounded-card, .rounded-2xl.shadow-soft, li.rounded-2xl {
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease;
+}
+@media (hover: hover) {
+  :is(.rounded-card, .rounded-2xl.shadow-soft):hover {
+    transform: translateY(-4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  main section { animation: none !important; }
+  :is(a, button):active, :is(.rounded-card, .rounded-2xl.shadow-soft):hover { transform: none !important; }
 }
 
 h1,

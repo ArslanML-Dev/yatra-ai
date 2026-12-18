@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, type FormEvent, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { GroupType, Pace, WalkingTolerance } from "@/types/user-preferences";
 import type { ProfilePreferences } from "@/types/profile";
@@ -80,6 +80,20 @@ export function ProfilePanel() {
     setWasOpen(false);
   }
 
+  // Every change saves itself after a short pause; there is no Save button.
+  useEffect(() => {
+    if (!open || !hydrated) return;
+    const trimmed = name.trim();
+    const unchanged =
+      (profile?.name ?? "") === trimmed && JSON.stringify(profile?.preferences ?? {}) === JSON.stringify(preferences);
+    if (unchanged) return;
+    const timer = setTimeout(() => {
+      saveProfile(trimmed || undefined, preferences);
+      setSavedJustNow(true);
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [name, preferences, open, hydrated, profile, saveProfile]);
+
   function toggleInterest(interest: PlaceCategory) {
     setPreferences((prev) => {
       const current = prev.interests ?? [];
@@ -144,7 +158,7 @@ export function ProfilePanel() {
                 </span>
                 <div>
                   <h2 className="text-h4 font-display text-navy-900">Travel preferences</h2>
-                  <p className="text-caption text-ink-soft/60">Stored only on this device</p>
+                  <p className="text-caption text-ink-soft/60">Saves automatically</p>
                 </div>
               </div>
               <button
@@ -160,9 +174,8 @@ export function ProfilePanel() {
             {!hydrated ? null : (
               <form onSubmit={handleSubmit} className="flex flex-1 flex-col gap-6 px-6 py-6">
                 <p className="text-body-sm text-ink-soft">
-                  No account, no server — these preferences live in this browser only, and
-                  pre-fill a new trip plan on this device. They never change a trip you&rsquo;ve
-                  already generated.
+                  Changes save automatically, no account needed. Your next plan starts from
+                  these choices.
                 </p>
 
                 <div>
@@ -304,15 +317,16 @@ export function ProfilePanel() {
                 </div>
 
                 <div className="mt-auto flex flex-col gap-3 border-t border-sandstone-200/70 pt-5">
-                  {savedJustNow && (
-                    <p className="text-xs font-medium text-leaf-600">Saved on this device.</p>
-                  )}
+                  <p aria-live="polite" className="text-sm font-medium text-leaf-600">
+                    {savedJustNow ? "✓ Saved" : "Changes save automatically"}
+                  </p>
                   <div className="flex gap-3">
                     <button
-                      type="submit"
+                      type="button"
+                      onClick={closePanel}
                       className="rounded-full bg-navy-900 px-5 py-2.5 text-sm font-medium text-ivory transition-colors hover:bg-navy-800"
                     >
-                      Save profile
+                      Done
                     </button>
                     {profile && (
                       <button

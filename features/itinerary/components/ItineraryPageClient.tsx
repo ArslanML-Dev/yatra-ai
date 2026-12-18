@@ -83,7 +83,7 @@ export function ItineraryPageClient({
           {itinerary.preferences.pace} pace
         </Badge>
       </div>
-      <p className="mt-2 text-sm text-ink-soft/70">{itinerary.disclaimer}</p>
+      {itinerary.disclaimer && <p className="mt-2 text-base text-ink-soft">{itinerary.disclaimer}</p>}
       {trip && (
         <label className="mt-4 flex items-center gap-3 text-sm text-ink-soft">
           Trip starts on

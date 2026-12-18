@@ -128,7 +128,14 @@ export const parkPlaces: Place[] = [
     suitableTimesOfDay: ["morning", "evening"],
     area: "gomti-nagar-modern",
     coordinates: { lat: 26.83935, lng: 80.99396667 },
-    images: [],
+    images: [
+      {
+        url: "https://upload.wikimedia.org/wikipedia/commons/2/25/Lohia-park-joggers-track.jpg",
+        alt: "The joggers' track in Lohia Park, Lucknow",
+        source: "Wikimedia Commons",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Lohia-park-joggers-track.jpg",
+      },
+    ],
     priceRange: "₹",
     knownFor: ["Lawns and evening fountains"],
     tags: ["parks", "family-friendly", "walk"],

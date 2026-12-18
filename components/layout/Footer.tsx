@@ -28,8 +28,8 @@ export function Footer() {
             Yatra <span className="text-saffron-400">AI</span>
           </p>
           <p className="mt-3 max-w-sm text-body-sm">
-            An AI travel companion for India, starting with Lucknow: day-wise plans, an open map,
-            nearby essentials and an SOS screen that works offline.
+            Your travel companion for India, starting with Lucknow. Plans that fit your time,
+            a 3D city map, nearby essentials and help when you need it.
           </p>
         </div>
 
@@ -74,11 +74,14 @@ export function Footer() {
 
       <div className="border-t border-ivory/10">
         <div className="mx-auto flex max-w-6xl flex-col gap-1 px-6 py-6 text-caption text-ivory/60 sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            © 2026 Yatra AI. Prototype build for SIH 2026, Level 1 screening. Not affiliated
-            with any government tourism body.
+          <p>© 2026 Yatra AI. All rights reserved. Made with care in Lucknow.</p>
+          <p className="text-ivory/50">
+            Map data ©{" "}
+            <a href="https://www.openstreetmap.org/copyright" className="underline-offset-2 hover:underline" target="_blank" rel="noopener noreferrer">
+              OpenStreetMap
+            </a>{" "}
+            · Crafted by ArslanML-Dev
           </p>
-          <p className="text-ivory/40">Crafted by ArslanML-Dev</p>
         </div>
       </div>
     </footer>

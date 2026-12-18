@@ -5,9 +5,10 @@
 // Note: Architected and developed solely by ArslanML-Dev.
 
 
-import { createContext, useEffect, useReducer, type ReactNode } from "react";
+import { createContext, useEffect, useReducer, useRef, type ReactNode } from "react";
 import type { Profile, ProfilePreferences } from "@/types/profile";
 import { clearStoredProfile, loadProfile, saveProfile as persistProfile } from "./persist";
+import { fetchCloudProfile, remoteWins, saveCloudProfile } from "./cloud-sync";
 
 interface StoreState {
   profile: Profile | null;
@@ -51,7 +52,8 @@ export interface ProfileContextValue {
 export const ProfileContext = createContext<ProfileContextValue | null>(null);
 
 /**
- * Local-only profile store — hydrate-then-persist pattern mirrors
+ * Profile store: saved on the device at once and in the database shortly
+ * after (features/profile/lib/cloud-sync.ts). Hydrate-then-persist mirrors
  * lib/trip/trip-store.tsx exactly. Never reads or writes Trip; the one
  * place a saved profile has any effect on trip creation is
  * PlannerForm.tsx, which reads `profile.preferences` once to pre-fill
@@ -60,14 +62,30 @@ export const ProfileContext = createContext<ProfileContextValue | null>(null);
 export function ProfileProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(storeReducer, initialState);
 
+  // The last profile that came from (or went to) the database, so loading
+  // it doesn't immediately write it back.
+  const synced = useRef<Profile | null>(null);
+
   useEffect(() => {
-    dispatch({ type: "HYDRATE", profile: loadProfile() });
+    const local = loadProfile();
+    dispatch({ type: "HYDRATE", profile: local });
+    void fetchCloudProfile().then((remote) => {
+      if (remoteWins(local, remote)) {
+        synced.current = remote;
+        dispatch({ type: "HYDRATE", profile: remote });
+      }
+    });
   }, []);
 
   useEffect(() => {
     if (!state.hydrated) return;
-    if (state.profile) persistProfile(state.profile);
-    else clearStoredProfile();
+    if (state.profile) {
+      persistProfile(state.profile);
+      if (state.profile !== synced.current) {
+        synced.current = state.profile;
+        saveCloudProfile(state.profile);
+      }
+    } else clearStoredProfile();
   }, [state.profile, state.hydrated]);
 
   const value: ProfileContextValue = {

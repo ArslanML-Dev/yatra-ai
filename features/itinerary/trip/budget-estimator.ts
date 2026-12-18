@@ -75,6 +75,6 @@ export function estimateBudget(params: {
     groupSize,
     categories,
     disclaimer:
-      "Estimated — based on typical Lucknow costs for this group size and pace, not live prices. Accommodation isn't included.",
+      "Typical Lucknow costs for your group. Hotel not included.",
   };
 }

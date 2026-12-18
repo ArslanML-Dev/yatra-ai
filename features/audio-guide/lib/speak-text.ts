@@ -35,9 +35,61 @@ async function loadVoices(ms = 1200): Promise<SpeechSynthesisVoice[]> {
   return s.getVoices();
 }
 
+// The studio narrator (Gemini TTS through /api/ai/tts) plays through one
+// shared <audio>, unlocked by primeSpeech() inside a tap. If the server has
+// no narrator, the browser's own voice is used for the rest of the visit.
+let studioAvailable = true;
+let player: HTMLAudioElement | null = null;
+const SILENT_WAV = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
+
+function audioPlayer(): HTMLAudioElement | null {
+  if (typeof window === "undefined" || typeof Audio === "undefined") return null;
+  player ??= new Audio();
+  return player;
+}
+
+/** Plays `text` with the studio narrator; null means "use the browser voice". */
+async function speakStudio(text: string, lang: string, run: number): Promise<SpeakResult | null> {
+  const audio = audioPlayer();
+  if (!studioAvailable || !audio) return null;
+  let url: string;
+  try {
+    const res = await fetch("/api/ai/tts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, lang }),
+    });
+    if (res.status === 503) studioAvailable = false;
+    if (!res.ok) return null;
+    url = URL.createObjectURL(await res.blob());
+  } catch {
+    return null;
+  }
+  if (run !== currentRun) {
+    URL.revokeObjectURL(url);
+    return "stopped";
+  }
+  const result = await new Promise<SpeakResult | null>((resolve) => {
+    const done = (r: SpeakResult | null) => {
+      audio.onended = audio.onerror = audio.onpause = null;
+      resolve(r);
+    };
+    audio.onended = () => done("done");
+    audio.onerror = () => done(null);
+    audio.onpause = () => {
+      if (!audio.ended) done("stopped");
+    };
+    audio.src = url;
+    audio.play().catch(() => done(null));
+  });
+  URL.revokeObjectURL(url);
+  return result;
+}
+
 /** Stops any narration in progress. */
 export function stopSpeaking(): void {
   currentRun++;
+  if (player && !player.paused) player.pause();
   const s = synth();
   if (!s) return;
   s.resume();
@@ -51,6 +103,11 @@ export function stopSpeaking(): void {
  * unlocks speech on Safari and iOS.
  */
 export function primeSpeech(): void {
+  const audio = audioPlayer();
+  if (audio && audio.paused) {
+    audio.src = SILENT_WAV;
+    audio.play().catch(() => {});
+  }
   const s = synth();
   if (!s) return;
   const u = new SpeechSynthesisUtterance(" ");
@@ -62,10 +119,13 @@ export type SpeakResult = "done" | "stopped" | "failed" | "unsupported";
 
 /** Speaks `text` and resolves when it finishes, is stopped, or fails. */
 export async function speakText(text: string, lang = "en-IN"): Promise<SpeakResult> {
-  const s = synth();
-  if (!s) return "unsupported";
   stopSpeaking();
   const run = currentRun;
+  const studio = await speakStudio(text, lang, run);
+  if (studio) return studio;
+  if (run !== currentRun) return "stopped";
+  const s = synth();
+  if (!s) return "unsupported";
   const [voices] = await Promise.all([loadVoices(), tick(60)]);
   if (run !== currentRun) return "stopped";
   const voice = pickVoice(voices, lang);

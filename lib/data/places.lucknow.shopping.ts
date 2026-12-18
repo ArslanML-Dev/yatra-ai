@@ -190,7 +190,14 @@ export const shoppingPlaces: Place[] = [
     suitableTimesOfDay: ["afternoon", "evening"],
     area: "hazratganj-central",
     coordinates: { lat: 26.8552305, lng: 80.9462825 },
-    images: [],
+    images: [
+      {
+        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Illuminated_exterior_and_garden_planter_outside_Sahara_Ganj_Mall_at_night%2C_Lucknow.jpg/960px-Illuminated_exterior_and_garden_planter_outside_Sahara_Ganj_Mall_at_night%2C_Lucknow.jpg",
+        alt: "Sahara Ganj Mall lit up at night, Lucknow",
+        source: "Wikimedia Commons",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Illuminated_exterior_and_garden_planter_outside_Sahara_Ganj_Mall_at_night,_Lucknow.jpg",
+      },
+    ],
     priceRange: "₹₹",
     knownFor: ["Central location in Hazratganj"],
     tags: ["shopping", "malls", "family-friendly", "indoor"],

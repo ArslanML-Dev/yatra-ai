@@ -87,7 +87,14 @@ export const culturePlaces: Place[] = [
     suitableTimesOfDay: ["morning", "afternoon"],
     area: "hazratganj-central",
     coordinates: { lat: 26.84607, lng: 80.95463 },
-    images: [],
+    images: [
+      {
+        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/At_the_entrance_of_Lucknow_zoo_Uttar_Pradesh.jpg/960px-At_the_entrance_of_Lucknow_zoo_Uttar_Pradesh.jpg",
+        alt: "The entrance of Lucknow Zoo",
+        source: "Wikimedia Commons",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:At_the_entrance_of_Lucknow_zoo_Uttar_Pradesh.jpg",
+      },
+    ],
     priceRange: "₹",
     knownFor: ["One of the oldest zoos in north India", "Toy train inside the grounds"],
     tags: ["culture", "zoo", "family-friendly", "kids"],

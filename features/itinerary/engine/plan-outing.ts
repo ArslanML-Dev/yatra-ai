@@ -195,7 +195,7 @@ export function planOuting(allPlaces: Place[], request: OutingRequest): Itinerar
       },
     ],
     generatedAt: new Date().toISOString(),
-    disclaimer: `Times are estimates: about ${KMH} km/h between stops plus ${HOP_BUFFER_MIN} minutes for parking and walking.${dietNote}`,
+    disclaimer: dietNote.trim(),
     plannedBy: "rule-based",
   };
 }

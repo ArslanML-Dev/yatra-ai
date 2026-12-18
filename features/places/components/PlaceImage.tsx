@@ -120,7 +120,14 @@ export function PlaceImage({ place, sizes, priority, className, iconSize = "lg",
       className={`relative flex h-full w-full items-center justify-center overflow-hidden bg-gradient-to-br text-white/90 ${CATEGORY_GRADIENT[place.category]} ${tone === "dark" ? "brightness-75" : ""}`}
     >
       <div className="bg-jaali-light pointer-events-none absolute inset-0 opacity-25" aria-hidden="true" />
-      <span className={`relative ${iconSize === "sm" ? "h-6 w-6" : "h-14 w-14 drop-shadow"}`}>{CATEGORY_ICON[place.category]}</span>
+      {iconSize === "sm" ? (
+        <span className="relative h-6 w-6">{CATEGORY_ICON[place.category]}</span>
+      ) : (
+        <div className="relative flex flex-col items-center gap-3 px-6 text-center">
+          <span className="h-14 w-14 drop-shadow">{CATEGORY_ICON[place.category]}</span>
+          <span className="font-display text-xl leading-tight text-white drop-shadow">{place.name}</span>
+        </div>
+      )}
     </div>
   );
 }

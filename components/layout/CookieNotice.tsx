@@ -12,6 +12,8 @@ const subscribe = (listener: () => void) => {
     listeners = listeners.filter((l) => l !== listener);
   };
 };
+export type ConsentChoice = "all" | "necessary";
+
 function readConsent(): "seen" | "unset" {
   try {
     return localStorage.getItem(STORAGE_KEY) ? "seen" : "unset";
@@ -21,18 +23,18 @@ function readConsent(): "seen" | "unset" {
 }
 
 /**
- * Yatra AI sets no tracking or advertising cookies. It keeps your trip,
- * saved places, preferences and emergency contacts in this browser's
- * storage, and this notice says so once, as the DPDP Act expects.
+ * Standard cookie consent banner. Yatra AI sets no advertising cookies;
+ * essential storage keeps the trip, saved places, preferences and SOS
+ * contacts. The choice is stored with its date, as the DPDP Act expects.
  */
 export function CookieNotice() {
   // The server snapshot "seen" keeps the banner out of the server HTML.
   const consent = useSyncExternalStore(subscribe, readConsent, () => "seen" as const);
   if (consent !== "unset") return null;
 
-  function acknowledge() {
+  function choose(choice: ConsentChoice) {
     try {
-      localStorage.setItem(STORAGE_KEY, new Date().toISOString());
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ choice, at: new Date().toISOString() }));
     } catch {
       // Storage blocked: the banner simply returns next visit.
     }
@@ -41,19 +43,35 @@ export function CookieNotice() {
 
   return (
     <div
-      role="region"
-      aria-label="Privacy notice"
-      className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-50 rounded-2xl border border-sandstone-200 bg-white p-4 shadow-xl sm:inset-x-auto sm:bottom-6 sm:right-6 sm:max-w-sm"
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="cookie-title"
+      className="animate-rise fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-50 rounded-2xl border border-sandstone-200 bg-white p-5 shadow-2xl sm:inset-x-auto sm:bottom-6 sm:left-6 sm:max-w-md"
     >
-      <p className="text-sm text-ink">
-        No tracking cookies here. Yatra AI saves your trip, saved places and emergency contacts on this device only.{" "}
-        <Link href="/privacy" className="font-semibold text-saffron-600 underline underline-offset-2">
-          Privacy
+      <p id="cookie-title" className="font-display text-lg text-navy-900">
+        🍪 We value your privacy
+      </p>
+      <p className="mt-2 text-base leading-relaxed text-ink">
+        We use cookies and similar storage to remember your trips and preferences and to keep the site working well. No
+        advertising cookies.{" "}
+        <Link href="/privacy" className="font-semibold text-saffron-700 underline underline-offset-2">
+          Cookie policy
         </Link>
       </p>
-      <div className="mt-3 flex gap-2">
-        <button type="button" onClick={acknowledge} className="min-h-11 flex-1 rounded-full bg-navy-900 px-4 text-sm font-semibold text-ivory">
-          Got it
+      <div className="mt-4 flex gap-2">
+        <button
+          type="button"
+          onClick={() => choose("all")}
+          className="min-h-12 flex-1 rounded-full bg-navy-900 px-3 text-base font-semibold text-ivory transition hover:bg-navy-800 active:scale-[0.98]"
+        >
+          Accept all
+        </button>
+        <button
+          type="button"
+          onClick={() => choose("necessary")}
+          className="min-h-12 flex-1 rounded-full border border-navy-900/25 px-3 text-base font-semibold text-navy-900 transition hover:bg-sandstone-100 active:scale-[0.98]"
+        >
+          Necessary only
         </button>
       </div>
     </div>
