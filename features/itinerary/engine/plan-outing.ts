@@ -24,6 +24,8 @@ export interface OutingRequest {
   dietary?: Dietary;
   budgetTier?: BudgetTier;
   group?: GroupType;
+  /** Where the outing starts, e.g. the hotel; the first hop is timed from here. */
+  from?: { name: string; coordinates: Place["coordinates"] };
 }
 
 /** City driving is slow: about 15 km/h door to door, plus parking/walking. */
@@ -31,7 +33,7 @@ const KMH = 15;
 const HOP_BUFFER_MIN = 10;
 const SIGHT_CATEGORIES: PlaceCategory[] = ["heritage", "shopping", "parks", "riverfront_evening", "culture"];
 
-export function travelMinutes(a: Place, b: Place): number {
+export function travelMinutes(a: Pick<Place, "coordinates">, b: Pick<Place, "coordinates">): number {
   return Math.round((haversineDistanceKm(a.coordinates, b.coordinates) / KMH) * 60) + HOP_BUFFER_MIN;
 }
 
@@ -116,7 +118,7 @@ export function planOuting(allPlaces: Place[], request: OutingRequest): Itinerar
   const used = new Set<string>();
   const end = request.startHour + request.minutes / 60;
   let clock = request.startHour;
-  let here: Place | undefined;
+  let here: Pick<Place, "coordinates" | "name"> | undefined = request.from;
   let foodStops = 0;
   // One food stop per ~4 hours, at least one when food is wanted; food-only
   // outings are a food trail, so every stop is food.

@@ -52,7 +52,8 @@ const REQUEST_TIMEOUT_MS = 20000;
 /** Each category maps to the real OSM tag value(s) that describe it,
  * grouped by OSM key — grocery and mall need more than one value since
  * OSM splits retail more finely than this app's category list does. */
-const CATEGORY_OSM_VALUES: Record<EssentialCategory, { key: "amenity" | "shop"; values: string[] }> = {
+type OsmKey = "amenity" | "shop" | "leisure" | "tourism";
+const CATEGORY_OSM_VALUES: Record<EssentialCategory, { key: OsmKey; values: string[] }> = {
   hospital: { key: "amenity", values: ["hospital"] },
   pharmacy: { key: "amenity", values: ["pharmacy"] },
   atm: { key: "amenity", values: ["atm"] },
@@ -60,6 +61,9 @@ const CATEGORY_OSM_VALUES: Record<EssentialCategory, { key: "amenity" | "shop"; 
   grocery: { key: "shop", values: ["supermarket", "convenience", "grocery"] },
   food: { key: "amenity", values: ["restaurant", "cafe", "fast_food"] },
   mall: { key: "shop", values: ["mall", "department_store"] },
+  shop: { key: "shop", values: ["clothes", "shoes", "electronics", "mobile_phone", "gift", "jewelry", "books", "cosmetics", "bakery", "sweets"] },
+  gym: { key: "leisure", values: ["fitness_centre", "sports_centre"] },
+  hotel: { key: "tourism", values: ["hotel", "guest_house", "hostel"] },
   toilet: { key: "amenity", values: ["toilets"] },
 };
 
@@ -81,14 +85,14 @@ interface OverpassElement {
  * categories are active, and that resolves reliably.
  */
 export function buildQuery(center: Coordinates, categories: EssentialCategory[], radiusMeters: number): string {
-  const valuesByKey: Record<"amenity" | "shop", Set<string>> = { amenity: new Set(), shop: new Set() };
+  const valuesByKey: Record<OsmKey, Set<string>> = { amenity: new Set(), shop: new Set(), leisure: new Set(), tourism: new Set() };
   for (const category of categories) {
     const { key, values } = CATEGORY_OSM_VALUES[category];
     for (const value of values) valuesByKey[key].add(value);
   }
 
   const around = `(around:${radiusMeters},${center.lat},${center.lng})`;
-  const clauses = (Object.entries(valuesByKey) as ["amenity" | "shop", Set<string>][])
+  const clauses = (Object.entries(valuesByKey) as [OsmKey, Set<string>][])
     .filter(([, values]) => values.size > 0)
     .flatMap(([key, values]) => {
       const alternation = `^(${Array.from(values).join("|")})$`;
@@ -103,7 +107,7 @@ function categoryForTags(tags: Record<string, string> | undefined): EssentialCat
   if (!tags) return null;
   for (const [category, { key, values }] of Object.entries(CATEGORY_OSM_VALUES) as [
     EssentialCategory,
-    { key: "amenity" | "shop"; values: string[] },
+    { key: OsmKey; values: string[] },
   ][]) {
     if (tags[key] && values.includes(tags[key])) return category as EssentialCategory;
   }
@@ -173,7 +177,8 @@ async function queryEndpoint(endpoint: string, query: string, center: Coordinate
       };
     })
     .filter((poi): poi is EssentialPOI => poi !== null)
-    .sort((a, b) => a.distanceKm - b.distanceKm);
+    .sort((a, b) => a.distanceKm - b.distanceKm)
+    .slice(0, 150);
 }
 
 function delay(ms: number): Promise<void> {
@@ -195,7 +200,7 @@ function delay(ms: number): Promise<void> {
  * telling the caller the radius that actually worked.
  */
 const RETRY_DELAY_MS = 3000;
-const RETRY_RADIUS_STEPS_KM = [0.8, 0.5];
+const RETRY_RADIUS_STEPS_KM = [3, 1.5, 0.8];
 
 class OverpassEssentialsProvider implements EssentialsProvider {
   async findNearby(
@@ -248,6 +253,9 @@ function categoryFallbackName(category: EssentialCategory): string {
     grocery: "Grocery store",
     food: "Restaurant",
     mall: "Shopping mall",
+    shop: "Shop",
+    gym: "Gym",
+    hotel: "Hotel",
     toilet: "Public toilet",
   };
   return labels[category];

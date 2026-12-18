@@ -5,6 +5,7 @@ import { useProfileUI } from "@/features/profile/components/ProfilePanel";
 
 const exploreLinks = [
   { href: "/explore", label: "Explore Lucknow" },
+  { href: "/hotels", label: "Hotels" },
   { href: "/map", label: "Map" },
   { href: "/metro", label: "Metro tours" },
   { href: "/transport", label: "Getting Around" },
@@ -28,8 +29,8 @@ export function Footer() {
             Yatra <span className="text-saffron-400">AI</span>
           </p>
           <p className="mt-3 max-w-sm text-body-sm">
-            Your travel companion for India, starting with Lucknow. Plans that fit your time,
-            a 3D city map, nearby essentials and help when you need it.
+            Everything you need to explore India, in one place. Discover the city, find a hotel,
+            plan days that fit your time, ride at fair prices, and get help fast if something goes wrong.
           </p>
         </div>
 
@@ -60,7 +61,7 @@ export function Footer() {
                 onClick={toggleProfilePanel}
                 className="text-body-sm transition-colors hover:text-ivory"
               >
-                Travel Preferences
+                My account
               </button>
             </li>
             <li>
@@ -74,13 +75,12 @@ export function Footer() {
 
       <div className="border-t border-ivory/10">
         <div className="mx-auto flex max-w-6xl flex-col gap-1 px-6 py-6 text-caption text-ivory/60 sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 Yatra AI. All rights reserved. Made with care in Lucknow.</p>
+          <p>© 2026 Yatra AI · Travel India like a local.</p>
           <p className="text-ivory/50">
-            Map data ©{" "}
+            Designed and built in Lucknow by ArslanML-Dev · Maps ©{" "}
             <a href="https://www.openstreetmap.org/copyright" className="underline-offset-2 hover:underline" target="_blank" rel="noopener noreferrer">
               OpenStreetMap
-            </a>{" "}
-            · Crafted by ArslanML-Dev
+            </a>
           </p>
         </div>
       </div>

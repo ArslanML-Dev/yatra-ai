@@ -1,5 +1,6 @@
 "use client";
 
+import { AccountSection } from "@/features/account/components/AccountSection";
 import { createContext, useContext, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { GroupType, Pace, WalkingTolerance } from "@/types/user-preferences";
@@ -134,7 +135,7 @@ export function ProfilePanel() {
           <motion.div
             role="dialog"
             aria-modal="true"
-            aria-label="Travel preferences"
+            aria-label="Your account"
             className="relative flex h-full w-full flex-col overflow-y-auto bg-ivory shadow-lift sm:w-105 sm:border-l sm:border-sandstone-200/70"
             initial={prefersReducedMotion ? undefined : { x: "100%" }}
             animate={{ x: 0 }}
@@ -147,18 +148,14 @@ export function ProfilePanel() {
                   aria-hidden="true"
                   className="flex h-9 w-9 items-center justify-center rounded-full bg-navy-900 text-ivory"
                 >
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                    <line x1="4" y1="7" x2="20" y2="7" />
-                    <circle cx="9" cy="7" r="2" fill="currentColor" stroke="none" />
-                    <line x1="4" y1="14" x2="20" y2="14" />
-                    <circle cx="16" cy="14" r="2" fill="currentColor" stroke="none" />
-                    <line x1="4" y1="19" x2="20" y2="19" />
-                    <circle cx="11" cy="19" r="2" fill="currentColor" stroke="none" />
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
                   </svg>
                 </span>
                 <div>
-                  <h2 className="text-h4 font-display text-navy-900">Travel preferences</h2>
-                  <p className="text-caption text-ink-soft/60">Saves automatically</p>
+                  <h2 className="text-h4 font-display text-navy-900">Your account</h2>
+                  <p className="text-caption text-ink-soft/60">Progress and preferences save automatically</p>
                 </div>
               </div>
               <button
@@ -173,9 +170,10 @@ export function ProfilePanel() {
 
             {!hydrated ? null : (
               <form onSubmit={handleSubmit} className="flex flex-1 flex-col gap-6 px-6 py-6">
-                <p className="text-body-sm text-ink-soft">
-                  Changes save automatically, no account needed. Your next plan starts from
-                  these choices.
+                <AccountSection />
+                <h3 className="font-display text-h4 text-navy-900">Travel preferences</h3>
+                <p className="-mt-4 text-body-sm text-ink-soft">
+                  Your next plan starts from these choices. Changes save automatically.
                 </p>
 
                 <div>

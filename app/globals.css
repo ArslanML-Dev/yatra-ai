@@ -378,3 +378,37 @@ main h1:not(.no-ornament)::after {
   color: #fffaf0; font: 600 11px/1.3 var(--font-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .gods-pin.is-active .gods-pin-dot { transform: scale(1.35); background: #c33f67; box-shadow: 0 0 0 8px rgba(231, 181, 74, 0.35), 0 10px 24px rgba(8, 42, 47, 0.5); }
+
+/* 2D map (features/map/components/MapView.tsx) */
+.yatra-badge {
+  display: flex; align-items: center; justify-content: center; border-radius: 999px; border: 3px solid #fffaf0;
+  box-shadow: 0 6px 16px rgba(8, 20, 40, 0.35); cursor: pointer; line-height: 1; transition: transform 0.18s ease;
+}
+.yatra-badge:hover, .yatra-badge:focus-visible { transform: scale(1.18); }
+.yatra-pulse {
+  width: 20px; height: 20px; border-radius: 999px; background: #dc2626; border: 3px solid #fff;
+  box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); animation: yatra-pulse 1.6s ease-out infinite;
+}
+@keyframes yatra-pulse { to { box-shadow: 0 0 0 22px rgba(220, 38, 38, 0); } }
+.yatra-map .maplibregl-popup-content { border-radius: 14px; padding: 12px 14px; box-shadow: 0 12px 30px rgba(8, 20, 40, 0.25); }
+.yatra-popup { display: flex; flex-direction: column; gap: 4px; min-width: 170px; font-family: var(--font-body); }
+.yatra-popup-kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #c2410c; }
+.yatra-popup-title { font-family: var(--font-display); font-size: 17px; line-height: 1.25; color: #0b1626; margin-bottom: 4px; }
+.yatra-popup a { font-size: 14px; font-weight: 600; color: #c2410c; text-decoration: underline; text-underline-offset: 2px; }
+.yatra-map .maplibregl-ctrl-attrib { font-size: 10px; }
+@media (prefers-reduced-motion: reduce) { .yatra-pulse { animation: none; } }
+
+/* Explore: cinematic city intro (features/explore/CityIntro.tsx) */
+.intro-frame { opacity: 0; transition: opacity 1.2s ease; transform: scale(1.08); }
+.intro-frame.is-on { opacity: 1; animation: ken-left 4.6s ease-out forwards; }
+.intro-frame.is-on.pan-right { animation-name: ken-right; }
+@keyframes ken-left { from { transform: scale(1.18) translate(2%, 1%); } to { transform: scale(1.04) translate(-1%, 0); } }
+@keyframes ken-right { from { transform: scale(1.04) translate(-2%, 0); } to { transform: scale(1.18) translate(1.5%, -1%); } }
+.intro-rise { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.intro-caption { animation: caption-in 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes caption-in { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
+.intro-progress { width: 0; animation: intro-progress linear forwards; }
+@keyframes intro-progress { to { width: 100%; } }
+@media (prefers-reduced-motion: reduce) {
+  .intro-frame.is-on, .intro-rise, .intro-caption { animation: none; }
+}

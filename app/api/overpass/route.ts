@@ -20,8 +20,8 @@ const MIRRORS = [
   "https://overpass.kumi.systems/api/interpreter",
 ];
 const TIMEOUT_MS = 18000;
-const MAX_QUERY_CHARS = 1500;
-const CLAUSE = String.raw`(?:node|way)\["(?:amenity|shop)"~"\^\([a-z_|]+\)\$"\]\(around:\d{1,5},-?\d{1,3}(?:\.\d+)?,-?\d{1,3}(?:\.\d+)?\);`;
+const MAX_QUERY_CHARS = 2000;
+const CLAUSE = String.raw`(?:node|way)\["(?:amenity|shop|leisure|tourism)"~"\^\([a-z_|]+\)\$"\]\(around:\d{1,5},-?\d{1,3}(?:\.\d+)?,-?\d{1,3}(?:\.\d+)?\);`;
 const QUERY_SHAPE = new RegExp(String.raw`^\[out:json\]\[timeout:\d{1,2}\];\(\n(?:${CLAUSE}\n?){1,8}\n?\);out center;$`);
 
 /** True only for the query shape buildQuery() produces. */

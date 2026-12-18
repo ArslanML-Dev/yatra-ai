@@ -8,10 +8,13 @@ import type { Coordinates } from "./place";
  * type and can't accidentally leak into itinerary generation, which
  * only ever reads Place.
  */
-export type EssentialCategory = "hospital" | "pharmacy" | "atm" | "police" | "grocery" | "food" | "mall" | "toilet";
+export type EssentialCategory = "hospital" | "pharmacy" | "atm" | "police" | "grocery" | "food" | "mall" | "shop" | "gym" | "toilet" | "hotel";
 
 /** Display order for filter chips and the default selection. */
-export const ESSENTIAL_CATEGORIES: EssentialCategory[] = ["hospital", "pharmacy", "grocery", "food", "atm", "toilet", "police", "mall"];
+export const ESSENTIAL_CATEGORIES: EssentialCategory[] = ["mall", "shop", "grocery", "pharmacy", "hospital", "gym", "food", "atm", "toilet", "police"];
+
+/** Selected when Nearby opens: everyday shopping, health and fitness. */
+export const DEFAULT_ESSENTIALS: EssentialCategory[] = ["mall", "shop", "grocery", "pharmacy", "hospital", "gym"];
 
 export interface EssentialPOI {
   id: string;

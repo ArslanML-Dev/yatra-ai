@@ -8,7 +8,7 @@
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import type { Coordinates } from "@/types/place";
-import { ESSENTIAL_CATEGORIES, type EssentialCategory, type EssentialPOI } from "@/types/essentials";
+import { DEFAULT_ESSENTIALS, type EssentialCategory, type EssentialPOI } from "@/types/essentials";
 import { useTrip } from "@/features/itinerary/trip/use-trip";
 import { useGeolocation } from "@/lib/hooks/use-geolocation";
 import { getEssentialsProvider } from "@/lib/providers/provider-registry";
@@ -24,15 +24,14 @@ const MapView = dynamic(() => import("@/features/map/components/MapView").then((
   loading: () => <Skeleton className="h-full w-full" />,
 });
 
-const ALL_CATEGORIES = ESSENTIAL_CATEGORIES;
-const SEARCH_RADIUS_KM = 1.5;
+const SEARCH_RADIUS_KM = 5;
 
 type QueryStatus = "idle" | "loading" | "ok" | "unreachable";
 
 export function EssentialsExplorer({ initialCategories }: { initialCategories?: EssentialCategory[] }) {
   const { referencePoint, setReferencePoint, trip } = useTrip();
   const geolocation = useGeolocation();
-  const [activeCategories, setActiveCategories] = useState<EssentialCategory[]>(initialCategories ?? ALL_CATEGORIES);
+  const [activeCategories, setActiveCategories] = useState<EssentialCategory[]>(initialCategories ?? DEFAULT_ESSENTIALS);
   const [results, setResults] = useState<EssentialPOI[]>([]);
   const [status, setStatus] = useState<QueryStatus>("idle");
   const [retryToken, setRetryToken] = useState(0);
@@ -188,6 +187,7 @@ export function EssentialsExplorer({ initialCategories }: { initialCategories?: 
               places={[]}
               center={mapCenter}
               essentials={activeCategories.length > 0 && status === "ok" ? results : []}
+              radiusKm={radiusUsedKm ?? SEARCH_RADIUS_KM}
             />
           </MapErrorBoundary>
         </div>
