@@ -11,8 +11,7 @@ import "server-only";
  * supabase/migrations). The URL and publishable key are public by design;
  * env vars override them for another project.
  */
-const URL_DEFAULT = "https://yhrkfzpwckzkiwybkmxf.supabase.co";
-const KEY_DEFAULT = "sb_publishable_qGg3Sz0g27cQmLoB8paxIw_G4vHEkSy";
+import { SUPABASE_KEY as KEY_DEFAULT, SUPABASE_URL as URL_DEFAULT } from "./supabase-public";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -103,21 +102,4 @@ export async function readSosTrack(id: string): Promise<unknown | null> {
   const res = await rpc("get_sos_track", { p_id: id });
   if (!res.ok) throw new Error(`get_sos_track ${res.status}`);
   return (await res.json()) ?? null;
-}
-
-export async function linkTelegram(code: string, chatId: number, name: string): Promise<void> {
-  const res = await rpc("link_telegram", { p_code: code, p_chat_id: chatId, p_name: name });
-  if (!res.ok) throw new Error(`link_telegram ${res.status}`);
-}
-
-export async function telegramChats(codes: string[]): Promise<number[]> {
-  const res = await rpc("telegram_chats", { p_codes: codes });
-  if (!res.ok) throw new Error(`telegram_chats ${res.status}`);
-  return ((await res.json()) as number[] | null) ?? [];
-}
-
-export async function telegramLinked(codes: string[]): Promise<string[]> {
-  const res = await rpc("telegram_linked", { p_codes: codes });
-  if (!res.ok) throw new Error(`telegram_linked ${res.status}`);
-  return ((await res.json()) as string[] | null) ?? [];
 }

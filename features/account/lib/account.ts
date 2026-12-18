@@ -36,7 +36,7 @@ export interface Progress {
 
 function parseAccount(raw: unknown): Account | null {
   const v = raw as Account | null;
-  return v && typeof v.username === "string" && /^[a-z0-9_.]{3,24}$/.test(v.username) ? { username: v.username } : null;
+  return v && typeof v.username === "string" && v.username.length > 0 && v.username.length <= 120 ? { username: v.username } : null;
 }
 
 export const accountStore = createLocalStore<Account | null>("yatra-account", parseAccount, null);
@@ -70,15 +70,26 @@ export async function authenticate(action: "signup" | "login", username: string,
   const body = (await res.json().catch(() => ({}))) as { key?: string; username?: string; error?: string };
   if (!res.ok || !body.key || !body.username) return body.error ?? "Something went wrong. Try again.";
 
-  localStorage.setItem(DEVICE_KEY, body.key);
-  accountStore.set({ username: body.username });
-  if (action === "signup") return null;
+  if (action === "signup") {
+    localStorage.setItem(DEVICE_KEY, body.key);
+    accountStore.set({ username: body.username });
+    return null;
+  }
+  await adoptAccount(body.key, body.username);
+  return null;
+}
 
-  // Logging in: bring this account's saved state onto this device, then
-  // reopen the page the traveller was last on.
+/**
+ * Makes this browser use an account's sync key, brings that account's saved
+ * trip, places, contacts and preferences onto this device (when it has
+ * any), then reopens the page the traveller was last on.
+ */
+export async function adoptAccount(key: string, label: string): Promise<void> {
+  localStorage.setItem(DEVICE_KEY, key);
+  accountStore.set({ username: label });
   const [progressBody, prefsBody] = await Promise.all([
-    getJson(`/api/progress?device=${body.key}`),
-    getJson(`/api/preferences?device=${body.key}`),
+    getJson(`/api/progress?device=${key}`),
+    getJson(`/api/preferences?device=${key}`),
   ]);
   const progress = progressBody?.progress as Progress | null | undefined;
   if (progress?.trip) localStorage.setItem(TRIP_KEY, JSON.stringify(progress.trip));
@@ -87,12 +98,11 @@ export async function authenticate(action: "signup" | "login", username: string,
   if (typeof progress?.sosName === "string") localStorage.setItem(SOS_NAME_KEY, JSON.stringify(progress.sosName));
   if (prefsBody?.profile) localStorage.setItem(PROFILE_KEY, JSON.stringify(prefsBody.profile));
   window.location.assign(safePath(progress?.lastPath));
-  return null;
 }
 
 /** Signs out and clears this device's copy, so the next person starts fresh. */
 export function signOut(): void {
-  for (const key of ["yatra-account", DEVICE_KEY, TRIP_KEY, SAVED_KEY, PROFILE_KEY, CONTACTS_KEY, SOS_NAME_KEY]) {
+  for (const key of ["yatra-account", "yatra-auth", DEVICE_KEY, TRIP_KEY, SAVED_KEY, PROFILE_KEY, CONTACTS_KEY, SOS_NAME_KEY]) {
     try {
       localStorage.removeItem(key);
     } catch {

@@ -109,7 +109,7 @@ function catalogLine(p: Place): string {
 
 function buildPrompt(text: string, places: Place[], lockedIds: string[]): string {
   return [
-    "You are Yatra AI, a trip planner for Lucknow, India.",
+    "You are Yatra AI, a personalised AI travelling agent, planning trips in Lucknow, India.",
     "Turn the traveller's request into preferences and a day-by-day plan.",
     "Rules:",
     "- Use ONLY places from CATALOG, referenced by their exact id. Never invent places, prices or hours.",

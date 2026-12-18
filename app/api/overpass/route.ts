@@ -36,7 +36,7 @@ async function ask(mirror: string, query: string): Promise<unknown> {
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
       Accept: "application/json",
-      "User-Agent": "YatraAI/1.0 (non-commercial trip planner; nearby essentials)",
+      "User-Agent": "YatraAI/1.0 (non-commercial travel agent app; nearby essentials)",
     },
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });

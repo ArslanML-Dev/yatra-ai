@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.yatraai.twa",
+      "sha256_cert_fingerprints": ["28:31:E9:E1:AB:4C:09:47:54:26:C3:6D:28:67:59:69:58:BA:99:41:61:90:70:D3:FA:52:18:B1:6A:54:A5:9E"]
+    }
+  }
+]

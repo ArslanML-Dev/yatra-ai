@@ -48,9 +48,11 @@ const mukta = Mukta({
 const themeScript = `try{var t=localStorage.getItem("yatra-theme");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}`;
 
 export const metadata: Metadata = {
-  title: "Yatra AI — AI-Powered Tourism, Now in Lucknow",
+  title: "Yatra AI — Your personalised AI travelling agent",
   description:
-    "Yatra AI is an AI-powered tourism platform, currently showcased in Lucknow — heritage, food, shopping, parks, and a day-wise itinerary built around how you actually want to travel.",
+    "Yatra AI is your personalised AI travelling agent for India, starting with Lucknow: explore the city, pick a hotel, get a plan made for you, ride at fair prices and get help fast in an emergency.",
+  applicationName: "Yatra AI",
+  appleWebApp: { capable: true, title: "Yatra AI", statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = {
