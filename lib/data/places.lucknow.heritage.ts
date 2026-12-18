@@ -29,7 +29,7 @@ export const heritagePlaces: Place[] = [
     coordinates: { lat: 26.86917, lng: 80.91278 },
     images: [
       {
-        url: "https://upload.wikimedia.org/wikipedia/commons/f/f0/Bara_Imambara_Lucknow.jpg",
+        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Bara_Imambara_Lucknow.jpg/960px-Bara_Imambara_Lucknow.jpg",
         alt: "Bara Imambara, a grand Nawabi-era hall and mosque complex in Lucknow",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Bara_Imambara_Lucknow.jpg",
@@ -75,7 +75,7 @@ export const heritagePlaces: Place[] = [
     coordinates: { lat: 26.860556, lng: 80.915833 },
     images: [
       {
-        url: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Rumi_Darwaza_-_DSC2797-01.jpg/1280px-Rumi_Darwaza_-_DSC2797-01.jpg",
+        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Rumi_Darwaza_-_DSC2797-01.jpg/960px-Rumi_Darwaza_-_DSC2797-01.jpg",
         alt: "Rumi Darwaza, an 18-metre Awadhi-style gateway in Lucknow",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Rumi_Darwaza_-_DSC2797-01.jpg",
@@ -117,7 +117,7 @@ export const heritagePlaces: Place[] = [
     coordinates: { lat: 26.873784, lng: 80.904409 },
     images: [
       {
-        url: "https://upload.wikimedia.org/wikipedia/commons/f/fd/Chhota_imambara_Lucknow.jpg",
+        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Chhota_imambara_Lucknow.jpg/960px-Chhota_imambara_Lucknow.jpg",
         alt: "Chhota Imambara's gilded dome and courtyard in Lucknow",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Chhota_imambara_Lucknow.jpg",
@@ -158,7 +158,7 @@ export const heritagePlaces: Place[] = [
     coordinates: { lat: 26.8618, lng: 80.9257 },
     images: [
       {
-        url: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/Office_-_The_Residency_-_Lucknow_-_India.jpg/1280px-Office_-_The_Residency_-_Lucknow_-_India.jpg",
+        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Office_-_The_Residency_-_Lucknow_-_India.jpg/960px-Office_-_The_Residency_-_Lucknow_-_India.jpg",
         alt: "Ruined buildings at The Residency, Lucknow, site of the 1857 siege",
         source: "Wikimedia Commons",
         sourceUrl:
@@ -195,7 +195,7 @@ export const heritagePlaces: Place[] = [
     address: "Qaiserbagh, Lucknow 226001",
     images: [
       {
-        url: "https://upload.wikimedia.org/wikipedia/commons/b/b5/Safed_Baradari_2.jpg",
+        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Safed_Baradari_2.jpg/960px-Safed_Baradari_2.jpg",
         alt: "The Safed Baradari (White Pavilion), the main surviving structure of the Qaiserbagh palace complex, Lucknow",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Safed_Baradari_2.jpg",
@@ -234,7 +234,7 @@ export const heritagePlaces: Place[] = [
     coordinates: { lat: 26.8744, lng: 80.9067 },
     images: [
       {
-        url: "https://upload.wikimedia.org/wikipedia/commons/e/ed/Husainabad_Clock_Tower_on_a_clear_evening_%28May_2017%29.jpg",
+        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Husainabad_Clock_Tower_on_a_clear_evening_%28May_2017%29.jpg/960px-Husainabad_Clock_Tower_on_a_clear_evening_%28May_2017%29.jpg",
         alt: "Husainabad Clock Tower in Lucknow, seen across the Satkhanda tank on a clear evening",
         source: "Wikimedia Commons",
         sourceUrl:
@@ -271,7 +271,7 @@ export const heritagePlaces: Place[] = [
     coordinates: { lat: 26.85869, lng: 80.93239 },
     images: [
       {
-        url: "https://upload.wikimedia.org/wikipedia/commons/e/eb/Chatar_manzil_Lucknow.jpg",
+        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Chatar_manzil_Lucknow.jpg/960px-Chatar_manzil_Lucknow.jpg",
         alt: "Chattar Manzil's domed riverside facade on the Gomti in Lucknow",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Chatar_manzil_Lucknow.jpg",
@@ -285,6 +285,181 @@ export const heritagePlaces: Place[] = [
     source: "wikipedia",
     sourceUrl: "https://en.wikipedia.org/wiki/Chattar_Manzil",
     retrievedAt: "2026-08-18",
+    verificationStatus: "CURATED",
+    dataType: "CURATED",
+  },
+  {
+    id: "shah-najaf-imambara",
+    destinationId: "lucknow",
+    name: "Imambara Shah Najaf",
+    category: "heritage",
+    subcategory: "imambara",
+    description:
+      "A white-domed imambara and mausoleum on the bank of the Gomti, built by Ghazi-ud-din Haidar, the first King of Awadh, who is buried here.",
+    whyVisit: "A quieter Nawabi monument a short walk from Hazratganj, known for its chandeliers and its Muharram lights.",
+    historicalContext:
+      "Named after Najaf in Iraq, the burial place of Ali. Ghazi-ud-din Haidar (reigned 1814–1827) built it as his own tomb; his wives are buried here too.",
+    bestTime: "Morning or late afternoon",
+    estimatedVisitMinutes: 40,
+    suitableTimesOfDay: ["morning", "afternoon"],
+    area: "hazratganj-central",
+    coordinates: { lat: 26.8585, lng: 80.9462 },
+    images: [
+      {
+        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/IMAMBARA_SHAHNAJAF_-_Lucknow_-_Uttar_Pradesh_-_DSC_002.jpg/960px-IMAMBARA_SHAHNAJAF_-_Lucknow_-_Uttar_Pradesh_-_DSC_002.jpg",
+        alt: "The white dome of Imambara Shah Najaf, Lucknow",
+        source: "Wikimedia Commons",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:IMAMBARA_SHAHNAJAF_-_Lucknow_-_Uttar_Pradesh_-_DSC_002.jpg",
+      },
+    ],
+    priceRange: "unknown",
+    knownFor: ["Tomb of Ghazi-ud-din Haidar, first King of Awadh"],
+    visitingNorms: ["An active Shia religious site: dress modestly and remove footwear where asked"],
+    tags: ["heritage", "nawabi", "imambara"],
+    nearbyIds: ["sikandar-bagh", "sahara-ganj-mall", "hazratganj-market"],
+    source: "wikipedia",
+    sourceUrl: "https://en.wikipedia.org/wiki/Imambara_Shah_Najaf",
+    retrievedAt: "2026-12-18",
+    verificationStatus: "VERIFIED_STATIC",
+    dataType: "VERIFIED_STATIC",
+  },
+  {
+    id: "sikandar-bagh",
+    destinationId: "lucknow",
+    name: "Sikandar Bagh",
+    category: "heritage",
+    subcategory: "garden-palace",
+    description:
+      "A walled villa and garden of roughly 150 yards square, built by Nawab Wajid Ali Shah, now home to the National Botanical Research Institute.",
+    whyVisit: "See the surviving gateway of one of the fiercest battles of 1857, inside a calm botanical campus.",
+    historicalContext:
+      "Built as a summer residence by Wajid Ali Shah, the last Nawab of Awadh. During the Siege of Lucknow in November 1857, British forces stormed it in a battle that left around 2,000 sepoys dead.",
+    bestTime: "Morning",
+    estimatedVisitMinutes: 30,
+    suitableTimesOfDay: ["morning", "afternoon"],
+    area: "hazratganj-central",
+    coordinates: { lat: 26.85557778, lng: 80.95241389 },
+    images: [
+      {
+        url: "https://upload.wikimedia.org/wikipedia/commons/1/12/SikandarBaghGate.jpg",
+        alt: "The gateway of Sikandar Bagh, Lucknow",
+        source: "Wikimedia Commons",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:SikandarBaghGate.jpg",
+      },
+    ],
+    priceRange: "unknown",
+    knownFor: ["The 1857 battle at its walls", "Gardens of the National Botanical Research Institute"],
+    tags: ["heritage", "1857", "garden"],
+    nearbyIds: ["shah-najaf-imambara", "state-museum-lucknow", "lucknow-zoo"],
+    source: "wikipedia",
+    sourceUrl: "https://en.wikipedia.org/wiki/Sikandar_Bagh",
+    retrievedAt: "2026-12-18",
+    verificationStatus: "VERIFIED_STATIC",
+    dataType: "VERIFIED_STATIC",
+  },
+  {
+    id: "dilkusha-kothi",
+    destinationId: "lucknow",
+    name: "Dilkusha Kothi",
+    category: "heritage",
+    subcategory: "ruins",
+    description:
+      "The remains of an eighteenth-century house built in the English Baroque style: a few towers and outer walls standing in wide lawns.",
+    whyVisit: "Photogenic ruins and open lawns, far less crowded than the old city monuments.",
+    historicalContext:
+      "Built around 1800 for Nawab Saadat Ali Khan as a hunting lodge and summer house, modelled on Seaton Delaval Hall in England. It was badly damaged in the 1857 siege.",
+    bestTime: "Early morning or golden hour",
+    estimatedVisitMinutes: 40,
+    suitableTimesOfDay: ["morning", "evening"],
+    area: "hazratganj-central",
+    coordinates: { lat: 26.831, lng: 80.954 },
+    images: [
+      {
+        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Dilkusha6.jpg/960px-Dilkusha6.jpg",
+        alt: "The ruined towers of Dilkusha Kothi, Lucknow",
+        source: "Wikimedia Commons",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Dilkusha6.jpg",
+      },
+    ],
+    priceRange: "unknown",
+    knownFor: ["English Baroque ruins", "1857 siege history"],
+    tags: ["heritage", "1857", "photography"],
+    nearbyIds: ["la-martiniere", "sikandar-bagh"],
+    source: "wikipedia",
+    sourceUrl: "https://en.wikipedia.org/wiki/Dilkusha_Kothi",
+    retrievedAt: "2026-12-18",
+    verificationStatus: "VERIFIED_STATIC",
+    dataType: "VERIFIED_STATIC",
+  },
+  {
+    id: "jama-masjid-lucknow",
+    destinationId: "lucknow",
+    name: "Jama Masjid",
+    category: "heritage",
+    subcategory: "mosque",
+    description:
+      "A Shia Friday mosque in Husainabad, close to the Chhota Imambara, with tall minarets and a richly ornamented facade.",
+    whyVisit: "Completes the Husainabad heritage walk between the Clock Tower and Chhota Imambara.",
+    historicalContext:
+      "Construction began in 1839 under Muhammad Ali Shah, the third King of Awadh, and was finished after his death by his wife Malika Jahan.",
+    bestTime: "Morning, outside prayer times",
+    estimatedVisitMinutes: 25,
+    suitableTimesOfDay: ["morning", "afternoon"],
+    area: "old-lucknow",
+    coordinates: { lat: 26.87259, lng: 80.90101 },
+    images: [
+      {
+        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Jama_Masjid_%28mosque%29.jpg/960px-Jama_Masjid_%28mosque%29.jpg",
+        alt: "Jama Masjid, Lucknow",
+        source: "Wikimedia Commons",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Jama_Masjid_(mosque).jpg",
+      },
+    ],
+    priceRange: "free",
+    knownFor: ["Friday mosque of the Awadh kings"],
+    visitingNorms: [
+      "An active mosque: dress modestly, cover your head and remove footwear",
+      "Avoid visiting during prayer times, especially Friday midday prayers",
+    ],
+    tags: ["heritage", "nawabi", "mosque"],
+    nearbyIds: ["chhota-imambara", "husainabad-clock-tower", "bara-imambara"],
+    source: "wikipedia",
+    sourceUrl: "https://en.wikipedia.org/wiki/Jama_Mosque,_Lucknow",
+    retrievedAt: "2026-12-18",
+    verificationStatus: "VERIFIED_STATIC",
+    dataType: "VERIFIED_STATIC",
+  },
+  {
+    id: "la-martiniere",
+    destinationId: "lucknow",
+    name: "La Martinière (Constantia)",
+    category: "heritage",
+    subcategory: "colonial-architecture",
+    description:
+      "The grand Constantia building of La Martinière College, designed by Major-General Claude Martin and finished after his death in 1800.",
+    whyVisit: "One of the most striking European buildings in India, seen from the lawns and lake in front.",
+    historicalContext:
+      "Claude Martin left his fortune to found schools in Lucknow, Kolkata and Lyon; the Lucknow college opened in 1845 and Martin is buried in the building.",
+    bestTime: "Late afternoon, viewed from outside",
+    estimatedVisitMinutes: 30,
+    suitableTimesOfDay: ["afternoon", "evening"],
+    area: "hazratganj-central",
+    coordinates: { lat: 26.83956111, lng: 80.96321944 },
+    images: [
+      {
+        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/La_Martiniere_College%2C_Lucknow_-_by_Ahmad_Faiz_Mustafa.jpg/960px-La_Martiniere_College%2C_Lucknow_-_by_Ahmad_Faiz_Mustafa.jpg",
+        alt: "The Constantia building of La Martiniere College, Lucknow",
+        source: "Wikimedia Commons",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:La_Martiniere_College,_Lucknow_-_by_Ahmad_Faiz_Mustafa.jpg",
+      },
+    ],
+    priceRange: "free",
+    knownFor: ["Constantia, Claude Martin's palace", "A working school: entry inside needs permission"],
+    tags: ["heritage", "colonial", "architecture"],
+    nearbyIds: ["dilkusha-kothi", "gomti-riverfront-park"],
+    source: "wikipedia",
+    sourceUrl: "https://en.wikipedia.org/wiki/La_Martini%C3%A8re_College,_Lucknow",
+    retrievedAt: "2026-12-18",
     verificationStatus: "CURATED",
     dataType: "CURATED",
   },

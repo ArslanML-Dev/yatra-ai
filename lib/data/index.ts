@@ -7,7 +7,7 @@ import { heritagePlaces } from "./places.lucknow.heritage";
 import { foodPlaces } from "./places.lucknow.food";
 import { shoppingPlaces } from "./places.lucknow.shopping";
 import { parkPlaces } from "./places.lucknow.parks";
-import { modernPlaces } from "./places.lucknow.modern";
+import { culturePlaces } from "./places.lucknow.culture";
 import { transportPlaces } from "./places.lucknow.transport";
 import { riverfrontEveningPlaces } from "./places.lucknow.riverfront-evening";
 
@@ -16,7 +16,7 @@ export const allLucknowPlaces: Place[] = [
   ...foodPlaces,
   ...shoppingPlaces,
   ...parkPlaces,
-  ...modernPlaces,
+  ...culturePlaces,
   ...transportPlaces,
   ...riverfrontEveningPlaces,
 ];

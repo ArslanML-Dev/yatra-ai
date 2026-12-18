@@ -6,7 +6,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { LUCKNOW_METRO_RED_LINE } from "@/lib/data/metro-stations.lucknow";
-import { beyondTheLine, fareEstimate, metroTours } from "@/features/transport/lib/metro-tours";
+import { beyondTheLine, fareEstimate, metroTours, stationGuide } from "@/features/transport/lib/metro-tours";
+import { StationDirectory } from "@/features/transport/metro/StationDirectory";
 import { MetroLineDiagram } from "@/features/transport/metro/MetroLineDiagram";
 import { MetroToursClient, type TourView } from "@/features/transport/metro/MetroToursClient";
 
@@ -36,6 +37,7 @@ export default async function MetroPage() {
     fareCharbagh: fareEstimate(Math.max(1, t.fromCharbagh)),
   }));
   const beyond = beyondTheLine(places).slice(0, 6);
+  const guide = stationGuide(places);
   const line = LUCKNOW_METRO_RED_LINE.map((s) => [s.lng, s.lat] as [number, number]);
 
   return (
@@ -65,6 +67,27 @@ export default async function MetroPage() {
       </section>
 
       <section className="mx-auto max-w-6xl px-6 py-14">
+        <h2 className="font-display text-[clamp(1.8rem,6vw,2.6rem)] text-navy-900">Every station, at a glance</h2>
+        <p className="mt-2 max-w-2xl text-ink-soft">
+          All {guide.length} Red Line stations: what you can walk to, what&rsquo;s a short ride away, fares and directions.
+        </p>
+        <nav aria-label="Jump to a station" className="mt-6 flex gap-2 overflow-x-auto pb-2">
+          {guide.map((g) => (
+            <a
+              key={g.station.osmNodeId}
+              href={`#station-${g.index + 1}`}
+              className="shrink-0 rounded-full border border-sandstone-200 bg-white px-3 py-1.5 text-xs font-medium text-navy-900 hover:border-[#d7263d]"
+            >
+              {g.index + 1}. {g.station.name.replace("Chaudhary Charan Singh International Airport", "Airport")}
+            </a>
+          ))}
+        </nav>
+        <div className="mt-6">
+          <StationDirectory guide={guide} />
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-6 pb-14">
         <h2 className="font-display text-[clamp(1.8rem,6vw,2.6rem)] text-navy-900">Walks from the station</h2>
         <p className="mt-2 max-w-2xl text-ink-soft">
           Each walk starts and ends at the station and links every place in our guide within 1.5 km of it, nearest first.

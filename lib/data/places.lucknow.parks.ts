@@ -20,7 +20,7 @@ export const parkPlaces: Place[] = [
     coordinates: { lat: 26.834899, lng: 80.988686 },
     images: [
       {
-        url: "https://upload.wikimedia.org/wikipedia/commons/8/8b/Janeshwar_Mishra_Park.jpg",
+        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Janeshwar_Mishra_Park.jpg/960px-Janeshwar_Mishra_Park.jpg",
         alt: "A lake and walking path in Janeshwar Mishra Park, Lucknow",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Janeshwar_Mishra_Park.jpg",
@@ -58,7 +58,7 @@ export const parkPlaces: Place[] = [
     coordinates: { lat: 26.848882, lng: 80.977893 },
     images: [
       {
-        url: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/Night_View_of_the_Ambedkar_Memorial_at_Lucknow.jpg/1280px-Night_View_of_the_Ambedkar_Memorial_at_Lucknow.jpg",
+        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Night_View_of_the_Ambedkar_Memorial_at_Lucknow.jpg/960px-Night_View_of_the_Ambedkar_Memorial_at_Lucknow.jpg",
         alt: "Ambedkar Memorial Park illuminated at night, Lucknow",
         source: "Wikimedia Commons",
         sourceUrl:
@@ -97,7 +97,7 @@ export const parkPlaces: Place[] = [
     address: "Qaiserbagh, Lucknow 226001",
     images: [
       {
-        url: "https://upload.wikimedia.org/wikipedia/commons/9/9b/Begum_Hazrat_Mahal_Park_Lucknow.jpg",
+        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Begum_Hazrat_Mahal_Park_Lucknow.jpg/960px-Begum_Hazrat_Mahal_Park_Lucknow.jpg",
         alt: "Begum Hazrat Mahal Park memorial, Lucknow",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Begum_Hazrat_Mahal_Park_Lucknow.jpg",
@@ -111,6 +111,31 @@ export const parkPlaces: Place[] = [
     source: "wikipedia",
     sourceUrl: "https://en.wikipedia.org/wiki/Begum_Hazrat_Mahal",
     retrievedAt: "2026-08-15",
+    verificationStatus: "CURATED",
+    dataType: "CURATED",
+  },
+  {
+    id: "lohia-park",
+    destinationId: "lucknow",
+    name: "Dr. Ram Manohar Lohia Park",
+    category: "parks",
+    subcategory: "urban-park",
+    description:
+      "A landscaped park in Vipin Khand, Gomti Nagar, developed by the Lucknow Development Authority, with lawns, fountains and walking paths.",
+    whyVisit: "An easy evening stroll in Gomti Nagar, close to the riverfront and Janeshwar Mishra Park.",
+    bestTime: "Morning walk or evening",
+    estimatedVisitMinutes: 45,
+    suitableTimesOfDay: ["morning", "evening"],
+    area: "gomti-nagar-modern",
+    coordinates: { lat: 26.83935, lng: 80.99396667 },
+    images: [],
+    priceRange: "₹",
+    knownFor: ["Lawns and evening fountains"],
+    tags: ["parks", "family-friendly", "walk"],
+    nearbyIds: ["janeshwar-mishra-park", "ambedkar-memorial-park"],
+    source: "wikipedia",
+    sourceUrl: "https://en.wikipedia.org/wiki/Dr._Ram_Manohar_Lohia_Park,_Gomti_Nagar",
+    retrievedAt: "2026-12-18",
     verificationStatus: "CURATED",
     dataType: "CURATED",
   },

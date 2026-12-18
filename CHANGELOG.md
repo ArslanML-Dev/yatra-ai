@@ -4,8 +4,27 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 
 ## Contents
 
+- [0.3.0 - 2026-12-18](#030---2026-12-18)
 - [0.2.0 - 2026-12-18](#020---2026-12-18)
 - [0.1.0 - 2026-12-17](#010---2026-12-17)
+
+## [0.3.0] - 2026-12-18
+
+### Added
+- New planner at `/plan`: pick time available (2 hours, 3 hours, half day, full day, 2+ days), start time, places and/or food, mood, diet (veg, non-veg, vegan, Jain), budget and group. Choices are saved on the device and shown as a one-tap summary with a Change button.
+- Time-boxed outing engine (`features/itinerary/engine/plan-outing.ts`): fits stops to the clock, adds a meal, respects opening times, diet and budget.
+- Station guide for all 21 Red Line stations on `/metro`: places within a walk, short rides, fares from the airport and Charbagh, directions.
+- Ten new places: Imambara Shah Najaf, Sikandar Bagh, Dilkusha Kothi, Jama Masjid, La Martinière, State Museum, Lucknow Zoo, Lohia Park, Marine Drive, Sahara Ganj Mall and Phoenix United Mall.
+- Mood grid on the home page with "Plan this" links (`/plan?mood=parks`).
+- `/api/overpass` relay so Nearby Essentials can reach every public Overpass mirror.
+
+### Changed
+- The "Modern Lucknow" category is now "Culture & Leisure" (`culture`); malls moved to Shopping. `/explore/modern` redirects to `/explore/culture`.
+- Place photos use 960 px Wikimedia thumbnails loaded directly, with the original file and a designed gradient as fallbacks.
+- The AI guide voice uses one shared speech engine that unlocks on tap and no longer goes silent mid-flight.
+
+### Removed
+- The old preferences form and the "Two sides of Lucknow" section.
 
 ## [0.2.0] - 2026-12-18
 

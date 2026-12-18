@@ -35,3 +35,16 @@ test("old-city monuments are listed as beyond the line, nearest first", () => {
   for (let i = 1; i < beyond.length; i++) assert.ok(beyond[i].km >= beyond[i - 1].km);
   assert.ok(beyond.every((b) => b.km > WALK_RADIUS_KM));
 });
+
+test("every station gets a guide, with walk and ride places sorted by distance", async () => {
+  const { stationGuide } = await import("@/features/transport/lib/metro-tours");
+  const { LUCKNOW_METRO_RED_LINE } = await import("@/lib/data/metro-stations.lucknow");
+  const guide = stationGuide(allLucknowPlaces);
+  assert.equal(guide.length, LUCKNOW_METRO_RED_LINE.length);
+  for (const g of guide) {
+    assert.ok(g.walk.every((w) => w.km <= WALK_RADIUS_KM));
+    assert.ok(g.ride.every((r) => r.km > WALK_RADIUS_KM && r.km <= 6));
+    for (let i = 1; i < g.walk.length; i++) assert.ok(g.walk[i].km >= g.walk[i - 1].km);
+  }
+  assert.ok(guide.filter((g) => g.walk.length + g.ride.length > 0).length >= 15, "most stations have something nearby");
+});

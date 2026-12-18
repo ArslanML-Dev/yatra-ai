@@ -121,3 +121,43 @@ export function beyondTheLine(places: Place[]): BeyondTheLine[] {
     .filter((b) => b.km > WALK_RADIUS_KM)
     .sort((a, b) => a.km - b.km);
 }
+
+export interface StationGuide {
+  station: MetroStation;
+  index: number;
+  /** Places within a walk, nearest first. */
+  walk: { place: Place; km: number }[];
+  /** The nearest places beyond a walk (e-rickshaw or auto), up to 3 within 6 km. */
+  ride: { place: Place; km: number }[];
+  fromAirport: number;
+  fromCharbagh: number;
+  /** What the station connects to, where that is a fixed fact of the line. */
+  interchange?: string;
+}
+
+const INTERCHANGE: Record<string, string> = {
+  "Chaudhary Charan Singh International Airport": "Lucknow airport, terminal access",
+  "Charbagh Railway Station": "Charbagh railway station (main intercity trains)",
+  "Alambagh Bus Station": "Alambagh inter-state bus terminal",
+};
+
+/** A guide for every station on the line: what's within a walk and
+ * what's a short ride away, with stations-to-ride from the airport and
+ * Charbagh for the fare. */
+export function stationGuide(places: Place[]): StationGuide[] {
+  const visitable = places.filter((p) => p.category !== "transport");
+  return LUCKNOW_METRO_RED_LINE.map((station, index) => {
+    const byKm = visitable
+      .map((place) => ({ place, km: haversineDistanceKm(at(station), place.coordinates) }))
+      .sort((a, b) => a.km - b.km);
+    return {
+      station,
+      index,
+      walk: byKm.filter((x) => x.km <= WALK_RADIUS_KM),
+      ride: byKm.filter((x) => x.km > WALK_RADIUS_KM && x.km <= 6).slice(0, 3),
+      fromAirport: Math.abs(index - AIRPORT_INDEX),
+      fromCharbagh: Math.abs(index - CHARBAGH_INDEX),
+      interchange: INTERCHANGE[station.name],
+    };
+  });
+}

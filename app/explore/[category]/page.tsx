@@ -17,7 +17,7 @@ const VALID_CATEGORIES: PlaceCategory[] = [
   "shopping",
   "parks",
   "riverfront_evening",
-  "modern",
+  "culture",
   "transport",
 ];
 

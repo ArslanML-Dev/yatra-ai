@@ -7,6 +7,7 @@ import type { Itinerary, ItineraryDay, ItinerarySlot } from "@/types/itinerary";
 import type { Place, PlaceCategory, TimeOfDaySuitability } from "@/types/place";
 import {
   MAX_TRIP_DAYS,
+  isVegLike,
   type GroupType,
   type Pace,
   type UserPreferences,
@@ -19,7 +20,7 @@ import { generateJson, type JsonSchema } from "./gemini";
 
 const GROUPS: GroupType[] = ["solo", "couple", "family", "friends", "business"];
 const PACES: Pace[] = ["relaxed", "moderate", "packed"];
-const INTERESTS: PlaceCategory[] = ["heritage", "food", "shopping", "parks", "riverfront_evening", "modern", "transport"];
+const INTERESTS: PlaceCategory[] = ["heritage", "food", "shopping", "parks", "riverfront_evening", "culture", "transport"];
 const TIMES: TimeOfDaySuitability[] = ["morning", "afternoon", "evening", "night"];
 const WALKING: WalkingTolerance[] = ["minimal", "moderate", "high"];
 const DIETARY = ["veg", "non-veg", "no-preference"] as const;
@@ -165,7 +166,7 @@ export function validateDays(
   if (aiDays.length < preferences.days) return null;
   const placesById = new Map(places.map((p) => [p.id, p]));
   const used = new Set<string>();
-  const vegOnly = preferences.foodPreferences?.dietary === "veg";
+  const vegOnly = isVegLike(preferences.foodPreferences?.dietary);
 
   const days: ItineraryDay[] = aiDays.slice(0, preferences.days).map((aiDay, i) => {
     const slots: ItinerarySlot[] = [];

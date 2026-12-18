@@ -4,6 +4,7 @@
 
 import type { ItineraryDay, ItinerarySlot } from "@/types/itinerary";
 import type { Place } from "@/types/place";
+import { isVegLike } from "@/types/user-preferences";
 import type { Trip } from "@/types/trip";
 import { haversineDistanceKm } from "@/lib/geo/distance";
 import { isRainy, type DayWeather } from "@/lib/weather/open-meteo";
@@ -166,7 +167,7 @@ const isDinner = (s: ItinerarySlot, p?: Place) =>
   p?.mealSlot === "dinner" || (p?.category === "food" && (s.timeOfDay === "evening" || s.timeOfDay === "night"));
 
 function mealChecks({ trip, places }: CheckInput, byId: Map<string, Place>): Proposal[] {
-  const veg = trip.itinerary.preferences.foodPreferences?.dietary === "veg";
+  const veg = isVegLike(trip.itinerary.preferences.foodPreferences?.dietary);
   const used = tripPlaceIds(trip);
   const out: Proposal[] = [];
 

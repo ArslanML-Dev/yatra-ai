@@ -15,8 +15,17 @@ export interface Budget {
   currency: "INR";
 }
 
+export type Dietary = "veg" | "non-veg" | "vegan" | "jain" | "no-preference";
+
+/** Vegan and Jain travellers also never get a non-veg place; the place
+ * data only knows veg vs non-veg, so stricter needs are flagged in the
+ * plan rather than guessed. */
+export function isVegLike(dietary: Dietary | undefined): boolean {
+  return dietary === "veg" || dietary === "vegan" || dietary === "jain";
+}
+
 export interface FoodPreferences {
-  dietary?: "veg" | "non-veg" | "no-preference";
+  dietary?: Dietary;
   spiceTolerance?: "mild" | "medium" | "spicy";
 }
 

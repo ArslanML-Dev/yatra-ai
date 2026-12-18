@@ -2,135 +2,400 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { Place } from "@/types/place";
-import type { UserPreferences } from "@/types/user-preferences";
+import type { Place, PlaceCategory } from "@/types/place";
+import type { BudgetTier, OutingFocus, OutingLength, ProfilePreferences } from "@/types/profile";
+import { isVegLike, type Dietary, type GroupType, type UserPreferences } from "@/types/user-preferences";
 import { getAIProvider } from "@/lib/providers/provider-registry";
-import type { TripPlan } from "@/lib/providers/ai-provider";
-import { matchNamedPlaces } from "@/features/planner/nlu/named-place-matcher";
 import { useProfile } from "@/features/profile/lib/use-profile";
 import { useTrip } from "@/features/itinerary/trip/use-trip";
 import { wrapItineraryAsTrip } from "@/features/itinerary/trip/wrap-itinerary";
-import { buildItineraryQueryString } from "@/features/itinerary/trip/itinerary-query";
+import { planOuting } from "@/features/itinerary/engine/plan-outing";
+import { generateItinerary } from "@/features/itinerary/engine/generate-itinerary";
 import { FreeTextInput } from "./FreeTextInput";
-import { PreferencesSummary } from "./PreferencesSummary";
-import { StructuredFallbackForm } from "./StructuredFallbackForm";
-import { Button } from "@/components/ui/Button";
 
-const DEFAULT_PREFERENCES: UserPreferences = {
-  destinationId: "lucknow",
-  days: 3,
-  group: "family",
-  interests: [],
-  pace: "moderate",
-  budget: null,
-  confidence: "low",
-  unresolvedFields: ["days", "group", "interests"],
+const LENGTHS: { id: OutingLength; label: string; minutes: number }[] = [
+  { id: "2h", label: "2 hours", minutes: 120 },
+  { id: "3h", label: "3 hours", minutes: 180 },
+  { id: "half-day", label: "Half day", minutes: 300 },
+  { id: "full-day", label: "Full day", minutes: 600 },
+  { id: "multi-day", label: "2+ days", minutes: 0 },
+];
+const STARTS = [
+  { id: "now", label: "Now" },
+  { id: "9", label: "Morning · 9 AM" },
+  { id: "14", label: "Afternoon · 2 PM" },
+  { id: "17", label: "Evening · 5 PM" },
+] as const;
+type StartId = (typeof STARTS)[number]["id"];
+const FOCUS: { id: OutingFocus; label: string }[] = [
+  { id: "both", label: "Places + food" },
+  { id: "places", label: "Just places" },
+  { id: "food", label: "Just food" },
+];
+const MOODS: { id: PlaceCategory; label: string; emoji: string }[] = [
+  { id: "heritage", label: "History & monuments", emoji: "🕌" },
+  { id: "shopping", label: "Markets & malls", emoji: "🛍️" },
+  { id: "parks", label: "Parks & green", emoji: "🌳" },
+  { id: "riverfront_evening", label: "Riverfront evening", emoji: "🌅" },
+  { id: "culture", label: "Culture & leisure", emoji: "🎭" },
+];
+const DIETS: { id: Dietary; label: string }[] = [
+  { id: "veg", label: "Veg" },
+  { id: "non-veg", label: "Non-veg" },
+  { id: "vegan", label: "Vegan" },
+  { id: "jain", label: "Jain" },
+  { id: "no-preference", label: "Anything" },
+];
+const BUDGETS: { id: BudgetTier; label: string }[] = [
+  { id: "₹", label: "₹ Budget" },
+  { id: "₹₹", label: "₹₹ Mid-range" },
+  { id: "₹₹₹", label: "₹₹₹ Splurge" },
+];
+const GROUPS: { id: GroupType; label: string }[] = [
+  { id: "solo", label: "Solo" },
+  { id: "couple", label: "Couple" },
+  { id: "family", label: "Family" },
+  { id: "friends", label: "Friends" },
+];
+
+interface Choices {
+  length: OutingLength;
+  days: number;
+  focus: OutingFocus;
+  moods: PlaceCategory[];
+  dietary: Dietary;
+  budget: BudgetTier;
+  group: GroupType;
+}
+
+const DEFAULTS: Choices = {
+  length: "3h",
+  days: 2,
+  focus: "both",
+  moods: ["heritage"],
+  dietary: "no-preference",
+  budget: "₹₹",
+  group: "solo",
 };
 
-export function PlannerForm({ places, initialText }: { places: Place[]; initialText?: string }) {
-  const router = useRouter();
-  const { profile, hydrated: profileHydrated } = useProfile();
-  const [rawText, setRawText] = useState(initialText ?? "");
-  const [preferences, setPreferences] = useState<UserPreferences>(DEFAULT_PREFERENCES);
-  const [lockedPlaces, setLockedPlaces] = useState<Place[]>([]);
-  const [appliedProfileDefaults, setAppliedProfileDefaults] = useState(false);
-  const [interestsError, setInterestsError] = useState<string | undefined>(undefined);
-  // The full plan from free text; dropped as soon as the user edits the
-  // preferences by hand, so Generate never opens a stale plan.
-  const [aiPlan, setAiPlan] = useState<TripPlan | null>(null);
-  const [planning, setPlanning] = useState(false);
-  const { startTrip } = useTrip();
+const SIGHT_MOODS = new Set<PlaceCategory>(MOODS.map((m) => m.id));
 
-  // Pre-fills known preferences from a saved local profile, once, the
-  // first render after the profile store finishes hydrating — never
-  // overwrites the trip itself (no Trip exists yet at this point) and
-  // never re-applies after that, so it can't clobber an in-progress
-  // edit. Adjusted during render (React's sanctioned pattern for
-  // reacting to a dependency becoming ready) rather than in an effect.
-  if (profileHydrated && !appliedProfileDefaults) {
-    setAppliedProfileDefaults(true);
-    if (profile) {
-      const p = profile.preferences;
-      setPreferences((prev) => ({
-        ...prev,
-        ...(p.group ? { group: p.group } : {}),
-        ...(p.pace ? { pace: p.pace } : {}),
-        ...(p.interests && p.interests.length > 0 ? { interests: p.interests } : {}),
-        ...(p.walkingTolerance ? { walkingTolerance: p.walkingTolerance } : {}),
-        ...(p.foodPreferences ? { foodPreferences: p.foodPreferences } : {}),
-      }));
+function fromProfile(p: ProfilePreferences | undefined, mood: PlaceCategory | undefined): Choices {
+  const moods = (p?.interests ?? DEFAULTS.moods).filter((m) => SIGHT_MOODS.has(m));
+  return {
+    length: p?.outingLength ?? DEFAULTS.length,
+    days: p?.days ?? DEFAULTS.days,
+    focus: p?.focus ?? (mood === "food" ? "food" : DEFAULTS.focus),
+    moods: mood && SIGHT_MOODS.has(mood) ? [mood] : moods.length > 0 ? moods : DEFAULTS.moods,
+    dietary: p?.foodPreferences?.dietary ?? DEFAULTS.dietary,
+    budget: p?.budgetTier ?? DEFAULTS.budget,
+    group: p?.group && p.group !== "business" ? p.group : DEFAULTS.group,
+  };
+}
+
+function summary(c: Choices): string[] {
+  const length = c.length === "multi-day" ? `${c.days} days` : LENGTHS.find((l) => l.id === c.length)!.label;
+  return [
+    length,
+    FOCUS.find((f) => f.id === c.focus)!.label,
+    ...(c.focus === "food" ? [] : c.moods.map((m) => MOODS.find((x) => x.id === m)!.label)),
+    ...(c.focus === "places" ? [] : [DIETS.find((d) => d.id === c.dietary)!.label]),
+    c.budget,
+    GROUPS.find((g) => g.id === c.group)?.label ?? "",
+  ].filter(Boolean);
+}
+
+export function PlannerForm({
+  places,
+  initialText,
+  initialMood,
+}: {
+  places: Place[];
+  initialText?: string;
+  initialMood?: PlaceCategory;
+}) {
+  const router = useRouter();
+  const { profile, hydrated, saveProfile } = useProfile();
+  const { startTrip } = useTrip();
+  const [choices, setChoices] = useState<Choices>(() => fromProfile(undefined, initialMood));
+  const [start, setStart] = useState<StartId>("now");
+  const [remember, setRemember] = useState(true);
+  const [editing, setEditing] = useState(true);
+  const [applied, setApplied] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [rawText, setRawText] = useState(initialText ?? "");
+  const [typing, setTyping] = useState(Boolean(initialText));
+  const [planning, setPlanning] = useState(false);
+
+  // Saved choices load once the profile store hydrates; a saved person goes
+  // straight to the one-tap summary (unless they came in from a mood link).
+  if (hydrated && !applied) {
+    setApplied(true);
+    if (profile?.preferences.outingLength) {
+      setChoices(fromProfile(profile.preferences, initialMood));
+      if (!initialMood) setEditing(false);
     }
   }
 
-  async function handleParse() {
+  const set = <K extends keyof Choices>(key: K, value: Choices[K]) => {
+    setError(null);
+    setChoices((c) => ({ ...c, [key]: value }));
+  };
+
+  function build() {
+    if (choices.focus !== "food" && choices.moods.length === 0) {
+      setError("Pick at least one mood, or choose Just food.");
+      return;
+    }
+    if (remember) {
+      saveProfile(profile?.name, {
+        ...profile?.preferences,
+        outingLength: choices.length,
+        days: choices.days,
+        focus: choices.focus,
+        interests: choices.moods,
+        budgetTier: choices.budget,
+        group: choices.group,
+        foodPreferences: { ...profile?.preferences.foodPreferences, dietary: choices.dietary },
+      });
+    }
+
+    if (choices.length === "multi-day") {
+      const budgetRank = { "₹": 1, "₹₹": 2, "₹₹₹": 3 }[choices.budget];
+      const rank = (p: Place) => ({ free: 0, "₹": 1, "₹₹": 2, "₹₹₹": 3, unknown: 1 })[p.priceRange ?? "unknown"];
+      const pool = places.filter(
+        (p) => rank(p) <= budgetRank && !(p.category === "food" && isVegLike(choices.dietary) && p.dietary !== "vegetarian" && p.dietary !== "both"),
+      );
+      const interests: PlaceCategory[] =
+        choices.focus === "food" ? ["food"] : choices.focus === "places" ? choices.moods : [...choices.moods, "food"];
+      const prefs: UserPreferences = {
+        destinationId: "lucknow",
+        days: choices.days,
+        group: choices.group,
+        interests,
+        pace: "moderate",
+        budget: null,
+        confidence: "high",
+        unresolvedFields: [],
+        ...(choices.dietary !== "no-preference" ? { foodPreferences: { dietary: choices.dietary } } : {}),
+      };
+      startTrip(wrapItineraryAsTrip(generateItinerary(pool, prefs)));
+      router.push("/plan/itinerary");
+      return;
+    }
+
+    const now = new Date();
+    const startHour = start === "now" ? Math.max(7, now.getHours() + Math.ceil(now.getMinutes() / 15) / 4) : Number(start);
+    const itinerary = planOuting(places, {
+      minutes: LENGTHS.find((l) => l.id === choices.length)!.minutes,
+      startHour,
+      focus: choices.focus,
+      moods: choices.moods,
+      dietary: choices.dietary,
+      budgetTier: choices.budget,
+      group: choices.group,
+    });
+    if (itinerary.days[0].slots.length === 0) {
+      setError("Nothing fits that time and mood right now. Try a later start, more time, or another mood.");
+      setEditing(true);
+      return;
+    }
+    startTrip(wrapItineraryAsTrip(itinerary));
+    router.push("/plan/itinerary");
+  }
+
+  async function planFromText() {
     if (!rawText.trim() || planning) return;
     setPlanning(true);
     const plan = await getAIProvider().planTrip(rawText, places);
     setPlanning(false);
-    if (plan.preferences.interests.length > 0) setInterestsError(undefined);
-    setPreferences(plan.preferences);
-    setAiPlan(plan);
-    setLockedPlaces(matchNamedPlaces(rawText, places));
+    startTrip(wrapItineraryAsTrip(plan.itinerary));
+    router.push("/plan/itinerary");
   }
 
-  // Arriving from the homepage box with ?q=: read the sentence back at once.
+  // Arriving from the homepage box with ?q=: plan from the sentence at once.
   const autoParsed = useRef(false);
   useEffect(() => {
     if (!initialText || autoParsed.current) return;
     autoParsed.current = true;
-    void handleParse();
-    // handleParse reads the current rawText, which starts as initialText.
+    void planFromText();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialText]);
 
-  function handleGenerate() {
-    if (aiPlan) {
-      startTrip(wrapItineraryAsTrip(aiPlan.itinerary));
-      router.push("/plan/itinerary");
-      return;
-    }
-    if (preferences.interests.length === 0) {
-      setInterestsError("Please select at least one interest so we know what to plan around.");
-      return;
-    }
-    setInterestsError(undefined);
-    const lockedPlaceIds = lockedPlaces.map((p) => p.id);
-    router.push(`/plan/itinerary?${buildItineraryQueryString(preferences, lockedPlaceIds)}`);
+  if (!editing) {
+    return (
+      <div className="flex flex-col gap-6">
+        <div className="rounded-3xl bg-navy-950 p-6 text-ivory shadow-lift md:p-8">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-400">Your saved preferences</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {summary(choices).map((s) => (
+              <span key={s} className="rounded-full bg-white/10 px-3 py-1.5 text-sm">
+                {s}
+              </span>
+            ))}
+          </div>
+          {choices.length !== "multi-day" && <StartPicker start={start} onChange={setStart} dark />}
+          <div className="mt-6 flex flex-wrap gap-3">
+            <button type="button" onClick={build} className={primaryBtn}>
+              Plan it now
+            </button>
+            <button
+              type="button"
+              onClick={() => setEditing(true)}
+              className="rounded-full border border-white/30 px-5 py-3 text-sm font-semibold text-ivory hover:bg-white/10"
+            >
+              Change preferences
+            </button>
+          </div>
+        </div>
+        {error && <p className="text-sm text-red-700">{error}</p>}
+      </div>
+    );
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <FreeTextInput value={rawText} onChange={setRawText} onParse={handleParse} pending={planning} />
-      <PreferencesSummary preferences={preferences} />
-      {aiPlan?.understoodAs && (
-        <p className="text-sm text-ink-soft">
-          <span className="font-medium text-navy-900">Understood as:</span> {aiPlan.understoodAs}
-        </p>
+    <div className="flex flex-col gap-5">
+      <Step n={1} title="How much time do you have?">
+        <Chips options={LENGTHS} value={choices.length} onChange={(v) => set("length", v)} />
+        {choices.length === "multi-day" && (
+          <div className="mt-3 flex items-center gap-3">
+            <span className="text-sm text-ink-soft">Days</span>
+            {[2, 3, 4, 5].map((d) => (
+              <button key={d} type="button" aria-pressed={choices.days === d} onClick={() => set("days", d)} className={chip(choices.days === d)}>
+                {d}
+              </button>
+            ))}
+          </div>
+        )}
+        {choices.length !== "multi-day" && <StartPicker start={start} onChange={setStart} />}
+      </Step>
+
+      <Step n={2} title="What do you want?">
+        <Chips options={FOCUS} value={choices.focus} onChange={(v) => set("focus", v)} />
+      </Step>
+
+      {choices.focus !== "food" && (
+        <Step n={3} title="What's your mood?" hint="Pick one or more">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {MOODS.map((m) => {
+              const on = choices.moods.includes(m.id);
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => set("moods", on ? choices.moods.filter((x) => x !== m.id) : [...choices.moods, m.id])}
+                  className={`flex items-center gap-2 rounded-2xl border px-3 py-3 text-left text-sm font-medium transition ${
+                    on ? "border-saffron-500 bg-saffron-500/10 text-navy-900" : "border-sandstone-200 bg-white text-ink-soft hover:border-saffron-400"
+                  }`}
+                >
+                  <span aria-hidden="true" className="text-xl">{m.emoji}</span>
+                  {m.label}
+                </button>
+              );
+            })}
+          </div>
+        </Step>
       )}
-      {aiPlan?.itinerary.plannedBy === "gemini" && (
-        <p className="rounded-2xl bg-saffron-600/10 p-4 text-sm text-navy-900">
-          ✨ Gemini drafted a full {aiPlan.itinerary.days.length}-day plan from your words. Changing
-          anything below re-plans it with our standard engine instead.
-        </p>
+
+      {choices.focus !== "places" && (
+        <Step n={choices.focus === "food" ? 3 : 4} title="How do you eat?">
+          <Chips options={DIETS} value={choices.dietary} onChange={(v) => set("dietary", v)} />
+        </Step>
       )}
-      {lockedPlaces.length > 0 && (
-        <div className="rounded-2xl bg-leaf-600/10 p-4 text-sm text-navy-900">
-          <p className="font-medium">We&rsquo;ll make sure these are in your trip:</p>
-          <p className="mt-1 text-ink-soft">{lockedPlaces.map((p) => p.name).join(", ")}</p>
+
+      <Step n={choices.focus === "both" ? 5 : 4} title="Budget and company">
+        <Chips options={BUDGETS} value={choices.budget} onChange={(v) => set("budget", v)} />
+        <div className="mt-3">
+          <Chips options={GROUPS} value={choices.group} onChange={(v) => set("group", v)} />
         </div>
-      )}
-      <StructuredFallbackForm
-        preferences={preferences}
-        onChange={(next) => {
-          if (next.interests.length > 0) setInterestsError(undefined);
-          setPreferences(next);
-          setAiPlan(null);
-        }}
-        interestsError={interestsError}
-      />
-      <Button onClick={handleGenerate} variant="primary" className="self-start">
-        Generate my itinerary
-      </Button>
+      </Step>
+
+      <label className="flex items-center gap-2 text-sm text-ink-soft">
+        <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-4 w-4 accent-saffron-600" />
+        Remember these for next time (saved only on this device)
+      </label>
+      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      <button type="button" onClick={build} className={`${primaryBtn} self-stretch sm:self-start`}>
+        Build my plan
+      </button>
+
+      <div className="border-t border-sandstone-200 pt-5">
+        {typing ? (
+          <FreeTextInput value={rawText} onChange={setRawText} onParse={planFromText} pending={planning} />
+        ) : (
+          <button type="button" onClick={() => setTyping(true)} className="text-sm font-semibold text-saffron-700 underline-offset-4 hover:underline">
+            Prefer to type or speak your plan instead?
+          </button>
+        )}
+      </div>
     </div>
+  );
+}
+
+const primaryBtn =
+  "rounded-full bg-saffron-500 px-6 py-3 text-sm font-semibold text-white shadow-soft transition hover:bg-saffron-600 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400";
+
+function chip(on: boolean): string {
+  return `rounded-full border px-4 py-2 text-sm font-medium transition ${
+    on ? "border-navy-900 bg-navy-900 text-ivory" : "border-sandstone-200 bg-white text-ink-soft hover:border-navy-700"
+  }`;
+}
+
+function Chips<T extends string>({
+  options,
+  value,
+  onChange,
+}: {
+  options: { id: T; label: string }[];
+  value: T;
+  onChange: (v: T) => void;
+}) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {options.map((o) => (
+        <button key={o.id} type="button" aria-pressed={value === o.id} onClick={() => onChange(o.id)} className={chip(value === o.id)}>
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function StartPicker({ start, onChange, dark = false }: { start: StartId; onChange: (s: StartId) => void; dark?: boolean }) {
+  return (
+    <div className="mt-4">
+      <p className={`text-xs font-semibold uppercase tracking-wider ${dark ? "text-ivory/70" : "text-ink-soft/80"}`}>Starting</p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {STARTS.map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            aria-pressed={start === s.id}
+            onClick={() => onChange(s.id)}
+            className={
+              dark
+                ? `rounded-full px-3 py-1.5 text-sm ${start === s.id ? "bg-gold-400 text-navy-950" : "bg-white/10 text-ivory hover:bg-white/20"}`
+                : chip(start === s.id)
+            }
+          >
+            {s.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Step({ n, title, hint, children }: { n: number; title: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <section className="rounded-3xl border border-sandstone-200/70 bg-white p-5 shadow-soft md:p-6">
+      <div className="mb-4 flex items-baseline gap-3">
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-saffron-500 text-xs font-bold text-white">{n}</span>
+        <h2 className="font-display text-lg text-navy-900 md:text-xl">{title}</h2>
+        {hint && <span className="text-xs text-ink-soft">{hint}</span>}
+      </div>
+      {children}
+    </section>
   );
 }

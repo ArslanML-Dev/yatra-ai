@@ -21,7 +21,7 @@ const VALID_INTERESTS: PlaceCategory[] = [
   "shopping",
   "parks",
   "riverfront_evening",
-  "modern",
+  "culture",
   "transport",
 ];
 

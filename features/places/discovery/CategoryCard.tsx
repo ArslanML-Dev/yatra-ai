@@ -9,7 +9,7 @@ const descriptions: Record<PlaceCategory, string> = {
   shopping: "Chikankari markets and the bazaars of Chowk and Aminabad.",
   parks: "Green, walkable spaces for a slower afternoon or evening.",
   riverfront_evening: "Gomti riverfront and the city as the light changes.",
-  modern: "Malls, Ekana Stadium and Gomti Nagar's contemporary side.",
+  culture: "Museums, the zoo and Ekana Stadium: Lucknow's culture and leisure stops.",
   transport: "Getting in, out, and around the city without the guesswork.",
 };
 
