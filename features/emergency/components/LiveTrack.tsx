@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { buildDirectionsHref } from "@/lib/geo/directions-url";
 
 const MapView = dynamic(() => import("@/features/map/components/MapView").then((m) => m.MapView), {
   ssr: false,
@@ -69,7 +70,7 @@ export function LiveTrack({ id }: { id: string }) {
     );
   }
   const pin = { coordinates: { lat: track.lat, lng: track.lng }, label: `${track.sender || "Traveller"} · ${track.situation}` };
-  const google = `https://www.google.com/maps?q=${track.lat},${track.lng}`;
+  const google = buildDirectionsHref({ lat: track.lat, lng: track.lng }, undefined, "driving", track.sender || "Traveller");
 
   return (
     <div className="flex flex-col gap-4">
@@ -87,7 +88,7 @@ export function LiveTrack({ id }: { id: string }) {
       </div>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <a href={google} target="_blank" rel="noopener noreferrer" className="flex min-h-12 items-center justify-center rounded-xl bg-navy-900 font-semibold text-ivory">
-          Open in Google Maps
+          Route to them
         </a>
         <a href="tel:112" className="flex min-h-12 items-center justify-center rounded-xl bg-red-600 font-bold text-white">
           Call 112 (police)

@@ -2,7 +2,7 @@ import type { Place } from "@/types/place";
 import type { Leg } from "@/features/transport/lib/osrm";
 import { suggestMetro } from "@/features/transport/lib/metro";
 import { estimateAutoFare } from "@/features/transport/lib/fare";
-import { buildGoogleMapsDirectionsUrl } from "@/lib/geo/directions-url";
+import { buildDirectionsHref } from "@/lib/geo/directions-url";
 
 const km = (n: number) => `${n < 10 ? n.toFixed(1) : Math.round(n)} km`;
 
@@ -12,7 +12,7 @@ const km = (n: number) => `${n < 10 ? n.toFixed(1) : Math.round(n)} km`;
 export function HopInfo({ from, to, walk, drive }: { from: Place; to: Place; walk?: Leg; drive?: Leg }) {
   const metro = suggestMetro(from.coordinates, to.coordinates);
   const estimated = walk?.estimated || drive?.estimated;
-  const walkUrl = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => buildGoogleMapsDirectionsUrl(b, a, "walking");
+  const walkUrl = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => buildDirectionsHref(b, a, "walking");
 
   return (
     <div className="mb-2 rounded-lg bg-sandstone-100/70 px-3 py-2 text-xs text-ink-soft">

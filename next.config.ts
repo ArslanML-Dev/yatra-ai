@@ -48,6 +48,8 @@ const nextConfig: NextConfig = {
     root: path.resolve(__dirname),
   },
   images: {
+    loader: "custom",
+    loaderFile: "./lib/images/wikimedia-loader.ts",
     remotePatterns: [
       {
         protocol: "https",

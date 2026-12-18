@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useReducedMotion } from "framer-motion";
+import wikimediaLoader from "@/lib/images/wikimedia-loader";
 
 export interface IntroScene {
   image: string;
@@ -11,11 +12,14 @@ export interface IntroScene {
   credit: string;
 }
 
-const SCENE_MS = 4000;
+const SCENE_MS = 1500;
+// A different cut for every shot, like an edited time-lapse reel.
+const CUTS = ["fx-punch", "fx-whip-l", "fx-rise", "fx-whip-r", "fx-spin", "fx-pull"];
 
 /**
- * A 28-second cinematic opening for the city: freely licensed photos with
- * slow Ken Burns motion, cross-fades and title cards, looping like a film.
+ * A fast, edited time-lapse reel of the city: a new shot every 1.5 s with
+ * a different cut each time (punch-in, whip pan, rise, spin, pull), a
+ * flash on every cut and quick title cards, looping like a film.
  * Built from the same Wikimedia Commons photos as the rest of the site, so
  * it costs no extra download and plays instantly on slow phones.
  */
@@ -38,16 +42,19 @@ export function CityIntro({ scenes, city, tagline }: { scenes: IntroScene[]; cit
         <img
           key={s.image}
           src={s.image}
+          srcSet={[500, 960, 1280].map((w) => `${wikimediaLoader({ src: s.image, width: w })} ${w}w`).join(", ")}
+          sizes="100vw"
           alt={i === index ? s.alt : ""}
           aria-hidden={i !== index}
-          loading={i < 2 ? "eager" : "lazy"}
-          className={`intro-frame absolute inset-0 h-full w-full object-cover ${i === index ? "is-on" : ""} ${i % 2 ? "pan-right" : "pan-left"}`}
+          loading={i < 3 ? "eager" : "lazy"}
+          className={`intro-frame absolute inset-0 h-full w-full object-cover ${i === index ? `is-on ${CUTS[i % CUTS.length]}` : ""} ${i === (index + scenes.length - 1) % scenes.length ? "is-prev" : ""}`}
           style={{ animationPlayState: playing ? "running" : "paused" }}
         />
       ))}
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(5,12,24,0.55)_0%,rgba(5,12,24,0.1)_35%,rgba(5,12,24,0.85)_100%)]" />
+      {playing && !reduce && <div key={`flash-${index}`} className="intro-flash pointer-events-none absolute inset-0 bg-white" aria-hidden="true" />}
+      <div className="absolute inset-0 z-[2] bg-[linear-gradient(180deg,rgba(5,12,24,0.55)_0%,rgba(5,12,24,0.1)_35%,rgba(5,12,24,0.85)_100%)]" />
 
-      <div className="relative mx-auto flex h-full max-w-6xl flex-col justify-end px-6 pb-14">
+      <div className="relative z-10 mx-auto flex h-full max-w-6xl flex-col justify-end px-6 pb-14">
         <p className="intro-rise text-sm font-bold uppercase tracking-[0.3em] text-saffron-400">Welcome to</p>
         <h1 className="intro-rise mt-2 font-display text-[clamp(3.5rem,13vw,8rem)] leading-[0.92] tracking-tight [animation-delay:150ms]">{city}</h1>
         <p className="intro-rise mt-3 max-w-xl text-lg text-white/90 sm:text-xl [animation-delay:300ms]">{tagline}</p>

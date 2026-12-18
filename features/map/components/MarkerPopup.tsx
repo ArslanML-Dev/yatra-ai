@@ -10,7 +10,7 @@ import { useTrip } from "@/features/itinerary/trip/use-trip";
 export function MarkerPopup({ place }: { place: Place }) {
   const { referencePoint } = useTrip();
   const prefersReducedMotion = useReducedMotion();
-  const directions = useDirectionsLink(place.coordinates, referencePoint?.coordinates);
+  const directions = useDirectionsLink(place.coordinates, referencePoint?.coordinates, place.name);
 
   return (
     <motion.div
@@ -33,7 +33,7 @@ export function MarkerPopup({ place }: { place: Place }) {
           rel="noopener noreferrer"
           className="text-sm text-saffron-600 underline"
         >
-          Open in {directions?.label ?? "Google Maps"}
+          Get directions
         </a>
       </div>
     </motion.div>

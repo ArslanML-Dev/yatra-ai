@@ -1,62 +1,40 @@
 import type { Coordinates } from "@/types/place";
 
-/** Builds a real, working Google Maps directions deep link — no API key
- * required. `dir_action=navigate` tells the Google Maps app, when
- * installed, to jump straight into turn-by-turn navigation instead of a
- * route-selection screen the user has to act on first. Has no effect in
- * a desktop browser (there's no GPS to navigate with there) — desktop
- * correctly just gets the full route/directions panel, which is the
- * right desktop behavior, not a bug. */
-export function buildGoogleMapsDirectionsUrl(
+export const SITE_URL = "https://yatra-ai-five.vercel.app";
+
+const pair = (c: Coordinates) => `${c.lat.toFixed(5)},${c.lng.toFixed(5)}`;
+
+/** Yatra's own directions page: road route on our map, time, fair fares
+ * and turn-by-turn steps. Used everywhere instead of a third-party maps
+ * app. Without `origin` the page starts from the traveller's location. */
+export function buildDirectionsHref(
   destination: Coordinates,
   origin?: Coordinates,
-  travelmode: "driving" | "walking" = "driving",
+  mode: "driving" | "walking" = "driving",
+  name?: string,
 ): string {
-  const params = new URLSearchParams({
-    api: "1",
-    destination: `${destination.lat},${destination.lng}`,
-    travelmode,
-    dir_action: "navigate",
-  });
-  if (origin) params.set("origin", `${origin.lat},${origin.lng}`);
-  return `https://www.google.com/maps/dir/?${params.toString()}`;
+  // Commas stay readable ("to=26.85,80.94") so the link is easy to read in a text message.
+  const parts = [`to=${pair(destination)}`];
+  if (origin) parts.push(`from=${pair(origin)}`);
+  if (mode === "walking") parts.push("mode=walk");
+  if (name) parts.push(`name=${encodeURIComponent(name)}`);
+  return `/directions?${parts.join("&")}`;
 }
 
-/** Apple Maps' directions deep link — the `http://maps.apple.com` form
- * works both as a universal link (opens the Maps app on iOS if
- * installed) and as a plain web fallback, so it doesn't need the
- * custom `maps://` scheme or a try/catch fallback dance. */
-export function buildAppleMapsDirectionsUrl(destination: Coordinates, origin?: Coordinates): string {
-  const params = new URLSearchParams({
-    daddr: `${destination.lat},${destination.lng}`,
-    dirflg: "d",
-  });
-  if (origin) params.set("saddr", `${origin.lat},${origin.lng}`);
-  return `http://maps.apple.com/?${params.toString()}`;
+/** The same page as a full link, for messages sent outside the app. */
+export function absoluteDirectionsUrl(destination: Coordinates, name?: string): string {
+  return SITE_URL + buildDirectionsHref(destination, undefined, "driving", name);
 }
 
-function isIOS(): boolean {
-  if (typeof navigator === "undefined") return false;
-  // Modern iPadOS reports as "MacIntel" but (unlike a real Mac) exposes
-  // touch points — the standard feature-detection workaround.
-  return (
-    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
-  );
+/** Parses "lat,lng" from a query string; null when malformed. */
+export function parseLatLng(value: string | null | undefined): Coordinates | null {
+  const m = value?.match(/^(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)$/);
+  if (!m) return null;
+  const lat = Number(m[1]);
+  const lng = Number(m[2]);
+  return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat, lng } : null;
 }
 
-/** The one place that decides which maps app a "Get directions" link
- * should target: Apple Maps on iOS (where it's the OS default many
- * users never change), Google Maps everywhere else. Server-rendered
- * output always defaults to Google Maps (there's no real platform to
- * detect yet); call sites that need the iOS-correct link should read
- * this from a client-only render pass, not trust the SSR value. */
-export function getDirectionsLink(
-  destination: Coordinates,
-  origin?: Coordinates,
-): { url: string; label: string } {
-  if (isIOS()) {
-    return { url: buildAppleMapsDirectionsUrl(destination, origin), label: "Apple Maps" };
-  }
-  return { url: buildGoogleMapsDirectionsUrl(destination, origin), label: "Google Maps" };
+export function getDirectionsLink(destination: Coordinates, origin?: Coordinates, name?: string): { url: string; label: string } {
+  return { url: buildDirectionsHref(destination, origin, "driving", name), label: "Yatra map" };
 }

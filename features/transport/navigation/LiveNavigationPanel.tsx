@@ -118,7 +118,7 @@ export function LiveNavigationPanel({ destinationName, destination }: LiveNaviga
       <p className="mt-3 text-xs text-ivory/40">
         This shows straight-line distance and direction from GPS, not a road route.{" "}
         <a href={directions?.url} target="_blank" rel="noopener noreferrer" className="underline">
-          Open in {directions?.label ?? "Google Maps"} for full turn-by-turn
+          Turn-by-turn directions
         </a>
         .
       </p>

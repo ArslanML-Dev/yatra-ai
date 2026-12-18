@@ -17,7 +17,7 @@ export interface Leg {
 // FOSSGIS OSRM servers (the ones openstreetmap.org uses). The public
 // router.project-osrm.org demo is car-only: its "foot" profile silently
 // returns driving times, so it is not used for walking.
-const ENDPOINT: Record<TravelMode, string> = {
+export const ENDPOINT: Record<TravelMode, string> = {
   walk: "https://routing.openstreetmap.de/routed-foot/route/v1/driving",
   drive: "https://routing.openstreetmap.de/routed-car/route/v1/driving",
 };

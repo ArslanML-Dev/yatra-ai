@@ -6,7 +6,8 @@ export const metadata: Metadata = {
   description: "Install Yatra AI on your phone, tablet or laptop, or download the Android app.",
 };
 
-const APK_URL = "https://github.com/ArslanML-Dev/yatra-ai/releases/latest/download/yatra-ai.apk";
+// Signed with the release key; rebuilt by .github/workflows/android.yml.
+const APK_URL = "/downloads/yatra-ai.apk";
 
 export default function AppPage() {
   return (

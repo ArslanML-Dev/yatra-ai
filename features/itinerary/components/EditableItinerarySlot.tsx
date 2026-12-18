@@ -50,6 +50,7 @@ export function EditableItinerarySlot({
   const directions = useDirectionsLink(
     place?.coordinates,
     previousPlace?.coordinates ?? referencePoint?.coordinates,
+    place?.name,
   );
 
   if (!place) return null;
@@ -101,7 +102,7 @@ export function EditableItinerarySlot({
                 rel="noopener noreferrer"
                 className="text-xs text-saffron-600 underline"
               >
-                🧭 Open in {directions?.label ?? "Google Maps"}
+                🧭 Get directions
                 {previousPlace ? ` from ${previousPlace.name}` : ""}
               </a>
               <Link href={`/map?highlight=${place.id}`} className="text-xs text-saffron-600 underline">

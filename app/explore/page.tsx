@@ -25,13 +25,20 @@ const CATEGORIES: PlaceCategory[] = [
 ];
 
 const SCENES: { id: string; kicker: string; title: string }[] = [
-  { id: "rumi-darwaza", kicker: "The gateway", title: "Rumi Darwaza, 1784" },
-  { id: "bara-imambara", kicker: "Nawabi grandeur", title: "Bara Imambara and its maze" },
+  { id: "rumi-darwaza", kicker: "The gateway", title: "Rumi Darwaza" },
+  { id: "bara-imambara", kicker: "1784", title: "Bara Imambara" },
+  { id: "tunday-kababi", kicker: "Galouti kebab", title: "Tunday Kababi" },
   { id: "husainabad-clock-tower", kicker: "Old Lucknow", title: "Husainabad Clock Tower" },
-  { id: "idrees-biryani", kicker: "A city that cooks", title: "Awadhi biryani and kebabs" },
-  { id: "hazratganj-market", kicker: "Evening walks", title: "Hazratganj, the heart of the city" },
-  { id: "ambedkar-memorial-park", kicker: "Stone and sky", title: "Ambedkar Memorial Park" },
-  { id: "gomti-riverfront-park", kicker: "By the river", title: "Sunset on the Gomti" },
+  { id: "chowk-chikankari-market", kicker: "Hand-stitched", title: "Chikankari of Chowk" },
+  { id: "chhota-imambara", kicker: "Palace of lights", title: "Chhota Imambara" },
+  { id: "idrees-biryani", kicker: "Dum pukht", title: "Awadhi biryani" },
+  { id: "hazratganj-market", kicker: "Evening walk", title: "Hazratganj" },
+  { id: "british-residency", kicker: "1857", title: "The Residency" },
+  { id: "ambedkar-memorial-park", kicker: "Stone and sky", title: "Ambedkar Park" },
+  { id: "lulu-mall-lucknow", kicker: "New Lucknow", title: "Lulu Mall" },
+  { id: "prakash-kulfi", kicker: "Sweet finish", title: "Kulfi in Aminabad" },
+  { id: "marine-drive-lucknow", kicker: "Night drive", title: "Gomti Marine Drive" },
+  { id: "gomti-riverfront-park", kicker: "Golden hour", title: "Sunset on the Gomti" },
 ];
 
 const FACTS = [

@@ -18,7 +18,7 @@ export function PlaceDetail({ place, allPlaces }: { place: Place; allPlaces: Pla
   // Attribution only — independent of whether PlaceImage is currently able
   // to render this photo; the source credit stays valid either way.
   const image = place.images[0];
-  const directions = useDirectionsLink(place.coordinates, referencePoint?.coordinates);
+  const directions = useDirectionsLink(place.coordinates, referencePoint?.coordinates, place.name);
 
   return (
     <article>
@@ -120,7 +120,7 @@ export function PlaceDetail({ place, allPlaces }: { place: Place; allPlaces: Pla
             rel="noopener noreferrer"
             className="inline-flex items-center justify-center rounded-full bg-navy-900 px-5 py-2.5 text-sm font-medium text-ivory transition-colors hover:bg-navy-800"
           >
-            Open in {directions?.label ?? "Google Maps"}
+            Get directions
           </a>
           <a
             href={buildEarthUrl(place.coordinates)}

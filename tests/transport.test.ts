@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { parseOsrmLegs, straightLineLegs } from "@/features/transport/lib/osrm";
 import { estimateAutoFare } from "@/features/transport/lib/fare";
 import { olaLink, uberLink } from "@/features/transport/lib/ride-links";
-import { buildGoogleMapsDirectionsUrl } from "@/lib/geo/directions-url";
+import { buildDirectionsHref, parseLatLng } from "@/lib/geo/directions-url";
 
 const a = { lat: 26.86917, lng: 80.91278 };
 const b = { lat: 26.860556, lng: 80.915833 };
@@ -61,8 +61,11 @@ test("Ola link uses the documented web deep link with pickup and drop", () => {
   assert.equal(url.searchParams.get("dsw"), "yes");
 });
 
-test("Google Maps directions can be requested on foot", () => {
-  const url = new URL(buildGoogleMapsDirectionsUrl(b, a, "walking"));
-  assert.equal(url.searchParams.get("travelmode"), "walking");
-  assert.equal(new URL(buildGoogleMapsDirectionsUrl(b)).searchParams.get("travelmode"), "driving");
+test("directions open Yatra's own map, on foot when asked", () => {
+  const url = new URL(buildDirectionsHref(b, a, "walking", "Rumi"), "https://x.test");
+  assert.equal(url.pathname, "/directions");
+  assert.equal(url.searchParams.get("mode"), "walk");
+  assert.deepEqual(parseLatLng(url.searchParams.get("to")), { lat: Number(b.lat.toFixed(5)), lng: Number(b.lng.toFixed(5)) });
+  assert.equal(new URL(buildDirectionsHref(b), "https://x.test").searchParams.get("mode"), null);
+  assert.equal(parseLatLng("999,1"), null);
 });

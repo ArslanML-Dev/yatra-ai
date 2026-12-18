@@ -2,9 +2,10 @@ import Link from "next/link";
 import type { StationGuide } from "@/features/transport/lib/metro-tours";
 import { fareEstimate } from "@/features/transport/lib/metro-tours";
 import { formatCategoryLabel } from "@/lib/utils/format";
+import { buildDirectionsHref } from "@/lib/geo/directions-url";
 
 function mapsLink(lat: number, lng: number): string {
-  return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=transit`;
+  return buildDirectionsHref({ lat, lng });
 }
 
 /** Every Red Line station as a card: what's walkable, what's a short ride,

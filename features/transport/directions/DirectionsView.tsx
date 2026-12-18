@@ -1,0 +1,131 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
+import type { Coordinates } from "@/types/place";
+import type { TravelMode } from "@/features/transport/lib/osrm";
+import { fareRanges } from "@/features/transport/lib/fare";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { fetchRoute, type Route } from "./route";
+
+const MapView = dynamic(() => import("@/features/map/components/MapView").then((m) => m.MapView), {
+  ssr: false,
+  loading: () => <Skeleton className="h-full w-full" />,
+});
+
+const fmtKm = (n: number) => `${n < 10 ? n.toFixed(1) : Math.round(n)} km`;
+const fmtMin = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`);
+
+/** Directions on Yatra's own map: the road route, time, fair fares and every turn. */
+export function DirectionsView({ to, from: given, name, mode: initialMode }: { to: Coordinates; from: Coordinates | null; name: string; mode: TravelMode }) {
+  const [mode, setMode] = useState<TravelMode>(initialMode);
+  const [from, setFrom] = useState<Coordinates | null>(given);
+  const [locating, setLocating] = useState(!given);
+  const [found, setFound] = useState<{ key: string; route: Route } | null>(null);
+  const key = from ? `${from.lat},${from.lng}>${to.lat},${to.lng}:${mode}` : "";
+  const route = found?.key === key ? found.route : null;
+
+  useEffect(() => {
+    if (given) return;
+    if (!("geolocation" in navigator)) {
+      const t = setTimeout(() => setLocating(false), 0);
+      return () => clearTimeout(t);
+    }
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        setFrom({ lat: p.coords.latitude, lng: p.coords.longitude });
+        setLocating(false);
+      },
+      () => setLocating(false),
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
+    );
+  }, [given]);
+
+  useEffect(() => {
+    if (!from) return;
+    let live = true;
+    void fetchRoute(from, to, mode).then((r) => live && setFound({ key, route: r }));
+    return () => {
+      live = false;
+    };
+  }, [from, to, mode, key]);
+
+  const tab = (m: TravelMode, label: string) => (
+    <button
+      type="button"
+      onClick={() => setMode(m)}
+      aria-pressed={mode === m}
+      className={`min-h-11 flex-1 rounded-xl px-4 font-semibold transition-colors ${mode === m ? "bg-navy-900 text-white" : "bg-sandstone-100 text-navy-900 hover:bg-sandstone-200"}`}
+    >
+      {label}
+    </button>
+  );
+
+  return (
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1.3fr]">
+      <div className="flex flex-col gap-5">
+        <div>
+          <p className="text-sm font-bold uppercase tracking-widest text-saffron-600">Directions</p>
+          <h1 className="mt-2 font-display text-[clamp(1.9rem,6vw,2.6rem)] leading-tight text-navy-900">{name}</h1>
+          <p className="mt-1 text-ink-soft">{given ? "From your previous stop" : from ? "From where you are now" : "Starting point needed"}</p>
+        </div>
+        <div className="flex gap-2">
+          {tab("drive", "🚗 By road")}
+          {tab("walk", "🚶 On foot")}
+        </div>
+
+        {locating && <Skeleton className="h-24 w-full rounded-2xl" />}
+        {!locating && !from && (
+          <p className="rounded-2xl border border-sandstone-200 bg-white p-5 text-ink">
+            Allow location access to see the route from where you are. You can still see the destination on the map.
+          </p>
+        )}
+        {from && !route && <Skeleton className="h-24 w-full rounded-2xl" />}
+        {route && (
+          <div className="rounded-2xl border border-sandstone-200 bg-white p-5">
+            <p className="font-display text-3xl text-navy-900">
+              {fmtMin(route.minutes)} <span className="text-xl text-ink-soft">· {fmtKm(route.km)}</span>
+            </p>
+            <p className="mt-1 text-sm text-ink-soft">
+              {route.estimated ? "Straight-line estimate: the road router didn't answer." : mode === "drive" ? "Road route, without live traffic." : "Walking route."}
+            </p>
+            {mode === "drive" && (
+              <ul className="mt-4 flex flex-col divide-y divide-sandstone-100">
+                {fareRanges(route.km).map((f) => (
+                  <li key={f.mode} className="flex items-baseline justify-between gap-3 py-2">
+                    <span>
+                      <span className="font-semibold text-navy-900">{f.mode}</span>
+                      <span className="block text-xs text-ink-soft">{f.note}</span>
+                    </span>
+                    <span className="font-semibold text-navy-900">₹{f.low}–{f.high}</span>
+                  </li>
+                ))}
+                <li className="pt-2 text-xs text-ink-soft">Fair-price estimates. A quote well above the range is a red flag: say no and ask another driver.</li>
+              </ul>
+            )}
+          </div>
+        )}
+
+        {route && route.steps.length > 0 && (
+          <details className="rounded-2xl border border-sandstone-200 bg-white p-5" open={route.steps.length <= 8}>
+            <summary className="cursor-pointer font-semibold text-navy-900">Turn by turn ({route.steps.length} steps)</summary>
+            <ol className="mt-3 flex flex-col gap-2">
+              {route.steps.map((s, i) => (
+                <li key={i} className="flex justify-between gap-3 text-ink">
+                  <span>
+                    {i + 1}. {s.text}
+                  </span>
+                  {s.km > 0 && <span className="shrink-0 text-sm text-ink-soft">{fmtKm(s.km)}</span>}
+                </li>
+              ))}
+            </ol>
+          </details>
+        )}
+      </div>
+
+      <div className="h-[60vh] min-h-80 overflow-hidden rounded-2xl border border-sandstone-200 lg:sticky lg:top-24">
+        <MapView places={[]} center={to} pin={{ coordinates: to, label: name }} route={route?.line} />
+      </div>
+    </div>
+  );
+}
