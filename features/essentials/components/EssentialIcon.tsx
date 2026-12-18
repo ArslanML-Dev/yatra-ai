@@ -36,6 +36,12 @@ const ICONS: Record<EssentialCategory, React.ReactNode> = {
       <circle cx="17" cy="21" r="1" fill="currentColor" stroke="none" />
     </svg>
   ),
+  food: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10" />
+      <path d="M17 21V3c-2 1.5-3 4-3 7v3h3" />
+    </svg>
+  ),
   mall: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
       <path d="M6 8h12l-1 12a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 8Z" />

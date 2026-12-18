@@ -40,6 +40,7 @@ const LOCATIONIQ_TAG: Partial<Record<EssentialCategory, string>> = {
   atm: "atm",
   police: "police",
   grocery: "supermarket",
+  food: "restaurant",
   mall: "mall",
 };
 
@@ -66,6 +67,7 @@ function categoryFallbackName(category: EssentialCategory): string {
     atm: "ATM",
     police: "Police station",
     grocery: "Grocery store",
+    food: "Restaurant",
     mall: "Shopping mall",
     toilet: "Public toilet",
   };

@@ -2,11 +2,9 @@
 
 import type { Place } from "@/types/place";
 import { formatCategoryLabel, formatMinutes } from "@/lib/utils/format";
-import { getSource } from "@/lib/data/sources";
 import { useDirectionsLink } from "@/lib/geo/use-directions-link";
 import { buildEarthUrl } from "@/lib/geo/earth-url";
 import { useTrip } from "@/features/itinerary/trip/use-trip";
-import { SourceBadge } from "./SourceBadge";
 import { DistanceBadge } from "./DistanceBadge";
 import { ReferencePointPicker } from "./ReferencePointPicker";
 import { SavedToggle } from "./SavedToggle";
@@ -21,7 +19,6 @@ export function PlaceDetail({ place, allPlaces }: { place: Place; allPlaces: Pla
   // to render this photo; the source credit stays valid either way.
   const image = place.images[0];
   const directions = useDirectionsLink(place.coordinates, referencePoint?.coordinates);
-  const sourceLabel = getSource(place.source)?.label;
 
   return (
     <article>
@@ -31,7 +28,6 @@ export function PlaceDetail({ place, allPlaces }: { place: Place; allPlaces: Pla
         <div className="relative z-10 mx-auto w-full max-w-4xl px-6 pb-10">
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone="translucent">{formatCategoryLabel(place.category)}</Badge>
-            <SourceBadge status={place.verificationStatus} />
             <DistanceBadge coordinates={place.coordinates} tone="light" />
           </div>
           <h1 className="mt-4 text-h1 font-display text-ivory">{place.name}</h1>
@@ -46,16 +42,7 @@ export function PlaceDetail({ place, allPlaces }: { place: Place; allPlaces: Pla
         </div>
         {image && (
           <p className="mt-3 text-xs text-ink-soft/60">
-            Image: {image.source}
-            {image.sourceUrl && (
-              <>
-                {" "}
-                &middot;{" "}
-                <a href={image.sourceUrl} className="underline" target="_blank" rel="noopener noreferrer">
-                  source
-                </a>
-              </>
-            )}
+            Photo: {image.source}
           </p>
         )}
       </div>
@@ -144,16 +131,6 @@ export function PlaceDetail({ place, allPlaces }: { place: Place; allPlaces: Pla
             🌐 View in 3D (Google Earth)
           </a>
           <LiveNavigationPanel destinationName={place.name} destination={place.coordinates} />
-          {place.sourceUrl && (
-            <a
-              href={place.sourceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-xs text-ink-soft/70 underline"
-            >
-              View source{sourceLabel ? `: ${sourceLabel}` : ""}
-            </a>
-          )}
         </aside>
       </div>
     </article>

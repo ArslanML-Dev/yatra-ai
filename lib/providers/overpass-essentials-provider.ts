@@ -56,6 +56,7 @@ const CATEGORY_OSM_VALUES: Record<EssentialCategory, { key: "amenity" | "shop"; 
   atm: { key: "amenity", values: ["atm"] },
   police: { key: "amenity", values: ["police"] },
   grocery: { key: "shop", values: ["supermarket", "convenience", "grocery"] },
+  food: { key: "amenity", values: ["restaurant", "cafe", "fast_food"] },
   mall: { key: "shop", values: ["mall", "department_store"] },
   toilet: { key: "amenity", values: ["toilets"] },
 };
@@ -243,6 +244,7 @@ function categoryFallbackName(category: EssentialCategory): string {
     atm: "ATM",
     police: "Police station",
     grocery: "Grocery store",
+    food: "Restaurant",
     mall: "Shopping mall",
     toilet: "Public toilet",
   };

@@ -1,8 +1,8 @@
-import type { EssentialCategory } from "@/types/essentials";
+import { ESSENTIAL_CATEGORIES, type EssentialCategory } from "@/types/essentials";
 import { formatEssentialCategoryLabel } from "@/lib/utils/format";
 import { cn } from "@/lib/utils/cn";
 
-const ALL_CATEGORIES: EssentialCategory[] = ["hospital", "pharmacy", "atm", "toilet", "police", "grocery", "mall"];
+const ALL_CATEGORIES = ESSENTIAL_CATEGORIES;
 
 interface EssentialsFilterProps {
   active: EssentialCategory[];

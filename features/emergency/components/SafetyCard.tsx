@@ -5,14 +5,14 @@
 "use client";
 
 import { useState } from "react";
-import { HELPLINES, HELPLINE_SOURCE_URL, HELPLINES_CHECKED_ON, locationMessage } from "@/features/emergency/lib/helplines";
+import { HELPLINES, locationMessage } from "@/features/emergency/lib/helplines";
 
 type ShareState = "idle" | "locating" | "denied";
 
 /**
- * Tap-to-call helplines plus "send my location": works offline (the
- * numbers are bundled and the service worker caches the page), and the
- * location never leaves the phone except in the message you send.
+ * Tap-to-call helplines plus "send my location", shown alongside a trip.
+ * The full offline SOS screen is app/sos; the location never leaves the
+ * phone except in the message you send.
  */
 export function SafetyCard({ compact = false }: { compact?: boolean }) {
   const [state, setState] = useState<ShareState>("idle");
@@ -74,13 +74,9 @@ export function SafetyCard({ compact = false }: { compact?: boolean }) {
           ))}
         </ul>
       )}
-      <p className="mt-3 text-xs text-ink-soft/80">
-        Numbers from the{" "}
-        <a href={HELPLINE_SOURCE_URL} target="_blank" rel="noopener noreferrer" className="underline">
-          Ministry of Tourism
-        </a>
-        , checked {HELPLINES_CHECKED_ON}.
-      </p>
+      <a href="/sos" className="mt-3 inline-block text-sm font-semibold text-red-700 underline underline-offset-2">
+        Open SOS (works offline)
+      </a>
     </section>
   );
 }

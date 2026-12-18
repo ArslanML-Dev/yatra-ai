@@ -8,6 +8,8 @@ const exploreLinks = [
   { href: "/map", label: "Map" },
   { href: "/metro", label: "Metro tours" },
   { href: "/transport", label: "Getting Around" },
+  { href: "/sos", label: "Emergency SOS" },
+  { href: "/privacy", label: "Privacy" },
 ];
 
 /**
@@ -26,8 +28,8 @@ export function Footer() {
             Yatra <span className="text-saffron-400">AI</span>
           </p>
           <p className="mt-3 max-w-sm text-body-sm">
-            A day-wise trip planner, piloted in Lucknow. Every place
-            shown is curated and sourced — see each listing for its verification status.
+            An AI travel companion for India, starting with Lucknow: day-wise plans, an open map,
+            nearby essentials and an SOS screen that works offline.
           </p>
         </div>
 

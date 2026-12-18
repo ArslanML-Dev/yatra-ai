@@ -4,7 +4,6 @@ import Link from "next/link";
 import type { Place } from "@/types/place";
 import { formatMinutes } from "@/lib/utils/format";
 import { PlaceImage } from "./PlaceImage";
-import { SourceBadge } from "./SourceBadge";
 import { SavedToggle } from "./SavedToggle";
 
 export function PlaceCard({ place, priority }: { place: Place; priority?: boolean }) {
@@ -23,10 +22,7 @@ export function PlaceCard({ place, priority }: { place: Place; priority?: boolea
           />
         </div>
         <div className="flex flex-1 flex-col gap-2 p-5">
-          <div className="flex items-start justify-between gap-2">
-            <h3 className="font-display text-lg text-navy-900">{place.name}</h3>
-            <SourceBadge status={place.verificationStatus} />
-          </div>
+          <h3 className="font-display text-lg text-navy-900">{place.name}</h3>
           <p className="line-clamp-2 text-[15px] leading-snug text-ink-soft">{place.description}</p>
           <div className="mt-auto flex items-center gap-3 pt-2 text-[13px] font-medium text-ink-soft">
             {place.estimatedVisitMinutes > 0 && (

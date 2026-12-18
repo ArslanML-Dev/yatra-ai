@@ -1,0 +1,49 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+
+type Theme = "light" | "dark";
+
+// The theme lives on <html data-theme>, set before first paint by the
+// inline script in app/layout.tsx; this reads it as an external store.
+function subscribe(listener: () => void) {
+  const observer = new MutationObserver(listener);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  return () => observer.disconnect();
+}
+
+const getTheme = (): Theme => (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+
+export function ThemeToggle() {
+  const theme = useSyncExternalStore<Theme>(subscribe, getTheme, () => "light");
+  const next: Theme = theme === "dark" ? "light" : "dark";
+
+  function toggle() {
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem("yatra-theme", next);
+    } catch {
+      // The choice still applies for this visit.
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-label={`Switch to ${next} mode`}
+      className="flex h-11 w-11 items-center justify-center rounded-full text-navy-900 transition-colors hover:bg-sandstone-100"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="h-5 w-5" aria-hidden="true">
+        {theme === "dark" ? (
+          <>
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+          </>
+        ) : (
+          <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
+        )}
+      </svg>
+    </button>
+  );
+}

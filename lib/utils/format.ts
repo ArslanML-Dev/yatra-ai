@@ -30,6 +30,7 @@ export function formatEssentialCategoryLabel(category: string): string {
     atm: "ATM",
     police: "Police",
     grocery: "Grocery",
+    food: "Food",
     mall: "Mall",
     toilet: "Toilet",
   };
