@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ProfileTrigger } from "@/components/profile/ProfileTrigger";
+import { ProfileTrigger } from "@/features/profile/components/ProfileTrigger";
 
 const links = [
   { href: "/explore", label: "Explore" },

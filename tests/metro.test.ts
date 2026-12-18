@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { LUCKNOW_METRO_RED_LINE } from "@/lib/data/metro-stations.lucknow";
-import { suggestMetro } from "@/lib/transport/metro";
+import { suggestMetro } from "@/features/transport/lib/metro";
 
 const near = (name: string, dLat = 0.002) => {
   const s = LUCKNOW_METRO_RED_LINE.find((st) => st.name === name)!;

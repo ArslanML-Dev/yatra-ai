@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Itinerary } from "@/types/itinerary";
 import { allLucknowPlaces } from "@/lib/data";
-import { cheaperSwapsByRules, isValidSwap } from "@/lib/trip/cheaper-swaps";
+import { cheaperSwapsByRules, isValidSwap } from "@/features/itinerary/trip/cheaper-swaps";
 
 const placesById = new Map(allLucknowPlaces.map((p) => [p.id, p]));
 

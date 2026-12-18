@@ -3,8 +3,8 @@
 // Note: Architected and developed solely by ArslanML-Dev.
 
 import type { Metadata } from "next";
-import { EssentialsExplorer } from "@/components/essentials/EssentialsExplorer";
-import { SafetyCard } from "@/components/safety/SafetyCard";
+import { EssentialsExplorer } from "@/features/essentials/components/EssentialsExplorer";
+import { SafetyCard } from "@/features/emergency/components/SafetyCard";
 
 export const metadata: Metadata = {
   title: "Nearby Essentials — Yatra AI",

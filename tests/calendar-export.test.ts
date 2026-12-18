@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Itinerary } from "@/types/itinerary";
 import { allLucknowPlaces } from "@/lib/data";
-import { itineraryToIcs } from "@/lib/trip/calendar-export";
+import { itineraryToIcs } from "@/features/itinerary/trip/calendar-export";
 
 const placesById = new Map(allLucknowPlaces.map((p) => [p.id, p]));
 const itinerary: Itinerary = {

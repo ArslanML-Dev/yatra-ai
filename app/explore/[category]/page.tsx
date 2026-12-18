@@ -8,7 +8,7 @@ import Link from "next/link";
 import type { PlaceCategory } from "@/types/place";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { formatCategoryLabel } from "@/lib/utils/format";
-import { PlaceCard } from "@/components/place/PlaceCard";
+import { PlaceCard } from "@/features/places/components/PlaceCard";
 import { EmptyState } from "@/components/ui/EmptyState";
 
 const VALID_CATEGORIES: PlaceCategory[] = [

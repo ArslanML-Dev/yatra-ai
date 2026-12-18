@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useProfileUI } from "@/components/profile/ProfilePanel";
+import { useProfileUI } from "@/features/profile/components/ProfilePanel";
 
 const exploreLinks = [
   { href: "/explore", label: "Explore Lucknow" },

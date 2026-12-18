@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Place } from "@/types/place";
 import type { ItinerarySlot } from "@/types/itinerary";
-import { bestDayOrder } from "@/lib/trip/route-order";
+import { bestDayOrder } from "@/features/itinerary/trip/route-order";
 
 // Stops on a north-south line, ~2.2 km apart: p0 < p1 < p2 < p3.
 const place = (id: string, lat: number, category: Place["category"] = "heritage") =>

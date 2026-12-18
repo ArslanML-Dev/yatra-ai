@@ -5,7 +5,7 @@
 import "server-only";
 import type { Itinerary } from "@/types/itinerary";
 import type { Place } from "@/types/place";
-import { cheaperSwapsByRules, isValidSwap, type Swap } from "@/lib/trip/cheaper-swaps";
+import { cheaperSwapsByRules, isValidSwap, type Swap } from "@/features/itinerary/trip/cheaper-swaps";
 import { generateJson, type JsonSchema } from "./gemini";
 
 const MAX_SWAPS = 3;

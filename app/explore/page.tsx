@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 import type { PlaceCategory } from "@/types/place";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { selectRepresentativePlace } from "@/lib/data/select-representative-place";
-import { CategoryCard } from "@/components/discovery/CategoryCard";
+import { CategoryCard } from "@/features/places/discovery/CategoryCard";
 
 export const metadata: Metadata = {
   title: "Explore Lucknow — Yatra AI",

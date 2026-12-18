@@ -1,6 +1,6 @@
 import type { Coordinates, TimeOfDaySuitability } from "./place";
 import type { UserPreferences } from "./user-preferences";
-import type { EditIntent } from "@/lib/nlu/parse-edit-command";
+import type { EditIntent } from "@/features/planner/nlu/parse-edit-command";
 import type { NamedLocation } from "./trip";
 
 export interface ConversationTurn {

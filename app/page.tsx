@@ -6,13 +6,13 @@ import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { ruleBasedAIProvider } from "@/lib/providers/rule-based-ai-provider";
 import { selectMonumentHighlights } from "@/lib/data/select-homepage-highlights";
 import { selectRepresentativePlace } from "@/lib/data/select-representative-place";
-import { CinematicHero } from "@/components/home/CinematicHero";
-import { ScrollScene } from "@/components/home/ScrollScene";
-import { GodsEyeMap, type FlyStop } from "@/components/map/GodsEyeMap";
-import { MetroTeaser } from "@/components/metro/MetroTeaser";
-import { PlanStoryboard, type StoryDay } from "@/components/home/PlanStoryboard";
-import { HighlightsGrid } from "@/components/home/HighlightsGrid";
-import { TwoSidesSection } from "@/components/home/TwoSidesSection";
+import { CinematicHero } from "@/features/home/components/CinematicHero";
+import { ScrollScene } from "@/features/home/components/ScrollScene";
+import { GodsEyeMap, type FlyStop } from "@/features/map/components/GodsEyeMap";
+import { MetroTeaser } from "@/features/transport/metro/MetroTeaser";
+import { PlanStoryboard, type StoryDay } from "@/features/home/components/PlanStoryboard";
+import { HighlightsGrid } from "@/features/home/components/HighlightsGrid";
+import { TwoSidesSection } from "@/features/home/components/TwoSidesSection";
 import { Button } from "@/components/ui/Button";
 
 /** The sentence the homepage storyboard plans, live, with the real engine. */

@@ -4,7 +4,7 @@ import type { Trip } from "@/types/trip";
 import type { UserPreferences } from "@/types/user-preferences";
 import type { DayWeather } from "@/lib/weather/open-meteo";
 import { allLucknowPlaces } from "@/lib/data";
-import { runTripChecks } from "@/lib/trip/auto-checks";
+import { runTripChecks } from "@/features/itinerary/trip/auto-checks";
 
 const byId = new Map(allLucknowPlaces.map((p) => [p.id, p]));
 const dry = (date: string): DayWeather => ({ date, rainChance: 5, rainMm: 0 });

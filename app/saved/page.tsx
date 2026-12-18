@@ -4,7 +4,7 @@
 
 import type { Metadata } from "next";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
-import { SavedPlacesList } from "@/components/place/SavedPlacesList";
+import { SavedPlacesList } from "@/features/places/components/SavedPlacesList";
 
 export const metadata: Metadata = {
   title: "Saved places — Yatra AI",

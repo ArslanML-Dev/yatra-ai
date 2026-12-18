@@ -14,7 +14,7 @@ import {
 } from "@/types/user-preferences";
 import type { TripPlan } from "@/lib/providers/ai-provider";
 import { planWithRules } from "@/lib/providers/rule-based-ai-provider";
-import { matchNamedPlaces } from "@/lib/nlu/named-place-matcher";
+import { matchNamedPlaces } from "@/features/planner/nlu/named-place-matcher";
 import { generateJson, type JsonSchema } from "./gemini";
 
 const GROUPS: GroupType[] = ["solo", "couple", "family", "friends", "business"];

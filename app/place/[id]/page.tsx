@@ -5,8 +5,8 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
-import { PlaceDetail } from "@/components/place/PlaceDetail";
-import { NearbySuggestions } from "@/components/place/NearbySuggestions";
+import { PlaceDetail } from "@/features/places/components/PlaceDetail";
+import { NearbySuggestions } from "@/features/places/components/NearbySuggestions";
 
 type PlacePageProps = {
   params: Promise<{ id: string }>;
