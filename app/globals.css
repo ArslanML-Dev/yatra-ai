@@ -131,7 +131,7 @@ body {
   to { opacity: 1; transform: none; }
 }
 .page-in {
-  animation: page-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: page-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .animate-rise {
   animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -399,16 +399,33 @@ main h1:not(.no-ornament)::after {
 @media (prefers-reduced-motion: reduce) { .yatra-pulse { animation: none; } }
 
 /* Explore: cinematic city intro (features/explore/CityIntro.tsx) */
-.intro-frame { opacity: 0; transition: opacity 1.2s ease; transform: scale(1.08); }
-.intro-frame.is-on { opacity: 1; animation: ken-left 4.6s ease-out forwards; }
-.intro-frame.is-on.pan-right { animation-name: ken-right; }
-@keyframes ken-left { from { transform: scale(1.18) translate(2%, 1%); } to { transform: scale(1.04) translate(-1%, 0); } }
-@keyframes ken-right { from { transform: scale(1.04) translate(-2%, 0); } to { transform: scale(1.18) translate(1.5%, -1%); } }
+.intro-frame { opacity: 0; transform: scale(1.08); will-change: transform, opacity; }
+.intro-frame.is-prev { opacity: 1; z-index: 0; }
+.intro-frame.is-on { opacity: 1; z-index: 1; animation: fx-punch 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.intro-frame.is-on.fx-whip-l { animation-name: fx-whip-l; }
+.intro-frame.is-on.fx-whip-r { animation-name: fx-whip-r; }
+.intro-frame.is-on.fx-rise { animation-name: fx-rise; }
+.intro-frame.is-on.fx-spin { animation-name: fx-spin; }
+.intro-frame.is-on.fx-pull { animation-name: fx-pull; }
+@keyframes fx-punch { from { transform: scale(1.45); opacity: 0.4; } 18% { opacity: 1; } to { transform: scale(1.06); } }
+@keyframes fx-whip-l { from { transform: translateX(35%) scale(1.2) skewX(-8deg); opacity: 0.3; } 22% { opacity: 1; transform: translateX(-2%) scale(1.12) skewX(0); } to { transform: translateX(0) scale(1.06); } }
+@keyframes fx-whip-r { from { transform: translateX(-35%) scale(1.2) skewX(8deg); opacity: 0.3; } 22% { opacity: 1; transform: translateX(2%) scale(1.12) skewX(0); } to { transform: translateX(0) scale(1.06); } }
+@keyframes fx-rise { from { transform: translateY(22%) scale(1.25); opacity: 0.3; } 25% { opacity: 1; } to { transform: translateY(0) scale(1.05); } }
+@keyframes fx-spin { from { transform: rotate(-6deg) scale(1.4); opacity: 0.3; } 22% { opacity: 1; } to { transform: rotate(0) scale(1.06); } }
+@keyframes fx-pull { from { transform: scale(1.02); opacity: 0.5; } 15% { opacity: 1; } to { transform: scale(1.28) translateY(-2%); } }
+.intro-flash { animation: intro-flash 0.32s ease-out forwards; z-index: 1; }
+@keyframes intro-flash { from { opacity: 0.45; } to { opacity: 0; } }
 .intro-rise { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-.intro-caption { animation: caption-in 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.intro-caption { animation: caption-in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 @keyframes caption-in { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
 .intro-progress { width: 0; animation: intro-progress linear forwards; }
 @keyframes intro-progress { to { width: 100%; } }
 @media (prefers-reduced-motion: reduce) {
-  .intro-frame.is-on, .intro-rise, .intro-caption { animation: none; }
+  .intro-frame.is-on, .intro-rise, .intro-caption, .intro-flash { animation: none; }
+}
+
+/* Nothing should ever scroll sideways on a phone; clip (unlike hidden) keeps sticky headers working. */
+html,
+body {
+  overflow-x: clip;
 }

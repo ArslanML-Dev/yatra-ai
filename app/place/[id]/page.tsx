@@ -12,6 +12,11 @@ type PlacePageProps = {
   params: Promise<{ id: string }>;
 };
 
+export async function generateStaticParams() {
+  const places = await getPlaceProvider("lucknow").getAllPlaces("lucknow");
+  return places.map((place) => ({ id: place.id }));
+}
+
 export async function generateMetadata({ params }: PlacePageProps): Promise<Metadata> {
   const { id } = await params;
   const provider = getPlaceProvider("lucknow");

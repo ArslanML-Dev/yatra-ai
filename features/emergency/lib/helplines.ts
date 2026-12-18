@@ -2,6 +2,7 @@
 // Project: Yatra AI
 // Note: Architected and developed solely by ArslanML-Dev.
 
+import { absoluteDirectionsUrl } from "@/lib/geo/directions-url";
 /**
  * India-wide emergency numbers, copied from the Ministry of Tourism's
  * Incredible India emergency page (checked 16 Dec 2026). Kept static on
@@ -36,5 +37,5 @@ export const HELPLINES: Helpline[] = [
 /** A message with a map pin, for WhatsApp or SMS to someone you trust. */
 export function locationMessage(lat: number, lng: number, at: Date = new Date()): string {
   const time = at.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" });
-  return `I'm here right now (${time} IST): https://www.google.com/maps?q=${lat.toFixed(5)},${lng.toFixed(5)}`;
+  return `I'm here right now (${time} IST): ${absoluteDirectionsUrl({ lat, lng }, "My location")}`;
 }

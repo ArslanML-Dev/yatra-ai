@@ -9,6 +9,19 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 - [0.2.0 - 2026-12-18](#020---2026-12-18)
 - [0.1.0 - 2026-12-17](#010---2026-12-17)
 
+## [0.7.0] - 2026-12-18
+
+### Added
+- Yatra's own directions page (`/directions`): road or walking route on our map, travel time, fair fares and turn-by-turn steps. Every "Directions" link and the SOS location link now open it instead of Google Maps.
+- Trip at a glance board on the trip plan: dates, hotel, arrival, emergency contacts and the nearest hospital, pharmacy, ATM and police, plus jump links to each part of the plan.
+- Signed Android APK served at `/downloads/yatra-ai.apk` (Android 7+).
+- Monthly OpenStreetMap snapshot of Lucknow (`public/data/lucknow-osm.json`, workflow `osm-snapshot.yml`).
+
+### Changed
+- Nearby and Hotels answer instantly from the snapshot; the live Overpass query is only a fallback.
+- Explore intro is a fast-cut reel: 14 shots, a different cut each time and a flash on every cut.
+- Faster pages: category and place pages are prebuilt, photos load straight from Wikimedia's CDN at the right size, page fade shortened.
+
 ## [0.6.0] - 2026-12-18
 
 ### Added

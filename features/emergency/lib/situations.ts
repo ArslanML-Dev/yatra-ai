@@ -2,6 +2,7 @@
 // Project: Yatra AI
 // Note: Architected and developed solely by ArslanML-Dev.
 
+import { absoluteDirectionsUrl } from "@/lib/geo/directions-url";
 /**
  * What is happening to the traveller, and who should come. Each situation
  * calls only the service it needs: police matters go to 112 (UP 112 is the
@@ -54,7 +55,7 @@ export interface AlertFacts {
 /** A personal, plain alert: who, what, where, when, and the live link. */
 export function alertMessage(f: AlertFacts): string {
   const time = f.at.toLocaleString("en-IN", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
-  const pin = `https://www.google.com/maps?q=${f.lat.toFixed(5)},${f.lng.toFixed(5)}`;
+  const pin = absoluteDirectionsUrl({ lat: f.lat, lng: f.lng }, f.sender ? `${f.sender} (SOS)` : "SOS location");
   const lines = [
     `${f.to ? `Hi ${f.to}, ` : ""}🚨 SOS${f.sender ? ` from ${f.sender}` : ""}. ${f.situation.phrase}. Please help me.`,
     f.trackUrl ? `Track me live: ${f.trackUrl}` : null,

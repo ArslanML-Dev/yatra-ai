@@ -5,7 +5,7 @@ import type { Place, PriceRange } from "@/types/place";
 import type { EssentialCategory, EssentialPOI } from "@/types/essentials";
 import { getEssentialsProvider } from "@/lib/providers/provider-registry";
 import { closureOn, WEEKDAYS, weekdayOf } from "@/features/itinerary/trip/closures";
-import { buildGoogleMapsDirectionsUrl } from "@/lib/geo/directions-url";
+import { buildDirectionsHref } from "@/lib/geo/directions-url";
 import { olaLink, RAPIDO_LINK, uberLink } from "@/features/transport/lib/ride-links";
 import { formatEssentialCategoryLabel } from "@/lib/utils/format";
 
@@ -62,8 +62,8 @@ export function StopDetails({ place, date, previousPlace }: { place: Place; date
         <p className="mt-1.5">Hours: {hours ?? "not verified"}</p>
         <p>Ticket price: {price ?? "not verified"}</p>
         <div className="mt-2 flex flex-wrap gap-1.5">
-          <a className={link} target="_blank" rel="noopener noreferrer" href={buildGoogleMapsDirectionsUrl(place.coordinates, previousPlace?.coordinates)}>
-            Google Maps
+          <a className={link} target="_blank" rel="noopener noreferrer" href={buildDirectionsHref(place.coordinates, previousPlace?.coordinates, "driving", place.name)}>
+            Directions
           </a>
           <a className={link} target="_blank" rel="noopener noreferrer" href={uberLink(place.coordinates, place.name)}>
             Uber
@@ -90,7 +90,7 @@ export function StopDetails({ place, date, previousPlace }: { place: Place; date
                     className="text-saffron-600 underline"
                     target="_blank"
                     rel="noopener noreferrer"
-                    href={buildGoogleMapsDirectionsUrl(poi.coordinates, place.coordinates, "walking")}
+                    href={buildDirectionsHref(poi.coordinates, place.coordinates, "walking", poi.name)}
                   >
                     {poi.name}
                   </a>{" "}

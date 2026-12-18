@@ -23,6 +23,7 @@ import { CalendarExportButton } from "./CalendarExportButton";
 import { ExpenseSplitter } from "./ExpenseSplitter";
 import { TripFlyover } from "./TripFlyover";
 import { SafetyCard } from "@/features/emergency/components/SafetyCard";
+import { TripOrganizer, TripSectionNav } from "./TripOrganizer";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 
@@ -59,6 +60,7 @@ export function ItineraryPageClient({
   const allSlots = itinerary.days.flatMap((d) => d.slots);
   const destinationCount = new Set(allSlots.map((s) => s.placeId)).size;
   const mustVisitCount = allSlots.filter((s) => s.locked).length;
+  const firstStop = allSlots[0] ? placesById.get(allSlots[0].placeId)?.coordinates : undefined;
 
   function handleStartOver() {
     clearTrip();
@@ -96,19 +98,40 @@ export function ItineraryPageClient({
         </label>
       )}
 
-      <div className="mt-8">
-        <TripFlyover itinerary={itinerary} placesById={placesById} />
-      </div>
+      <TripSectionNav />
 
-      <div className="mt-8">
+      <TripOrganizer startDate={trip?.startDate} firstStop={firstStop} />
+
+      <section id="trip-days" aria-label="Day plan" className="mt-10 scroll-mt-32">
+        <h2 className="font-display text-2xl text-navy-900">Day by day</h2>
+        <p className="mt-1 text-ink-soft">Each stop shows how to get there, the fair fare and what&rsquo;s nearby. Drag or ask below to change it.</p>
+        <div className="mt-4">
+          <TripFlyover itinerary={itinerary} placesById={placesById} />
+        </div>
+        <div className="mt-6 flex flex-col gap-6">
+          {itinerary.days.map((day) => (
+            <EditableItineraryDayCard
+              key={day.dayNumber}
+              day={day}
+              placesById={placesById}
+              allPlaces={places}
+              totalDays={itinerary.days.length}
+              date={dayDate(day.dayNumber)}
+              weather={conditions.weather?.find((w) => w.date === dayDate(day.dayNumber))}
+              air={conditions.air?.find((a) => a.date === dayDate(day.dayNumber))}
+            />
+          ))}
+        </div>
+        <div className="mt-6">
+          <TripEditChat allPlaces={places} />
+        </div>
+      </section>
+
+      <section id="trip-checks" aria-label="Weather and checks" className="mt-10 scroll-mt-32">
         <TripChecksPanel places={places} conditions={conditions} />
-      </div>
+      </section>
 
-      <div className="mt-8">
-        <TripEditChat allPlaces={places} />
-      </div>
-
-      <div className="mt-8">
+      <section id="trip-budget" aria-label="Budget" className="mt-10 scroll-mt-32">
         <BudgetSummary
           days={itinerary.days.length}
           group={itinerary.preferences.group}
@@ -116,30 +139,15 @@ export function ItineraryPageClient({
           itinerary={itinerary}
           placesById={placesById}
         />
-      </div>
 
-      {trip && (
-        <div className="mt-8">
-          <ExpenseSplitter tripId={trip.id} />
-        </div>
-      )}
+        {trip && (
+          <div className="mt-6">
+            <ExpenseSplitter tripId={trip.id} />
+          </div>
+        )}
+      </section>
 
-      <div className="mt-8 flex flex-col gap-6">
-        {itinerary.days.map((day) => (
-          <EditableItineraryDayCard
-            key={day.dayNumber}
-            day={day}
-            placesById={placesById}
-            allPlaces={places}
-            totalDays={itinerary.days.length}
-            date={dayDate(day.dayNumber)}
-            weather={conditions.weather?.find((w) => w.date === dayDate(day.dayNumber))}
-            air={conditions.air?.find((a) => a.date === dayDate(day.dayNumber))}
-          />
-        ))}
-      </div>
-
-      <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
+      <div id="trip-share" className="mt-10 flex scroll-mt-32 flex-wrap items-center justify-between gap-4">
         <div className="flex gap-4">
           <Button href="/map" variant="outline">
             View on map

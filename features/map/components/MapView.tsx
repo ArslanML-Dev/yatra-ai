@@ -7,6 +7,7 @@ import type { Map as MlMap, Marker, Popup } from "maplibre-gl";
 import type { Coordinates, Place, PlaceCategory } from "@/types/place";
 import type { EssentialCategory, EssentialPOI } from "@/types/essentials";
 import { formatCategoryLabel, formatEssentialCategoryLabel } from "@/lib/utils/format";
+import { buildDirectionsHref } from "@/lib/geo/directions-url";
 
 /**
  * The app's 2D map: MapLibre with OpenFreeMap's free vector styles (crisp
@@ -58,6 +59,8 @@ interface MapViewProps {
   pin?: MapPin;
   /** Draws a search circle of this many km around `center`. */
   radiusKm?: number;
+  /** A road route to draw, as [lng, lat] points; the map fits to it. */
+  route?: [number, number][];
 }
 
 type Theme = "light" | "dark";
@@ -107,7 +110,7 @@ function popupBody(kicker: string, title: string, links: { label: string; href: 
   return root;
 }
 
-const directionsUrl = (c: Coordinates) => `https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}`;
+const directionsUrl = (c: Coordinates, name?: string) => buildDirectionsHref(c, undefined, "driving", name);
 
 function circle(center: Coordinates, km: number): GeoJSON.Feature<GeoJSON.Polygon> {
   const points: [number, number][] = [];
@@ -118,7 +121,7 @@ function circle(center: Coordinates, km: number): GeoJSON.Feature<GeoJSON.Polygo
   return { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [points] } };
 }
 
-export function MapView({ places, center, highlightPlaceId, essentials, pin, radiusKm }: MapViewProps) {
+export function MapView({ places, center, highlightPlaceId, essentials, pin, radiusKm, route }: MapViewProps) {
   const box = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MlMap | null>(null);
   const libRef = useRef<typeof import("maplibre-gl") | null>(null);
@@ -201,7 +204,7 @@ export function MapView({ places, center, highlightPlaceId, essentials, pin, rad
         popup().setDOMContent(
           popupBody(formatCategoryLabel(p.category), p.name, [
             { label: "View details →", href: `/place/${p.id}`, internal: true },
-            { label: "Directions", href: directionsUrl(p.coordinates) },
+            { label: "Directions", href: directionsUrl(p.coordinates, p.name), internal: true },
           ], go),
         ),
       );
@@ -212,7 +215,7 @@ export function MapView({ places, center, highlightPlaceId, essentials, pin, rad
       add(
         badge(b.color, b.icon, 30, e.name),
         e.coordinates,
-        popup().setDOMContent(popupBody(formatEssentialCategoryLabel(e.category), e.name, [{ label: "Directions", href: directionsUrl(e.coordinates) }], go)),
+        popup().setDOMContent(popupBody(formatEssentialCategoryLabel(e.category), e.name, [{ label: "Directions", href: directionsUrl(e.coordinates, e.name), internal: true }], go)),
       );
     }
     if (pin) {
@@ -254,6 +257,30 @@ export function MapView({ places, center, highlightPlaceId, essentials, pin, rad
       map.off("style.load", draw);
     };
   }, [ready, center, radiusKm]);
+
+  // The road route, redrawn after style changes.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map || !route || route.length < 2) return;
+    const data: GeoJSON.Feature<GeoJSON.LineString> = { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: route } };
+    const draw = () => {
+      const source = map.getSource("route") as import("maplibre-gl").GeoJSONSource | undefined;
+      if (source) return source.setData(data);
+      map.addSource("route", { type: "geojson", data });
+      map.addLayer({ id: "route-casing", type: "line", source: "route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#ffffff", "line-width": 9 } });
+      map.addLayer({ id: "route-line", type: "line", source: "route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#e8803a", "line-width": 5 } });
+    };
+    if (map.isStyleLoaded()) draw();
+    map.on("style.load", draw);
+    let west = route[0][0], east = west, south = route[0][1], north = south;
+    for (const [lng, lat] of route) {
+      west = Math.min(west, lng); east = Math.max(east, lng); south = Math.min(south, lat); north = Math.max(north, lat);
+    }
+    map.fitBounds([[west, south], [east, north]], { padding: 48, duration: 600, maxZoom: 16 });
+    return () => {
+      map.off("style.load", draw);
+    };
+  }, [ready, route]);
 
   return (
     <div className="relative h-full w-full">

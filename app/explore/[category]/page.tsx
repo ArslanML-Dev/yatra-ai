@@ -25,6 +25,10 @@ function isPlaceCategory(value: string): value is PlaceCategory {
   return (VALID_CATEGORIES as string[]).includes(value);
 }
 
+export function generateStaticParams() {
+  return VALID_CATEGORIES.map((category) => ({ category }));
+}
+
 type CategoryPageProps = {
   params: Promise<{ category: string }>;
 };

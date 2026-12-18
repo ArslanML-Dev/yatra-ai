@@ -8,7 +8,7 @@ import { useDirectionsLink } from "@/lib/geo/use-directions-link";
 import { EssentialIcon } from "./EssentialIcon";
 
 export function EssentialCard({ poi, origin }: { poi: EssentialPOI; origin?: Coordinates }) {
-  const directions = useDirectionsLink(poi.coordinates, origin);
+  const directions = useDirectionsLink(poi.coordinates, origin, poi.name);
 
   return (
     <div className="flex items-start gap-3 rounded-xl border border-sandstone-200/70 bg-white p-4">
