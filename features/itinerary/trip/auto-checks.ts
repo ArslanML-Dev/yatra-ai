@@ -11,6 +11,7 @@ import { isRainy, type DayAirQuality, type DayWeather } from "@/lib/weather/open
 import { simulateTrip } from "./trip-actions";
 import { bestDayOrder, pathKm } from "./route-order";
 import { closureOn, WEEKDAYS, weekdayOf } from "./closures";
+import { isSnack } from "@/features/itinerary/engine/day-rhythm";
 
 export type ProposalKind = "closure" | "rain" | "air" | "heat" | "meal" | "pacing" | "route";
 
@@ -233,9 +234,10 @@ function heatChecks({ trip, weather }: CheckInput, byId: Map<string, Place>): Pr
 
 // --- Meals --------------------------------------------------------------
 
-const isLunch = (s: ItinerarySlot, p?: Place) => p?.mealSlot === "lunch" || (p?.category === "food" && s.timeOfDay === "afternoon");
+const isMeal = (p?: Place) => p?.category === "food" && !isSnack(p);
+const isLunch = (s: ItinerarySlot, p?: Place) => p?.mealSlot === "lunch" || (isMeal(p) && s.timeOfDay === "afternoon");
 const isDinner = (s: ItinerarySlot, p?: Place) =>
-  p?.mealSlot === "dinner" || (p?.category === "food" && (s.timeOfDay === "evening" || s.timeOfDay === "night"));
+  p?.mealSlot === "dinner" || (isMeal(p) && (s.timeOfDay === "evening" || s.timeOfDay === "night"));
 
 function mealChecks({ trip, places }: CheckInput, byId: Map<string, Place>): Proposal[] {
   const veg = isVegLike(trip.itinerary.preferences.foodPreferences?.dietary);

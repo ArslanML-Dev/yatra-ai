@@ -12,6 +12,7 @@ import {
   PHASE_REPRESENTATIVE_HOUR,
   PHASE_TO_TIME_OF_DAY,
   RHYTHM_BY_PACE,
+  isSnack,
   type RhythmPhase,
 } from "./day-rhythm";
 
@@ -89,7 +90,11 @@ function scoreForPhase(
 ): number {
   let score = baseRank;
 
-  if (mixed && !locked && MEAL_PHASES.includes(phase) !== (place.category === "food")) {
+  const meal = MEAL_PHASES.includes(phase);
+  if (!locked && meal && isSnack(place)) score -= WRONG_PHASE_PENALTY;
+  // A snack fits the late-afternoon / evening gap between sights.
+  const snackOk = isSnack(place) && (phase === "leisure" || phase === "evening");
+  if (mixed && !locked && !snackOk && meal !== (place.category === "food")) {
     score -= WRONG_PHASE_PENALTY;
   }
 

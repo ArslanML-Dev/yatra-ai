@@ -67,6 +67,15 @@ export const PHASE_REPRESENTATIVE_HOUR: Record<RhythmPhase, number> = {
   dinner: 20,
 };
 
+/** Food stops that are a treat, not a meal (kulfi, sweets, chaat): never
+ * scheduled as breakfast, lunch or dinner. Read from the place's own
+ * subcategory, and only when it has no verified meal slot. */
+const SNACK_SUBCATEGORIES = new Set(["dessert", "sweets", "chaat"]);
+
+export function isSnack(place: { category: string; mealSlot?: MealSlot; subcategory?: string }): boolean {
+  return place.category === "food" && !place.mealSlot && SNACK_SUBCATEGORIES.has(place.subcategory ?? "");
+}
+
 export function isMealPhase(phase: RhythmPhase): phase is Extract<RhythmPhase, MealSlot> {
   return MEAL_PHASES.includes(phase);
 }
