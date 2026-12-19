@@ -4,7 +4,7 @@
 
 import type { Place } from "@/types/place";
 import type { Itinerary, ItineraryDay, ItinerarySlot } from "@/types/itinerary";
-import type { Pace, UserPreferences } from "@/types/user-preferences";
+import { fitsDietary, type Pace, type UserPreferences } from "@/types/user-preferences";
 import { haversineDistanceKm } from "@/lib/geo/distance";
 import { selectCandidates, sortByScoreDesc } from "./scoring";
 import { clusterPlaces, type PlaceCluster } from "./cluster-places";
@@ -272,8 +272,12 @@ export function generateItinerary(
   options: GenerateItineraryOptions = {},
 ): Itinerary {
   const lockedPlaceIds = options.lockedPlaceIds ?? [];
+  // Veg travellers never get a non-veg (or unverified) food stop, unless
+  // they locked it themselves.
+  const dietary = preferences.foodPreferences?.dietary;
+  const allowedPlaces = allPlaces.filter((p) => lockedPlaceIds.includes(p.id) || fitsDietary(p, dietary));
 
-  const candidates = selectCandidates(allPlaces, preferences, lockedPlaceIds);
+  const candidates = selectCandidates(allowedPlaces, preferences, lockedPlaceIds);
   const sorted = sortByScoreDesc(candidates, preferences, lockedPlaceIds);
   const clusters = clusterPlaces(sorted);
 
@@ -318,8 +322,8 @@ export function generateItinerary(
     days.push(buildDay(dayNumber, secondaryCluster, usedPlaceIds, preferences, lockedPlaceIds));
   }
 
-  guaranteeLockedPlacement(days, allPlaces, lockedPlaceIds, usedPlaceIds);
-  guaranteeMealCoverage(days, allPlaces, preferences, usedPlaceIds);
+  guaranteeLockedPlacement(days, allowedPlaces, lockedPlaceIds, usedPlaceIds);
+  guaranteeMealCoverage(days, allowedPlaces, preferences, usedPlaceIds);
 
   const disclaimer = dataRanOut
     ? "The last days are kept light so no stop repeats."

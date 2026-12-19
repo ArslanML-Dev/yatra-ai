@@ -7,6 +7,7 @@ export const foodPlaces: Place[] = [
     name: "Tunday Kababi",
     category: "food",
     subcategory: "kebab-house",
+    dietary: "non-veg",
     description:
       "The original Chowk shop credited with popularising the galouti kebab, a soft minced-meat kebab designed to be easy to chew.",
     whyVisit: "Try the galouti kebab at the shop most closely tied to its origin story.",
@@ -45,6 +46,7 @@ export const foodPlaces: Place[] = [
     name: "Raheem's Kulcha Nihari",
     category: "food",
     subcategory: "nihari-kulcha",
+    dietary: "non-veg",
     description:
       "A long-running Old Lucknow eatery near Akbari Gate, known for nihari (slow-cooked mutton stew) served with kulcha bread.",
     whyVisit: "Old Lucknow's benchmark nihari-kulcha, a short walk from Bara Imambara.",
@@ -82,6 +84,7 @@ export const foodPlaces: Place[] = [
     name: "Royal Café",
     category: "food",
     subcategory: "chaat",
+    dietary: "both",
     description:
       "A near-century-old Hazratganj café associated with popularising basket chaat, a fried-dough basket filled with chaat ingredients.",
     whyVisit: "The Hazratganj café most associated with popularising basket chaat.",
@@ -118,6 +121,7 @@ export const foodPlaces: Place[] = [
     name: "Chowk Food Street",
     category: "food",
     subcategory: "food-street",
+    dietary: "both",
     description:
       "The lane of shops and street-food stalls around Akbari Gate in Old Lucknow, clustered near Bara Imambara, Chhota Imambara and Rumi Darwaza.",
     whyVisit: "Cover several Awadhi street-food specialities in one walkable lane near Akbari Gate.",

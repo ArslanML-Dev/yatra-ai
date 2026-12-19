@@ -8,7 +8,7 @@ import Link from "next/link";
 import type { PlaceCategory } from "@/types/place";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { formatCategoryLabel } from "@/lib/utils/format";
-import { PlaceCard } from "@/features/places/components/PlaceCard";
+import { CategoryPlaces } from "@/features/places/components/CategoryPlaces";
 import { EmptyState } from "@/components/ui/EmptyState";
 
 const VALID_CATEGORIES: PlaceCategory[] = [
@@ -63,11 +63,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           />
         </div>
       ) : (
-        <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {places.map((place) => (
-            <PlaceCard key={place.id} place={place} />
-          ))}
-        </div>
+        <CategoryPlaces category={category} places={places} />
       )}
     </div>
   );

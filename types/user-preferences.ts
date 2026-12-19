@@ -24,6 +24,17 @@ export function isVegLike(dietary: Dietary | undefined): boolean {
   return dietary === "veg" || dietary === "vegan" || dietary === "jain";
 }
 
+/** True when a place suits this diet. For veg-like travellers a food place
+ * must be verified "vegetarian" or "both"; an untagged food place is not a
+ * safe guess. Non-food places always fit. */
+export function fitsDietary(
+  place: { category: PlaceCategory; dietary?: "vegetarian" | "non-veg" | "both" },
+  dietary: Dietary | undefined,
+): boolean {
+  if (place.category !== "food" || !isVegLike(dietary)) return true;
+  return place.dietary === "vegetarian" || place.dietary === "both";
+}
+
 export interface FoodPreferences {
   dietary?: Dietary;
   spiceTolerance?: "mild" | "medium" | "spicy";

@@ -4,7 +4,7 @@
 
 import type { ItineraryDay, ItinerarySlot } from "@/types/itinerary";
 import type { Place } from "@/types/place";
-import { isVegLike } from "@/types/user-preferences";
+import { fitsDietary, isVegLike } from "@/types/user-preferences";
 import type { Trip } from "@/types/trip";
 import { haversineDistanceKm } from "@/lib/geo/distance";
 import { isRainy, type DayWeather } from "@/lib/weather/open-meteo";
@@ -180,7 +180,7 @@ function mealChecks({ trip, places }: CheckInput, byId: Map<string, Place>): Pro
     // Nearest unused food place to `anchor`, preferring the right meal.
     const pick = (meal: "lunch" | "dinner", anchor: Place, exclude?: string) =>
       places
-        .filter((p) => p.category === "food" && !used.has(p.id) && p.id !== exclude && !(veg && p.dietary === "non-veg"))
+        .filter((p) => p.category === "food" && !used.has(p.id) && p.id !== exclude && !(veg && !fitsDietary(p, "veg")))
         .sort(
           (a, b) =>
             Number(b.mealSlot === meal) - Number(a.mealSlot === meal) ||

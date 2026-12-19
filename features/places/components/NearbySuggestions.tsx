@@ -1,5 +1,6 @@
 "use client";
 
+import { fitsDietary } from "@/types/user-preferences";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Place } from "@/types/place";
@@ -47,12 +48,15 @@ export function NearbySuggestions({ origin, curatedNearby, allPlaces, framing }:
           maxKm: 5,
         })
       : [];
-  const byDistance = [...curated, ...fallback].sort((a, b) => a.distanceKm - b.distanceKm).slice(0, MAX_RESULTS);
-
   // Gemini re-orders these by the traveller's stated preferences (trip
   // first, else saved profile). No preferences or no AI: distance order.
   const { profile } = useProfile();
   const preferences = trip?.itinerary.preferences ?? profile?.preferences;
+  // Veg travellers never see a non-veg (or unverified) food suggestion.
+  const byDistance = [...curated, ...fallback]
+    .filter((r) => fitsDietary(r.place, preferences?.foodPreferences?.dietary))
+    .sort((a, b) => a.distanceKm - b.distanceKm)
+    .slice(0, MAX_RESULTS);
   const rankKey = JSON.stringify([origin.id, byDistance.map((r) => r.place.id), preferences ?? null]);
   const [ranking, setRanking] = useState<{ key: string; ranked: { placeId: string; reason?: string }[] } | null>(null);
 
