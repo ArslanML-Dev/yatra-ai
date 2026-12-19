@@ -36,11 +36,14 @@ async function loadVoices(ms = 1200): Promise<SpeechSynthesisVoice[]> {
 }
 
 // The studio narrator (Gemini TTS through /api/ai/tts) plays through one
-// shared <audio>, unlocked by primeSpeech() inside a tap. If the server has
-// no narrator, the browser's own voice is used for the rest of the visit.
+// shared <audio>, unlocked by primeSpeech() inside a tap. The browser's own
+// voice goes first because it starts at once; the narrator is used only when
+// the device has no voice for the language (often Hindi), or when its audio
+// for this exact text is already cached from an earlier listen.
 let studioAvailable = true;
-/** The studio voice must start within this, or the browser voice takes over. */
-const STUDIO_WAIT_MS = 6000;
+/** The narrator can queue on the free model; give up after this. */
+const STUDIO_WAIT_MS = 25000;
+const studioCache = new Map<string, string>();
 let player: HTMLAudioElement | null = null;
 const SILENT_WAV = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
 
@@ -53,28 +56,27 @@ function audioPlayer(): HTMLAudioElement | null {
 /** Plays `text` with the studio narrator; null means "use the browser voice". */
 async function speakStudio(text: string, lang: string, run: number): Promise<SpeakResult | null> {
   const audio = audioPlayer();
-  if (!studioAvailable || !audio) return null;
-  let url: string;
-  try {
-    const res = await fetch("/api/ai/tts", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text, lang }),
-      signal: AbortSignal.timeout(STUDIO_WAIT_MS),
-    });
-    if (res.status === 503 || res.status === 429) studioAvailable = false;
-    if (!res.ok) return null;
-    url = URL.createObjectURL(await res.blob());
-  } catch {
-    // Too slow (the free voice model can queue for minutes): use the
-    // browser's own voice for the rest of the visit, which starts at once.
-    studioAvailable = false;
-    return null;
+  if (!audio) return null;
+  const cacheKey = `${lang}|${text}`;
+  let url = studioCache.get(cacheKey);
+  if (!url) {
+    if (!studioAvailable) return null;
+    try {
+      const res = await fetch("/api/ai/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, lang }),
+        signal: AbortSignal.timeout(STUDIO_WAIT_MS),
+      });
+      if (res.status === 503 || res.status === 429) studioAvailable = false;
+      if (!res.ok) return null;
+      url = URL.createObjectURL(await res.blob());
+      studioCache.set(cacheKey, url);
+    } catch {
+      return null;
+    }
   }
-  if (run !== currentRun) {
-    URL.revokeObjectURL(url);
-    return "stopped";
-  }
+  if (run !== currentRun) return "stopped";
   const result = await new Promise<SpeakResult | null>((resolve) => {
     const done = (r: SpeakResult | null) => {
       audio.onended = audio.onerror = audio.onpause = null;
@@ -88,8 +90,22 @@ async function speakStudio(text: string, lang: string, run: number): Promise<Spe
     audio.src = url;
     audio.play().catch(() => done(null));
   });
-  URL.revokeObjectURL(url);
   return result;
+}
+
+/** Pauses narration (browser voice or narrator). */
+export function pauseSpeaking(): void {
+  if (player && !player.paused) {
+    player.onpause = null;
+    player.pause();
+  }
+  synth()?.pause();
+}
+
+/** Resumes paused narration. */
+export function resumeSpeaking(): void {
+  if (player?.src && player.paused && !player.ended && player.currentTime > 0) void player.play().catch(() => {});
+  synth()?.resume();
 }
 
 /** Stops any narration in progress. */
@@ -127,14 +143,18 @@ export type SpeakResult = "done" | "stopped" | "failed" | "unsupported";
 export async function speakText(text: string, lang = "en-IN"): Promise<SpeakResult> {
   stopSpeaking();
   const run = currentRun;
-  const studio = await speakStudio(text, lang, run);
-  if (studio) return studio;
-  if (run !== currentRun) return "stopped";
   const s = synth();
-  if (!s) return "unsupported";
   const [voices] = await Promise.all([loadVoices(), tick(60)]);
   if (run !== currentRun) return "stopped";
   const voice = pickVoice(voices, lang);
+  // Narrator when it's cached, or when the device has no voice for this language.
+  const triedStudio = studioCache.has(`${lang}|${text}`) || !voice || !s;
+  if (triedStudio) {
+    const studio = await speakStudio(text, lang, run);
+    if (studio) return studio;
+    if (run !== currentRun) return "stopped";
+  }
+  if (!s) return "unsupported";
 
   for (const chunk of splitForSpeech(text)) {
     const result = await new Promise<SpeakResult>((resolve) => {
@@ -154,6 +174,10 @@ export async function speakText(text: string, lang = "en-IN"): Promise<SpeakResu
       s.speak(u);
     });
     if (run !== currentRun) return "stopped";
+    if (result === "failed" && !triedStudio) {
+      // A network voice (e.g. "Google हिन्दी") can fail offline or mid-read: try the narrator.
+      return (await speakStudio(text, lang, run)) ?? "failed";
+    }
     if (result !== "done") return result;
   }
   return "done";

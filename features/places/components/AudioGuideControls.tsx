@@ -53,8 +53,7 @@ export function AudioGuideControls({ text, lang }: { text: string; lang: string 
       )}
       {voicesLoaded && !hasVoice(speechCode(lang)) && (
         <p className="mt-2 text-xs text-ink-soft">
-          {`No ${LANGUAGES.find((l) => l.code === speechCode(lang))?.name ?? "matching"} voice on this device`}; the browser&rsquo;s default voice
-          will read it.
+          {`No ${LANGUAGES.find((l) => l.code === speechCode(lang))?.name ?? "matching"} voice on this device`}; Yatra&rsquo;s AI narrator will read it, which takes a few seconds to start.
         </p>
       )}
     </div>

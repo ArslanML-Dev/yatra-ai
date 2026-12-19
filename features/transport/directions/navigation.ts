@@ -100,3 +100,52 @@ export function samplePath(line: [number, number][], stepM: number): Coordinates
   if (line.length) out.push(toPoint(line[line.length - 1]));
   return out;
 }
+
+export type NavVoiceLang = "en" | "hi";
+
+/** A distance as it should be spoken: "In 50 metres", "In 1.5 kilometres", or the Hindi "50 मीटर बाद". */
+export function spokenDistance(m: number, lang: NavVoiceLang): string {
+  const metresR = Math.max(10, Math.round(m / 10) * 10);
+  const km = Math.round(m / 100) / 10;
+  if (lang === "hi") return m < 1000 ? `${metresR} मीटर बाद` : `${km} किलोमीटर बाद`;
+  if (m < 1000) return `In ${metresR} metres`;
+  return `In ${km} ${km === 1 ? "kilometre" : "kilometres"}`;
+}
+
+const HI_TURN: Record<string, string> = {
+  left: "बाएँ मुड़ें",
+  right: "दाएँ मुड़ें",
+  "slight left": "हल्का बाएँ मुड़ें",
+  "slight right": "हल्का दाएँ मुड़ें",
+  "sharp left": "तेज़ बाएँ मुड़ें",
+  "sharp right": "तेज़ दाएँ मुड़ें",
+  uturn: "यू-टर्न लें",
+  straight: "सीधे चलते रहें",
+};
+
+/** The Hindi instruction for one step, built from its manoeuvre (no translation call needed). */
+export function stepTextHi(step: RouteStep): string {
+  const road = step.name ? `${step.name} पर ` : "";
+  const m = step.modifier ?? "";
+  switch (step.type) {
+    case "depart":
+      return `${road}चलना शुरू करें`;
+    case "arrive":
+      return "आपकी मंज़िल आ जाएगी";
+    case "roundabout":
+    case "rotary":
+      return `गोल चक्कर से ${step.name ? `${step.name} की ओर ` : ""}निकलें`;
+    case "merge":
+    case "on ramp":
+    case "off ramp":
+    case "fork":
+      return `${road}${m.includes("left") ? "बाईं ओर रहें" : m.includes("right") ? "दाईं ओर रहें" : "सीधे रहें"}`;
+    default:
+      return `${road}${HI_TURN[m] ?? HI_TURN.straight}`;
+  }
+}
+
+/** The full spoken line for the next turn. */
+export function spokenStep(step: RouteStep, toTurnM: number, lang: NavVoiceLang): string {
+  return lang === "hi" ? `${spokenDistance(toTurnM, "hi")}, ${stepTextHi(step)}` : `${spokenDistance(toTurnM, "en")}, ${step.text}`;
+}

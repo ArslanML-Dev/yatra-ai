@@ -303,27 +303,50 @@ export function MapView({ places, center, highlightPlaceId, essentials, pin, rad
     };
   }, [ready, route]);
 
-  // Live navigation: move the arrow and keep the map pointed the way you go.
+  // Live navigation: glide the arrow between GPS fixes and keep the map pointed the way you go.
+  // GPS gives a fix about once a second; each frame interpolates from where the arrow is drawn
+  // to the new fix over roughly the gap between fixes, so it moves smoothly instead of jumping.
   const followLat = follow?.coordinates.lat;
   const followLng = follow?.coordinates.lng;
   const heading = follow?.heading ?? null;
+  const glide = useRef<{ lng: number; lat: number; bearing: number; lastFix: number; frame: number } | null>(null);
   useEffect(() => {
     const map = mapRef.current;
     const lib = libRef.current;
     if (!ready || !map || !lib) return;
     if (followLat === undefined || followLng === undefined) {
+      if (glide.current) cancelAnimationFrame(glide.current.frame);
+      glide.current = null;
       arrow.current?.remove();
       arrow.current = null;
       return;
     }
-    arrow.current ??= new lib.Marker({ element: navArrow(), rotationAlignment: "map", pitchAlignment: "map" }).setLngLat([followLng, followLat]).addTo(map);
-    arrow.current.setLngLat([followLng, followLat]);
-    if (heading !== null) arrow.current.setRotation(heading);
-    map.easeTo({ center: [followLng, followLat], zoom: 17, pitch: 50, bearing: heading ?? map.getBearing(), duration: 900 });
+    const now = performance.now();
+    const g = (glide.current ??= { lng: followLng, lat: followLat, bearing: heading ?? map.getBearing(), lastFix: now - 900, frame: 0 });
+    arrow.current ??= new lib.Marker({ element: navArrow(), rotationAlignment: "map", pitchAlignment: "map" }).setLngLat([g.lng, g.lat]).addTo(map);
+    cancelAnimationFrame(g.frame);
+    const from = { lng: g.lng, lat: g.lat, bearing: g.bearing, zoom: map.getZoom(), pitch: map.getPitch() };
+    const toBearing = heading ?? g.bearing;
+    // Shortest way round: 350° -> 10° turns 20°, not 340°.
+    const turn = ((toBearing - from.bearing + 540) % 360) - 180;
+    const duration = Math.min(1500, Math.max(300, now - g.lastFix));
+    g.lastFix = now;
+    const ease = (t: number) => t * t * (3 - 2 * t);
+    const step = (time: number) => {
+      const t = Math.min(1, (time - now) / duration);
+      g.lng = from.lng + (followLng - from.lng) * t;
+      g.lat = from.lat + (followLat - from.lat) * t;
+      g.bearing = (from.bearing + turn * ease(t) + 360) % 360;
+      arrow.current?.setLngLat([g.lng, g.lat]).setRotation(g.bearing);
+      map.jumpTo({ center: [g.lng, g.lat], bearing: g.bearing, zoom: from.zoom + (17 - from.zoom) * ease(t), pitch: from.pitch + (50 - from.pitch) * ease(t) });
+      if (t < 1) g.frame = requestAnimationFrame(step);
+    };
+    g.frame = requestAnimationFrame(step);
   }, [ready, followLat, followLng, heading]);
 
   useEffect(
     () => () => {
+      if (glide.current) cancelAnimationFrame(glide.current.frame);
       arrow.current?.remove();
       arrow.current = null;
     },

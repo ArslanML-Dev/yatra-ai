@@ -14,6 +14,8 @@ export interface RouteStep {
   /** OSRM manoeuvre type and direction, for the turn arrow. */
   type?: string;
   modifier?: string;
+  /** Road name, for the Hindi instruction. */
+  name?: string;
 }
 export interface Route {
   km: number;
@@ -62,6 +64,7 @@ export function parseRoute(body: unknown): Route | null {
     at: s.maneuver.location,
     type: s.maneuver.type,
     modifier: s.maneuver.modifier,
+    name: s.name || undefined,
   }));
   return { km: Math.round(r.distance / 10) / 100, minutes: Math.max(1, Math.round(r.duration / 60)), line: r.geometry.coordinates, steps, estimated: false };
 }

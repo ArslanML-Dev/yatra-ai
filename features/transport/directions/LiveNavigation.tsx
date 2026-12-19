@@ -7,7 +7,8 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { Coordinates } from "@/types/place";
 import type { Route } from "./route";
-import { ARRIVED_M, OFF_ROUTE_M, bearing, distanceToLineM, inDistance, metres, nextStepIndex, samplePath, turnArrow } from "./navigation";
+import { ARRIVED_M, OFF_ROUTE_M, bearing, distanceToLineM, inDistance, metres, nextStepIndex, samplePath, spokenStep, stepTextHi, turnArrow, type NavVoiceLang } from "./navigation";
+import { primeSpeech, speakText, stopSpeaking } from "@/features/audio-guide/lib/speak-text";
 
 export type NavFix = { coordinates: Coordinates; heading: number | null };
 
@@ -15,13 +16,11 @@ const REROUTE_GAP_MS = 15_000;
 const PREVIEW_STEP_M = 25;
 const PREVIEW_TICK_MS = 700;
 
-/** Speaks one short instruction with the browser's own voice (instant, works offline). */
-function say(text: string, on: boolean) {
-  if (!on || typeof window === "undefined" || !("speechSynthesis" in window)) return;
-  window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = "en-IN";
-  window.speechSynthesis.speak(u);
+/** Speaks one short instruction. Uses the shared narrator: the browser's voice at once,
+ * or Yatra's AI narrator when the device has no voice for the language (often Hindi). */
+function say(text: string, on: boolean, lang: NavVoiceLang) {
+  if (!on) return;
+  void speakText(text, lang === "hi" ? "hi-IN" : "en-IN");
 }
 
 /**
@@ -45,6 +44,7 @@ export function LiveNavigation({
   const [fix, setFix] = useState<NavFix | null>(null);
   const [stepIdx, setStepIdx] = useState(1);
   const [voice, setVoice] = useState(true);
+  const [voiceLang, setVoiceLang] = useState<NavVoiceLang>("en");
   const [arrived, setArrived] = useState(false);
   const [gpsError, setGpsError] = useState<string | null>(null);
   const last = useRef<Coordinates | null>(null);
@@ -128,14 +128,14 @@ export function LiveNavigation({
   useEffect(() => {
     if (mode === "off" || !step) return;
     if (arrived) {
-      if (spoken.current !== -2) say("You have arrived.", voice);
+      if (spoken.current !== -2) say(voiceLang === "hi" ? "आप पहुँच गए हैं।" : "You have arrived.", voice, voiceLang);
       spoken.current = -2;
       return;
     }
     if (spoken.current === stepIdx || toTurnM === null) return;
     spoken.current = stepIdx;
-    say(`${inDistance(toTurnM).replace("in ", "In ")}, ${step.text}`, voice);
-  }, [mode, stepIdx, arrived, step, toTurnM, voice]);
+    say(spokenStep(step, toTurnM, voiceLang), voice, voiceLang);
+  }, [mode, stepIdx, arrived, step, toTurnM, voice, voiceLang]);
 
   function start(next: "live" | "preview") {
     setArrived(false);
@@ -146,14 +146,14 @@ export function LiveNavigation({
     setFix(null);
     setMode(next);
     // Unlock speech inside the tap (Safari/iOS).
-    if (voice && "speechSynthesis" in window) window.speechSynthesis.speak(new SpeechSynthesisUtterance(" "));
+    if (voice) primeSpeech();
   }
 
   function stop() {
     setMode("off");
     setFix(null);
     onFix(null);
-    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    stopSpeaking();
   }
 
   if (route.steps.length < 2) return null;
@@ -182,7 +182,7 @@ export function LiveNavigation({
           <span aria-hidden="true" className="text-5xl leading-none">{turnArrow(step)}</span>
           <div className="min-w-0">
             <p className="font-display text-2xl leading-tight">{toTurnM !== null ? inDistance(toTurnM) : "Finding you…"}</p>
-            <p className="text-ivory/90">{step?.text}</p>
+            <p className="text-ivory/90" lang={voiceLang === "hi" ? "hi" : undefined}>{step ? (voiceLang === "hi" ? stepTextHi(step) : step.text) : null}</p>
           </div>
         </div>
       )}
@@ -192,6 +192,17 @@ export function LiveNavigation({
           {mode === "preview" ? "Preview · " : ""}
           {remainingKm < 10 ? remainingKm.toFixed(1) : Math.round(remainingKm)} km · about {remainingMin} min left
         </span>
+        <button
+          type="button"
+          onClick={() => {
+            setVoiceLang((l) => (l === "en" ? "hi" : "en"));
+            spoken.current = -1; // say the next turn again in the new language
+          }}
+          aria-label={voiceLang === "en" ? "Switch voice to Hindi" : "Switch voice to English"}
+          className="min-h-10 rounded-full bg-white/10 px-3 font-semibold hover:bg-white/20"
+        >
+          {voiceLang === "en" ? "EN" : "हिं"}
+        </button>
         <button type="button" onClick={() => setVoice((v) => !v)} aria-pressed={voice} className="min-h-10 rounded-full bg-white/10 px-3 font-semibold hover:bg-white/20">
           {voice ? "🔊 Voice on" : "🔇 Voice off"}
         </button>
