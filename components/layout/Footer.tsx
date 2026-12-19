@@ -11,6 +11,7 @@ const exploreLinks = [
   { href: "/transport", label: "Getting Around" },
   { href: "/sos", label: "Emergency SOS" },
   { href: "/privacy", label: "Privacy" },
+  { href: "/terms", label: "Terms" },
 ];
 
 /**

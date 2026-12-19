@@ -6,6 +6,8 @@ const SITE_URL = "https://yatra-ai-five.vercel.app";
 const STATIC_ROUTES = [
   "",
   "/explore",
+  "/privacy",
+  "/terms",
   "/explore/heritage",
   "/explore/food",
   "/explore/shopping",
