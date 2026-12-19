@@ -9,7 +9,7 @@ import { haversineDistanceKm } from "@/lib/geo/distance";
 import { selectCandidates, sortByScoreDesc } from "./scoring";
 import { clusterPlaces, type PlaceCluster } from "./cluster-places";
 import { assignSlots } from "./slot-rules";
-import { MEAL_PHASES, PHASE_REPRESENTATIVE_HOUR, PHASE_TO_TIME_OF_DAY, RHYTHM_BY_PACE, type RhythmPhase } from "./day-rhythm";
+import { isSnack, MEAL_PHASES, PHASE_REPRESENTATIVE_HOUR, PHASE_TO_TIME_OF_DAY, RHYTHM_BY_PACE, type RhythmPhase } from "./day-rhythm";
 
 const LEISURE_DAY_THEME = "Leisure day — revisit a favourite area at your own pace";
 
@@ -167,7 +167,8 @@ function pickBestFoodMatch(
   pool: Place[],
   placesById: Map<string, Place>,
 ): Place | undefined {
-  const tiers = [pool.filter((p) => p.mealSlot === phase), pool.filter((p) => !p.mealSlot), pool];
+  const meals = pool.filter((p) => !isSnack(p));
+  const tiers = [meals.filter((p) => p.mealSlot === phase), meals.filter((p) => !p.mealSlot), meals];
   for (const tier of tiers) {
     if (tier.length === 0) continue;
     const match = nearestByDistance(tier, day, placesById);

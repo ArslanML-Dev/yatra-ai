@@ -11,7 +11,7 @@ import { PlaceImage } from "@/features/places/components/PlaceImage";
 import type { Leg } from "@/features/transport/lib/osrm";
 import { HopInfo } from "./HopInfo";
 import { travellerFrom } from "@/features/transport/lib/choose-ride";
-import { PHASE_REPRESENTATIVE_HOUR } from "@/features/itinerary/engine/day-rhythm";
+import { isSnack, PHASE_REPRESENTATIVE_HOUR } from "@/features/itinerary/engine/day-rhythm";
 import { StopDetails } from "./StopDetails";
 
 const TIME_LABELS: Record<ItinerarySlot["timeOfDay"], string> = {
@@ -149,7 +149,8 @@ export function EditableItinerarySlot({
               <span className="rounded-full bg-saffron-600/10 px-2.5 py-0.5 text-xs font-semibold text-saffron-600">
                 {slotClock(slot)}
               </span>
-              {slot.phase && PHASE_CHIP[slot.phase] && <span className={chip}>{PHASE_CHIP[slot.phase]}</span>}
+              {slot.phase && PHASE_CHIP[slot.phase] && !isSnack(place) && <span className={chip}>{PHASE_CHIP[slot.phase]}</span>}
+              {isSnack(place) && <span className={chip}>🍨 Snack</span>}
               {slot.locked && <span className={chip}>🔒 Must-visit</span>}
             </div>
             <Link href={`/place/${place.id}`} className="mt-1 block font-display text-base leading-snug text-navy-900 hover:underline">

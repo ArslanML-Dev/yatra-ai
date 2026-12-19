@@ -7,6 +7,7 @@ import type { Place, PlaceCategory, PriceRange, TimeOfDaySuitability } from "@/t
 import type { BudgetTier, OutingFocus } from "@/types/profile";
 import { isVegLike, type Dietary, type GroupType } from "@/types/user-preferences";
 import { haversineDistanceKm } from "@/lib/geo/distance";
+import { isSnack } from "./day-rhythm";
 
 /**
  * Plans one outing that fits the time the person actually has (2 hours,
@@ -148,6 +149,8 @@ export function planOuting(allPlaces: Place[], request: OutingRequest): Itinerar
       let best: { place: Place; travel: number; value: number } | undefined;
       for (const p of pool) {
         if (used.has(p.id) || (p.category === "food") !== wantFood) continue;
+        // At lunch or dinner time, a kulfi or chaat stop is not the meal.
+        if (wantFood && mealWindow && request.focus !== "food" && isSnack(p)) continue;
         const travel = here ? travelMinutes(here, p) : 0;
         const arrive = clock + travel / 60;
         const visit = p.category === "food" ? Math.min(p.estimatedVisitMinutes, 60) : p.estimatedVisitMinutes;
@@ -181,8 +184,8 @@ export function planOuting(allPlaces: Place[], request: OutingRequest): Itinerar
     used.add(place.id);
     if (place.category === "food") {
       foodStops++;
-      if (arrive >= 12 && arrive < 15.5) ateLunch = true;
-      if (arrive >= 19 && arrive < 22.5) ateDinner = true;
+      if (!isSnack(place) && arrive >= 12 && arrive < 15.5) ateLunch = true;
+      if (!isSnack(place) && arrive >= 19 && arrive < 22.5) ateDinner = true;
     }
     lastWasFood = place.category === "food";
     here = place;
