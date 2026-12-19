@@ -9,21 +9,25 @@ import type { TripConditions } from "@/features/itinerary/trip/use-trip-weather"
 const KIND_LABEL: Record<ProposalKind, string> = {
   closure: "Closure",
   rain: "Weather",
+  air: "😷 Air quality",
+  heat: "🌡️ Temperature",
   meal: "Meals",
   pacing: "Pacing",
   route: "Route",
 };
 
-/** Automatic checks for the current trip, each with a one-tap fix.
+/** Automatic checks for the current trip. Nothing changes on its own:
+ * each change is a suggestion to accept or dismiss; advice is "Got it".
  * Weather comes from the page (useTripConditions), shared with the day cards. */
 export function TripChecksPanel({ places, conditions }: { places: Place[]; conditions: TripConditions }) {
   const { trip, replaceTrip } = useTrip();
   const [dismissed, setDismissed] = useState<Set<string>>(new Set());
   const status = conditions.status;
   const forecast = status === "ready" ? conditions.weather : undefined;
+  const air = status === "ready" ? conditions.air : undefined;
   const proposals = useMemo(
-    () => (trip ? runTripChecks({ trip, places, weather: forecast }) : []),
-    [trip, places, forecast],
+    () => (trip ? runTripChecks({ trip, places, weather: forecast, air }) : []),
+    [trip, places, forecast, air],
   );
 
   if (!trip) return null;
@@ -56,6 +60,7 @@ export function TripChecksPanel({ places, conditions }: { places: Place[]; condi
             <li key={p.id} className="rounded-xl bg-sandstone-100 px-4 py-3 text-sm">
               <p className="text-caption font-medium uppercase text-saffron-600">{KIND_LABEL[p.kind]}</p>
               <p className="mt-0.5 font-medium text-navy-900">{p.title}</p>
+              {p.trip && <p className="text-xs text-ink-soft">Suggested change. Your plan stays as is unless you accept.</p>}
               <ul className="mt-1.5 flex flex-col gap-0.5 text-ink-soft">
                 {p.changes.map((change) => (
                   <li key={change}>• {change}</li>

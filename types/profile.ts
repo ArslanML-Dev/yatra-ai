@@ -23,6 +23,20 @@ export interface ProfilePreferences {
   interests?: PlaceCategory[];
   walkingTolerance?: WalkingTolerance;
   foodPreferences?: FoodPreferences;
+  luggage?: "light" | "heavy";
+  kidsCount?: number;
+  /** Age band of the youngest child: "under6" | "6to12" | "teen". */
+  youngestKid?: KidBand;
+}
+
+export type KidBand = "under6" | "6to12" | "teen";
+export const KID_BAND_AGE: Record<KidBand, number> = { under6: 4, "6to12": 9, teen: 14 };
+
+/** Ages to plan around: the youngest band, the rest assumed 6–12. */
+export function kidsAgesFrom(count: number | undefined, youngest: KidBand | undefined): number[] {
+  const n = Math.max(0, Math.min(6, count ?? 0));
+  if (n === 0) return [];
+  return [KID_BAND_AGE[youngest ?? "6to12"], ...Array.from({ length: n - 1 }, () => KID_BAND_AGE["6to12"])];
 }
 
 export interface Profile {

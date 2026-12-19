@@ -3,7 +3,8 @@
 // Note: Architected and developed solely by ArslanML-Dev.
 
 import type { Metadata } from "next";
-import { MAX_TRIP_DAYS, type GroupType, type Pace, type UserPreferences } from "@/types/user-preferences";
+import { MAX_TRIP_DAYS, type Dietary, type GroupType, type Pace, type UserPreferences, type WalkingTolerance } from "@/types/user-preferences";
+import type { BudgetTier } from "@/types/profile";
 import type { PlaceCategory } from "@/types/place";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { generateItinerary } from "@/features/itinerary/engine/generate-itinerary";
@@ -54,6 +55,18 @@ function readPreferencesFromParams(
   const budgetRaw = Number(first(params.budget));
   const budget = Number.isFinite(budgetRaw) && budgetRaw > 0 ? { amount: budgetRaw, currency: "INR" as const } : null;
 
+  const pick = <T extends string>(v: string | undefined, allowed: readonly T[]): T | undefined =>
+    allowed.includes(v as T) ? (v as T) : undefined;
+  const diet = pick<Dietary>(first(params.diet), ["veg", "non-veg", "vegan", "jain"]);
+  const budgetTier = pick<BudgetTier>(first(params.tier), ["₹", "₹₹", "₹₹₹"]);
+  const walkingTolerance = pick<WalkingTolerance>(first(params.walk), ["minimal", "moderate", "high"]);
+  const luggage = pick<"light" | "heavy">(first(params.bags), ["light", "heavy"]);
+  const kidsAges = (first(params.kids) ?? "")
+    .split(",")
+    .map(Number)
+    .filter((n) => Number.isInteger(n) && n >= 0 && n < 18)
+    .slice(0, 6);
+
   return {
     destinationId: "lucknow",
     days,
@@ -63,6 +76,11 @@ function readPreferencesFromParams(
     budget,
     confidence: "high",
     unresolvedFields: [],
+    ...(diet ? { foodPreferences: { dietary: diet } } : {}),
+    ...(budgetTier ? { budgetTier } : {}),
+    ...(walkingTolerance ? { walkingTolerance } : {}),
+    ...(luggage ? { luggage } : {}),
+    ...(kidsAges.length ? { kidsAges } : {}),
   };
 }
 

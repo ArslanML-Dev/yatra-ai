@@ -9,7 +9,7 @@ import { haversineDistanceKm } from "@/lib/geo/distance";
 import { selectCandidates, sortByScoreDesc } from "./scoring";
 import { clusterPlaces, type PlaceCluster } from "./cluster-places";
 import { assignSlots } from "./slot-rules";
-import { MEAL_PHASES, PHASE_TO_TIME_OF_DAY, RHYTHM_BY_PACE, type RhythmPhase } from "./day-rhythm";
+import { MEAL_PHASES, PHASE_REPRESENTATIVE_HOUR, PHASE_TO_TIME_OF_DAY, RHYTHM_BY_PACE, type RhythmPhase } from "./day-rhythm";
 
 const LEISURE_DAY_THEME = "Leisure day — revisit a favourite area at your own pace";
 
@@ -266,11 +266,22 @@ function guaranteeMealCoverage(
   }
 }
 
+const TIME_OF_DAY_HOUR: Record<ItinerarySlot["timeOfDay"], number> = { morning: 10.5, afternoon: 15.5, evening: 18.5, night: 20 };
+
+/** Puts a day's stops back in clock order (breakfast → … → dinner), since
+ * backfilled meals and locked places are appended at the end. */
+function sortByClock(day: ItineraryDay): void {
+  const hour = (s: ItinerarySlot) => (s.phase ? PHASE_REPRESENTATIVE_HOUR[s.phase] : TIME_OF_DAY_HOUR[s.timeOfDay]);
+  day.slots = day.slots.map((s, i) => ({ s, i })).sort((a, b) => hour(a.s) - hour(b.s) || a.i - b.i).map((x) => x.s);
+}
+
 export function generateItinerary(
   allPlaces: Place[],
-  preferences: UserPreferences,
+  requested: UserPreferences,
   options: GenerateItineraryOptions = {},
 ): Itinerary {
+  // Small kids get a relaxed day whatever pace was asked for.
+  const preferences: UserPreferences = requested.kidsAges?.some((a) => a < 6) ? { ...requested, pace: "relaxed" } : requested;
   const lockedPlaceIds = options.lockedPlaceIds ?? [];
   // Veg travellers never get a non-veg (or unverified) food stop, unless
   // they locked it themselves.
@@ -324,6 +335,7 @@ export function generateItinerary(
 
   guaranteeLockedPlacement(days, allowedPlaces, lockedPlaceIds, usedPlaceIds);
   guaranteeMealCoverage(days, allowedPlaces, preferences, usedPlaceIds);
+  for (const day of days) sortByClock(day);
 
   const disclaimer = dataRanOut
     ? "The last days are kept light so no stop repeats."

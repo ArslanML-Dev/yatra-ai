@@ -45,6 +45,14 @@ const SUBCATEGORY_REPEAT_PENALTY = 35;
  */
 const MIN_INCLUSION_SCORE = 0;
 
+/** People eat at meal times and sightsee in between: on a day that mixes
+ * food and sights, a sight never fills a meal phase and a food stop never
+ * fills a sightseeing phase (the slot stays empty instead, and meal
+ * coverage fills any missing meal). */
+const WRONG_PHASE_PENALTY = 200;
+/** A sight at an hour its data says doesn't suit it (a fort at night). */
+const OFF_HOURS_PENALTY = 15;
+
 function createSlotId(): string {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
   return `slot-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -77,8 +85,13 @@ function scoreForPhase(
   subcategoryCountsToday: Map<string, number>,
   lastPlaced: Place | undefined,
   locked: boolean,
+  mixed: boolean,
 ): number {
   let score = baseRank;
+
+  if (mixed && !locked && MEAL_PHASES.includes(phase) !== (place.category === "food")) {
+    score -= WRONG_PHASE_PENALTY;
+  }
 
   if (MEAL_PHASES.includes(phase)) {
     if (place.mealSlot === phase) score += MEAL_MATCH_BONUS;
@@ -87,6 +100,7 @@ function scoreForPhase(
 
   const timeOfDay = PHASE_TO_TIME_OF_DAY[phase];
   if (place.suitableTimesOfDay.includes(timeOfDay)) score += TIME_OF_DAY_MATCH_BONUS;
+  else if (place.suitableTimesOfDay.length > 0 && !locked) score -= OFF_HOURS_PENALTY;
 
   const tolerance = CATEGORY_REPETITION_TOLERANCE[place.category] ?? 1;
   const countSoFar = categoryCountsToday.get(place.category) ?? 0;
@@ -149,6 +163,8 @@ export function assignSlots(
   const used = new Set<string>();
   const slots: ItinerarySlot[] = [];
   let lastPlaced: Place | undefined;
+  const hasFood = candidates.some((p) => p.category === "food");
+  const mixed = hasFood && candidates.some((p) => p.category !== "food");
 
   for (const phase of phases) {
     let best: Place | undefined;
@@ -164,6 +180,7 @@ export function assignSlots(
         subcategoryCountsToday,
         lastPlaced,
         lockedPlaceIds.includes(place.id),
+        mixed,
       );
       if (score > bestScore) {
         bestScore = score;

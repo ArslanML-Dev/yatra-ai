@@ -46,12 +46,20 @@ export function scorePlace(
   if (interestTags.has(place.category)) score += 2;
   score += interestMatches;
 
-  if (preferences.group === "family" && place.tags.includes("family-friendly")) score += 2;
+  const withKids = preferences.group === "family" || (preferences.kidsAges?.length ?? 0) > 0;
+  if (withKids && place.tags.includes("family-friendly")) score += 2;
+  // Small kids: long, tiring visits (big forts, mazes) drop down the list.
+  if (preferences.kidsAges?.some((a) => a < 6) && place.estimatedVisitMinutes > 120) score -= 2;
 
   if (preferences.pace === "packed" && place.estimatedVisitMinutes < 60) score += 1;
   if (preferences.pace === "relaxed" && place.estimatedVisitMinutes > 90) score += 1;
 
   if (place.tags.some((tag) => ANCHOR_HERITAGE_TAGS.includes(tag))) score += 3;
+
+  // The planner's spending style: ₹ travellers rarely get ₹₹₹ (or ₹₹) places.
+  const tierRank = preferences.budgetTier ? { "₹": 1, "₹₹": 2, "₹₹₹": 3 }[preferences.budgetTier] : 3;
+  const priceRank = place.priceRange ? { free: 0, "₹": 1, "₹₹": 2, "₹₹₹": 3, unknown: 1 }[place.priceRange] : 1;
+  if (priceRank > tierRank) score -= 2 * (priceRank - tierRank);
 
   if (preferences.budget && place.priceRange && PREMIUM_PRICE_RANGES.includes(place.priceRange)) {
     const perDay = preferences.budget.amount / Math.max(1, preferences.days);

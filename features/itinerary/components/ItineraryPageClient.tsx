@@ -17,7 +17,7 @@ import { TripEditChat } from "./TripEditChat";
 import { TripChecksPanel } from "./TripChecksPanel";
 import { useTripConditions } from "@/features/itinerary/trip/use-trip-weather";
 import { tripDayDate } from "@/features/itinerary/trip/auto-checks";
-import { BudgetSummary } from "./BudgetSummary";
+import { BudgetPlanner } from "./BudgetPlanner";
 import { ShareTripButton } from "./ShareTripButton";
 import { CalendarExportButton } from "./CalendarExportButton";
 import { ExpenseSplitter } from "./ExpenseSplitter";
@@ -132,13 +132,7 @@ export function ItineraryPageClient({
       </section>
 
       <section id="trip-budget" aria-label="Budget" className="mt-10 scroll-mt-32">
-        <BudgetSummary
-          days={itinerary.days.length}
-          group={itinerary.preferences.group}
-          budgetAmount={itinerary.preferences.budget?.amount ?? null}
-          itinerary={itinerary}
-          placesById={placesById}
-        />
+        <BudgetPlanner itinerary={itinerary} placesById={placesById} />
 
         {trip && (
           <div className="mt-6">
