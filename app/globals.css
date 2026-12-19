@@ -424,8 +424,6 @@ main h1:not(.no-ornament)::after {
 .intro-frame.is-on.fx-rise { animation-name: fx-rise; }
 .intro-frame.is-on.fx-spin { animation-name: fx-spin; }
 .intro-frame.is-on.fx-pull { animation-name: fx-pull; }
-.intro-frame.is-on.fx-drift { animation: fx-drift 4.4s ease-out forwards; }
-@keyframes fx-drift { from { transform: scale(1.12); opacity: 0; } 30% { opacity: 1; } to { transform: scale(1.02); } }
 @keyframes fx-punch { from { transform: scale(1.45); opacity: 0.4; } 18% { opacity: 1; } to { transform: scale(1.06); } }
 @keyframes fx-whip-l { from { transform: translateX(35%) scale(1.2) skewX(-8deg); opacity: 0.3; } 22% { opacity: 1; transform: translateX(-2%) scale(1.12) skewX(0); } to { transform: translateX(0) scale(1.06); } }
 @keyframes fx-whip-r { from { transform: translateX(-35%) scale(1.2) skewX(8deg); opacity: 0.3; } 22% { opacity: 1; transform: translateX(2%) scale(1.12) skewX(0); } to { transform: translateX(0) scale(1.06); } }
@@ -440,7 +438,7 @@ main h1:not(.no-ornament)::after {
 .intro-progress { width: 0; animation: intro-progress linear forwards; }
 @keyframes intro-progress { to { width: 100%; } }
 @media (prefers-reduced-motion: reduce) {
-  .intro-frame.is-on, .intro-frame.is-on.fx-drift, .intro-rise, .intro-caption, .intro-flash { animation: none; }
+  .intro-frame.is-on, .intro-rise, .intro-caption, .intro-flash { animation: none; }
 }
 
 /* Nothing should ever scroll sideways on a phone; clip (unlike hidden) keeps sticky headers working. */

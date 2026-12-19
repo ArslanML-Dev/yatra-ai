@@ -15,9 +15,6 @@ export interface IntroScene {
 const SCENE_MS = 2000;
 // A different cut for every shot, like an edited time-lapse reel.
 const CUTS = ["fx-punch", "fx-whip-l", "fx-rise", "fx-whip-r", "fx-spin", "fx-pull"];
-// The calm version: a slow push-in on every shot, no flash, no whip pans.
-const CALM_CUTS = ["fx-drift"];
-const CALM_MS = 3600;
 
 /**
  * A fast, edited time-lapse reel of the city: a new shot every 2 s with
@@ -27,35 +24,17 @@ const CALM_MS = 3600;
  * it costs no extra download and plays instantly on slow phones. Tap the
  * reel to pause it; photo credits live on /credits.
  */
-export function CityIntro({
-  scenes,
-  city,
-  tagline,
-  heading = "h1",
-  calm = false,
-  className = "h-[78vh] min-h-120",
-}: {
-  scenes: IntroScene[];
-  city: string;
-  tagline: string;
-  heading?: "h1" | "h2";
-  /** Slow cross-fades instead of the fast edited cuts. */
-  calm?: boolean;
-  /** Height classes for the reel. */
-  className?: string;
-}) {
+export function CityIntro({ scenes, city, tagline, heading = "h1" }: { scenes: IntroScene[]; city: string; tagline: string; heading?: "h1" | "h2" }) {
   const Heading = heading;
-  const sceneMs = calm ? CALM_MS : SCENE_MS;
-  const cuts = calm ? CALM_CUTS : CUTS;
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
   const reduce = useReducedMotion();
 
   useEffect(() => {
     if (!playing || reduce || scenes.length < 2) return;
-    const timer = setInterval(() => setIndex((i) => (i + 1) % scenes.length), sceneMs);
+    const timer = setInterval(() => setIndex((i) => (i + 1) % scenes.length), SCENE_MS);
     return () => clearInterval(timer);
-  }, [playing, reduce, scenes.length, sceneMs]);
+  }, [playing, reduce, scenes.length]);
 
   const scene = scenes[index];
   return (
@@ -64,7 +43,7 @@ export function CityIntro({
       onClick={(e) => {
         if (!(e.target as HTMLElement).closest("a,button")) setPlaying((p) => !p);
       }}
-      className={`relative isolate ${className} w-full overflow-hidden bg-navy-950 text-white [contain:paint]`}>
+      className="relative isolate h-[78vh] min-h-120 w-full overflow-hidden bg-navy-950 text-white [contain:paint]">
       {scenes.map((s, i) => (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -75,11 +54,11 @@ export function CityIntro({
           alt={i === index ? s.alt : ""}
           aria-hidden={i !== index}
           loading={i < 3 ? "eager" : "lazy"}
-          className={`intro-frame absolute inset-0 h-full w-full object-cover ${i === index ? `is-on ${cuts[i % cuts.length]}` : ""} ${i === (index + scenes.length - 1) % scenes.length ? "is-prev" : ""}`}
+          className={`intro-frame absolute inset-0 h-full w-full object-cover ${i === index ? `is-on ${CUTS[i % CUTS.length]}` : ""} ${i === (index + scenes.length - 1) % scenes.length ? "is-prev" : ""}`}
           style={{ animationPlayState: playing ? "running" : "paused" }}
         />
       ))}
-      {playing && !reduce && !calm && <div key={`flash-${index}`} className="intro-flash pointer-events-none absolute inset-0 bg-white" aria-hidden="true" />}
+      {playing && !reduce && <div key={`flash-${index}`} className="intro-flash pointer-events-none absolute inset-0 bg-white" aria-hidden="true" />}
       <div className="absolute inset-0 z-[2] bg-[linear-gradient(180deg,rgba(5,12,24,0.55)_0%,rgba(5,12,24,0.1)_35%,rgba(5,12,24,0.85)_100%)]" />
 
       <div className="relative z-10 mx-auto flex h-full max-w-6xl flex-col justify-end px-6 pb-14">
@@ -103,7 +82,7 @@ export function CityIntro({
               <button key={s.image} type="button" tabIndex={-1} onClick={() => setIndex(i)} className="h-1 flex-1 overflow-hidden rounded-full bg-white/25">
                 <span
                   className={`block h-full bg-white ${i < index ? "w-full" : i === index && playing && !reduce ? "intro-progress" : i === index ? "w-full" : "w-0"}`}
-                  style={i === index ? { animationDuration: `${sceneMs}ms` } : undefined}
+                  style={i === index ? { animationDuration: `${SCENE_MS}ms` } : undefined}
                 />
               </button>
             ))}

@@ -133,6 +133,9 @@ export function CinematicHero() {
         <Layer id="sky-near" solid={NEAR_LAYER} fill="#fbf4e6" y={nearY} />
       </div>
 
+      {/* Soft fade from the skyline into the page, so the hero melts into the next section instead of ending on a hard edge. */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-[clamp(5rem,12vw,9rem)] bg-[linear-gradient(180deg,transparent_0%,color-mix(in_srgb,var(--color-ivory)_55%,transparent)_55%,var(--color-ivory)_100%)]" aria-hidden="true" />
+
       {/* Gold dust */}
       {!still && (
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
