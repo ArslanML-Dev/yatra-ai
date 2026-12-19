@@ -156,10 +156,10 @@ export function PlannerForm({
   // straight to the one-tap summary (unless they came in from a mood link).
   if (hydrated && !applied) {
     setApplied(true);
-    if (profile?.preferences.outingLength) {
-      setChoices(fromProfile(profile.preferences, initialMood));
-      if (!initialMood) setEditing(false);
-    }
+    // Choices set in the profile panel (diet, budget, interests) apply even
+    // before the first plan; only a full saved plan skips to the summary.
+    if (profile) setChoices(fromProfile(profile.preferences, initialMood));
+    if (profile?.preferences.outingLength && !initialMood) setEditing(false);
   }
 
   const set = <K extends keyof Choices>(key: K, value: Choices[K]) => {
