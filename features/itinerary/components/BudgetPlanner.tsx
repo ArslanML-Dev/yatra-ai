@@ -1,0 +1,388 @@
+"use client";
+
+// Author: ArslanML-Dev
+// Project: Yatra AI
+// Note: Architected and developed solely by ArslanML-Dev.
+
+import { useMemo, useState, useSyncExternalStore } from "react";
+import type { Itinerary } from "@/types/itinerary";
+import type { Place } from "@/types/place";
+import { useTrip } from "@/features/itinerary/trip/use-trip";
+import { postAi } from "@/lib/ai/client";
+import { createLocalStore } from "@/lib/utils/local-store";
+import { formatRupees } from "@/lib/utils/format";
+import { STAY_AREAS } from "@/features/hotels/lib/areas";
+import type { Swap } from "@/features/itinerary/trip/cheaper-swaps";
+import {
+  buildBudgetPlan,
+  budgetLevers,
+  CATEGORY_LABEL,
+  COST_CATEGORIES,
+  defaultSettings,
+  RIDE_LABEL,
+  stopCost,
+  STYLE_LABEL,
+  type BudgetSettings,
+  type BudgetStyle,
+  type CostCategory,
+  type RideMode,
+} from "@/features/itinerary/trip/budget-plan";
+
+const COLOR: Record<CostCategory, string> = {
+  stay: "bg-navy-900",
+  food: "bg-saffron-600",
+  transport: "bg-leaf-600",
+  tickets: "bg-gold-400",
+  extras: "bg-sandstone-300",
+};
+const ICON: Record<CostCategory, string> = { stay: "🛏️", food: "🍛", transport: "🛺", tickets: "🎟️", extras: "🛍️" };
+
+type View = "trip" | "day" | "person";
+
+interface Saved {
+  tripId: string;
+  settings: BudgetSettings;
+}
+
+function parseSaved(raw: unknown): Saved | null {
+  const v = raw as Saved | null;
+  const s = v?.settings;
+  if (!v || typeof v.tripId !== "string" || !s || typeof s.people !== "number" || typeof s.nights !== "number") return null;
+  if (!["budget", "moderate", "premium"].includes(s.style) || !["smart", "shared", "auto", "cab"].includes(s.ride)) return null;
+  return {
+    tripId: v.tripId,
+    settings: {
+      people: Math.min(20, Math.max(1, Math.round(s.people))),
+      style: s.style,
+      ride: s.ride,
+      nights: Math.min(30, Math.max(0, Math.round(s.nights))),
+      stayBooked: Boolean(s.stayBooked),
+      areaId: STAY_AREAS.some((a) => a.id === s.areaId) ? s.areaId : STAY_AREAS[0].id,
+      budget: typeof s.budget === "number" && s.budget > 0 ? Math.min(10_000_000, Math.round(s.budget)) : null,
+    },
+  };
+}
+
+const budgetStore = createLocalStore<Saved | null>("yatra-ai:budget:v1", parseSaved, null);
+
+const pill = (on: boolean) =>
+  `rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+    on ? "bg-navy-900 text-ivory" : "bg-sandstone-100 text-ink-soft hover:bg-sandstone-200"
+  }`;
+
+/**
+ * The trip budget, live: every meal, ticket, ride and night in the plan,
+ * against the traveller's own budget. Change anything (people, style,
+ * rides, stay, or the stops themselves) and the total moves at once.
+ */
+export function BudgetPlanner({ itinerary, placesById }: { itinerary: Itinerary; placesById: Map<string, Place> }) {
+  const { trip, replaceStop } = useTrip();
+  const saved = useSyncExternalStore(budgetStore.subscribe, budgetStore.get, budgetStore.getServer);
+  const stayAt = trip?.accommodationLocation?.coordinates ?? null;
+  const tripId = trip?.id ?? "draft";
+  const settings = saved?.tripId === tripId ? saved.settings : defaultSettings({ itinerary, stayAt });
+  const update = (patch: Partial<BudgetSettings>) => budgetStore.set({ tripId, settings: { ...settings, ...patch } });
+
+  const plan = useMemo(() => buildBudgetPlan({ itinerary, placesById, settings, stayAt }), [itinerary, placesById, settings, stayAt]);
+  const levers = useMemo(() => budgetLevers({ itinerary, placesById, plan, stayAt }), [itinerary, placesById, plan, stayAt]);
+  const [view, setView] = useState<View>("trip");
+  const [openDay, setOpenDay] = useState<number | null>(null);
+  const [swaps, setSwaps] = useState<Swap[] | null>(null);
+  const [loadingSwaps, setLoadingSwaps] = useState(false);
+
+  const over = plan.remaining !== null && plan.remaining < 0;
+  const scale = Math.max(plan.total, settings.budget ?? 0, 1);
+  const verifiedLines = plan.days.flatMap((d) => d.lines).filter((l) => l.verified).length;
+
+  async function findSwaps() {
+    setLoadingSwaps(true);
+    const res = await postAi<{ swaps: Swap[] }>("/api/ai/budget", { itinerary });
+    setSwaps(res?.swaps ?? []);
+    setLoadingSwaps(false);
+  }
+
+  function applySwap(swap: Swap) {
+    const slot = trip?.itinerary.days.flatMap((d) => d.slots).find((s) => s.placeId === swap.fromPlaceId);
+    const place = placesById.get(swap.toPlaceId);
+    if (slot && place) replaceStop(slot.id, place);
+    setSwaps((prev) => prev?.filter((s) => s !== swap) ?? null);
+  }
+
+  const swapSaving = (swap: Swap) => {
+    const from = placesById.get(swap.fromPlaceId);
+    const to = placesById.get(swap.toPlaceId);
+    return from && to ? stopCost(from, settings.style, plan.settings.people) - stopCost(to, settings.style, plan.settings.people) : 0;
+  };
+
+  return (
+    <div className="rounded-card border border-sandstone-200/70 bg-white p-5 shadow-soft sm:p-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="font-display text-2xl text-navy-900">Trip budget</h2>
+        <span className="text-xs text-ink-soft">Typical 2026 Lucknow prices, not live</span>
+      </div>
+
+      {/* Inputs that set the scale: the budget and who's coming. */}
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <label className="flex items-center gap-2 rounded-xl border border-sandstone-200 px-3 py-2">
+          <span className="text-sm text-ink-soft">Your budget ₹</span>
+          <input
+            type="number"
+            inputMode="numeric"
+            min={0}
+            step={500}
+            placeholder="e.g. 20000"
+            value={settings.budget ?? ""}
+            onChange={(e) => update({ budget: Number(e.target.value) > 0 ? Math.round(Number(e.target.value)) : null })}
+            className="w-full min-w-0 bg-transparent text-lg font-semibold text-navy-900 focus:outline-none"
+          />
+        </label>
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-sandstone-200 px-3 py-2">
+          <span className="text-sm text-ink-soft">👥 Travellers</span>
+          <Stepper value={settings.people} min={1} max={20} onChange={(people) => update({ people })} label="travellers" />
+        </div>
+      </div>
+
+      {/* The live total against the budget. */}
+      <div className="mt-5">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <p className="font-display text-4xl text-navy-900" aria-live="polite">
+            {formatRupees(plan.total)}
+          </p>
+          {plan.remaining !== null && (
+            <span className={`rounded-full px-3 py-1 text-sm font-semibold ${over ? "bg-red-700/10 text-red-700" : "bg-leaf-600/10 text-leaf-600"}`}>
+              {over ? `${formatRupees(-plan.remaining)} over` : `${formatRupees(plan.remaining)} left`}
+            </span>
+          )}
+        </div>
+        <p className="mt-1 flex flex-wrap gap-x-4 text-sm text-ink-soft">
+          <span>{formatRupees(plan.perPerson)} / person</span>
+          <span>{formatRupees(plan.perDay)} / day</span>
+          <span>
+            {itinerary.days.length} day{itinerary.days.length > 1 ? "s" : ""} · {plan.settings.people} {plan.settings.people > 1 ? "people" : "person"}
+          </span>
+        </p>
+        <div className="relative mt-3 h-4 w-full overflow-hidden rounded-full bg-sandstone-100" role="img" aria-label="Cost split by category">
+          <div className="flex h-full">
+            {COST_CATEGORIES.map((c) => (
+              <div key={c} className={`${COLOR[c]} h-full transition-[width] duration-300`} style={{ width: `${(plan.byCategory[c] / scale) * 100}%` }} />
+            ))}
+          </div>
+          {settings.budget && (
+            <div className="absolute inset-y-0 w-0.5 bg-red-700" style={{ left: `${Math.min(100, (settings.budget / scale) * 100)}%` }} title="Your budget" />
+          )}
+        </div>
+        <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-soft">
+          {COST_CATEGORIES.map((c) => (
+            <li key={c} className="flex items-center gap-1.5">
+              <span className={`h-2.5 w-2.5 rounded-full ${COLOR[c]}`} aria-hidden="true" />
+              {CATEGORY_LABEL[c]} <span className="font-medium text-navy-900">{formatRupees(plan.byCategory[c])}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* Settings: each one re-prices the whole trip. */}
+      <div className="mt-5 flex flex-col gap-3 rounded-xl bg-sandstone-100/60 p-3">
+        <Row label="Style">
+          {(Object.keys(STYLE_LABEL) as BudgetStyle[]).map((s) => (
+            <button key={s} type="button" aria-pressed={settings.style === s} onClick={() => update({ style: s })} className={pill(settings.style === s)}>
+              {STYLE_LABEL[s]}
+            </button>
+          ))}
+        </Row>
+        <Row label="Rides">
+          {(Object.keys(RIDE_LABEL) as RideMode[]).map((r) => (
+            <button key={r} type="button" aria-pressed={settings.ride === r} onClick={() => update({ ride: r })} className={pill(settings.ride === r)}>
+              {RIDE_LABEL[r]}
+            </button>
+          ))}
+        </Row>
+        <Row label="Stay">
+          <select
+            aria-label="Stay area"
+            value={plan.area.id}
+            disabled={settings.stayBooked}
+            onChange={(e) => update({ areaId: e.target.value })}
+            className="rounded-full border border-sandstone-200 bg-white px-3 py-1.5 text-xs text-navy-900 disabled:opacity-50"
+          >
+            {STAY_AREAS.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.name}
+              </option>
+            ))}
+          </select>
+          <span className="flex items-center gap-1 text-xs text-ink-soft">
+            <Stepper value={settings.nights} min={0} max={30} onChange={(nights) => update({ nights })} label="nights" small /> nights
+          </span>
+          <button type="button" aria-pressed={settings.stayBooked} onClick={() => update({ stayBooked: !settings.stayBooked })} className={pill(settings.stayBooked)}>
+            {settings.stayBooked ? "✓ Already booked" : "Already booked?"}
+          </button>
+        </Row>
+        {!settings.stayBooked && settings.nights > 0 && (
+          <p className="text-xs text-ink-soft">
+            {plan.rooms} room{plan.rooms > 1 ? "s" : ""} × {formatRupees(plan.nightly)} a night, typical for this area and style.
+          </p>
+        )}
+      </div>
+
+      {/* Three ways to read the same numbers. */}
+      <div role="tablist" aria-label="Budget view" className="mt-5 flex gap-1 rounded-full bg-sandstone-100 p-1">
+        {(
+          [
+            ["trip", "Whole trip"],
+            ["day", "Per day"],
+            ["person", "Per person"],
+          ] as [View, string][]
+        ).map(([v, label]) => (
+          <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)} className={`flex-1 rounded-full py-1.5 text-xs font-medium ${view === v ? "bg-white text-navy-900 shadow-soft" : "text-ink-soft"}`}>
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {view !== "day" ? (
+        <ul className="mt-4 flex flex-col gap-2.5">
+          {COST_CATEGORIES.map((c) => {
+            const amount = view === "person" ? Math.round(plan.byCategory[c] / plan.settings.people) : plan.byCategory[c];
+            const max = Math.max(...COST_CATEGORIES.map((k) => plan.byCategory[k]), 1);
+            return (
+              <li key={c} className="grid grid-cols-[7.5rem_1fr_auto] items-center gap-3 text-sm">
+                <span className="text-ink-soft">
+                  {ICON[c]} {CATEGORY_LABEL[c]}
+                </span>
+                <span className="h-2.5 overflow-hidden rounded-full bg-sandstone-100">
+                  <span className={`block h-full ${COLOR[c]} transition-[width] duration-300`} style={{ width: `${(plan.byCategory[c] / max) * 100}%` }} />
+                </span>
+                <span className="font-medium text-navy-900">{formatRupees(amount)}</span>
+              </li>
+            );
+          })}
+          {view === "person" && (
+            <li className="mt-1 flex justify-between border-t border-sandstone-200 pt-2 text-sm font-semibold text-navy-900">
+              <span>Each person</span>
+              <span>{formatRupees(plan.perPerson)}</span>
+            </li>
+          )}
+        </ul>
+      ) : (
+        <ul className="mt-4 flex flex-col gap-2">
+          {plan.days.map((d) => {
+            const maxDay = Math.max(...plan.days.map((x) => x.total), 1);
+            const open = openDay === d.dayNumber;
+            return (
+              <li key={d.dayNumber} className="rounded-xl border border-sandstone-200/70">
+                <button type="button" aria-expanded={open} onClick={() => setOpenDay(open ? null : d.dayNumber)} className="grid w-full grid-cols-[3.5rem_1fr_auto] items-center gap-3 px-3 py-2 text-left text-sm">
+                  <span className="font-medium text-saffron-600">Day {d.dayNumber}</span>
+                  <span className="flex h-2.5 overflow-hidden rounded-full bg-sandstone-100" style={{ width: `${Math.max(8, (d.total / maxDay) * 100)}%` }}>
+                    {COST_CATEGORIES.map((c) => (
+                      <span key={c} className={COLOR[c]} style={{ width: `${(d.byCategory[c] / Math.max(1, d.total)) * 100}%` }} />
+                    ))}
+                  </span>
+                  <span className="font-medium text-navy-900">{formatRupees(d.total)}</span>
+                </button>
+                {open && (
+                  <ul className="flex flex-col gap-1 border-t border-sandstone-100 px-3 py-2 text-xs">
+                    {d.lines.map((l, i) => (
+                      <li key={`${l.label}-${i}`} className="flex justify-between gap-3 text-ink-soft">
+                        <span className="min-w-0 truncate">
+                          {ICON[l.category]} {l.label}
+                          {l.verified && <span className="ml-1 text-leaf-600" title="Price from verified place data">✓</span>}
+                        </span>
+                        <span className="shrink-0 font-medium text-navy-900">{formatRupees(l.amount)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {/* Cheaper options, each priced in rupees before you tap. */}
+      <div className={`mt-6 rounded-xl p-4 ${over ? "bg-saffron-600/10" : "bg-sandstone-100/60"}`}>
+        <p className="text-sm font-semibold text-navy-900">{over ? "Bring it under budget" : "Ways to spend less"}</p>
+        {levers.length === 0 ? (
+          <p className="mt-1 text-xs text-ink-soft">You&rsquo;re already on the cheapest settings.</p>
+        ) : (
+          <ul className="mt-2 flex flex-col gap-2">
+            {levers.map((l) => (
+              <li key={l.id} className="flex items-center justify-between gap-3 rounded-lg bg-white px-3 py-2">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-navy-900">{l.title}</p>
+                  <p className="text-xs text-ink-soft">{l.detail}</p>
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
+                  <span className="text-xs font-semibold text-leaf-600">−{formatRupees(l.saving)}</span>
+                  {l.id !== "family-room" && (
+                    <button type="button" onClick={() => update(l.settings)} className="rounded-full bg-navy-900 px-3 py-1 text-xs font-medium text-ivory hover:bg-navy-800">
+                      Apply
+                    </button>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        {swaps === null ? (
+          <button type="button" onClick={findSwaps} disabled={loadingSwaps || !trip} className="mt-3 rounded-full border border-navy-900/20 bg-white px-4 py-1.5 text-xs font-medium text-navy-900 hover:bg-sandstone-100 disabled:opacity-60">
+            {loadingSwaps ? "Finding cheaper stops…" : "Find cheaper stops"}
+          </button>
+        ) : swaps.length === 0 ? (
+          <p className="mt-3 text-xs text-ink-soft">No cheaper stop with a verified price for this plan.</p>
+        ) : (
+          <ul className="mt-3 flex flex-col gap-2">
+            {swaps.map((swap) => {
+              const saving = swapSaving(swap);
+              return (
+                <li key={swap.fromPlaceId} className="flex items-center justify-between gap-3 rounded-lg bg-white px-3 py-2">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-navy-900">
+                      {placesById.get(swap.fromPlaceId)?.name} → {placesById.get(swap.toPlaceId)?.name}
+                    </p>
+                    <p className="line-clamp-1 text-xs text-ink-soft">{swap.reason}</p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    {saving > 0 && <span className="text-xs font-semibold text-leaf-600">≈ −{formatRupees(saving)}</span>}
+                    <button type="button" onClick={() => applySwap(swap)} className="rounded-full bg-navy-900 px-3 py-1 text-xs font-medium text-ivory hover:bg-navy-800">
+                      Swap
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+
+      <p className="mt-4 text-xs text-ink-soft/70">
+        Built from your {plan.days.flatMap((d) => d.lines).length} plan items; {verifiedLines} use verified place prices (✓), the rest typical rates.
+        Hotels: check booking sites for your dates.
+      </p>
+    </div>
+  );
+}
+
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="w-12 shrink-0 text-xs font-semibold uppercase tracking-wide text-ink-soft">{label}</span>
+      {children}
+    </div>
+  );
+}
+
+function Stepper({ value, min, max, onChange, label, small = false }: { value: number; min: number; max: number; onChange: (v: number) => void; label: string; small?: boolean }) {
+  const btn = `${small ? "px-2 py-0.5" : "px-3 py-1"} text-ink-soft hover:text-navy-900 disabled:opacity-30`;
+  return (
+    <span className="inline-flex items-center rounded-full border border-sandstone-200 bg-white">
+      <button type="button" aria-label={`Fewer ${label}`} disabled={value <= min} onClick={() => onChange(value - 1)} className={btn}>
+        −
+      </button>
+      <span className={`text-center font-semibold text-navy-900 ${small ? "w-5 text-xs" : "w-7 text-sm"}`}>{value}</span>
+      <button type="button" aria-label={`More ${label}`} disabled={value >= max} onClick={() => onChange(value + 1)} className={btn}>
+        +
+      </button>
+    </span>
+  );
+}

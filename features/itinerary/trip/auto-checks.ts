@@ -7,12 +7,12 @@ import type { Place } from "@/types/place";
 import { fitsDietary, isVegLike } from "@/types/user-preferences";
 import type { Trip } from "@/types/trip";
 import { haversineDistanceKm } from "@/lib/geo/distance";
-import { isRainy, type DayWeather } from "@/lib/weather/open-meteo";
+import { isRainy, type DayAirQuality, type DayWeather } from "@/lib/weather/open-meteo";
 import { simulateTrip } from "./trip-actions";
 import { bestDayOrder, pathKm } from "./route-order";
 import { closureOn, WEEKDAYS, weekdayOf } from "./closures";
 
-export type ProposalKind = "closure" | "rain" | "meal" | "pacing" | "route";
+export type ProposalKind = "closure" | "rain" | "air" | "heat" | "meal" | "pacing" | "route";
 
 /** One automatic suggestion. `trip` is the ready-to-accept result, or
  * null when it's information only (nothing safe to change). */
@@ -29,6 +29,7 @@ export interface CheckInput {
   trip: Trip;
   places: Place[];
   weather?: DayWeather[];
+  air?: DayAirQuality[];
 }
 
 // Open-air / covered, read straight from each place's subcategory.
@@ -160,6 +161,76 @@ function rainChecks({ trip, places, weather }: CheckInput, byId: Map<string, Pla
   return out;
 }
 
+// --- Air quality and temperature -----------------------------------------
+// Advice first; a change to the plan is only ever offered, never applied.
+
+const POOR_AQI = 150;
+const SENSITIVE_AQI = 100;
+const HOT_C = 38;
+const COLD_C = 8;
+
+const isOutdoor = (p?: Place) =>
+  Boolean(p && (OPEN_AIR.has(p.subcategory ?? "") || p.category === "parks" || p.category === "riverfront_evening"));
+
+function airChecks({ trip, air }: CheckInput, byId: Map<string, Place>): Proposal[] {
+  const start = trip.startDate;
+  if (!start || !air?.length) return [];
+  const aqiOf = (n: number) => air.find((a) => a.date === tripDayDate(start, n))?.maxAqi;
+  const kids = (trip.itinerary.preferences.kidsAges ?? []).length > 0 || trip.itinerary.preferences.group === "family";
+  const out: Proposal[] = [];
+
+  for (const day of trip.itinerary.days) {
+    const aqi = aqiOf(day.dayNumber);
+    if (aqi === undefined || aqi < SENSITIVE_AQI) continue;
+    if (aqi < POOR_AQI) {
+      if (kids) {
+        out.push(proposal("air", day.dayNumber, `Day ${day.dayNumber}: air is so-so (AQI ${aqi})`, ["Carry a mask for kids and elders, and skip heavy exercise outdoors"], null));
+      }
+      continue;
+    }
+    const outdoor = day.slots.filter((s) => !s.locked && isOutdoor(byId.get(s.placeId)));
+    const cleaner = trip.itinerary.days
+      .filter((d) => d.dayNumber !== day.dayNumber && (aqiOf(d.dayNumber) ?? Infinity) < POOR_AQI)
+      .sort((a, b) => (aqiOf(a.dayNumber) ?? 0) - (aqiOf(b.dayNumber) ?? 0))[0];
+    const changes = ["Wear an N95 mask outdoors; mornings are usually the worst"];
+    if (kids) changes.push("Keep kids indoors early in the day");
+    let next: Trip | null = null;
+    if (outdoor.length > 0 && cleaner) {
+      for (const s of outdoor) changes.push(`Move ${byId.get(s.placeId)!.name} to Day ${cleaner.dayNumber} (AQI ${aqiOf(cleaner.dayNumber)})`);
+      next = simulateTrip(trip, (a) => outdoor.forEach((s) => a.moveStopToDay(s.id, cleaner.dayNumber)));
+    }
+    out.push(proposal("air", day.dayNumber, `Day ${day.dayNumber}: poor air (AQI ${aqi})`, changes, next));
+  }
+  return out;
+}
+
+function heatChecks({ trip, weather }: CheckInput, byId: Map<string, Place>): Proposal[] {
+  const start = trip.startDate;
+  if (!start || !weather?.length) return [];
+  const out: Proposal[] = [];
+  for (const day of trip.itinerary.days) {
+    const w = weather.find((x) => x.date === tripDayDate(start, day.dayNumber));
+    if (!w) continue;
+    const outdoor = day.slots.some((s) => isOutdoor(byId.get(s.placeId)));
+    if (w.tempMax !== undefined && w.tempMax >= HOT_C) {
+      out.push(
+        proposal("heat", day.dayNumber, `Day ${day.dayNumber}: very hot (${Math.round(w.tempMax)}°C)`, [
+          "Carry water and a cap; ORS if you feel dizzy",
+          outdoor ? "Do the open-air stops before 11 AM or after 5 PM" : "Stay indoors between 12 and 4 PM",
+        ], null),
+      );
+    } else if (w.tempMin !== undefined && w.tempMin <= COLD_C) {
+      out.push(
+        proposal("heat", day.dayNumber, `Day ${day.dayNumber}: cold morning (${Math.round(w.tempMin)}°C)`, [
+          "Wear layers; it warms up by noon",
+          "Winter fog can delay early trains and flights, so keep a buffer",
+        ], null),
+      );
+    }
+  }
+  return out;
+}
+
 // --- Meals --------------------------------------------------------------
 
 const isLunch = (s: ItinerarySlot, p?: Place) => p?.mealSlot === "lunch" || (p?.category === "food" && s.timeOfDay === "afternoon");
@@ -277,5 +348,5 @@ function routeChecks({ trip }: CheckInput, byId: Map<string, Place>): Proposal[]
  * the current trip independently; accepting one re-runs the checks. */
 export function runTripChecks(input: CheckInput): Proposal[] {
   const byId = new Map(input.places.map((p) => [p.id, p]));
-  return [closureChecks, rainChecks, mealChecks, pacingChecks, routeChecks].flatMap((check) => check(input, byId));
+  return [closureChecks, rainChecks, airChecks, heatChecks, mealChecks, pacingChecks, routeChecks].flatMap((check) => check(input, byId));
 }

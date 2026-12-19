@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import type { Place, PlaceCategory } from "@/types/place";
-import type { BudgetTier, OutingFocus, OutingLength, ProfilePreferences } from "@/types/profile";
+import { kidsAgesFrom, type BudgetTier, type KidBand, type OutingFocus, type OutingLength, type ProfilePreferences } from "@/types/profile";
 import { isVegLike, type Dietary, type GroupType, type UserPreferences } from "@/types/user-preferences";
 import { getAIProvider } from "@/lib/providers/provider-registry";
 import { useProfile } from "@/features/profile/lib/use-profile";
@@ -60,7 +60,20 @@ const GROUPS: { id: GroupType; label: string }[] = [
   { id: "friends", label: "Friends" },
 ];
 
+const LUGGAGE: { id: "light" | "heavy"; label: string }[] = [
+  { id: "light", label: "🎒 Light bags" },
+  { id: "heavy", label: "🧳 Heavy luggage" },
+];
+const KID_BANDS: { id: KidBand; label: string }[] = [
+  { id: "under6", label: "Under 6" },
+  { id: "6to12", label: "6–12" },
+  { id: "teen", label: "13+" },
+];
+
 interface Choices {
+  luggage: "light" | "heavy";
+  kidsCount: number;
+  youngestKid: KidBand;
   length: OutingLength;
   days: number;
   focus: OutingFocus;
@@ -71,6 +84,9 @@ interface Choices {
 }
 
 const DEFAULTS: Choices = {
+  luggage: "light",
+  kidsCount: 0,
+  youngestKid: "6to12",
   length: "3h",
   days: 2,
   focus: "both",
@@ -85,6 +101,9 @@ const SIGHT_MOODS = new Set<PlaceCategory>(MOODS.map((m) => m.id));
 function fromProfile(p: ProfilePreferences | undefined, mood: PlaceCategory | undefined): Choices {
   const moods = (p?.interests ?? DEFAULTS.moods).filter((m) => SIGHT_MOODS.has(m));
   return {
+    luggage: p?.luggage ?? DEFAULTS.luggage,
+    kidsCount: p?.kidsCount ?? DEFAULTS.kidsCount,
+    youngestKid: p?.youngestKid ?? DEFAULTS.youngestKid,
     length: p?.outingLength ?? DEFAULTS.length,
     days: p?.days ?? DEFAULTS.days,
     focus: p?.focus ?? (mood === "food" ? "food" : DEFAULTS.focus),
@@ -104,6 +123,8 @@ function summary(c: Choices): string[] {
     ...(c.focus === "places" ? [] : [DIETS.find((d) => d.id === c.dietary)!.label]),
     c.budget,
     GROUPS.find((g) => g.id === c.group)?.label ?? "",
+    c.kidsCount > 0 ? `${c.kidsCount} kid${c.kidsCount > 1 ? "s" : ""}` : "",
+    c.luggage === "heavy" ? "Heavy luggage" : "",
   ].filter(Boolean);
 }
 
@@ -161,8 +182,23 @@ export function PlannerForm({
         budgetTier: choices.budget,
         group: choices.group,
         foodPreferences: { ...profile?.preferences.foodPreferences, dietary: choices.dietary },
+        luggage: choices.luggage,
+        kidsCount: choices.kidsCount,
+        youngestKid: choices.youngestKid,
       });
     }
+    const kidsAges = kidsAgesFrom(choices.kidsCount, choices.youngestKid);
+    const smallKids = kidsAges.some((a) => a < 6);
+    // The traveller facts every planner path carries, so budget, rides and
+    // pacing all see the same trip.
+    const traveller: Partial<UserPreferences> = {
+      budgetTier: choices.budget,
+      luggage: choices.luggage,
+      ...(kidsAges.length > 0 ? { kidsAges } : {}),
+      ...(profile?.preferences.walkingTolerance || smallKids
+        ? { walkingTolerance: profile?.preferences.walkingTolerance ?? "minimal" }
+        : {}),
+    };
 
     if (choices.length === "multi-day") {
       const budgetRank = { "₹": 1, "₹₹": 2, "₹₹₹": 3 }[choices.budget];
@@ -177,11 +213,12 @@ export function PlannerForm({
         days: choices.days,
         group: choices.group,
         interests,
-        pace: "moderate",
+        pace: smallKids ? "relaxed" : profile?.preferences.pace ?? "moderate",
         budget: null,
         confidence: "high",
         unresolvedFields: [],
         ...(choices.dietary !== "no-preference" ? { foodPreferences: { dietary: choices.dietary } } : {}),
+        ...traveller,
       };
       startTrip(wrapItineraryAsTrip(generateItinerary(pool, prefs)));
       router.push("/plan/itinerary");
@@ -198,8 +235,10 @@ export function PlannerForm({
       dietary: choices.dietary,
       budgetTier: choices.budget,
       group: choices.group,
+      smallKids,
       ...(stay ? { from: { name: stay.label, coordinates: stay.coordinates } } : {}),
     });
+    itinerary.preferences = { ...itinerary.preferences, ...traveller };
     if (itinerary.days[0].slots.length === 0) {
       setError("Nothing fits that time and mood right now. Try a later start, more time, or another mood.");
       setEditing(true);
@@ -314,6 +353,26 @@ export function PlannerForm({
         <div className="mt-3">
           <Chips options={GROUPS} value={choices.group} onChange={(v) => set("group", v)} />
         </div>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <span className="text-sm font-medium text-navy-900">👶 Kids</span>
+          <div className="flex items-center rounded-full border border-sandstone-200 bg-white">
+            <button type="button" aria-label="Fewer kids" onClick={() => set("kidsCount", Math.max(0, choices.kidsCount - 1))} className="px-3 py-1.5 text-ink-soft">−</button>
+            <span className="w-6 text-center text-sm font-semibold text-navy-900" aria-live="polite">{choices.kidsCount}</span>
+            <button type="button" aria-label="More kids" onClick={() => set("kidsCount", Math.min(6, choices.kidsCount + 1))} className="px-3 py-1.5 text-ink-soft">+</button>
+          </div>
+          {choices.kidsCount > 0 && (
+            <>
+              <span className="text-xs text-ink-soft">Youngest</span>
+              <Chips options={KID_BANDS} value={choices.youngestKid} onChange={(v) => set("youngestKid", v)} />
+            </>
+          )}
+        </div>
+        <div className="mt-3">
+          <Chips options={LUGGAGE} value={choices.luggage} onChange={(v) => set("luggage", v)} />
+        </div>
+        {choices.kidsCount > 0 && choices.youngestKid === "under6" && (
+          <p className="mt-2 text-xs text-ink-soft">With small kids: a relaxed pace, short walks, a nap break and cabs on long rides.</p>
+        )}
       </Step>
 
       <p className="text-sm text-ink-soft">Your choices save automatically for next time.</p>

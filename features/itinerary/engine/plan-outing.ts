@@ -24,12 +24,15 @@ export interface OutingRequest {
   dietary?: Dietary;
   budgetTier?: BudgetTier;
   group?: GroupType;
+  /** Children under 6: no stops over 2 hours, family-friendly first. */
+  smallKids?: boolean;
   /** Where the outing starts, e.g. the hotel; the first hop is timed from here. */
   from?: { name: string; coordinates: Place["coordinates"] };
 }
 
 /** City driving is slow: about 15 km/h door to door, plus parking/walking. */
 const KMH = 15;
+const REST_AFTER_LUNCH_MIN = 30;
 const HOP_BUFFER_MIN = 10;
 const SIGHT_CATEGORIES: PlaceCategory[] = ["heritage", "shopping", "parks", "riverfront_evening", "culture"];
 
@@ -111,6 +114,7 @@ export function planOuting(allPlaces: Place[], request: OutingRequest): Itinerar
       p.category !== "transport" &&
       fitsBudget(p, request.budgetTier) &&
       fitsDiet(p, request.dietary) &&
+      !(request.smallKids && p.estimatedVisitMinutes > 120) &&
       ((wantsSights && sightCats.includes(p.category)) || (wantsFood && p.category === "food")),
   );
 
@@ -120,6 +124,9 @@ export function planOuting(allPlaces: Place[], request: OutingRequest): Itinerar
   let clock = request.startHour;
   let here: Pick<Place, "coordinates" | "name"> | undefined = request.from;
   let foodStops = 0;
+  let lastWasFood = false;
+  let ateLunch = false;
+  let ateDinner = false;
   // One food stop per ~4 hours, at least one when food is wanted; food-only
   // outings are a food trail, so every stop is food.
   const foodTarget = request.focus === "food" ? Infinity : wantsFood ? Math.max(1, Math.floor(request.minutes / 240)) : 0;
@@ -128,7 +135,13 @@ export function planOuting(allPlaces: Place[], request: OutingRequest): Itinerar
     const elapsed = (clock - request.startHour) * 60;
     // Food comes due once roughly a third of the outing has passed (or right
     // away for a food trail); afterwards sights again.
-    const foodDue = foodStops < foodTarget && (request.focus === "food" || elapsed >= request.minutes * (0.3 + 0.4 * foodStops));
+    // People eat at meal times: lunch from 12:30, dinner from 19:30, even past the
+    // per-hours target; never two food stops in a row while sights remain.
+    const mealWindow = (clock >= 12.5 && clock < 15 && !ateLunch) || (clock >= 19.5 && clock < 22 && !ateDinner);
+    const foodDue: boolean =
+      wantsFood &&
+      (request.focus === "food" ||
+        (!lastWasFood && (mealWindow || (foodStops < foodTarget && elapsed >= request.minutes * (0.3 + 0.4 * foodStops)))));
     const sightsLeft = wantsSights && pool.some((p) => !used.has(p.id) && p.category !== "food");
 
     const pick = (wantFood: boolean): { place: Place; travel: number } | undefined => {
@@ -142,13 +155,14 @@ export function planOuting(allPlaces: Place[], request: OutingRequest): Itinerar
         const reserve = !wantFood && foodStops < foodTarget && request.focus !== "food" ? 45 : 0;
         if (arrive + (visit + reserve) / 60 > end + 0.1) continue;
         if (!openAt(p, arrive)) continue;
-        const value = score(p, request.moods, arrive) / (1 + travel / 20);
+        const kidBonus = request.smallKids && p.tags.includes("family-friendly") ? 1.5 : 0;
+        const value = (score(p, request.moods, arrive) + kidBonus) / (1 + travel / 20);
         if (!best || value > best.value) best = { place: p, travel, value };
       }
       return best;
     };
 
-    let next = foodDue ? pick(true) : undefined;
+    let next: { place: Place; travel: number } | undefined = foodDue ? pick(true) : undefined;
     if (!next && wantsSights && sightsLeft) next = pick(false);
     if (!next && wantsFood && foodStops < foodTarget) next = pick(true);
     if (!next) break;
@@ -165,9 +179,19 @@ export function planOuting(allPlaces: Place[], request: OutingRequest): Itinerar
       reason: place.whyVisit,
     });
     used.add(place.id);
-    if (place.category === "food") foodStops++;
+    if (place.category === "food") {
+      foodStops++;
+      if (arrive >= 12 && arrive < 15.5) ateLunch = true;
+      if (arrive >= 19 && arrive < 22.5) ateDinner = true;
+    }
+    lastWasFood = place.category === "food";
     here = place;
     clock = arrive + visit / 60;
+    // A rest after lunch on longer outings: sit, drink chai, then carry on.
+    if (lastWasFood && arrive >= 12 && arrive < 15.5 && request.minutes >= 300) {
+      clock += REST_AFTER_LUNCH_MIN / 60;
+      slots[slots.length - 1].note += ` · then a ${REST_AFTER_LUNCH_MIN}-min rest`;
+    }
   }
 
   const strictDiet = request.dietary === "vegan" || request.dietary === "jain";

@@ -11,6 +11,27 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import type { DayAirQuality, DayWeather } from "@/lib/weather/open-meteo";
 import { useDayLegs } from "@/features/transport/lib/use-day-legs";
 import { DayConditions } from "./DayConditions";
+import { MEAL_PHASES, PHASE_REPRESENTATIVE_HOUR, RHYTHM_BY_PACE } from "@/features/itinerary/engine/day-rhythm";
+import type { ItinerarySlot } from "@/types/itinerary";
+
+const TIME_OF_DAY_HOUR: Record<ItinerarySlot["timeOfDay"], number> = { morning: 10.5, afternoon: 15.5, evening: 18.5, night: 20 };
+const MEAL_GAP: Record<string, string> = { breakfast: "🍳 Breakfast near your stay", lunch: "🍛 Lunch near here", dinner: "🍽️ Dinner near here" };
+
+/** Breaks a real day needs that aren't stops: meals the plan has no food
+ * stop for, and a rest after lunch. Each has a clock hour to sit at. */
+function dayBreaks(day: ItineraryDay, byId: Map<string, Place>, pace: keyof typeof RHYTHM_BY_PACE, smallKids: boolean) {
+  if (day.slots.length === 0 || day.clusterId === "outing") return [];
+  const eaten = new Set(
+    day.slots.filter((s) => byId.get(s.placeId)?.category === "food").map((s) => s.phase ?? byId.get(s.placeId)?.mealSlot),
+  );
+  const out: { hour: number; label: string; sub: string }[] = RHYTHM_BY_PACE[pace]
+    .filter((p) => MEAL_PHASES.includes(p) && !eaten.has(p))
+    .map((p) => ({ hour: PHASE_REPRESENTATIVE_HOUR[p], label: MEAL_GAP[p], sub: "no food stop planned, any good local place works" }));
+  if (pace !== "packed" || smallKids) {
+    out.push({ hour: 14.25, label: smallKids ? "😴 Nap & rest · 1h" : "☕ Rest · 45 min", sub: "back at your stay or a shady café" });
+  }
+  return out;
+}
 
 // Packed-day warnings live in the Trip check panel (lib/trip/auto-checks.ts),
 // which counts travel time and offers a lighter version to accept.
@@ -42,6 +63,18 @@ export function EditableItineraryDayCard({
   const stopPlaces = day.slots.map((s) => placesById.get(s.placeId));
   const allKnown = stopPlaces.every(Boolean);
   const legs = useDayLegs(allKnown ? stopPlaces.map((p) => p!.coordinates) : []);
+
+  const { trip } = useTrip();
+  const prefs = trip?.itinerary.preferences;
+  const breaks = dayBreaks(day, placesById, prefs?.pace ?? "moderate", (prefs?.kidsAges ?? []).some((a) => a < 6));
+  const slotHour = (s: ItinerarySlot) => (s.phase ? PHASE_REPRESENTATIVE_HOUR[s.phase] : TIME_OF_DAY_HOUR[s.timeOfDay]);
+  /** Breaks that go right after slot i (or before the first, at i = -1). */
+  const breaksAfter = (i: number) =>
+    breaks.filter((b) => {
+      const prev = i >= 0 ? slotHour(day.slots[i]) : -Infinity;
+      const next = i + 1 < day.slots.length ? slotHour(day.slots[i + 1]) : Infinity;
+      return b.hour >= prev && b.hour < next;
+    });
 
   const lastSlot = day.slots[day.slots.length - 1];
   const lastPlace = lastSlot ? placesById.get(lastSlot.placeId) : undefined;
@@ -77,7 +110,10 @@ export function EditableItineraryDayCard({
       ) : (
         <ul className="mt-4 flex flex-col gap-3">
           <AnimatePresence initial={false}>
-            {day.slots.map((slot, i) => (
+            {breaksAfter(-1).map((b) => (
+              <BreakRow key={`b-${b.label}`} {...b} />
+            ))}
+            {day.slots.flatMap((slot, i) => [
               <EditableItinerarySlot
                 key={slot.id}
                 slot={slot}
@@ -89,8 +125,9 @@ export function EditableItineraryDayCard({
                 totalDays={totalDays}
                 date={date}
                 hop={i > 0 && allKnown ? { walk: legs.walk[i - 1], drive: legs.drive[i - 1] } : undefined}
-              />
-            ))}
+              />,
+              ...breaksAfter(i).map((b) => <BreakRow key={`b-${b.label}`} {...b} />),
+            ])}
           </AnimatePresence>
         </ul>
       )}
@@ -116,5 +153,20 @@ export function EditableItineraryDayCard({
         </details>
       )}
     </section>
+  );
+}
+
+/** A meal or rest break on the timeline: a dashed pill, not a stop. */
+function BreakRow({ label, sub }: { label: string; sub: string }) {
+  return (
+    <li className="flex gap-2 sm:gap-4">
+      <div aria-hidden="true" className="flex w-4 shrink-0 justify-center">
+        <span className="w-px bg-sandstone-200" />
+      </div>
+      <p className="flex flex-wrap items-baseline gap-x-2 rounded-full border border-dashed border-sandstone-300 px-3 py-1 text-xs text-navy-900">
+        <span className="font-medium">{label}</span>
+        <span className="text-ink-soft">{sub}</span>
+      </p>
+    </li>
   );
 }

@@ -23,6 +23,14 @@ export function buildItineraryQueryString(
     pace: preferences.pace,
   });
   if (preferences.budget) params.set("budget", String(preferences.budget.amount));
+  // Diet, spending style, walking, bags and kids must survive the trip URL,
+  // or the plan silently ignores them (the old veg bug on this path).
+  const diet = preferences.foodPreferences?.dietary;
+  if (diet && diet !== "no-preference") params.set("diet", diet);
+  if (preferences.budgetTier) params.set("tier", preferences.budgetTier);
+  if (preferences.walkingTolerance) params.set("walk", preferences.walkingTolerance);
+  if (preferences.luggage) params.set("bags", preferences.luggage);
+  if (preferences.kidsAges?.length) params.set("kids", preferences.kidsAges.join(","));
   if (lockedPlaceIds.length > 0) params.set("locked", lockedPlaceIds.join(","));
   return params.toString();
 }

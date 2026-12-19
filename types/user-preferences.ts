@@ -1,4 +1,5 @@
 import type { PlaceCategory } from "./place";
+import type { BudgetTier } from "./profile";
 
 /** Hard ceiling on trip length, enforced everywhere `days` can enter the
  * system (the day-selector UI and the itinerary-page query parser) so
@@ -59,4 +60,10 @@ export interface UserPreferences {
    */
   walkingTolerance?: WalkingTolerance;
   foodPreferences?: FoodPreferences;
+  /** Spending style picked in the planner (₹ / ₹₹ / ₹₹₹). */
+  budgetTier?: BudgetTier;
+  /** Heavy bags change how you get around (cab, not a walk or the metro). */
+  luggage?: "light" | "heavy";
+  /** Ages of children on the trip; small kids mean a gentler plan. */
+  kidsAges?: number[];
 }
