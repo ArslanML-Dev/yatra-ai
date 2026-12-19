@@ -528,3 +528,12 @@ html[data-site-lang] header nav { column-gap: 0.75rem; }
 :is(html[data-site-lang="hi"], html[data-site-lang="mr"], html[data-site-lang="bn"], html[data-site-lang="pa"], html[data-site-lang="gu"], html[data-site-lang="ta"], html[data-site-lang="te"], html[data-site-lang="kn"], html[data-site-lang="ml"], html[data-site-lang="ur"]) :is(h1, h2, h3, .font-display) {
   line-height: 1.25;
 }
+
+/* Home "Lucknow, at a glance" tiles rise gently into view as you scroll
+   (browsers without scroll timelines simply show them). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .glance-tile { animation: glance-in linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+    @keyframes glance-in { from { opacity: 0; transform: translateY(36px) scale(0.97); } to { opacity: 1; transform: none; } }
+  }
+}
