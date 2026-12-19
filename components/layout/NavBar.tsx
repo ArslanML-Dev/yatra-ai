@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { TricolourBand } from "@/components/brand/TricolourBand";
 import { ProfileTrigger } from "@/features/profile/components/ProfileTrigger";
 import { SiteSearch } from "@/features/search/components/SiteSearch";
 import { ThemeToggle } from "./ThemeToggle";
@@ -22,6 +23,7 @@ export function NavBar() {
 
   return (
     <header className="sticky top-0 z-50 border-b-2 border-saffron-500/30 bg-ivory/90 backdrop-blur">
+      <TricolourBand />
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <Link href="/" className="flex items-baseline gap-2 text-navy-900" onClick={() => setOpen(false)} aria-label="Yatra AI home">
           <span lang="hi" aria-hidden="true" className="font-display text-2xl leading-none text-saffron-600">यात्रा</span>

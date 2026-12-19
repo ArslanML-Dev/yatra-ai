@@ -429,3 +429,74 @@ html,
 body {
   overflow-x: clip;
 }
+
+/* ---- Theme layers ------------------------------------------------------
+   India layer: tricolour + chakra navy, shared by every city.
+   City layer: [data-city] sets the accent colours and skyline motif.
+   A new city adds one [data-city="…"] block below and an entry in
+   lib/theme/city-themes.ts. */
+:root {
+  --india-saffron: #ff9933;
+  --india-white: #ffffff;
+  --india-green: #138808;
+  --india-chakra: #000080;
+  --city-accent: var(--color-saffron-500);
+  --city-accent-2: var(--color-navy-800);
+  --city-motif-shape: none;
+  --city-motif-width: 28px;
+}
+[data-city="lucknow"] {
+  /* Kesar and Lucknow rose; Rumi Darwaza / Imambara cusped arches. */
+  --city-accent: var(--color-saffron-500);
+  --city-accent-2: var(--color-gulabi-500);
+  --city-motif-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 30'%3E%3Cpath fill-rule='evenodd' d='M3 30V16C3 9 9 6 14 3C19 6 25 9 25 16V30ZM7 30V17C7 12 10.5 9.5 14 7.5C17.5 9.5 21 12 21 17V30Z'/%3E%3Ccircle cx='14' cy='1.6' r='1.6'/%3E%3Crect x='0' y='28' width='28' height='2'/%3E%3C/svg%3E");
+  --city-motif-width: 28px;
+}
+
+.tricolour-band {
+  position: relative;
+  height: 4px;
+  overflow: hidden;
+  background: linear-gradient(90deg, var(--india-saffron) 0 33.4%, var(--india-white) 33.4% 66.6%, var(--india-green) 66.6% 100%);
+}
+.tricolour-band::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 30%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+  animation: tricolour-sweep 6s ease-in-out infinite;
+}
+@keyframes tricolour-sweep {
+  from { transform: translateX(-100%); }
+  60%, to { transform: translateX(400%); }
+}
+
+.city-motif {
+  height: 30px;
+  background: linear-gradient(90deg, var(--city-accent), var(--city-accent-2), var(--city-accent));
+  background-size: 200% 100%;
+  -webkit-mask: var(--city-motif-shape) repeat-x left bottom / var(--city-motif-width) 30px;
+  mask: var(--city-motif-shape) repeat-x left bottom / var(--city-motif-width) 30px;
+  opacity: 0.55;
+  animation: motif-glow 12s linear infinite;
+}
+@keyframes motif-glow { to { background-position: 200% 0; } }
+
+/* Chikankari-style jaali dots for feature strips. */
+.jaali {
+  background-image:
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--city-accent) 22%, transparent) 1.2px, transparent 1.6px),
+    radial-gradient(circle at 0 0, color-mix(in srgb, var(--city-accent-2) 14%, transparent) 1px, transparent 1.4px);
+  background-size: 18px 18px, 18px 18px;
+  background-position: 0 0, 9px 9px;
+}
+
+/* Diya-glow focus ring on the city's feature cards. */
+.city-card:hover, .city-card:focus-visible {
+  box-shadow: 0 10px 30px -10px color-mix(in srgb, var(--city-accent) 55%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tricolour-band::after, .city-motif { animation: none; }
+}
