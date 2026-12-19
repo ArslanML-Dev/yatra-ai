@@ -43,6 +43,7 @@ const ESSENTIAL_BADGE: Record<EssentialCategory, { color: string; icon: string }
   shop: { color: "#db2777", icon: "🏪" },
   gym: { color: "#7c3aed", icon: "🏋️" },
   hotel: { color: "#0f766e", icon: "🏨" },
+  kids: { color: "#0891b2", icon: "🎡" },
 };
 
 export interface MapPin {
@@ -61,6 +62,18 @@ interface MapViewProps {
   radiusKm?: number;
   /** A road route to draw, as [lng, lat] points; the map fits to it. */
   route?: [number, number][];
+  /** Live navigation: a heading arrow at this point, and the map follows it. */
+  follow?: { coordinates: Coordinates; heading: number | null };
+}
+
+/** The moving "you are here" arrow used during live navigation. */
+function navArrow(): HTMLDivElement {
+  const el = document.createElement("div");
+  el.className = "yatra-nav-arrow";
+  el.setAttribute("aria-label", "You");
+  el.innerHTML =
+    '<svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#ffffff" fill-opacity="0.9"/><path d="M24 7 37 38 24 31 11 38Z" fill="#1d4ed8" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+  return el;
 }
 
 type Theme = "light" | "dark";
@@ -121,13 +134,20 @@ function circle(center: Coordinates, km: number): GeoJSON.Feature<GeoJSON.Polygo
   return { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [points] } };
 }
 
-export function MapView({ places, center, highlightPlaceId, essentials, pin, radiusKm, route }: MapViewProps) {
+export function MapView({ places, center, highlightPlaceId, essentials, pin, radiusKm, route, follow }: MapViewProps) {
   const box = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MlMap | null>(null);
   const libRef = useRef<typeof import("maplibre-gl") | null>(null);
   const markers = useRef<Marker[]>([]);
   const byId = useRef(new Map<string, Marker>());
   const [ready, setReady] = useState(false);
+  const arrow = useRef<Marker | null>(null);
+  const following = useRef(false);
+  const isFollowing = Boolean(follow);
+  // Kept in a ref so the route effect can skip fitting without re-running.
+  useEffect(() => {
+    following.current = isFollowing;
+  }, [isFollowing]);
   const [failed, setFailed] = useState(false);
   const theme = useSyncExternalStore(subscribeTheme, getTheme, () => "light" as Theme);
   const router = useRouter();
@@ -276,11 +296,39 @@ export function MapView({ places, center, highlightPlaceId, essentials, pin, rad
     for (const [lng, lat] of route) {
       west = Math.min(west, lng); east = Math.max(east, lng); south = Math.min(south, lat); north = Math.max(north, lat);
     }
-    map.fitBounds([[west, south], [east, north]], { padding: 48, duration: 600, maxZoom: 16 });
+    // While navigating, the camera follows the traveller instead.
+    if (!following.current) map.fitBounds([[west, south], [east, north]], { padding: 48, duration: 600, maxZoom: 16 });
     return () => {
       map.off("style.load", draw);
     };
   }, [ready, route]);
+
+  // Live navigation: move the arrow and keep the map pointed the way you go.
+  const followLat = follow?.coordinates.lat;
+  const followLng = follow?.coordinates.lng;
+  const heading = follow?.heading ?? null;
+  useEffect(() => {
+    const map = mapRef.current;
+    const lib = libRef.current;
+    if (!ready || !map || !lib) return;
+    if (followLat === undefined || followLng === undefined) {
+      arrow.current?.remove();
+      arrow.current = null;
+      return;
+    }
+    arrow.current ??= new lib.Marker({ element: navArrow(), rotationAlignment: "map", pitchAlignment: "map" }).setLngLat([followLng, followLat]).addTo(map);
+    arrow.current.setLngLat([followLng, followLat]);
+    if (heading !== null) arrow.current.setRotation(heading);
+    map.easeTo({ center: [followLng, followLat], zoom: 17, pitch: 50, bearing: heading ?? map.getBearing(), duration: 900 });
+  }, [ready, followLat, followLng, heading]);
+
+  useEffect(
+    () => () => {
+      arrow.current?.remove();
+      arrow.current = null;
+    },
+    [],
+  );
 
   return (
     <div className="relative h-full w-full">

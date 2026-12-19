@@ -21,7 +21,7 @@ const scriptSrc =
 
 const CSP = [
   "default-src 'self'",
-  "img-src 'self' data: blob: https://upload.wikimedia.org https://thumb.wikimedia.org https://*.tile.openstreetmap.org",
+  "img-src 'self' data: blob: https://upload.wikimedia.org https://thumb.wikimedia.org https://tile.openstreetmap.org https://*.tile.openstreetmap.org",
   // tiles.openfreemap.org: free, keyless vector tiles for the 3D god's-eye map.
   // MapLibre runs its tile parser in a blob: worker.
   "worker-src 'self' blob:",

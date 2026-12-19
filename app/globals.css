@@ -514,3 +514,6 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .tricolour-band::after, .city-motif { animation: none; }
 }
+
+/* Live navigation arrow (features/transport/directions/LiveNavigation.tsx). */
+.yatra-nav-arrow { filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.35)); }

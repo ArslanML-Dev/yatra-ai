@@ -53,6 +53,8 @@ interface CallOptions {
   /** Identifies the caller for rate limiting (IP today; user id later). */
   userKey: string;
   timeoutMs?: number;
+  /** Optional audio or image sent with the prompt (base64). */
+  media?: { mimeType: string; data: string };
 }
 
 // Flash-Lite: the larger Flash models took 30-60 s per call (2026-12-05),
@@ -189,7 +191,7 @@ async function postGenerate<T>(
 
   const model = env.GEMINI_MODEL || DEFAULT_MODEL;
   const cacheKey = createHash("sha256")
-    .update(JSON.stringify([model, options.prompt, extraBody]))
+    .update(JSON.stringify([model, options.prompt, extraBody, options.media?.data ?? ""]))
     .digest("hex");
   const cached = readCache(cacheKey);
   if (cached !== undefined) return { ok: true, data: cached as T, cached: true };
@@ -202,7 +204,10 @@ async function postGenerate<T>(
     res = await fetch(`${baseUrl}/models/${model}:generateContent`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-      body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: options.prompt }] }], ...extraBody }),
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text: options.prompt }, ...(options.media ? [{ inlineData: options.media }] : [])] }],
+        ...extraBody,
+      }),
       signal: AbortSignal.timeout(options.timeoutMs ?? DEFAULT_TIMEOUT_MS),
     });
   } catch (error) {

@@ -22,3 +22,14 @@ export async function postAi<T>(path: string, body: unknown, timeoutMs = DEFAULT
     return null;
   }
 }
+
+/** A place's story through the CDN-cached GET endpoint; null on any failure. */
+export async function getStory<T>(placeId: string, lang?: string, timeoutMs = DEFAULT_TIMEOUT_MS): Promise<T | null> {
+  try {
+    const q = new URLSearchParams({ placeId, ...(lang ? { lang } : {}) });
+    const res = await fetch(`/api/ai/place?${q}`, { signal: AbortSignal.timeout(timeoutMs) });
+    return res.ok ? ((await res.json()) as T) : null;
+  } catch {
+    return null;
+  }
+}

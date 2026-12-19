@@ -24,6 +24,13 @@ export function factAnswer(place: Place, question: string): FactAnswer {
   const has = (...words: string[]) => words.some((w) => q.includes(w));
   const parts: string[] = [];
 
+  if (/^\s*(hi+|hello|hey|namaste|namaskar|salaam|assalam|adaab|good (morning|afternoon|evening))\b/i.test(question) || /^\s*(नमस्ते|हेलो|हाय)/.test(question)) {
+    return {
+      answer: `Hello! Happy to help with ${place.name}. Ask me the best time to go, how to get there, how long to spend, or whether it suits kids.`,
+      inData: true,
+    };
+  }
+
   if (has("open", "timing", "hour", "close", "when", "best time", "time to")) {
     if (place.openingHours?.weekdayText.length) parts.push(`Opening hours: ${place.openingHours.weekdayText.join("; ")}.`);
     if (place.bestTime) parts.push(`Best time to go: ${place.bestTime}.`);

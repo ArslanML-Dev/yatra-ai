@@ -12,6 +12,7 @@ import { DEFAULT_ESSENTIALS, type EssentialCategory, type EssentialPOI } from "@
 import { useTrip } from "@/features/itinerary/trip/use-trip";
 import { useGeolocation } from "@/lib/hooks/use-geolocation";
 import { getEssentialsProvider } from "@/lib/providers/provider-registry";
+import { loadSnapshot } from "@/lib/providers/snapshot-essentials-provider";
 import { getMapProvider } from "@/lib/providers/provider-registry";
 import { EssentialsFilter } from "./EssentialsFilter";
 import { EssentialCard } from "./EssentialCard";
@@ -41,6 +42,12 @@ export function EssentialsExplorer({ initialCategories }: { initialCategories?: 
   const anchor: Coordinates | null =
     referencePoint?.coordinates ?? trip?.accommodationLocation?.coordinates ?? null;
   const anchorLabel = referencePoint?.label ?? trip?.accommodationLocation?.label ?? null;
+
+  // Start downloading the city snapshot right away, while the visitor is
+  // still deciding, so the first search answers instantly.
+  useEffect(() => {
+    void loadSnapshot();
+  }, []);
 
   useEffect(() => {
     if (geolocation.status === "granted" && geolocation.coordinates) {
@@ -77,22 +84,19 @@ export function EssentialsExplorer({ initialCategories }: { initialCategories?: 
       setResults(result.results);
       setStatus(result.status);
       setRadiusUsedKm(result.radiusUsedKm);
-    }, 400);
+    }, 150);
     return () => {
       cancelled = true;
       clearTimeout(timer);
     };
   }, [anchor, activeCategories, retryToken]);
 
-  // Free public Overpass mirrors have highly variable latency under real
-  // load — a genuinely-working query can still take 20-30s. Without this,
-  // a long-but-working wait looks identical to a hang. The reset back to
-  // false happens where a new query actually starts (below), not here —
-  // setState directly in an effect body just to reset on every non-loading
-  // render would trigger needless cascading renders.
+  // Inside Lucknow answers come from the city snapshot at once; elsewhere
+  // the live sources are capped at 3 seconds (fallback-essentials-provider).
+  // This note only shows if that live wait is under way.
   useEffect(() => {
     if (status !== "loading") return;
-    const timer = setTimeout(() => setSlowLoad(true), 5000);
+    const timer = setTimeout(() => setSlowLoad(true), 1500);
     return () => clearTimeout(timer);
   }, [status]);
 
@@ -141,7 +145,7 @@ export function EssentialsExplorer({ initialCategories }: { initialCategories?: 
             <>
               {slowLoad && (
                 <p className="text-xs text-ink-soft/70">
-                  Still searching — free public map data can take up to 20-30 seconds under load.
+                  Checking live map data for this area. This takes a few seconds at most.
                 </p>
               )}
               <Skeleton className="h-20 w-full rounded-xl" />
@@ -170,15 +174,16 @@ export function EssentialsExplorer({ initialCategories }: { initialCategories?: 
               description={`No matches within ${radiusUsedKm ?? SEARCH_RADIUS_KM}km for the selected categories. Try a different category, or a different starting point.`}
             />
           )}
-          {activeCategories.length > 0 && status === "ok" && results.length > 0 && radiusUsedKm && (
+          {activeCategories.length > 0 && status === "ok" && results.length > 0 && radiusUsedKm !== undefined && radiusUsedKm !== SEARCH_RADIUS_KM && (
             <p className="text-xs text-ink-soft/70">
-              High demand on the live data service right now, so this search was narrowed to {radiusUsedKm}km
-              instead of the usual {SEARCH_RADIUS_KM}km.
+              {radiusUsedKm > SEARCH_RADIUS_KM
+                ? `Nothing within ${SEARCH_RADIUS_KM} km, so these are the nearest within ${radiusUsedKm} km.`
+                : `High demand on the live data service right now, so this search was narrowed to ${radiusUsedKm} km.`}
             </p>
           )}
           {activeCategories.length > 0 &&
             status === "ok" &&
-            results.map((poi) => <EssentialCard key={poi.id} poi={poi} origin={anchor} />)}
+            results.map((poi, i) => <EssentialCard key={poi.id} poi={poi} origin={anchor} thumbnail={i < 12} />)}
         </div>
 
         <div className="relative h-[65vh] min-h-105 w-full overflow-hidden rounded-card border border-sandstone-200/70 shadow-soft">

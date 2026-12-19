@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import type { Coordinates } from "@/types/place";
 import type { TravelMode } from "@/features/transport/lib/osrm";
 import { fareRanges } from "@/features/transport/lib/fare";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { fetchRoute, type Route } from "./route";
+import { LiveNavigation, type NavFix } from "./LiveNavigation";
 
 const MapView = dynamic(() => import("@/features/map/components/MapView").then((m) => m.MapView), {
   ssr: false,
@@ -23,7 +24,15 @@ export function DirectionsView({ to, from: given, name, mode: initialMode }: { t
   const [locating, setLocating] = useState(!given);
   const [found, setFound] = useState<{ key: string; route: Route } | null>(null);
   const key = from ? `${from.lat},${from.lng}>${to.lat},${to.lng}:${mode}` : "";
-  const route = found?.key === key ? found.route : null;
+  const [navFix, setNavFix] = useState<NavFix | null>(null);
+  const mapBox = useRef<HTMLDivElement>(null);
+  const navigating = navFix !== null;
+  // On a phone the map sits below the steps: bring it into view when navigation starts.
+  useEffect(() => {
+    if (navigating && window.matchMedia("(max-width: 1023px)").matches) mapBox.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [navigating]);
+  // While re-planning mid-navigation, keep showing the last route.
+  const route = found?.key === key ? found.route : navFix ? (found?.route ?? null) : null;
 
   useEffect(() => {
     if (given) return;
@@ -106,6 +115,8 @@ export function DirectionsView({ to, from: given, name, mode: initialMode }: { t
           </div>
         )}
 
+        {route && !route.estimated && <LiveNavigation route={route} destination={to} onFix={setNavFix} onReroute={setFrom} />}
+
         {route && route.steps.length > 0 && (
           <details className="rounded-2xl border border-sandstone-200 bg-white p-5" open={route.steps.length <= 8}>
             <summary className="cursor-pointer font-semibold text-navy-900">Turn by turn ({route.steps.length} steps)</summary>
@@ -123,8 +134,8 @@ export function DirectionsView({ to, from: given, name, mode: initialMode }: { t
         )}
       </div>
 
-      <div className="h-[60vh] min-h-80 overflow-hidden rounded-2xl border border-sandstone-200 lg:sticky lg:top-24">
-        <MapView places={[]} center={to} pin={{ coordinates: to, label: name }} route={route?.line} />
+      <div ref={mapBox} className="h-[60vh] min-h-80 overflow-hidden rounded-2xl border border-sandstone-200 lg:sticky lg:top-24">
+        <MapView places={[]} center={to} pin={{ coordinates: to, label: name }} route={route?.line} follow={navFix ?? undefined} />
       </div>
     </div>
   );

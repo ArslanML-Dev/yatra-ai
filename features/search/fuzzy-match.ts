@@ -46,11 +46,30 @@ export function editDistance(a: string, b: string, limit = Infinity): number {
   return d[a.length][b.length];
 }
 
-/** Typos allowed for a query word: none for very short words. */
-function allowedTypos(word: string): number {
-  if (word.length <= 3) return 0;
-  if (word.length <= 6) return 1;
-  return 2;
+/**
+ * A rough "sounds like" key for romanised Hindi/Urdu names, so spellings
+ * people actually type match: imambada/imambara, chowk/chauk,
+ * kabab/kebab, rumi darwaja/darwaza, hazrat ganj/hazratganj.
+ */
+export function phoneticKey(word: string): string {
+  return word
+    .replace(/ph/g, "f")
+    .replace(/([kgcjtdpbs])h/g, "$1")
+    .replace(/ck|q|c/g, "k")
+    .replace(/w/g, "v")
+    .replace(/z/g, "j")
+    .replace(/ee|ie|ey/g, "i")
+    .replace(/oo|ou|au|ow/g, "u")
+    .replace(/[ae]/g, "a")
+    .replace(/y$/g, "i")
+    .replace(/(.)\1+/g, "$1")
+    .replace(/(?<=.)[dr]/g, "r");
+}
+
+/** Typos allowed for a query word: none for very short words. `loose` adds one. */
+function allowedTypos(word: string, loose = false): number {
+  const base = word.length <= 3 ? 0 : word.length <= 6 ? 1 : word.length <= 9 ? 2 : 3;
+  return loose && word.length >= 3 ? base + 1 : base;
 }
 
 /**
@@ -58,11 +77,17 @@ function allowedTypos(word: string): number {
  * Exact beats prefix beats a typo; a typo is also tried against the
  * candidate's prefix so "imamb" and "imambra" both find "imambara".
  */
-function scoreWord(query: string, word: string): number {
+function scoreWord(query: string, word: string, loose = false): number {
   if (word === query) return 10;
   if (word.startsWith(query)) return 8;
   if (query.length >= 3 && word.includes(query)) return 5;
-  const typos = allowedTypos(query);
+  if (query.length >= 3) {
+    const pq = phoneticKey(query);
+    const pw = phoneticKey(word);
+    if (pq === pw) return 7;
+    if (pq.length >= 3 && pw.startsWith(pq)) return 6;
+  }
+  const typos = allowedTypos(query, loose);
   if (typos === 0) return 0;
   if (editDistance(query, word, typos) <= typos) return 6;
   const prefix = word.slice(0, query.length);
@@ -75,19 +100,35 @@ function scoreWord(query: string, word: string): number {
  * some word, so "hospital food" doesn't return every hospital. Returns 0
  * when there is no match.
  */
-export function scoreText(query: string, text: string): number {
+export function scoreText(query: string, text: string, loose = false): number {
   const queryWords = normalizeText(query).split(" ").filter(Boolean);
   if (queryWords.length === 0) return 0;
-  const words = normalizeText(text).split(" ").filter(Boolean);
+  const raw = normalizeText(text).split(" ").filter(Boolean);
+  // Also try neighbouring words joined, so "hazrat ganj" finds "hazratganj"
+  // and "bara imambara" still matches when typed as one word.
+  const words = [...raw, ...raw.slice(1).map((w, i) => raw[i] + w)];
+  const joinedQuery = queryWords.join("");
   let total = 0;
+  let missed = 0;
   for (const q of queryWords) {
     let best = 0;
     for (const w of words) {
-      best = Math.max(best, scoreWord(q, w));
+      best = Math.max(best, scoreWord(q, w, loose));
       if (best === 10) break;
     }
-    if (best === 0) return 0;
+    if (best === 0) {
+      // One stray word is forgiven in a longer query ("bara imambara timings").
+      if (queryWords.length >= 3 && missed === 0) {
+        missed++;
+        continue;
+      }
+      if (queryWords.length > 1) {
+        const whole = Math.max(...words.map((w) => scoreWord(joinedQuery, w, loose)));
+        return whole > 0 ? whole * 0.9 : 0;
+      }
+      return 0;
+    }
     total += best;
   }
-  return total / queryWords.length;
+  return (total / queryWords.length) * (missed ? 0.7 : 1);
 }

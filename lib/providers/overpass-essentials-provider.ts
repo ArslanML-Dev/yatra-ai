@@ -64,6 +64,7 @@ const CATEGORY_OSM_VALUES: Record<EssentialCategory, { key: OsmKey; values: stri
   shop: { key: "shop", values: ["clothes", "shoes", "electronics", "mobile_phone", "gift", "jewelry", "books", "cosmetics", "bakery", "sweets"] },
   gym: { key: "leisure", values: ["fitness_centre", "sports_centre"] },
   hotel: { key: "tourism", values: ["hotel", "guest_house", "hostel"] },
+  kids: { key: "leisure", values: ["water_park", "swimming_pool", "amusement_arcade", "trampoline_park"] },
   toilet: { key: "amenity", values: ["toilets"] },
 };
 
@@ -256,6 +257,7 @@ export function categoryFallbackName(category: EssentialCategory): string {
     shop: "Shop",
     gym: "Gym",
     hotel: "Hotel",
+    kids: "Family fun spot",
     toilet: "Public toilet",
   };
   return labels[category];

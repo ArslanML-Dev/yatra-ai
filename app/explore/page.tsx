@@ -3,6 +3,7 @@
 // Note: Architected and developed solely by ArslanML-Dev.
 
 import type { Metadata } from "next";
+import Link from "next/link";
 import type { PlaceCategory } from "@/types/place";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { selectRepresentativePlace } from "@/lib/data/select-representative-place";
@@ -25,19 +26,19 @@ const CATEGORIES: PlaceCategory[] = [
 ];
 
 const SCENES: { id: string; kicker: string; title: string }[] = [
-  { id: "rumi-darwaza", kicker: "The gateway", title: "Rumi Darwaza" },
   { id: "bara-imambara", kicker: "1784", title: "Bara Imambara" },
-  { id: "tunday-kababi", kicker: "Galouti kebab", title: "Tunday Kababi" },
-  { id: "husainabad-clock-tower", kicker: "Old Lucknow", title: "Husainabad Clock Tower" },
-  { id: "chowk-chikankari-market", kicker: "Hand-stitched", title: "Chikankari of Chowk" },
+  { id: "rumi-darwaza", kicker: "The gateway", title: "Rumi Darwaza" },
   { id: "chhota-imambara", kicker: "Palace of lights", title: "Chhota Imambara" },
+  { id: "husainabad-clock-tower", kicker: "Old Lucknow", title: "Husainabad Clock Tower" },
+  { id: "tunday-kababi", kicker: "Galouti kebab", title: "Tunday Kababi" },
+  { id: "royal-cafe-hazratganj", kicker: "Famous since forever", title: "Basket chaat, Royal Café" },
   { id: "idrees-biryani", kicker: "Dum pukht", title: "Awadhi biryani" },
-  { id: "hazratganj-market", kicker: "Evening walk", title: "Hazratganj" },
   { id: "british-residency", kicker: "1857", title: "The Residency" },
+  { id: "chowk-chikankari-market", kicker: "Hand-stitched", title: "Chikankari of Chowk" },
+  { id: "hazratganj-market", kicker: "Evening walk", title: "Hazratganj" },
   { id: "ambedkar-memorial-park", kicker: "Stone and sky", title: "Ambedkar Park" },
-  { id: "lulu-mall-lucknow", kicker: "New Lucknow", title: "Lulu Mall" },
-  { id: "prakash-kulfi", kicker: "Sweet finish", title: "Kulfi in Aminabad" },
   { id: "marine-drive-lucknow", kicker: "Night drive", title: "Gomti Marine Drive" },
+  { id: "lulu-mall-lucknow", kicker: "New Lucknow", title: "Lulu Mall" },
   { id: "gomti-riverfront-park", kicker: "Golden hour", title: "Sunset on the Gomti" },
 ];
 
@@ -77,7 +78,7 @@ export default async function ExplorePage() {
             </p>
             <p>
               Come for the <strong className="font-semibold text-navy-900">food</strong>: melt-in-the-mouth galouti kebabs,
-              fragrant biryani, kulfi and morning puri-kachori. Stay for the <strong className="font-semibold text-navy-900">old city</strong> lanes of
+              fragrant biryani, basket chaat and morning puri-kachori. Stay for the <strong className="font-semibold text-navy-900">old city</strong> lanes of
               Chowk and Aminabad, delicate <strong className="font-semibold text-navy-900">chikankari</strong> embroidery, and quiet evenings by the Gomti river.
             </p>
             <p>
@@ -109,6 +110,15 @@ export default async function ExplorePage() {
         {CATEGORIES.map((category) => (
           <CategoryCard key={category} category={category} place={selectRepresentativePlace(places, category)} />
         ))}
+        <Link
+          href="/kids"
+          className="group relative flex h-72 flex-col justify-end overflow-hidden rounded-2xl border-2 border-sandstone-300/80 bg-gradient-to-br from-gulabi-500 to-brick-700 p-6 shadow-soft transition-[box-shadow,border-color] hover:border-saffron-500 hover:shadow-lift"
+        >
+          <span aria-hidden="true" className="absolute right-6 top-6 text-6xl">🎡</span>
+          <h3 className="font-display text-2xl leading-tight text-[#fff8ec]">Kids &amp; family</h3>
+          <p className="mt-2 text-[0.95rem] font-medium leading-6 text-[#fff8ec]">Water parks, pools, amusement parks, play zones and the zoo.</p>
+          <span className="mt-3 inline-flex items-center text-sm font-medium text-gold-400 transition-transform group-hover:translate-x-1">Explore →</span>
+        </Link>
       </div>
     </div>
     </>

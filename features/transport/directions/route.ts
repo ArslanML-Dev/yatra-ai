@@ -9,6 +9,11 @@ import { roadKm } from "@/features/transport/lib/fare";
 export interface RouteStep {
   text: string;
   km: number;
+  /** Where the manoeuvre happens, [lng, lat]. */
+  at?: [number, number];
+  /** OSRM manoeuvre type and direction, for the turn arrow. */
+  type?: string;
+  modifier?: string;
 }
 export interface Route {
   km: number;
@@ -22,7 +27,7 @@ export interface Route {
 interface OsrmStep {
   distance: number;
   name?: string;
-  maneuver: { type: string; modifier?: string };
+  maneuver: { type: string; modifier?: string; location?: [number, number] };
 }
 
 /** A plain-English line for one OSRM manoeuvre. */
@@ -51,7 +56,13 @@ export function stepText(s: OsrmStep): string {
 export function parseRoute(body: unknown): Route | null {
   const r = (body as { code?: string; routes?: { distance: number; duration: number; geometry?: { coordinates?: [number, number][] }; legs?: { steps?: OsrmStep[] }[] }[] })?.routes?.[0];
   if ((body as { code?: string })?.code !== "Ok" || !r?.geometry?.coordinates?.length) return null;
-  const steps = (r.legs?.[0]?.steps ?? []).map((s) => ({ text: stepText(s), km: Math.round(s.distance / 10) / 100 }));
+  const steps = (r.legs?.[0]?.steps ?? []).map((s) => ({
+    text: stepText(s),
+    km: Math.round(s.distance / 10) / 100,
+    at: s.maneuver.location,
+    type: s.maneuver.type,
+    modifier: s.maneuver.modifier,
+  }));
   return { km: Math.round(r.distance / 10) / 100, minutes: Math.max(1, Math.round(r.duration / 60)), line: r.geometry.coordinates, steps, estimated: false };
 }
 

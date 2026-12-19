@@ -29,6 +29,15 @@ export function PlaceCard({ place, priority }: { place: Place; priority?: boolea
         </div>
         <div className="flex flex-1 flex-col gap-2.5 border-t-4 border-saffron-500 p-5">
           <h3 className="font-display text-xl leading-tight text-navy-900">{place.name}</h3>
+          {place.category === "food" && place.subcategory !== "dessert" && place.subcategory !== "sweets" && (
+            <span
+              className={`w-fit rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                place.dietary === "vegetarian" ? "bg-green-100 text-green-800" : place.dietary === "non-veg" ? "bg-red-100 text-red-800" : "bg-amber-100 text-amber-900"
+              }`}
+            >
+              {place.dietary === "vegetarian" ? "● Pure veg" : place.dietary === "non-veg" ? "● Non-veg" : "● Veg & non-veg"}
+            </span>
+          )}
           <p className="line-clamp-2 text-[0.95rem] leading-6 tracking-[0.005em] text-ink/85">{place.description}</p>
           <div className="mt-auto flex flex-wrap gap-2 pt-2 text-[13px] font-semibold text-navy-900">
             {place.estimatedVisitMinutes > 0 && (

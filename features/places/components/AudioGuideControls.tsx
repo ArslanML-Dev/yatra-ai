@@ -2,13 +2,17 @@
 
 import { useEffect } from "react";
 import { useAudioGuide } from "@/features/audio-guide/lib/use-audio-guide";
+import { LANGUAGES } from "@/lib/i18n/languages";
 
-const LANG = { en: "en-IN", hi: "hi-IN" } as const;
+/** "hi" -> "hi-IN": the speech code for a short language tag. */
+function speechCode(lang: string): string {
+  return LANGUAGES.find((l) => l.code.startsWith(`${lang}-`))?.code ?? lang;
+}
 const btn =
   "rounded-full border border-navy-900/20 px-4 py-2 text-sm font-medium text-navy-900 transition-colors hover:bg-sandstone-100";
 
 /** Listen / Pause / Resume / Stop for a story, using the device's own voices. */
-export function AudioGuideControls({ text, lang }: { text: string; lang: "en" | "hi" }) {
+export function AudioGuideControls({ text, lang }: { text: string; lang: string }) {
   const { supported, status, failed, play, pause, resume, stop, hasVoice, voicesLoaded } = useAudioGuide();
 
   // Switching language (or story text) stops the current reading.
@@ -22,7 +26,7 @@ export function AudioGuideControls({ text, lang }: { text: string; lang: "en" | 
     <div className="mt-3">
       <div role="group" aria-label="Audio guide" className="flex flex-wrap gap-2">
         {status === "idle" && (
-          <button type="button" className={btn} onClick={() => play(text, LANG[lang])}>
+          <button type="button" className={btn} onClick={() => play(text, speechCode(lang))}>
             ▶ Listen
           </button>
         )}
@@ -47,9 +51,9 @@ export function AudioGuideControls({ text, lang }: { text: string; lang: "en" | 
           The device couldn&rsquo;t read this aloud. Its voice may need a connection; try again online.
         </p>
       )}
-      {voicesLoaded && !hasVoice(LANG[lang]) && (
+      {voicesLoaded && !hasVoice(speechCode(lang)) && (
         <p className="mt-2 text-xs text-ink-soft">
-          {lang === "hi" ? "No Hindi voice on this device" : "No English voice on this device"}; the browser&rsquo;s default voice
+          {`No ${LANGUAGES.find((l) => l.code === speechCode(lang))?.name ?? "matching"} voice on this device`}; the browser&rsquo;s default voice
           will read it.
         </p>
       )}

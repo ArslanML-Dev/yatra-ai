@@ -59,6 +59,12 @@ const ICONS: Record<EssentialCategory, React.ReactNode> = {
       <path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" />
     </svg>
   ),
+  kids: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="10" r="6" />
+      <path d="M12 4v12M6 10h12M8 14.5 7 21M16 14.5l1 6.5M5 21h14" />
+    </svg>
+  ),
   hotel: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
       <path d="M3 19V7M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-7v6" />

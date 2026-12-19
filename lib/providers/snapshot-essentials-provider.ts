@@ -13,7 +13,12 @@ type Row = [string, string, number, number, string?, ...string[]];
 interface Snapshot {
   bbox: string;
   cats: Partial<Record<EssentialCategory, Row[]>>;
+  /** OSM id -> a Wikimedia photo of the place, when OSM links one. */
+  photos?: Record<string, string>;
 }
+
+/** When nothing is inside the asked radius, look this far before giving up. */
+export const WIDEST_KM = 15;
 
 const SNAPSHOT_URL = "/data/lucknow-osm.json";
 let pending: Promise<Snapshot | null> | null = null;
@@ -36,11 +41,22 @@ function insideBbox(snapshot: Snapshot, c: Coordinates): boolean {
 export function nearbyFromSnapshot(snapshot: Snapshot, center: Coordinates, categories: EssentialCategory[], radiusKm: number): EssentialPOI[] {
   const out: EssentialPOI[] = [];
   for (const category of categories) {
-    for (const [id, name, lat, lng, address] of snapshot.cats[category] ?? []) {
+    for (const row of snapshot.cats[category] ?? []) {
+      const [id, name, lat, lng, address] = row;
       const coordinates = { lat, lng };
       const distanceKm = haversineDistanceKm(center, coordinates);
       if (distanceKm > radiusKm) continue;
-      out.push({ id: `osm-${id}`, name: name || categoryFallbackName(category), category, coordinates, distanceKm, address: address || undefined });
+      out.push({
+        id: `osm-${id}`,
+        name: name || categoryFallbackName(category),
+        category,
+        coordinates,
+        distanceKm,
+        address: address || undefined,
+        photo: snapshot.photos?.[id],
+        kind: row[5] || undefined,
+        stars: category === "hotel" ? row[6] || undefined : undefined,
+      });
     }
   }
   return out.sort((a, b) => a.distanceKm - b.distanceKm).slice(0, 150);
@@ -49,16 +65,21 @@ export function nearbyFromSnapshot(snapshot: Snapshot, center: Coordinates, cate
 /**
  * Answers instantly from a monthly OpenStreetMap snapshot of the city
  * (scripts/osm-snapshot.mjs) instead of a live Overpass query, which can
- * take 20-30 seconds under load. Outside the city, or when the snapshot
- * has nothing nearby, it reports "unreachable" so the caller falls back
- * to the live query.
+ * take 20-30 seconds under load. Inside the city it always answers: if
+ * nothing is within the radius it widens the search (up to WIDEST_KM) and
+ * says so. Only outside the city does it report "unreachable", so the
+ * caller tries the live sources.
  */
 class SnapshotEssentialsProvider implements EssentialsProvider {
   async findNearby(center: Coordinates, categories: EssentialCategory[], radiusKm: number): Promise<EssentialsQueryResult> {
     const snapshot = await loadSnapshot();
     if (!snapshot || !insideBbox(snapshot, center)) return { status: "unreachable", results: [] };
-    const results = nearbyFromSnapshot(snapshot, center, categories, radiusKm);
-    return results.length ? { status: "ok", results, radiusUsedKm: radiusKm } : { status: "unreachable", results: [] };
+    for (const km of [radiusKm, 10, WIDEST_KM]) {
+      if (km < radiusKm) continue;
+      const results = nearbyFromSnapshot(snapshot, center, categories, km);
+      if (results.length) return { status: "ok", results, radiusUsedKm: km };
+    }
+    return { status: "ok", results: [], radiusUsedKm: WIDEST_KM };
   }
 }
 

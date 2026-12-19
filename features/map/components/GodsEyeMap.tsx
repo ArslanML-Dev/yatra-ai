@@ -7,7 +7,7 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { GeoJSONSource, Map as MlMap, Marker } from "maplibre-gl";
-import { postAi } from "@/lib/ai/client";
+import { getStory } from "@/lib/ai/client";
 import { primeSpeech, speakText, stopSpeaking } from "@/features/audio-guide/lib/speak-text";
 import { arcBetween, bearingDeg, boundsOf, type LngLat } from "@/lib/geo/flyover";
 
@@ -99,6 +99,9 @@ function decorate(map: MlMap, stops: FlyStop[], line: Props["line"]) {
   map.addLayer({ id: "route-glow", type: "line", source: "route", paint: { "line-color": "#e7b54a", "line-width": 14, "line-blur": 8, "line-opacity": 0.7 }, layout: { "line-cap": "round" } });
   map.addLayer({ id: "route", type: "line", source: "route", paint: { "line-color": "#e0702a", "line-width": 4.5 }, layout: { "line-cap": "round", "line-join": "round" } });
 }
+
+/** How long a stop waits for its AI story before using our own note. */
+const STORY_WAIT_MS = 2500;
 
 export function GodsEyeMap({ stops, line, autoPlay = false, narration = false, className = "" }: Props) {
   const box = useRef<HTMLDivElement>(null);
@@ -205,10 +208,22 @@ export function GodsEyeMap({ stops, line, autoPlay = false, narration = false, c
     drawn.push(...leg);
   }
 
-  /** Fetches the AI story for a stop, falling back to our own note. */
+  // AI stories for every stop, fetched in parallel as soon as the guide is
+  // turned on, so each stop's story is usually ready before the camera arrives.
+  const stories = useRef(new Map<string, Promise<{ en?: string; fallback?: boolean } | null>>());
+  const prefetchStories = useCallback(() => {
+    for (const s of stops) {
+      if (s.placeId && !stories.current.has(s.placeId)) {
+        stories.current.set(s.placeId, getStory<{ en?: string; fallback?: boolean }>(s.placeId, undefined, 15_000));
+      }
+    }
+  }, [stops]);
+
+  /** The AI story for a stop if it is ready within a moment; otherwise our own note, at once. */
   const storyFor = useCallback(async (s: FlyStop): Promise<{ text: string; ai: boolean }> => {
     if (s.placeId) {
-      const r = await postAi<{ en?: string; fallback?: boolean }>("/api/ai/place", { placeId: s.placeId, story: true }, 15_000);
+      const pending = stories.current.get(s.placeId);
+      const r = pending ? await Promise.race([pending, wait(STORY_WAIT_MS).then(() => null)]) : null;
       if (r?.en) return { text: r.en, ai: !r.fallback };
     }
     return { text: s.note ?? s.name, ai: false };
@@ -334,8 +349,10 @@ export function GodsEyeMap({ stops, line, autoPlay = false, narration = false, c
                 guideOnRef.current = next;
                 setGuideOn(next);
                 setGuideError(false);
-                if (next) primeSpeech();
-                else stopSpeaking();
+                if (next) {
+                  primeSpeech();
+                  prefetchStories();
+                } else stopSpeaking();
               }}
               className={`rounded-full px-4 py-2 text-sm font-semibold backdrop-blur transition ${guideOn ? "bg-ivory text-navy-950" : "bg-navy-950/60 text-ivory ring-1 ring-ivory/40"}`}
             >
