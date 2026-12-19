@@ -51,12 +51,15 @@ export function LiveNavigation({
   const offCount = useRef(0);
   const lastReroute = useRef(0);
   const spoken = useRef(-1);
+  const lastHeading = useRef<number | null>(null);
 
   /** One new position: update arrow, step, arrival and off-route checks. */
   const handle = useEffectEvent((p: Coordinates, gpsHeading: number | null, live: boolean) => {
     const prev = last.current;
     const moved = prev ? metres(prev, p) : 0;
-    const heading = gpsHeading ?? (prev && moved > 4 ? bearing(prev, p) : null);
+    // Keep the last known heading while standing still, so the arrow doesn't snap back to north.
+    const heading = gpsHeading ?? (prev && moved > 4 ? bearing(prev, p) : lastHeading.current);
+    lastHeading.current = heading;
     if (!prev || moved > 2) last.current = p;
     const next: NavFix = { coordinates: p, heading };
     setFix(next);
@@ -139,6 +142,7 @@ export function LiveNavigation({
     setStepIdx(1);
     spoken.current = -1;
     last.current = null;
+    lastHeading.current = null;
     setFix(null);
     setMode(next);
     // Unlock speech inside the tap (Safari/iOS).

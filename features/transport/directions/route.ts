@@ -38,7 +38,7 @@ export function stepText(s: OsrmStep): string {
     case "depart":
       return `Start${s.name ? ` on ${s.name}` : ""}`;
     case "arrive":
-      return "You have arrived";
+      return "Arrive at your destination";
     case "roundabout":
     case "rotary":
       return `At the roundabout, take the exit${road}`;

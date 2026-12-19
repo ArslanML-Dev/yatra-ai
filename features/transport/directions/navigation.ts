@@ -60,7 +60,11 @@ export function nextStepIndex(p: Coordinates, steps: RouteStep[], current: numbe
     const after = steps[i + 1].at;
     if (!here || !after) break;
     const dHere = metres(p, toPoint(here));
-    if (dHere <= STEP_REACHED_M || metres(p, toPoint(after)) < dHere) i++;
+    const dAfter = metres(p, toPoint(after));
+    // Reached the turn, or already past it (closer to the next turn than the turn itself is),
+    // so a sparse GPS fix that skips the turn's radius still moves on.
+    const passed = dHere < 300 && dAfter < metres(toPoint(here), toPoint(after)) - 15;
+    if (dHere <= STEP_REACHED_M || dAfter < dHere || passed) i++;
     else break;
   }
   return Math.min(i, steps.length - 1);

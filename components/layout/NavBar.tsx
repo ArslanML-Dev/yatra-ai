@@ -14,7 +14,7 @@ const links = [
   { href: "/hotels", label: "Hotels" },
   { href: "/kids", label: "Kids" },
   { href: "/metro", label: "Metro" },
-  { href: "/transport", label: "Getting Around" },
+  { href: "/transport", label: "Transport" },
   { href: "/essentials", label: "Nearby" },
   { href: "/sos", label: "SOS" },
 ];
@@ -25,13 +25,13 @@ export function NavBar() {
   return (
     <header className="sticky top-0 z-50 border-b-2 border-saffron-500/30 bg-ivory/90 backdrop-blur">
       <TricolourBand />
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <Link href="/" className="flex items-baseline gap-2 text-navy-900" onClick={() => setOpen(false)} aria-label="Yatra AI home">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <Link href="/" className="flex shrink-0 items-baseline gap-2 whitespace-nowrap text-navy-900" onClick={() => setOpen(false)} aria-label="Yatra AI home">
           <span lang="hi" aria-hidden="true" className="font-display text-2xl leading-none text-saffron-600">यात्रा</span>
           <span className="hidden font-display text-xl leading-none min-[400px]:inline">Yatra AI</span>
         </Link>
 
-        <nav aria-label="Sections" className="hidden items-center gap-5 text-sm font-semibold text-ink-soft lg:flex">
+        <nav aria-label="Sections" className="hidden items-center gap-6 whitespace-nowrap text-sm font-semibold text-ink-soft xl:flex">
           {links.map((link) => (
             <Link key={link.href} href={link.href} className="transition-colors hover:text-navy-900">
               {link.label}
@@ -39,14 +39,14 @@ export function NavBar() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-1 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <SiteSearch />
           <InstallButton />
           <ThemeToggle />
           <ProfileTrigger />
           <Link
             href="/plan"
-            className="hidden min-h-11 items-center rounded-full bg-navy-900 px-5 text-sm font-semibold text-ivory transition-colors hover:bg-navy-800 sm:inline-flex"
+            className="hidden min-h-11 items-center whitespace-nowrap rounded-full bg-navy-900 px-5 text-sm font-semibold text-ivory transition-colors hover:bg-navy-800 sm:inline-flex"
           >
             Plan My Trip
           </Link>
@@ -56,7 +56,7 @@ export function NavBar() {
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? "Close menu" : "Open menu"}
-            className="flex h-11 w-11 items-center justify-center rounded-full text-navy-900 lg:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-full text-navy-900 xl:hidden"
           >
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
               {open ? (
@@ -70,7 +70,7 @@ export function NavBar() {
       </div>
 
       {open && (
-        <nav id="mobile-nav" aria-label="Sections" className="flex flex-col gap-1 border-t border-sandstone-200/70 px-4 py-3 lg:hidden">
+        <nav id="mobile-nav" aria-label="Sections" className="flex flex-col gap-1 border-t border-sandstone-200/70 px-4 py-3 xl:hidden">
           {links.map((link) => (
             <Link
               key={link.href}

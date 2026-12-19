@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Terms of Service — Yatra AI",
-  description: "The terms for using Yatra AI, your personalised AI travelling agent.",
+  description: "The terms for using Yatra AI, your personalised AI travel companion.",
 };
 
 const UPDATED = "19 December 2026";

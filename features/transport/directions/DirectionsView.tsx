@@ -2,12 +2,20 @@
 
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import type { Coordinates } from "@/types/place";
 import type { TravelMode } from "@/features/transport/lib/osrm";
 import { fareRanges } from "@/features/transport/lib/fare";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { fetchRoute, type Route } from "./route";
 import { LiveNavigation, type NavFix } from "./LiveNavigation";
+import { haversineDistanceKm } from "@/lib/geo/distance";
+
+/** Beyond this distance from the city centre, a road route and ride quote make no sense. */
+const OUTSIDE_CITY_KM = 50;
+const CITY_CENTRE: Coordinates = { lat: 26.8467, lng: 80.9462 };
+const CHARBAGH: Coordinates = { lat: 26.832, lng: 80.919 };
+const AIRPORT: Coordinates = { lat: 26.76056, lng: 80.89028 };
 
 const MapView = dynamic(() => import("@/features/map/components/MapView").then((m) => m.MapView), {
   ssr: false,
@@ -17,13 +25,15 @@ const MapView = dynamic(() => import("@/features/map/components/MapView").then((
 const fmtKm = (n: number) => `${n < 10 ? n.toFixed(1) : Math.round(n)} km`;
 const fmtMin = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`);
 
-/** Directions on Yatra's own map: the road route, time, fair fares and every turn. */
+/** Directions on Yatra's own map: the road route, time, fair fares and live navigation. */
 export function DirectionsView({ to, from: given, name, mode: initialMode }: { to: Coordinates; from: Coordinates | null; name: string; mode: TravelMode }) {
   const [mode, setMode] = useState<TravelMode>(initialMode);
   const [from, setFrom] = useState<Coordinates | null>(given);
   const [locating, setLocating] = useState(!given);
   const [found, setFound] = useState<{ key: string; route: Route } | null>(null);
-  const key = from ? `${from.lat},${from.lng}>${to.lat},${to.lng}:${mode}` : "";
+  const awayKm = from ? haversineDistanceKm(from, CITY_CENTRE) : 0;
+  const outside = awayKm > OUTSIDE_CITY_KM;
+  const key = from && !outside ? `${from.lat},${from.lng}>${to.lat},${to.lng}:${mode}` : "";
   const [navFix, setNavFix] = useState<NavFix | null>(null);
   const mapBox = useRef<HTMLDivElement>(null);
   const navigating = navFix !== null;
@@ -51,13 +61,13 @@ export function DirectionsView({ to, from: given, name, mode: initialMode }: { t
   }, [given]);
 
   useEffect(() => {
-    if (!from) return;
+    if (!from || outside) return;
     let live = true;
     void fetchRoute(from, to, mode).then((r) => live && setFound({ key, route: r }));
     return () => {
       live = false;
     };
-  }, [from, to, mode, key]);
+  }, [from, to, mode, key, outside]);
 
   const tab = (m: TravelMode, label: string) => (
     <button
@@ -76,7 +86,7 @@ export function DirectionsView({ to, from: given, name, mode: initialMode }: { t
         <div>
           <p className="text-sm font-bold uppercase tracking-widest text-saffron-600">Directions</p>
           <h1 className="mt-2 font-display text-[clamp(1.9rem,6vw,2.6rem)] leading-tight text-navy-900">{name}</h1>
-          <p className="mt-1 text-ink-soft">{given ? "From your previous stop" : from ? "From where you are now" : "Starting point needed"}</p>
+          <p className="mt-1 text-ink-soft">{from === CHARBAGH ? "From Charbagh station" : from === AIRPORT ? "From the airport" : given ? "From your previous stop" : from ? "From where you are now" : "Starting point needed"}</p>
         </div>
         <div className="flex gap-2">
           {tab("drive", "🚗 By road")}
@@ -89,7 +99,18 @@ export function DirectionsView({ to, from: given, name, mode: initialMode }: { t
             Allow location access to see the route from where you are. You can still see the destination on the map.
           </p>
         )}
-        {from && !route && <Skeleton className="h-24 w-full rounded-2xl" />}
+        {outside && (
+          <div className="rounded-2xl border border-sandstone-200 bg-white p-5 text-ink">
+            <p className="font-display text-2xl text-navy-900">You&apos;re outside Lucknow</p>
+            <p className="mt-1 text-ink-soft">You are about {Math.round(awayKm)} km from the city, too far for a ride quote. Take a train or a flight in, then start from where you arrive.</p>
+            <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+              <Link href="/transport" className="min-h-11 rounded-xl bg-navy-900 px-4 py-2.5 text-center font-semibold text-white hover:bg-navy-800">🚆 Trains and ✈️ flights to Lucknow</Link>
+              <button type="button" onClick={() => setFrom(CHARBAGH)} className="min-h-11 rounded-xl bg-sandstone-100 px-4 font-semibold text-navy-900 hover:bg-sandstone-200">Start from Charbagh station</button>
+              <button type="button" onClick={() => setFrom(AIRPORT)} className="min-h-11 rounded-xl bg-sandstone-100 px-4 font-semibold text-navy-900 hover:bg-sandstone-200">Start from the airport</button>
+            </div>
+          </div>
+        )}
+        {from && !outside && !route && <Skeleton className="h-24 w-full rounded-2xl" />}
         {route && (
           <div className="rounded-2xl border border-sandstone-200 bg-white p-5">
             <p className="font-display text-3xl text-navy-900">
@@ -117,21 +138,6 @@ export function DirectionsView({ to, from: given, name, mode: initialMode }: { t
 
         {route && !route.estimated && <LiveNavigation route={route} destination={to} onFix={setNavFix} onReroute={setFrom} />}
 
-        {route && route.steps.length > 0 && (
-          <details className="rounded-2xl border border-sandstone-200 bg-white p-5" open={route.steps.length <= 8}>
-            <summary className="cursor-pointer font-semibold text-navy-900">Turn by turn ({route.steps.length} steps)</summary>
-            <ol className="mt-3 flex flex-col gap-2">
-              {route.steps.map((s, i) => (
-                <li key={i} className="flex justify-between gap-3 text-ink">
-                  <span>
-                    {i + 1}. {s.text}
-                  </span>
-                  {s.km > 0 && <span className="shrink-0 text-sm text-ink-soft">{fmtKm(s.km)}</span>}
-                </li>
-              ))}
-            </ol>
-          </details>
-        )}
       </div>
 
       <div ref={mapBox} className="h-[60vh] min-h-80 overflow-hidden rounded-2xl border border-sandstone-200 lg:sticky lg:top-24">
