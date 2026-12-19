@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import type { Place, PlaceCategory } from "@/types/place";
+import { illustrativePhoto } from "@/lib/images/illustrative";
 
 /**
  * One category-icon set, used everywhere a place image can fail or be
@@ -96,10 +97,22 @@ interface PlaceImageProps {
 export function PlaceImage({ place, sizes, priority, className, iconSize = "lg", tone = "light" }: PlaceImageProps) {
   // 0 = first choice (resized thumbnail), 1 = full-size original, 2 = give up.
   const [attempt, setAttempt] = useState(0);
-  const image = place.images[0];
+  // No photo of its own: a photo of the same kind of place, marked "Illustrative".
+  const stand = place.images[0] ? null : illustrativePhoto(place.subcategory ?? place.category);
+  const image = place.images[0] ?? (stand ? { url: stand.url, alt: `Illustrative photo for ${place.name}` } : undefined);
   const src = image ? (attempt === 0 ? image.url : attempt === 1 ? originalOf(image.url) : undefined) : undefined;
 
   if (image && src) {
+    if (stand) {
+      return (
+        <>
+          <Image key={src} src={src} alt={image.alt} fill unoptimized priority={priority} sizes={sizes} className={`object-cover ${className ?? ""}`} onError={() => setAttempt(2)} />
+          {iconSize === "lg" && (
+            <span className="absolute bottom-2 left-2 rounded-full bg-navy-950/70 px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide text-ivory">Illustrative</span>
+          )}
+        </>
+      );
+    }
     return (
       <Image
         key={src}

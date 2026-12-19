@@ -9,6 +9,8 @@ import type { Coordinates } from "@/types/place";
 import type { Route } from "./route";
 import { ARRIVED_M, OFF_ROUTE_M, bearing, distanceToLineM, inDistance, metres, nextStepIndex, samplePath, spokenStep, stepTextHi, turnArrow, type NavVoiceLang } from "./navigation";
 import { primeSpeech, speakText, stopSpeaking } from "@/features/audio-guide/lib/speak-text";
+import { speakLocalized } from "@/features/audio-guide/lib/speak-localized";
+import { useVoiceLanguage, voiceLanguage } from "@/lib/i18n/voice-language";
 
 export type NavFix = { coordinates: Coordinates; heading: number | null };
 
@@ -16,11 +18,13 @@ const REROUTE_GAP_MS = 15_000;
 const PREVIEW_STEP_M = 25;
 const PREVIEW_TICK_MS = 700;
 
-/** Speaks one short instruction. Uses the shared narrator: the browser's voice at once,
- * or Yatra's AI narrator when the device has no voice for the language (often Hindi). */
-function say(text: string, on: boolean, lang: NavVoiceLang) {
+/** Speaks one short instruction in the header's voice language. Hindi is built in;
+ * other languages are translated by Gemini. The browser's voice goes first, then
+ * Yatra's AI narrator, then English with a note. */
+function say(english: string, hindi: string, on: boolean, lang: string) {
   if (!on) return;
-  void speakText(text, lang === "hi" ? "hi-IN" : "en-IN");
+  if (lang.startsWith("en")) void speakText(english, "en-IN");
+  else void speakLocalized(english, lang, lang === "hi-IN" ? hindi : null);
 }
 
 /**
@@ -44,7 +48,9 @@ export function LiveNavigation({
   const [fix, setFix] = useState<NavFix | null>(null);
   const [stepIdx, setStepIdx] = useState(1);
   const [voice, setVoice] = useState(true);
-  const [voiceLang, setVoiceLang] = useState<NavVoiceLang>("en");
+  const lang = useVoiceLanguage();
+  // Hindi turn text is built in; other languages are spoken from the English.
+  const voiceLang: NavVoiceLang = lang === "hi-IN" ? "hi" : "en";
   const [arrived, setArrived] = useState(false);
   const [gpsError, setGpsError] = useState<string | null>(null);
   const last = useRef<Coordinates | null>(null);
@@ -128,14 +134,14 @@ export function LiveNavigation({
   useEffect(() => {
     if (mode === "off" || !step) return;
     if (arrived) {
-      if (spoken.current !== -2) say(voiceLang === "hi" ? "आप पहुँच गए हैं।" : "You have arrived.", voice, voiceLang);
+      if (spoken.current !== -2) say("You have arrived.", "आप पहुँच गए हैं।", voice, lang);
       spoken.current = -2;
       return;
     }
     if (spoken.current === stepIdx || toTurnM === null) return;
     spoken.current = stepIdx;
-    say(spokenStep(step, toTurnM, voiceLang), voice, voiceLang);
-  }, [mode, stepIdx, arrived, step, toTurnM, voice, voiceLang]);
+    say(spokenStep(step, toTurnM, "en"), spokenStep(step, toTurnM, "hi"), voice, lang);
+  }, [mode, stepIdx, arrived, step, toTurnM, voice, lang]);
 
   function start(next: "live" | "preview") {
     setArrived(false);
@@ -195,13 +201,13 @@ export function LiveNavigation({
         <button
           type="button"
           onClick={() => {
-            setVoiceLang((l) => (l === "en" ? "hi" : "en"));
+            voiceLanguage.set(lang.startsWith("en") ? "hi-IN" : "en-IN");
             spoken.current = -1; // say the next turn again in the new language
           }}
-          aria-label={voiceLang === "en" ? "Switch voice to Hindi" : "Switch voice to English"}
+          aria-label={lang.startsWith("en") ? "Switch voice to Hindi" : "Switch voice to English"}
           className="min-h-10 rounded-full bg-white/10 px-3 font-semibold hover:bg-white/20"
         >
-          {voiceLang === "en" ? "EN" : "हिं"}
+          {lang.startsWith("en") ? "EN" : voiceLang === "hi" ? "हिं" : lang.split("-")[0].toUpperCase()}
         </button>
         <button type="button" onClick={() => setVoice((v) => !v)} aria-pressed={voice} className="min-h-10 rounded-full bg-white/10 px-3 font-semibold hover:bg-white/20">
           {voice ? "🔊 Voice on" : "🔇 Voice off"}

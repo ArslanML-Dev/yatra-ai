@@ -12,7 +12,7 @@ const btn =
   "rounded-full border border-navy-900/20 px-4 py-2 text-sm font-medium text-navy-900 transition-colors hover:bg-sandstone-100";
 
 /** Listen / Pause / Resume / Stop for a story, using the device's own voices. */
-export function AudioGuideControls({ text, lang }: { text: string; lang: string }) {
+export function AudioGuideControls({ text, lang, english }: { text: string; lang: string; english?: string }) {
   const { supported, status, failed, play, pause, resume, stop, hasVoice, voicesLoaded } = useAudioGuide();
 
   // Switching language (or story text) stops the current reading.
@@ -26,7 +26,7 @@ export function AudioGuideControls({ text, lang }: { text: string; lang: string 
     <div className="mt-3">
       <div role="group" aria-label="Audio guide" className="flex flex-wrap gap-2">
         {status === "idle" && (
-          <button type="button" className={btn} onClick={() => play(text, speechCode(lang))}>
+          <button type="button" className={btn} onClick={() => play(text, speechCode(lang), english)}>
             ▶ Listen
           </button>
         )}

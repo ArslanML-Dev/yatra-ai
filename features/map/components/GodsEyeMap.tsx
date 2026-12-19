@@ -8,7 +8,9 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { GeoJSONSource, Map as MlMap, Marker } from "maplibre-gl";
 import { getStory } from "@/lib/ai/client";
-import { primeSpeech, speakText, stopSpeaking } from "@/features/audio-guide/lib/speak-text";
+import { primeSpeech, stopSpeaking, warmSpeech } from "@/features/audio-guide/lib/speak-text";
+import { speakLocalized } from "@/features/audio-guide/lib/speak-localized";
+import { voiceLanguage } from "@/lib/i18n/voice-language";
 import { arcBetween, bearingDeg, boundsOf, type LngLat } from "@/lib/geo/flyover";
 
 /**
@@ -64,6 +66,9 @@ const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 function pinElement(n: number, name: string): HTMLElement {
   const el = document.createElement("div");
   el.className = "gods-pin";
+  el.tabIndex = 0;
+  el.setAttribute("role", "button");
+  el.setAttribute("aria-label", `Fly to stop ${n}: ${name}`);
   el.innerHTML = `<span class="gods-pin-dot">${n}</span><span class="gods-pin-label"></span>`;
   (el.querySelector(".gods-pin-label") as HTMLElement).textContent = name;
   return el;
@@ -119,6 +124,8 @@ export function GodsEyeMap({ stops, line, autoPlay = false, narration = false, c
   const [guideError, setGuideError] = useState(false);
   const [story, setStory] = useState<{ text: string; ai: boolean } | null>(null);
   const reduced = useRef(false);
+  // Tapping a pin starts the tour from that stop; set once the flight code exists.
+  const jumpTo = useRef<(i: number) => void>(() => {});
 
   // Load the map only when it comes near the screen.
   useEffect(() => {
@@ -154,7 +161,6 @@ export function GodsEyeMap({ stops, line, autoPlay = false, narration = false, c
           bearing: -18,
           maxPitch: 78,
           attributionControl: { compact: true },
-          cooperativeGestures: true,
         });
         map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
         map.on("error", () => {
@@ -166,7 +172,15 @@ export function GodsEyeMap({ stops, line, autoPlay = false, narration = false, c
           mapRef.current = map;
           decorate(map, stops, line);
           stops.forEach((s, i) => {
-            markers.current.push(new maplibregl.Marker({ element: pinElement(i + 1, s.name), anchor: "bottom" }).setLngLat([s.lng, s.lat]).addTo(map!));
+            const el = pinElement(i + 1, s.name);
+            el.addEventListener("click", () => jumpTo.current(i));
+            el.addEventListener("keydown", (e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                jumpTo.current(i);
+              }
+            });
+            markers.current.push(new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat([s.lng, s.lat]).addTo(map!));
           });
           setStatus("ready");
         });
@@ -210,33 +224,53 @@ export function GodsEyeMap({ stops, line, autoPlay = false, narration = false, c
 
   // AI stories for every stop, fetched in parallel as soon as the guide is
   // turned on, so each stop's story is usually ready before the camera arrives.
-  const stories = useRef(new Map<string, Promise<{ en?: string; fallback?: boolean } | null>>());
+  // Keyed by language and place, in the header's voice language.
+  type TourStory = { en?: string; hi?: string | null; local?: string; fallback?: boolean };
+  const stories = useRef(new Map<string, Promise<TourStory | null>>());
   const prefetchStories = useCallback(() => {
+    const lang = voiceLanguage.get();
     for (const s of stops) {
-      if (s.placeId && !stories.current.has(s.placeId)) {
-        stories.current.set(s.placeId, getStory<{ en?: string; fallback?: boolean }>(s.placeId, undefined, 15_000));
+      const key = `${lang}|${s.placeId}`;
+      if (s.placeId && !stories.current.has(key)) {
+        stories.current.set(key, getStory<TourStory>(s.placeId, lang.startsWith("en") ? undefined : lang, 15_000));
       }
     }
   }, [stops]);
 
   /** The AI story for a stop if it is ready within a moment; otherwise our own note, at once. */
-  const storyFor = useCallback(async (s: FlyStop): Promise<{ text: string; ai: boolean }> => {
+  // `text` is the English caption; `spoken` is the same story in the voice language, if ready.
+  const storyFor = useCallback(async (s: FlyStop): Promise<{ text: string; ai: boolean; spoken?: string | null }> => {
     if (s.placeId) {
-      const pending = stories.current.get(s.placeId);
+      const lang = voiceLanguage.get();
+      if (!stories.current.has(`${lang}|${s.placeId}`)) prefetchStories();
+      const pending = stories.current.get(`${lang}|${s.placeId}`);
       const r = pending ? await Promise.race([pending, wait(STORY_WAIT_MS).then(() => null)]) : null;
-      if (r?.en) return { text: r.en, ai: !r.fallback };
+      if (r?.en) return { text: r.en, ai: !r.fallback, spoken: lang === "hi-IN" ? r.hi : r.local };
     }
     return { text: s.note ?? s.name, ai: false };
-  }, []);
+  }, [prefetchStories]);
 
-  async function speak(text: string): Promise<void> {
-    const result = await speakText(text, "en-IN");
+  /** Gets a stop's story and its voice ready (while the camera flies), so it speaks on arrival. */
+  const prepare = useCallback((s: FlyStop | undefined) => {
+    if (!s) return null;
+    const lang = voiceLanguage.get();
+    const ready = storyFor(s);
+    void ready.then((st) => {
+      const say = lang.startsWith("en") ? st.text : st.spoken;
+      if (say) void warmSpeech(say, lang.startsWith("en") ? "en-IN" : lang);
+    });
+    return ready;
+  }, [storyFor]);
+
+  async function speak(text: string, spoken?: string | null): Promise<void> {
+    const result = await speakLocalized(text, voiceLanguage.get(), spoken);
     // No voice or speech blocked: leave the caption up long enough to read.
     if (result === "unsupported" || result === "failed") await wait(Math.min(12_000, 2500 + text.length * 45));
     if (result === "failed") setGuideError(true);
   }
 
-  const play = useCallback(async () => {
+  /** Flies the tour from stop `from`; `jump` (a tapped pin) gets there quickly. */
+  const play = useCallback(async (from = 0, jump = false) => {
     const map = mapRef.current;
     if (!map || stops.length === 0) return;
     const run = ++runId.current;
@@ -248,28 +282,31 @@ export function GodsEyeMap({ stops, line, autoPlay = false, narration = false, c
     const drawn: LngLat[] = [];
     let bearing = map.getBearing();
 
-    for (let i = 0; i < stops.length; i++) {
+    for (let i = from; i < stops.length; i++) {
       if (run !== runId.current) return;
       const s = stops[i];
       const here: LngLat = [s.lng, s.lat];
-      if (i > 0) {
+      const upcoming = guideOnRef.current ? prepare(s) : null;
+      if (i > from) {
         const prev: LngLat = [stops[i - 1].lng, stops[i - 1].lat];
         bearing = bearingDeg(prev, here);
         const legMs = fast ? 0 : 2600;
         map.flyTo({ center: here, zoom: 16.3, pitch: 64, bearing, duration: legMs + 400, essential: true, curve: 1.6 });
         await drawLeg(map, drawn, prev, here, legMs, run);
       } else {
-        map.flyTo({ center: here, zoom: 16.3, pitch: 64, bearing: bearing - 20, duration: fast ? 0 : 2800, essential: true });
-        await wait(fast ? 0 : 2800);
+        const ms = fast ? 0 : jump ? 1200 : 2800;
+        map.flyTo({ center: here, zoom: 16.3, pitch: 64, bearing: bearing - 20, duration: ms, essential: true });
+        await wait(ms);
       }
       if (run !== runId.current) return;
       setActive(i);
       markers.current.forEach((m, j) => m.getElement().classList.toggle("is-active", j === i));
       if (guideOnRef.current) {
-        const st = await storyFor(s);
+        const st = await (upcoming ?? storyFor(s));
         if (run !== runId.current) return;
         setStory(st);
-        await speak(st.text);
+        void prepare(stops[i + 1]);
+        await speak(st.text, st.spoken);
       } else {
         setStory(s.note ? { text: s.note, ai: false } : null);
         if (!fast) map.easeTo({ bearing: bearing + 25, duration: 2600, easing: (t) => t });
@@ -279,7 +316,22 @@ export function GodsEyeMap({ stops, line, autoPlay = false, narration = false, c
     if (run !== runId.current) return;
     map.fitBounds(boundsOf(stops.map((s) => [s.lng, s.lat] as LngLat)), { padding: 70, pitch: 55, bearing: bearing - 30, duration: fast ? 0 : 3000 });
     setPlaying(false);
-  }, [stops, storyFor]);
+  }, [stops, storyFor, prepare]);
+
+  // A tapped pin stops the current story and tells that stop's at once.
+  useEffect(() => {
+    jumpTo.current = (i: number) => {
+      if (narration) {
+        guideOnRef.current = true;
+        setGuideOn(true);
+        setGuideError(false);
+        primeSpeech();
+        prefetchStories();
+      }
+      stopSpeaking();
+      void play(i, true);
+    };
+  }, [narration, play, prefetchStories]);
 
   function stop() {
     runId.current++;
@@ -354,9 +406,10 @@ export function GodsEyeMap({ stops, line, autoPlay = false, narration = false, c
                   prefetchStories();
                 } else stopSpeaking();
               }}
-              className={`rounded-full px-4 py-2 text-sm font-semibold backdrop-blur transition ${guideOn ? "bg-ivory text-navy-950" : "bg-navy-950/60 text-ivory ring-1 ring-ivory/40"}`}
+              aria-label={guideOn ? "AI guide on. Turn off" : "AI guide off. Turn on"}
+              className={`rounded-full px-4 py-2 text-sm font-semibold backdrop-blur transition ${guideOn ? "bg-ivory text-navy-950 shadow-[0_0_0_3px_rgba(231,181,74,0.6)]" : "bg-navy-950/60 text-ivory/70 ring-1 ring-ivory/30"}`}
             >
-              {guideOn ? "🔊 AI guide on" : "🔈 AI guide"}
+              {guideOn ? "🔊 AI guide on" : "🔇 AI guide off"}
             </button>
           )}
           {guideError && (

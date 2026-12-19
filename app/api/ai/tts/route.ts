@@ -5,6 +5,7 @@
 import { createHash } from "node:crypto";
 import { env } from "@/config/env";
 import { guardApiRequest } from "@/lib/security/api-guard";
+import { LANGUAGE_CODES, languageFor } from "@/lib/i18n/languages";
 
 /**
  * POST { text, lang } -> audio/wav. A studio-quality narrator voice for the
@@ -58,7 +59,7 @@ export async function POST(request: Request): Promise<Response> {
   try {
     const body = (await request.json()) as { text?: unknown; lang?: unknown };
     text = typeof body.text === "string" ? body.text.trim().slice(0, MAX_CHARS) : "";
-    lang = body.lang === "hi-IN" ? "hi-IN" : "en-IN";
+    lang = typeof body.lang === "string" && LANGUAGE_CODES.has(body.lang) ? body.lang : "en-IN";
   } catch {
     // handled below
   }
@@ -68,10 +69,7 @@ export async function POST(request: Request): Promise<Response> {
   const hit = cache.get(key);
   if (hit) return wav(hit);
 
-  const style =
-    lang === "hi-IN"
-      ? "Read this in clear, warm Hindi, like a calm documentary narrator, at an easy pace:"
-      : "Read this in clear, warm English, like a calm documentary narrator, at an easy pace:";
+  const style = `Read this in clear, warm ${languageFor(lang).name}, like a calm documentary narrator, at an easy pace:`;
   const model = process.env.GEMINI_TTS_MODEL || DEFAULT_TTS_MODEL;
   try {
     const res = await fetch(`${BASE_URL}/models/${model}:generateContent`, {

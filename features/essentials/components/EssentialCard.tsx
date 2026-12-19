@@ -6,7 +6,7 @@ import type { Coordinates } from "@/types/place";
 import { formatEssentialCategoryLabel } from "@/lib/utils/format";
 import { formatDistanceKm } from "@/lib/geo/format-distance";
 import { useDirectionsLink } from "@/lib/geo/use-directions-link";
-import { MapThumb } from "@/components/ui/MapThumb";
+import { IllustrativeThumb } from "@/components/ui/IllustrativeThumb";
 import { EssentialIcon } from "./EssentialIcon";
 
 /** "water_park" -> "Water park". */
@@ -18,8 +18,7 @@ export function kindLabel(kind?: string): string | null {
 
 /**
  * One nearby place. The thumbnail is a real photo when OpenStreetMap
- * links one, otherwise a street-map crop with a pin, so a visitor can
- * check they are at the right spot.
+ * links one, otherwise an illustrative photo of the same kind of place.
  */
 export function EssentialCard({ poi, origin, thumbnail = true }: { poi: EssentialPOI; origin?: Coordinates; thumbnail?: boolean }) {
   const directions = useDirectionsLink(poi.coordinates, origin, poi.name);
@@ -32,7 +31,7 @@ export function EssentialCard({ poi, origin, thumbnail = true }: { poi: Essentia
           // eslint-disable-next-line @next/next/no-img-element
           <img src={poi.photo} alt={`Photo of ${poi.name}`} loading="lazy" className="h-22 w-22 shrink-0 rounded-lg object-cover" />
         ) : (
-          <MapThumb at={poi.coordinates} label={poi.name} />
+          <IllustrativeThumb kind={poi.kind ?? poi.category} label={poi.name} />
         )
       ) : (
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sandstone-100 text-navy-700">

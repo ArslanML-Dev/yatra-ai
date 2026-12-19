@@ -5,6 +5,7 @@ import { getStory, postAi } from "@/lib/ai/client";
 import { AudioGuideControls } from "./AudioGuideControls";
 import { AiStatusBadge } from "@/components/ai/AiStatusBadge";
 import { LANGUAGES, languageFor } from "@/lib/i18n/languages";
+import { useVoiceLanguage, voiceLanguage } from "@/lib/i18n/voice-language";
 
 interface Turn {
   question: string;
@@ -28,7 +29,9 @@ export function AskAboutPlace({ placeId, placeName }: { placeId: string; placeNa
   const [question, setQuestion] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [asking, setAsking] = useState(false);
-  const [lang, setLang] = useState("en-IN");
+  // The header's voice language; changing it here changes it everywhere.
+  const lang = useVoiceLanguage();
+  const setLang = voiceLanguage.set;
   const [story, setStory] = useState<Story | null>(null);
   const [storyLang, setStoryLang] = useState<"en" | "hi" | "local">("en");
   const [loadingStory, setLoadingStory] = useState(false);
@@ -174,7 +177,7 @@ export function AskAboutPlace({ placeId, placeName }: { placeId: string; placeNa
             <p lang={storySpeechLang} className="mt-3 max-w-prose text-ink-soft">
               {storyText ?? "The Hindi version needs the AI guide, which isn't available right now."}
             </p>
-            {storyText && <AudioGuideControls text={storyText} lang={storySpeechLang} />}
+            {storyText && <AudioGuideControls text={storyText} lang={storySpeechLang} english={story?.en} />}
             {story.fallback && (
               <p className="mt-2 text-xs text-ink-soft/70">Shown from our stored history — the AI guide is unavailable.</p>
             )}

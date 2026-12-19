@@ -6,6 +6,7 @@ import { TricolourBand } from "@/components/brand/TricolourBand";
 import { ProfileTrigger } from "@/features/profile/components/ProfileTrigger";
 import { SiteSearch } from "@/features/search/components/SiteSearch";
 import { ThemeToggle } from "./ThemeToggle";
+import { LanguagePicker } from "./LanguagePicker";
 import { InstallButton } from "@/components/pwa/InstallButton";
 
 const links = [
@@ -31,7 +32,7 @@ export function NavBar() {
           <span className="hidden font-display text-xl leading-none min-[400px]:inline">Yatra AI</span>
         </Link>
 
-        <nav aria-label="Sections" className="hidden items-center gap-6 whitespace-nowrap text-sm font-semibold text-ink-soft xl:flex">
+        <nav aria-label="Sections" className="hidden items-center gap-4 whitespace-nowrap text-sm font-semibold text-ink-soft xl:flex 2xl:gap-6">
           {links.map((link) => (
             <Link key={link.href} href={link.href} className="transition-colors hover:text-navy-900">
               {link.label}
@@ -42,6 +43,7 @@ export function NavBar() {
         <div className="flex shrink-0 items-center gap-2">
           <SiteSearch />
           <InstallButton />
+          <LanguagePicker />
           <ThemeToggle />
           <ProfileTrigger />
           <Link

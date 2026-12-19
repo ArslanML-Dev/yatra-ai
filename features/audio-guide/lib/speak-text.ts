@@ -53,29 +53,52 @@ function audioPlayer(): HTMLAudioElement | null {
   return player;
 }
 
+const studioPending = new Map<string, Promise<string | null>>();
+
+/** The narrator's audio for `text` as an object URL (fetched once, shared); null when unavailable. */
+function studioAudio(text: string, lang: string): Promise<string | null> {
+  const cacheKey = `${lang}|${text}`;
+  const cached = studioCache.get(cacheKey);
+  if (cached) return Promise.resolve(cached);
+  if (!studioAvailable) return Promise.resolve(null);
+  let pending = studioPending.get(cacheKey);
+  if (!pending) {
+    pending = fetch("/api/ai/tts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, lang }),
+      signal: AbortSignal.timeout(STUDIO_WAIT_MS),
+    })
+      .then(async (res) => {
+        if (res.status === 503 || res.status === 429) studioAvailable = false;
+        if (!res.ok) return null;
+        const url = URL.createObjectURL(await res.blob());
+        studioCache.set(cacheKey, url);
+        return url;
+      })
+      .catch(() => null)
+      .finally(() => studioPending.delete(cacheKey));
+    studioPending.set(cacheKey, pending);
+  }
+  return pending;
+}
+
+/**
+ * Fetches the narrator's audio ahead of time when the device has no voice
+ * for `lang`, so the next stop of a tour starts speaking at once.
+ */
+export async function warmSpeech(text: string, lang: string): Promise<void> {
+  if (!text || studioCache.has(`${lang}|${text}`)) return;
+  if (synth() && pickVoice(await loadVoices(), lang)) return;
+  await studioAudio(text, lang);
+}
+
 /** Plays `text` with the studio narrator; null means "use the browser voice". */
 async function speakStudio(text: string, lang: string, run: number): Promise<SpeakResult | null> {
   const audio = audioPlayer();
   if (!audio) return null;
-  const cacheKey = `${lang}|${text}`;
-  let url = studioCache.get(cacheKey);
-  if (!url) {
-    if (!studioAvailable) return null;
-    try {
-      const res = await fetch("/api/ai/tts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, lang }),
-        signal: AbortSignal.timeout(STUDIO_WAIT_MS),
-      });
-      if (res.status === 503 || res.status === 429) studioAvailable = false;
-      if (!res.ok) return null;
-      url = URL.createObjectURL(await res.blob());
-      studioCache.set(cacheKey, url);
-    } catch {
-      return null;
-    }
-  }
+  const url = await studioAudio(text, lang);
+  if (!url) return null;
   if (run !== currentRun) return "stopped";
   const result = await new Promise<SpeakResult | null>((resolve) => {
     const done = (r: SpeakResult | null) => {
@@ -137,10 +160,16 @@ export function primeSpeech(): void {
   s.speak(u);
 }
 
-export type SpeakResult = "done" | "stopped" | "failed" | "unsupported";
+/** "novoice": only with `strict`, when neither the device nor the narrator can speak `lang`. */
+export type SpeakResult = "done" | "stopped" | "failed" | "unsupported" | "novoice";
+
+/** Increments on every stop, so a caller that awaited something can tell it was cancelled. */
+export function speechRun(): number {
+  return currentRun;
+}
 
 /** Speaks `text` and resolves when it finishes, is stopped, or fails. */
-export async function speakText(text: string, lang = "en-IN"): Promise<SpeakResult> {
+export async function speakText(text: string, lang = "en-IN", opts: { strict?: boolean } = {}): Promise<SpeakResult> {
   stopSpeaking();
   const run = currentRun;
   const s = synth();
@@ -148,11 +177,12 @@ export async function speakText(text: string, lang = "en-IN"): Promise<SpeakResu
   if (run !== currentRun) return "stopped";
   const voice = pickVoice(voices, lang);
   // Narrator when it's cached, or when the device has no voice for this language.
-  const triedStudio = studioCache.has(`${lang}|${text}`) || !voice || !s;
+  const triedStudio = studioCache.has(`${lang}|${text}`) || studioPending.has(`${lang}|${text}`) || !voice || !s;
   if (triedStudio) {
     const studio = await speakStudio(text, lang, run);
     if (studio) return studio;
     if (run !== currentRun) return "stopped";
+    if (opts.strict && !voice) return "novoice";
   }
   if (!s) return "unsupported";
 
