@@ -26,8 +26,8 @@ export function NavBar() {
   return (
     <header className="sticky top-0 z-50 border-b-2 border-saffron-500/30 bg-ivory/90 backdrop-blur">
       <TricolourBand />
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <Link href="/" className="flex shrink-0 items-baseline gap-2 whitespace-nowrap text-navy-900" onClick={() => setOpen(false)} aria-label="Yatra AI home">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-3 sm:gap-3 sm:px-6">
+        <Link href="/" translate="no" className="flex shrink-0 items-baseline gap-2 whitespace-nowrap text-navy-900" onClick={() => setOpen(false)} aria-label="Yatra AI home">
           <span lang="hi" aria-hidden="true" className="font-display text-2xl leading-none text-saffron-600">यात्रा</span>
           <span className="hidden font-display text-xl leading-none min-[400px]:inline">Yatra AI</span>
         </Link>
@@ -40,7 +40,7 @@ export function NavBar() {
           ))}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-0.5 sm:gap-2">
           <SiteSearch />
           <InstallButton />
           <LanguagePicker />

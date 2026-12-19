@@ -8,7 +8,8 @@ import type { PlaceCategory } from "@/types/place";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { selectRepresentativePlace } from "@/lib/data/select-representative-place";
 import { CategoryCard } from "@/features/places/discovery/CategoryCard";
-import { CityIntro, type IntroScene } from "@/features/explore/CityIntro";
+import { CityIntro } from "@/features/explore/CityIntro";
+import { LUCKNOW_REEL } from "@/features/explore/lucknow-reel";
 
 export const metadata: Metadata = {
   title: "Explore Lucknow — Yatra AI",
@@ -25,23 +26,6 @@ const CATEGORIES: PlaceCategory[] = [
   "transport",
 ];
 
-const SCENES: { id: string; kicker: string; title: string }[] = [
-  { id: "bara-imambara", kicker: "1784", title: "Bara Imambara" },
-  { id: "rumi-darwaza", kicker: "The gateway", title: "Rumi Darwaza" },
-  { id: "chhota-imambara", kicker: "Palace of lights", title: "Chhota Imambara" },
-  { id: "husainabad-clock-tower", kicker: "Old Lucknow", title: "Husainabad Clock Tower" },
-  { id: "tunday-kababi", kicker: "Galouti kebab", title: "Tunday Kababi" },
-  { id: "royal-cafe-hazratganj", kicker: "Famous since forever", title: "Basket chaat, Royal Café" },
-  { id: "idrees-biryani", kicker: "Dum pukht", title: "Awadhi biryani" },
-  { id: "british-residency", kicker: "1857", title: "The Residency" },
-  { id: "chowk-chikankari-market", kicker: "Hand-stitched", title: "Chikankari of Chowk" },
-  { id: "hazratganj-market", kicker: "Evening walk", title: "Hazratganj" },
-  { id: "ambedkar-memorial-park", kicker: "Stone and sky", title: "Ambedkar Park" },
-  { id: "marine-drive-lucknow", kicker: "Night drive", title: "Gomti Marine Drive" },
-  { id: "lulu-mall-lucknow", kicker: "New Lucknow", title: "Lulu Mall" },
-  { id: "gomti-riverfront-park", kicker: "Golden hour", title: "Sunset on the Gomti" },
-];
-
 const FACTS = [
   { value: "1775", label: "the year it became the Nawabs' capital" },
   { value: "21", label: "metro stations" },
@@ -51,17 +35,10 @@ const FACTS = [
 
 export default async function ExplorePage() {
   const places = await getPlaceProvider("lucknow").getAllPlaces("lucknow");
-  const scenes: IntroScene[] = SCENES.flatMap((s) => {
-    const place = places.find((p) => p.id === s.id);
-    const image = place?.images[0];
-    return image ? [{ image: image.url, alt: image.alt, kicker: s.kicker, title: s.title, credit: [image.source, image.license].filter(Boolean).join(", ") }] : [];
-  });
 
   return (
     <>
-      {scenes.length > 0 && (
-        <CityIntro scenes={scenes} city="Lucknow" tagline="The City of Nawabs: grand monuments, legendary food and a famous old-world courtesy." />
-      )}
+      <CityIntro scenes={LUCKNOW_REEL} city="Lucknow" tagline="The City of Nawabs: grand monuments, legendary food and a famous old-world courtesy." />
     <div className="mx-auto max-w-6xl px-6 py-16">
       <section aria-labelledby="about-city" className="grid grid-cols-1 gap-10 lg:grid-cols-[1.4fr_1fr]">
         <div>
