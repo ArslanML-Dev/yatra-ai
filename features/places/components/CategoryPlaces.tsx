@@ -19,7 +19,7 @@ interface Discovery {
   sweet?: boolean;
   area: string;
   why: string;
-  whereToTry: string;
+  sourceUrl?: string;
 }
 
 type FoodGroup = "veg" | "non-veg" | "sweets";
@@ -52,12 +52,10 @@ const FALLBACK_DISHES: Discovery[] = LUCKNOW_DISHES.map((d) => ({
   sweet: d.kind === "sweet",
   area: "",
   why: d.note,
-  whereToTry: "",
 }));
 
 /** One AI or built-in suggestion card, with a map search link. */
 function DiscoveryCard({ d }: { d: Discovery }) {
-  const target = d.kind === "dish" ? d.whereToTry.split(",")[0] || d.name : d.name;
   return (
     <li className="rounded-2xl border border-navy-900/10 p-4">
       <div className="flex items-start justify-between gap-2">
@@ -70,10 +68,16 @@ function DiscoveryCard({ d }: { d: Discovery }) {
       </div>
       {d.area && <p className="text-xs text-navy-700">{d.area}</p>}
       <p className="mt-1 text-sm text-navy-800">{d.why}</p>
-      {d.whereToTry && <p className="mt-1 text-xs text-navy-700">Try at: {d.whereToTry}</p>}
-      <a href={mapsLink(target)} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm font-medium text-saffron-600 hover:underline">
-        Find on map →
-      </a>
+      <div className="mt-2 flex gap-4 text-sm font-medium text-saffron-600">
+        <a href={mapsLink(d.name)} target="_blank" rel="noopener noreferrer" className="hover:underline">
+          Find on map →
+        </a>
+        {d.sourceUrl && (
+          <a href={d.sourceUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">
+            Source: Wikipedia
+          </a>
+        )}
+      </div>
     </li>
   );
 }
@@ -84,8 +88,8 @@ function SourceNote({ ai }: { ai: Discovery[] | null | "loading" }) {
       {ai === "loading"
         ? "Asking Gemini for more…"
         : ai
-          ? "Extra picks suggested by Gemini (generative AI), not yet verified by us. Check timings before you go."
-          : "Extra picks from our built-in list."}
+          ? "Extra picks found by Gemini (generative AI). Each one is checked against Wikipedia and anything we can't confirm is dropped."
+          : "Dishes from our built-in list."}
     </p>
   );
 }
@@ -138,7 +142,9 @@ export function CategoryPlaces({ category, places }: { category: PlaceCategory; 
     : dietary === "non-veg"
       ? ["non-veg", "sweets", "veg"]
       : ["veg", "non-veg", "sweets"];
-  const dishes = ai === "loading" ? [] : (ai ?? FALLBACK_DISHES);
+  // Verified AI dishes first, then our built-in list fills any gaps.
+  const aiNames = new Set((Array.isArray(ai) ? ai : []).map((d) => d.name.toLowerCase()));
+  const dishes = ai === "loading" ? [] : [...(ai ?? []), ...FALLBACK_DISHES.filter((d) => !aiNames.has(d.name.toLowerCase()))];
 
   return (
     <>

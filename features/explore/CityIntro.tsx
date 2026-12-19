@@ -21,7 +21,8 @@ const CUTS = ["fx-punch", "fx-whip-l", "fx-rise", "fx-whip-r", "fx-spin", "fx-pu
  * a different cut each time (punch-in, whip pan, rise, spin, pull), a
  * flash on every cut and quick title cards, looping like a film.
  * Built from the same Wikimedia Commons photos as the rest of the site, so
- * it costs no extra download and plays instantly on slow phones.
+ * it costs no extra download and plays instantly on slow phones. Tap the
+ * reel to pause it; photo credits live on /credits.
  */
 export function CityIntro({ scenes, city, tagline }: { scenes: IntroScene[]; city: string; tagline: string }) {
   const [index, setIndex] = useState(0);
@@ -36,7 +37,12 @@ export function CityIntro({ scenes, city, tagline }: { scenes: IntroScene[]; cit
 
   const scene = scenes[index];
   return (
-    <section aria-label={`${city} in pictures`} className="relative isolate h-[78vh] min-h-120 w-full overflow-hidden bg-navy-950 text-white [contain:paint]">
+    <section
+      aria-label={`${city} in pictures`}
+      onClick={(e) => {
+        if (!(e.target as HTMLElement).closest("a,button")) setPlaying((p) => !p);
+      }}
+      className="relative isolate h-[78vh] min-h-120 w-full overflow-hidden bg-navy-950 text-white [contain:paint]">
       {scenes.map((s, i) => (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -63,14 +69,6 @@ export function CityIntro({ scenes, city, tagline }: { scenes: IntroScene[]; cit
           <p className="font-display text-2xl sm:text-3xl">{scene.title}</p>
         </div>
         <div className="mt-6 flex items-center gap-4">
-          <button
-            type="button"
-            onClick={() => setPlaying((p) => !p)}
-            aria-label={playing ? "Pause the intro" : "Play the intro"}
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-white/50 bg-white/10 backdrop-blur transition-colors hover:bg-white/20"
-          >
-            {playing ? "❚❚" : "▶"}
-          </button>
           <div className="flex flex-1 gap-1.5" aria-hidden="true">
             {scenes.map((s, i) => (
               <button key={s.image} type="button" tabIndex={-1} onClick={() => setIndex(i)} className="h-1 flex-1 overflow-hidden rounded-full bg-white/25">
@@ -82,7 +80,6 @@ export function CityIntro({ scenes, city, tagline }: { scenes: IntroScene[]; cit
             ))}
           </div>
         </div>
-        <p className="mt-3 text-[11px] text-white/55">Photo: {scene.credit}</p>
       </div>
     </section>
   );
