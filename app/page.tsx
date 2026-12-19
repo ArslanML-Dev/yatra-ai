@@ -6,9 +6,7 @@ import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { ruleBasedAIProvider } from "@/lib/providers/rule-based-ai-provider";
 import { selectMonumentHighlights } from "@/lib/data/select-homepage-highlights";
 import { CinematicHero } from "@/features/home/components/CinematicHero";
-import { CityIntro } from "@/features/explore/CityIntro";
-import { LUCKNOW_REEL } from "@/features/explore/lucknow-reel";
-import { GatewayReveal } from "@/features/home/components/GatewayReveal";
+import { FAR_HOLES, FAR_LAYER, MID_HOLES, MID_LAYER, SKYLINE_H, SKYLINE_W } from "@/features/home/components/LucknowSkyline";
 import { ScrollScene } from "@/features/home/components/ScrollScene";
 import { GodsEyeMap, type FlyStop } from "@/features/map/components/GodsEyeMap";
 import { MetroTeaser } from "@/features/transport/metro/MetroTeaser";
@@ -54,11 +52,6 @@ export default async function Home() {
     <div>
       <CinematicHero />
 
-      {/* Walk through the darwaza into Lucknow in nine shots: monuments, food and chikankari. */}
-      <GatewayReveal>
-        <CityIntro scenes={LUCKNOW_REEL} city="Lucknow" heading="h2" calm className="h-full" tagline="Monuments lit in gold, kebabs that melt, chikankari stitched by hand." />
-      </GatewayReveal>
-
       {/* How it works, shown rather than told. */}
       <section className="mx-auto max-w-6xl px-6 py-16 md:py-24">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
@@ -98,12 +91,30 @@ export default async function Home() {
       <MoodGrid places={places} />
       <HighlightsGrid places={highlights} />
 
-      <section className="bg-jaali-light relative overflow-hidden bg-navy-950 px-6 py-20 text-center">
+      {/* Finale: the city at dusk again, closing the page the way the hero opened it. */}
+      <section
+        className="relative isolate overflow-hidden px-6 pb-[max(9rem,min(28vw,24rem))] pt-20 text-center md:pt-28"
+        style={{ background: "linear-gradient(180deg,#041a1e 0%,#082a2f 30%,#3a2a4a 58%,#a8435f 78%,#e0702a 100%)" }}
+      >
+        <div className="pointer-events-none absolute bottom-[-4%] left-1/2 -z-10 h-[20rem] w-[20rem] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,#ffe6a8_0%,#f4a14f_34%,rgba(224,112,42,0.3)_56%,transparent_70%)] md:h-[30rem] md:w-[30rem]" aria-hidden="true" />
+        <svg viewBox={`0 0 ${SKYLINE_W} ${SKYLINE_H}`} preserveAspectRatio="xMidYMax slice" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[max(7rem,min(26.25vw,22rem))] w-full" aria-hidden="true">
+          <mask id="finale-far" maskUnits="userSpaceOnUse" x="0" y="0" width={SKYLINE_W} height={SKYLINE_H}>
+            <rect width={SKYLINE_W} height={SKYLINE_H} fill="white" />
+            <path d={FAR_HOLES} fill="black" />
+          </mask>
+          <mask id="finale-mid" maskUnits="userSpaceOnUse" x="0" y="0" width={SKYLINE_W} height={SKYLINE_H}>
+            <rect width={SKYLINE_W} height={SKYLINE_H} fill="white" />
+            <path d={MID_HOLES} fill="black" />
+          </mask>
+          <path d={FAR_LAYER} fill="#7a3550" opacity="0.85" mask="url(#finale-far)" />
+          <path d={MID_LAYER} fill="#3b1d2c" mask="url(#finale-mid)" />
+        </svg>
         <div className="relative mx-auto max-w-2xl">
-          <p lang="hi" className="font-display text-2xl text-saffron-400">
+          <p lang="hi" className="font-display text-2xl text-[#f4a14f]">
             चलिए, लखनऊ घूमें
           </p>
-          <h2 className="mt-3 font-display text-[clamp(2rem,6.5vw,3rem)] leading-[1.08] text-ivory">Your Lucknow, planned the Nawabi way.</h2>
+          <h2 className="mt-3 font-display text-[clamp(2rem,6.5vw,3rem)] leading-[1.08] text-[#fbf4e6]">Your Lucknow, planned the Nawabi way.</h2>
+          <p className="mx-auto mt-4 max-w-lg text-[#fbf4e6]/80">One line about your trip is enough. The rest, from kebab stops to sunset on the Gomti, is sorted for you.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             <Button href="/plan" variant="primary">
               Plan my Lucknow trip
