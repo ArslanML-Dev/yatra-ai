@@ -4,7 +4,8 @@
 
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { userKeyFrom } from "@/lib/ai/gemini";
-import { askAboutPlace, FALLBACK_ANSWER, fallbackStory, storyForPlace } from "@/lib/ai/place-guide";
+import { askAboutPlace, fallbackStory, storyForPlace } from "@/lib/ai/place-guide";
+import { factAnswer } from "@/lib/ai/place-fact-answer";
 import { guardApiRequest } from "@/lib/security/api-guard";
 
 const MAX_QUESTION_LENGTH = 300;
@@ -27,5 +28,5 @@ export async function POST(request: Request): Promise<Response> {
 
   const question = typeof body?.question === "string" ? body.question.trim().slice(0, MAX_QUESTION_LENGTH) : "";
   if (!question) return Response.json({ error: "Missing question" }, { status: 400 });
-  return Response.json((await askAboutPlace(place, question, userKeyFrom(request))) ?? FALLBACK_ANSWER);
+  return Response.json((await askAboutPlace(place, question, userKeyFrom(request))) ?? factAnswer(place, question));
 }

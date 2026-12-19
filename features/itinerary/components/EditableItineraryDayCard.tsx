@@ -51,7 +51,7 @@ export function EditableItineraryDayCard({
   }
 
   return (
-    <section className="rounded-card border border-sandstone-200/70 bg-ivory-dim p-6 shadow-soft">
+    <section className="rounded-card border border-sandstone-200/70 bg-ivory-dim p-3 shadow-soft sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-baseline gap-3">
           <span className="text-h3 font-display text-saffron-600">Day {day.dayNumber}</span>

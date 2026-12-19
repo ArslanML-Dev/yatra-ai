@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import { accountStore, authenticate, signOut } from "../lib/account";
-import { emailAuth, signInWithGoogle } from "../lib/supabase-auth";
+import { emailAuth, googleSignInEnabled, signInWithGoogle } from "../lib/supabase-auth";
 
 /** Sign up / log in at the top of the account panel. */
 export function AccountSection() {
@@ -14,6 +14,15 @@ export function AccountSection() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Google appears only once it is switched on for the project, so nobody hits a raw error page.
+  const [google, setGoogle] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void googleSignInEnabled().then((on) => live && setGoogle(on));
+    return () => {
+      live = false;
+    };
+  }, []);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -51,6 +60,8 @@ export function AccountSection() {
       <p className="mt-1 text-body-sm text-ink-soft">
         {signup ? "Keep your trip and choices safe and continue on any device." : "Log in to continue where you left off."}
       </p>
+      {google && (
+        <>
       <button
         type="button"
         onClick={signInWithGoogle}
@@ -69,6 +80,8 @@ export function AccountSection() {
         or with
         <span className="h-px flex-1 bg-sandstone-200" />
       </div>
+        </>
+      )}
       <div role="group" aria-label="Sign in with" className="mt-3 grid grid-cols-2 gap-1 rounded-xl bg-sandstone-100 p-1">
         {(["email", "username"] as const).map((m) => (
           <button

@@ -62,7 +62,7 @@ export function EditableItinerarySlot({
       animate={{ opacity: 1, y: 0 }}
       exit={prefersReducedMotion ? undefined : { opacity: 0, x: -12 }}
       transition={{ duration: 0.25 }}
-      className="relative flex gap-3 sm:gap-4"
+      className="relative flex gap-2 sm:gap-4"
     >
       {/* Timeline rail: a dot per stop plus a connecting line down to the
           next one — the visual structure that makes this a timeline
@@ -76,15 +76,17 @@ export function EditableItinerarySlot({
         {!isLast && <span className="mt-1 w-px flex-1 bg-sandstone-200" />}
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col gap-3 rounded-card border border-sandstone-200/70 bg-white p-4 shadow-soft sm:flex-row sm:items-start">
-        <div className="flex min-w-0 flex-1 gap-3">
-          <div className="w-20 shrink-0">
-            <p className="text-caption font-medium uppercase text-saffron-600">
+      <div className="flex min-w-0 flex-1 flex-col gap-3 rounded-card border border-sandstone-200/70 bg-white p-3 shadow-soft sm:flex-row sm:items-start sm:p-4">
+        {/* On phones the time sits on its own line so the name and notes get the full card width. */}
+        <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:gap-3">
+          <div className="shrink-0 sm:w-20">
+            <p className="text-caption font-semibold uppercase tracking-wide text-saffron-600">
               {TIME_LABELS[slot.timeOfDay]}
             </p>
           </div>
 
-          <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-sandstone-100">
+          <div className="flex min-w-0 flex-1 gap-3">
+          <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-sandstone-100 sm:h-16 sm:w-16">
             <PlaceImage place={place} sizes="64px" iconSize="sm" className="object-cover" />
           </div>
 
@@ -96,12 +98,7 @@ export function EditableItinerarySlot({
             {slot.reason && <p className="mt-0.5 text-xs italic text-ink-soft">Why: {slot.reason}</p>}
             {slot.note && <p className="mt-0.5 text-xs text-ink-soft">{slot.note}</p>}
             <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
-              <a
-                href={directions?.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-xs text-saffron-600 underline"
-              >
+              <a href={directions?.url} className="text-xs text-saffron-600 underline">
                 🧭 Get directions
                 {previousPlace ? ` from ${previousPlace.name}` : ""}
               </a>
@@ -110,6 +107,7 @@ export function EditableItinerarySlot({
               </Link>
             </div>
             <StopDetails place={place} date={date} previousPlace={previousPlace} />
+          </div>
           </div>
         </div>
 

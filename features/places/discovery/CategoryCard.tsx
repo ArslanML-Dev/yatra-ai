@@ -17,7 +17,7 @@ export function CategoryCard({ category, place }: { category: PlaceCategory; pla
   return (
     <Link
       href={`/explore/${category}`}
-      className="group relative flex h-72 flex-col justify-end overflow-hidden rounded-2xl p-6 shadow-soft transition-shadow hover:shadow-lift"
+      className="group relative flex h-72 flex-col justify-end overflow-hidden rounded-2xl border-2 border-sandstone-300/80 p-6 shadow-soft transition-[box-shadow,border-color] hover:border-saffron-500 hover:shadow-lift"
     >
       <div className="absolute inset-0">
         {place ? (
@@ -29,10 +29,10 @@ export function CategoryCard({ category, place }: { category: PlaceCategory; pla
       <div className="absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-navy-950/90 via-navy-950/40 to-transparent transition-opacity group-hover:from-navy-950" />
 
       <div className="relative z-10">
-        <h3 className="font-display text-xl text-ivory [text-shadow:0_2px_16px_rgba(0,0,0,0.7)]">
+        <h3 className="font-display text-2xl leading-tight text-ivory [text-shadow:0_2px_16px_rgba(0,0,0,0.7)]">
           {formatCategoryLabel(category)}
         </h3>
-        <p className="mt-2 text-sm text-ivory/90 [text-shadow:0_1px_12px_rgba(0,0,0,0.7)]">{descriptions[category]}</p>
+        <p className="mt-2 text-[0.95rem] font-medium leading-6 text-ivory [text-shadow:0_1px_12px_rgba(0,0,0,0.7)]">{descriptions[category]}</p>
         <span className="mt-3 inline-flex items-center text-sm font-medium text-saffron-400 [text-shadow:0_1px_10px_rgba(0,0,0,0.7)] transition-transform group-hover:translate-x-1">
           Explore →
         </span>

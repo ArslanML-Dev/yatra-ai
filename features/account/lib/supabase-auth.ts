@@ -15,6 +15,17 @@ import { adoptAccount } from "./account";
 const headers = { apikey: SUPABASE_KEY, "Content-Type": "application/json" };
 const callbackUrl = () => `${window.location.origin}/auth/callback`;
 
+let googleCheck: Promise<boolean> | null = null;
+
+/** True once Google sign-in is switched on in the Supabase project; checked once per page. */
+export function googleSignInEnabled(): Promise<boolean> {
+  googleCheck ??= fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: SUPABASE_KEY } })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((s: { external?: { google?: boolean } } | null) => s?.external?.google === true)
+    .catch(() => false);
+  return googleCheck;
+}
+
 export function signInWithGoogle(): void {
   const url = `${SUPABASE_URL}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(callbackUrl())}`;
   // An external page (Supabase, then Google), not an app route.
