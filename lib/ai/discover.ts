@@ -16,6 +16,8 @@ export interface Discovery {
   area: string;
   why: string;
   sourceUrl: string;
+  /** The article's own lead photo, only when Wikipedia marks it free-licensed. */
+  image?: string;
 }
 
 interface RawDiscovery {
@@ -49,7 +51,7 @@ const schema: JsonSchema = {
 };
 
 const ASK: Record<PlaceCategory, string> = {
-  food: "famous Lucknow dishes, mixing veg, non-veg (kebabs, biryani, nihari) and at least 6 sweets and desserts (e.g. gajar ka halwa, shahi tukda, malai gilori, makhan malai), plus chaat and Awadhi mains. kind = dish.",
+  food: "famous Lucknow dishes, mixing veg, non-veg (kebabs, biryani, nihari) and at least 6 sweets and desserts (e.g. gajar ka halwa, shahi tukda, malai gilori, makhan malai), plus chaat and Awadhi mains (kind = dish), and famous Lucknow eateries or sweet shops that have their own article (kind = place).",
   parks: "famous parks, gardens, lakes and green spaces in Lucknow (e.g. the zoo, botanical garden, Gautam Buddha Park, Kukrail forest). kind = place.",
   heritage: "famous heritage monuments, imambaras, gates and historic buildings in Lucknow. kind = place.",
   shopping: "famous markets and shopping streets in Lucknow (chikankari, attar, bazaars). kind = place.",
@@ -63,6 +65,7 @@ const WIKI_API = "https://en.wikipedia.org/w/api.php";
 interface WikiPage {
   title: string;
   extract: string;
+  image?: string;
 }
 
 /** Looks up Wikipedia articles by title in one call; missing titles are absent. */
@@ -74,7 +77,11 @@ async function wikipediaPages(titles: string[]): Promise<Map<string, WikiPage>> 
     format: "json",
     formatversion: "2",
     redirects: "1",
-    prop: "extracts",
+    prop: "extracts|pageimages",
+    piprop: "thumbnail",
+    pithumbsize: "480",
+    pilicense: "free",
+    pilimit: "max",
     exintro: "1",
     explaintext: "1",
     exsentences: "2",
@@ -92,7 +99,7 @@ async function wikipediaPages(titles: string[]): Promise<Map<string, WikiPage>> 
       query?: {
         normalized?: { from: string; to: string }[];
         redirects?: { from: string; to: string }[];
-        pages?: { title: string; missing?: boolean; extract?: string }[];
+        pages?: { title: string; missing?: boolean; extract?: string; thumbnail?: { source?: string } }[];
       };
     };
     const q = body.query ?? {};
@@ -100,7 +107,11 @@ async function wikipediaPages(titles: string[]): Promise<Map<string, WikiPage>> 
     const hop = (t: string, list?: { from: string; to: string }[]) => list?.find((r) => r.from === t)?.to ?? t;
     for (const t of titles) {
       const page = byTitle.get(hop(hop(t, q.normalized), q.redirects));
-      if (page?.extract) out.set(t, { title: page.title, extract: page.extract });
+      if (!page?.extract) continue;
+      const src = page.thumbnail?.source;
+      // Only Wikimedia-hosted images, which the CSP allows and credit links back to.
+      const image = src && /^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(src) ? src : undefined;
+      out.set(t, { title: page.title, extract: page.extract, image });
     }
   } catch {
     // Network or JSON failure: nothing is verified, so nothing is shown.
@@ -127,6 +138,7 @@ async function verify(items: RawDiscovery[], category: PlaceCategory): Promise<D
       area: d.area.slice(0, 40),
       why: page.extract.replace(/\s+/g, " ").slice(0, 220),
       sourceUrl: `https://en.wikipedia.org/wiki/${encodeURIComponent(page.title.replace(/ /g, "_"))}`,
+      ...(page.image ? { image: page.image } : {}),
     });
   }
   return out;
