@@ -4,7 +4,7 @@
 
 import "server-only";
 import type { Place, PlaceCategory, TimeOfDaySuitability } from "@/types/place";
-import type { Pace } from "@/types/user-preferences";
+import { fitsDietary, type Dietary, type Pace } from "@/types/user-preferences";
 import type { Trip } from "@/types/trip";
 import type { AgentIntent } from "@/types/conversation";
 import { callFunctions, matchesSchema, type FunctionCall, type FunctionSpec, type JsonSchema } from "./gemini";
@@ -56,23 +56,33 @@ const isDay = (n: unknown): n is number => Number.isInteger(n) && (n as number) 
  * trip, does Day 9 exist) stay in executeAgentIntent, which already
  * replies honestly about them.
  */
-export function toAgentIntents(calls: FunctionCall[], places: Place[]): AgentIntent[] {
+export function toAgentIntents(calls: FunctionCall[], places: Place[], dietary?: Dietary): AgentIntent[] {
   const byId = new Map(places.map((p) => [p.id, p]));
   const name = (id: unknown) => (typeof id === "string" ? byId.get(id)?.name : undefined);
+  // A place Gemini adds must still suit the trip's diet (veg stays veg).
+  const fits = (id: unknown) => {
+    const place = typeof id === "string" ? byId.get(id) : undefined;
+    return Boolean(place && fitsDietary(place, dietary));
+  };
   const intents: AgentIntent[] = [];
 
   for (const call of calls) {
     const spec = SPEC_BY_NAME.get(call.name);
     if (!spec || !matchesSchema(call.args, spec.parameters)) continue;
     const a = call.args as Record<string, never>;
-    const intent = toIntent(call.name, a, name);
+    const intent = toIntent(call.name, a, name, fits);
     if (intent) intents.push(intent);
     if (intents.length >= MAX_INTENTS) break;
   }
   return intents;
 }
 
-function toIntent(fn: string, a: Record<string, never>, name: (id: unknown) => string | undefined): AgentIntent | null {
+function toIntent(
+  fn: string,
+  a: Record<string, never>,
+  name: (id: unknown) => string | undefined,
+  fits: (id: unknown) => boolean,
+): AgentIntent | null {
   switch (fn) {
     case "remove_category":
       return { kind: "remove-category", category: a.category };
@@ -88,13 +98,13 @@ function toIntent(fn: string, a: Record<string, never>, name: (id: unknown) => s
     }
     case "add_place": {
       const placeName = name(a.placeId);
-      if (!placeName || !isDay(a.day)) return null;
+      if (!placeName || !isDay(a.day) || !fits(a.placeId)) return null;
       return { kind: "add-place", placeId: a.placeId, placeName, dayNumber: a.day, ...(a.timeOfDay ? { timeOfDay: a.timeOfDay } : {}) };
     }
     case "replace_place": {
       const placeName = name(a.placeId);
       const newPlaceName = name(a.newPlaceId);
-      if (!placeName || !newPlaceName || a.placeId === a.newPlaceId) return null;
+      if (!placeName || !newPlaceName || a.placeId === a.newPlaceId || !fits(a.newPlaceId)) return null;
       return { kind: "replace-place", placeId: a.placeId, placeName, newPlaceId: a.newPlaceId, newPlaceName };
     }
     case "move_place": {
@@ -171,5 +181,5 @@ export async function editTripWithGemini(text: string, trip: Trip, places: Place
     if (result.reason !== "no-key") console.warn(`[edit-trip] Gemini unavailable: ${result.reason}`);
     return null;
   }
-  return { intents: toAgentIntents(result.data.calls, places), reply: result.data.text.slice(0, 400) };
+  return { intents: toAgentIntents(result.data.calls, places, trip.itinerary.preferences.foodPreferences?.dietary), reply: result.data.text.slice(0, 400) };
 }

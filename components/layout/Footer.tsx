@@ -16,6 +16,7 @@ const exploreLinks = [
   { href: "/sos", label: "Emergency SOS" },
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },
+  { href: "/credits", label: "Photo credits" },
 ];
 
 /**

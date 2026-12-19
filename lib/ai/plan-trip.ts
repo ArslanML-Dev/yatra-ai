@@ -8,6 +8,7 @@ import type { Place, PlaceCategory, TimeOfDaySuitability } from "@/types/place";
 import {
   MAX_TRIP_DAYS,
   isVegLike,
+  fitsDietary,
   type GroupType,
   type Pace,
   type UserPreferences,
@@ -116,7 +117,7 @@ function buildPrompt(text: string, places: Place[], lockedIds: string[]): string
     "- days array length must equal preferences.days. Each place at most once in the whole trip.",
     "- Order each day's slots by time. Respect each place's 'times' and 'hours'.",
     "- Stops per day: relaxed 3-4, moderate 4-5, packed 5-7. Include lunch and dinner from food places when available.",
-    "- veg travellers: never pick places with dietary 'non-veg'. Low budget: prefer price 'free' or '₹'.",
+    "- veg travellers: only pick food places with dietary 'vegetarian' or 'both'. Low budget: prefer price 'free' or '₹'.",
     "- Elderly parents or small kids: relaxed pace, minimal walking, fewer stops.",
     "- reason: one short line on why this place suits THIS traveller, using only catalog facts.",
     "- The request may be in English, Hindi or Hinglish. First restate it in English as understoodAs; write themes and reasons in English.",
@@ -173,7 +174,7 @@ export function validateDays(
     for (const s of aiDay.slots) {
       const place = placesById.get(s.placeId);
       if (!place || used.has(place.id)) continue;
-      if (vegOnly && place.dietary === "non-veg") continue;
+      if (vegOnly && !fitsDietary(place, "veg")) continue;
       if (slots.length >= MAX_SLOTS_PER_DAY) break;
       used.add(place.id);
       slots.push({
