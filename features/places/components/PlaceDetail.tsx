@@ -3,14 +3,12 @@
 import type { Place } from "@/types/place";
 import { formatCategoryLabel, formatMinutes } from "@/lib/utils/format";
 import { useDirectionsLink } from "@/lib/geo/use-directions-link";
-import { buildEarthUrl } from "@/lib/geo/earth-url";
 import { useTrip } from "@/features/itinerary/trip/use-trip";
 import { DistanceBadge } from "./DistanceBadge";
 import { ReferencePointPicker } from "./ReferencePointPicker";
 import { SavedToggle } from "./SavedToggle";
 import { PlaceImage } from "./PlaceImage";
 import { AskAboutPlace } from "./AskAboutPlace";
-import { LiveNavigationPanel } from "@/features/transport/navigation/LiveNavigationPanel";
 import { Badge } from "@/components/ui/Badge";
 
 export function PlaceDetail({ place, allPlaces }: { place: Place; allPlaces: Place[] }) {
@@ -116,21 +114,10 @@ export function PlaceDetail({ place, allPlaces }: { place: Place; allPlaces: Pla
           )}
           <a
             href={directions?.url}
-            target="_blank"
-            rel="noopener noreferrer"
             className="inline-flex items-center justify-center rounded-full bg-navy-900 px-5 py-2.5 text-sm font-medium text-ivory transition-colors hover:bg-navy-800"
           >
             Get directions
           </a>
-          <a
-            href={buildEarthUrl(place.coordinates)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center rounded-full border border-navy-900/20 px-5 py-2.5 text-sm font-medium text-navy-900 transition-colors hover:bg-sandstone-100"
-          >
-            🌐 View in 3D (Google Earth)
-          </a>
-          <LiveNavigationPanel destinationName={place.name} destination={place.coordinates} />
         </aside>
       </div>
     </article>

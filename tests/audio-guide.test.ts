@@ -1,7 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { MAX_CHUNK, pickVoice, splitForSpeech } from "@/features/audio-guide/lib/speech";
-import { buildEarthUrl } from "@/lib/geo/earth-url";
 
 test("splitForSpeech keeps short text as one chunk", () => {
   assert.deepEqual(splitForSpeech("  A short story.  "), ["A short story."]);
@@ -62,9 +61,4 @@ test("pickVoice prefers an exact language match, then the same base language", (
 test("pickVoice returns null when the device has no voice for the language", () => {
   assert.equal(pickVoice([v("en-US")], "hi-IN"), null);
   assert.equal(pickVoice([], "en-IN"), null);
-});
-
-test("buildEarthUrl opens a tilted Google Earth view of the coordinates", () => {
-  const url = buildEarthUrl({ lat: 26.869, lng: 80.9125 });
-  assert.equal(url, "https://earth.google.com/web/@26.869,80.9125,0a,800d,35y,0h,60t,0r");
 });

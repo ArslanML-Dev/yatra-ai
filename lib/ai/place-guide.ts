@@ -45,11 +45,6 @@ export function fallbackStory(place: Place): PlaceStory {
   return { en: place.historicalContext ?? place.description, hi: null, fallback: true };
 }
 
-export const FALLBACK_ANSWER: PlaceAnswer = {
-  answer: "AI answers aren't available right now — everything we know about this place is on this page.",
-  inData: false,
-  fallback: true,
-};
 
 const GROUNDING = [
   "Use ONLY the FACTS below. Do not add names, dates, prices, hours or claims that are not in FACTS.",

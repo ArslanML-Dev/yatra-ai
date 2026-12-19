@@ -44,3 +44,16 @@ test("relay accepts the 5 km nearby and hotel queries", () => {
   assert.ok(isAllowedOverpassQuery(buildQuery(c, DEFAULT_ESSENTIALS, 5000)));
   assert.ok(isAllowedOverpassQuery(buildQuery(c, ["hotel"], 2000)));
 });
+
+test("place questions get answers from stored facts when AI is off", async () => {
+  const { factAnswer } = await import("@/lib/ai/place-fact-answer");
+  const { getPlaceProvider } = await import("@/lib/providers/provider-registry");
+  const place = await getPlaceProvider("lucknow").getPlaceById("lucknow-zoo");
+  assert.ok(place);
+  const kids = factAnswer(place, "Is it good for kids?");
+  assert.equal(kids.inData, true);
+  assert.match(kids.answer, /family/i);
+  const unknown = factAnswer(place, "zzz");
+  assert.equal(unknown.inData, false);
+  assert.ok(unknown.answer.includes(place.whyVisit));
+});

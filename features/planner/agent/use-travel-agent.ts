@@ -84,7 +84,7 @@ export function useTravelAgent(allPlaces: Place[]) {
 
         if (intent.kind === "navigation-start") {
           // Real application navigation to the place page, where actual
-          // live guidance (LiveNavigationPanel) already exists — this is
+          // live guidance (the /directions page) already exists — this is
           // the honest scope of "navigation" here, not turn-by-turn.
           // execute-agent-intent.ts is deliberately not involved: it has
           // no router access, and its contract (zero side effects for
