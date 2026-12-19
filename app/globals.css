@@ -520,3 +520,11 @@ body {
 
 /* Live navigation arrow (features/transport/directions/LiveNavigation.tsx). */
 .yatra-nav-arrow { filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.35)); }
+
+/* Opt-in site translation: long words wrap instead of pushing the layout
+   wider, and scripts with marks above and below the line get room to breathe. */
+html[data-site-lang] body { overflow-wrap: break-word; }
+html[data-site-lang] header nav { column-gap: 0.75rem; }
+:is(html[data-site-lang="hi"], html[data-site-lang="mr"], html[data-site-lang="bn"], html[data-site-lang="pa"], html[data-site-lang="gu"], html[data-site-lang="ta"], html[data-site-lang="te"], html[data-site-lang="kn"], html[data-site-lang="ml"], html[data-site-lang="ur"]) :is(h1, h2, h3, .font-display) {
+  line-height: 1.25;
+}

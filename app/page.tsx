@@ -6,6 +6,8 @@ import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { ruleBasedAIProvider } from "@/lib/providers/rule-based-ai-provider";
 import { selectMonumentHighlights } from "@/lib/data/select-homepage-highlights";
 import { CinematicHero } from "@/features/home/components/CinematicHero";
+import { CityIntro } from "@/features/explore/CityIntro";
+import { LUCKNOW_REEL } from "@/features/explore/lucknow-reel";
 import { ScrollScene } from "@/features/home/components/ScrollScene";
 import { GodsEyeMap, type FlyStop } from "@/features/map/components/GodsEyeMap";
 import { MetroTeaser } from "@/features/transport/metro/MetroTeaser";
@@ -50,6 +52,9 @@ export default async function Home() {
   return (
     <div>
       <CinematicHero />
+
+      {/* Lucknow in nine shots: monuments, food and chikankari. */}
+      <CityIntro scenes={LUCKNOW_REEL} city="Lucknow" heading="h2" tagline="Monuments lit in gold, kebabs that melt, chikankari stitched by hand." />
 
       {/* How it works, shown rather than told. */}
       <section className="mx-auto max-w-6xl px-6 py-16 md:py-24">
