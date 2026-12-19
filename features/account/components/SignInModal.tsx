@@ -74,7 +74,7 @@ export function SignInModal() {
         </button>
         <div className="-mx-6 -mt-6 rounded-t-3xl bg-[linear-gradient(135deg,#0b1626_0%,#1d3557_55%,#e8803a_140%)] px-6 pb-6 pt-7 text-white">
           <p className="font-display text-3xl">यात्रा</p>
-          <p className="mt-1 font-display text-xl">Your personalised AI travelling agent</p>
+          <p className="mt-1 font-display text-xl">Your personalised AI travel companion</p>
           <ul className="mt-4 flex flex-col gap-2 text-sm text-white/90">
             {PERKS.map((p) => (
               <li key={p.text} className="flex items-center gap-2">

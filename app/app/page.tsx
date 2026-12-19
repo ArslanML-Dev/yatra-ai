@@ -15,7 +15,7 @@ export default function AppPage() {
       <p className="text-sm font-semibold uppercase tracking-widest text-saffron-600">Get the app</p>
       <h1 className="mt-3 font-display text-[clamp(2.25rem,7vw,3.25rem)] leading-[1.05] text-navy-900">Yatra AI, on every screen</h1>
       <p className="mt-4 text-lg text-ink-soft">
-        Your personalised AI travelling agent works in any browser, and installs like an app on phones, tablets and laptops. Sign in and your trip follows you everywhere.
+        Your personalised AI travel companion works in any browser, and installs like an app on phones, tablets and laptops. Sign in and your trip follows you everywhere.
       </p>
       <div className="mt-10 flex flex-col gap-5">
         <InstallAppCard variant="app" />

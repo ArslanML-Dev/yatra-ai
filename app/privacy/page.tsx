@@ -25,7 +25,7 @@ export default function PrivacyPage() {
       <p className="mt-2 text-sm text-ink-soft">Last updated {UPDATED}</p>
       <div className="mt-8 flex flex-col gap-8 text-body text-ink-soft">
         <p>
-          Yatra AI (yatra-ai-five.vercel.app and the Yatra AI Android app) is a personal travel agent for India, built by
+          Yatra AI (yatra-ai-five.vercel.app and the Yatra AI Android app) is a personalised AI travel companion for India, built by
           ArslanML-Dev. This page explains what we collect, why, and how you stay in control. We do not sell your data and
           we do not use advertising or tracking cookies.
         </p>

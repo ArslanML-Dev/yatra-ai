@@ -6,7 +6,7 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { pickVoice } from "./speech";
-import { speakText, stopSpeaking } from "./speak-text";
+import { pauseSpeaking, primeSpeech, resumeSpeaking, speakText, stopSpeaking } from "./speak-text";
 
 export type AudioStatus = "idle" | "playing" | "paused";
 
@@ -47,6 +47,8 @@ export function useAudioGuide() {
 
   const play = useCallback((text: string, lang: string) => {
     const id = ++run.current;
+    // Inside the tap: unlock audio so the narrator can play after its fetch.
+    primeSpeech();
     setFailed(false);
     setStatus("playing");
     void speakText(text, lang).then((result) => {
@@ -57,12 +59,12 @@ export function useAudioGuide() {
   }, []);
 
   const pause = useCallback(() => {
-    synth()?.pause();
+    pauseSpeaking();
     setStatus("paused");
   }, []);
 
   const resume = useCallback(() => {
-    synth()?.resume();
+    resumeSpeaking();
     setStatus("playing");
   }, []);
 

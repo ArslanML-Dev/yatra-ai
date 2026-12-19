@@ -8,7 +8,7 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "Yatra AI — Your personalised AI travelling agent",
+    name: "Yatra AI — Your personalised AI travel companion",
     short_name: "Yatra AI",
     description: "Explore cities, pick hotels, get a plan made for you, ride at fair prices and get help fast. Starting with Lucknow.",
     start_url: "/?source=app",

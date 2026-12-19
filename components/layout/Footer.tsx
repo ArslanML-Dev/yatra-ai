@@ -38,6 +38,7 @@ export function Footer() {
           <p className="text-h4 font-display text-ivory">
             Yatra <span className="text-saffron-400">AI</span>
           </p>
+          <p className="mt-1 text-body-sm font-semibold text-ivory">Your personalised AI travel companion</p>
           <p className="mt-3 max-w-sm text-body-sm">
             Everything you need to explore India, in one place. Discover the city, find a hotel,
             plan days that fit your time, ride at fair prices, and get help fast if something goes wrong.
