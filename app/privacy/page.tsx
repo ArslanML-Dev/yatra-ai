@@ -1,34 +1,101 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
-export const metadata: Metadata = { title: "Privacy — Yatra AI" };
+export const metadata: Metadata = {
+  title: "Privacy Policy — Yatra AI",
+  description: "What Yatra AI stores, why, who it is shared with and how to delete it.",
+};
+
+const UPDATED = "19 December 2026";
+const CONTACT = "https://github.com/ArslanML-Dev/yatra-ai/issues";
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="font-display text-h4 text-navy-900">{title}</h2>
+      {children}
+    </section>
+  );
+}
 
 export default function PrivacyPage() {
   return (
     <article className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
-      <h1 className="font-display text-h2 text-navy-900">Privacy</h1>
-      <div className="mt-8 flex flex-col gap-5 text-body text-ink-soft">
+      <h1 className="font-display text-h2 text-navy-900">Privacy Policy</h1>
+      <p className="mt-2 text-sm text-ink-soft">Last updated {UPDATED}</p>
+      <div className="mt-8 flex flex-col gap-8 text-body text-ink-soft">
         <p>
-          Yatra AI has no accounts and sets no tracking or advertising cookies. Your trip, saved places, travel
-          preferences, recent searches and emergency contacts are stored in this browser only, and you can clear them by
-          clearing this site&rsquo;s data.
+          Yatra AI (yatra-ai-five.vercel.app and the Yatra AI Android app) is a personal travel agent for India, built by
+          ArslanML-Dev. This page explains what we collect, why, and how you stay in control. We do not sell your data and
+          we do not use advertising or tracking cookies.
         </p>
-        <p>
-          <strong className="text-ink">Location</strong> is asked for only when you tap a button that needs it (nearby
-          essentials, sharing your location in an emergency). It is used on your device to find places near you; when you
-          share it, it goes only to the person you send the message to.
-        </p>
-        <p>
-          <strong className="text-ink">Microphone</strong> is used only while you hold voice search on. Speech is turned
-          into text by your browser.
-        </p>
-        <p>
-          <strong className="text-ink">AI planning</strong> sends the words of your trip request, not your location or
-          contacts, to Google Gemini to draft a plan.
-        </p>
-        <p>
-          This follows the purpose limitation and data minimisation principles of India&rsquo;s Digital Personal Data
-          Protection Act, 2023.
-        </p>
+
+        <Section title="Without an account">
+          <p>
+            Your trip, saved places, preferences, recent searches and emergency contacts are kept in your browser&rsquo;s
+            storage on your device. Clearing this site&rsquo;s data removes them.
+          </p>
+        </Section>
+
+        <Section title="With an account">
+          <p>
+            You can sign in with Google, with an email and password, or with a username and password. If you use Google, we
+            receive your name and email address from Google only to identify your account. We do not get access to your
+            Gmail, contacts, files or anything else in your Google account.
+          </p>
+          <p>
+            While you are signed in we save your trip, saved places, travel preferences, the page you were on, and your
+            emergency contacts and SOS name, so you can continue on another device. Passwords are stored only as a secure
+            hash. This data is stored with our database provider, Supabase.
+          </p>
+        </Section>
+
+        <Section title="Location">
+          <p>
+            We ask for your location only when you use a feature that needs it: nearby places, directions, hotels near you
+            or SOS. To draw a route, the start and end points are sent to the OpenStreetMap routing service; map tiles come
+            from OpenFreeMap. We do not keep a history of where you have been.
+          </p>
+        </Section>
+
+        <Section title="Emergency SOS">
+          <p>
+            When you send an SOS, your message, situation and location go to the contacts you chose, by WhatsApp, SMS or
+            email. If you start live tracking, your position is stored for up to 24 hours so your contacts can follow the
+            tracking link, then it is deleted.
+          </p>
+        </Section>
+
+        <Section title="AI features">
+          <p>
+            Trip requests and questions you ask about a place are sent to Google Gemini to draft an answer. We do not send
+            your location, contacts or account details with them.
+          </p>
+        </Section>
+
+        <Section title="Microphone">
+          <p>Voice search uses the microphone only while it is on. Your browser turns speech into text.</p>
+        </Section>
+
+        <Section title="Your choices">
+          <p>
+            You can sign out at any time, which clears the saved data from that device. To delete your account and the data
+            stored with it, ask us through the{" "}
+            <a href={CONTACT} className="font-semibold text-saffron-600 underline">project&rsquo;s contact page</a> and we
+            will delete it.
+          </p>
+          <p>
+            We follow the purpose limitation and data minimisation principles of India&rsquo;s Digital Personal Data
+            Protection Act, 2023. Yatra AI is not meant for children under 13.
+          </p>
+        </Section>
+
+        <Section title="Changes">
+          <p>
+            If this policy changes, we update this page and the date above. See also our{" "}
+            <Link href="/terms" className="font-semibold text-saffron-600 underline">Terms of Service</Link>.
+          </p>
+        </Section>
       </div>
     </article>
   );
