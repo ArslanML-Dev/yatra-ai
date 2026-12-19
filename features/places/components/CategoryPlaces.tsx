@@ -20,6 +20,7 @@ interface Discovery {
   area: string;
   why: string;
   sourceUrl?: string;
+  image?: string;
 }
 
 type FoodGroup = "veg" | "non-veg" | "sweets";
@@ -57,7 +58,13 @@ const FALLBACK_DISHES: Discovery[] = LUCKNOW_DISHES.map((d) => ({
 /** One AI or built-in suggestion card, with a map search link. */
 function DiscoveryCard({ d }: { d: Discovery }) {
   return (
-    <li className="rounded-2xl border border-navy-900/10 p-4">
+    <li className="overflow-hidden rounded-2xl border border-navy-900/10">
+      {d.image && (
+        // Wikipedia's own free-licensed lead photo; the Wikipedia link below credits it.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={d.image} alt={d.name} loading="lazy" className="h-36 w-full object-cover" />
+      )}
+      <div className="p-4">
       <div className="flex items-start justify-between gap-2">
         <h4 className="font-display text-lg text-navy-900">{d.name}</h4>
         {d.kind === "dish" && (
@@ -77,6 +84,7 @@ function DiscoveryCard({ d }: { d: Discovery }) {
             Source: Wikipedia
           </a>
         )}
+      </div>
       </div>
     </li>
   );
@@ -179,7 +187,7 @@ export function CategoryPlaces({ category, places }: { category: PlaceCategory; 
             ) : (
               extras.length > 0 && (
                 <>
-                  <h3 className="mt-6 text-sm font-semibold uppercase tracking-wide text-navy-700">Dishes to try</h3>
+                  <h3 className="mt-6 text-sm font-semibold uppercase tracking-wide text-navy-700">Dishes and spots to try</h3>
                   <ul className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {extras.map((d) => (
                       <DiscoveryCard key={d.name} d={d} />
