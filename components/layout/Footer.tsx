@@ -2,6 +2,10 @@
 
 import Link from "next/link";
 import { useProfileUI } from "@/features/profile/components/ProfilePanel";
+import { reopenConsent } from "./CookieNotice";
+import { CityMotif } from "@/components/brand/CityMotif";
+import { TricolourBand } from "@/components/brand/TricolourBand";
+import { activeCityTheme } from "@/lib/theme/city-themes";
 
 const exploreLinks = [
   { href: "/explore", label: "Explore Lucknow" },
@@ -21,9 +25,12 @@ const exploreLinks = [
  */
 export function Footer() {
   const { togglePanel: toggleProfilePanel } = useProfileUI();
+  const city = activeCityTheme();
 
   return (
-    <footer className="border-t border-sandstone-200/70 bg-navy-950 text-ivory/85">
+    <footer className="bg-navy-950 text-ivory/85">
+      <TricolourBand />
+      <CityMotif className="mt-3 opacity-40" />
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-6 py-14 sm:grid-cols-[1.3fr_1fr_1fr]">
         <div>
           <p className="text-h4 font-display text-ivory">
@@ -32,6 +39,9 @@ export function Footer() {
           <p className="mt-3 max-w-sm text-body-sm">
             Everything you need to explore India, in one place. Discover the city, find a hotel,
             plan days that fit your time, ride at fair prices, and get help fast if something goes wrong.
+          </p>
+          <p className="mt-4 font-display text-lg italic text-saffron-400">
+            <span lang="hi">{city.nameHi}</span> · {city.greeting}
           </p>
         </div>
 
@@ -71,6 +81,11 @@ export function Footer() {
               </Link>
             </li>
             <li>
+              <button type="button" onClick={reopenConsent} className="text-body-sm transition-colors hover:text-ivory">
+                Privacy choices
+              </button>
+            </li>
+            <li>
               <Link href="/app" className="text-body-sm font-semibold text-saffron-400 transition-colors hover:text-ivory">
                 Get the app
               </Link>
@@ -81,7 +96,7 @@ export function Footer() {
 
       <div className="border-t border-ivory/10">
         <div className="mx-auto flex max-w-6xl flex-col gap-1 px-6 py-6 text-caption text-ivory/60 sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 Yatra AI · Travel India like a local.</p>
+          <p>© 2026 Yatra AI · Travel India like a local · Made in India 🇮🇳</p>
           <p className="text-ivory/50">
             Designed and built in Lucknow by ArslanML-Dev · Maps ©{" "}
             <a href="https://www.openstreetmap.org/copyright" className="underline-offset-2 hover:underline" target="_blank" rel="noopener noreferrer">

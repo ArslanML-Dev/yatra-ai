@@ -5,7 +5,8 @@ import { accountStore, authenticate, signOut } from "../lib/account";
 import { emailAuth, googleSignInEnabled, signInWithGoogle } from "../lib/supabase-auth";
 
 /** Sign up / log in at the top of the account panel. */
-export function AccountSection() {
+/** `compact` (the quick sign-in sheet): Google first, the email form folded behind one tap. */
+export function AccountSection({ compact = false }: { compact?: boolean } = {}) {
   const account = useSyncExternalStore(accountStore.subscribe, accountStore.get, accountStore.getServer);
   const [mode, setMode] = useState<"login" | "signup">("signup");
   const [method, setMethod] = useState<"email" | "username">("email");
@@ -16,6 +17,7 @@ export function AccountSection() {
   const [busy, setBusy] = useState(false);
   // Google appears only once it is switched on for the project, so nobody hits a raw error page.
   const [google, setGoogle] = useState(false);
+  const [formOpen, setFormOpen] = useState(!compact);
   useEffect(() => {
     let live = true;
     void googleSignInEnabled().then((on) => live && setGoogle(on));
@@ -55,7 +57,7 @@ export function AccountSection() {
 
   const signup = mode === "signup";
   return (
-    <section aria-label="Account" className="rounded-2xl border border-sandstone-200 bg-white p-5">
+    <section aria-label="Account" className={compact ? "" : "rounded-2xl border border-sandstone-200 bg-white p-5"}>
       <h3 className="font-display text-h4 text-navy-900">{signup ? "Create your free account" : "Welcome back"}</h3>
       <p className="mt-1 text-body-sm text-ink-soft">
         {signup ? "Keep your trip and choices safe and continue on any device." : "Log in to continue where you left off."}
@@ -65,7 +67,7 @@ export function AccountSection() {
       <button
         type="button"
         onClick={signInWithGoogle}
-        className="mt-4 flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border-2 border-sandstone-300 bg-white font-semibold text-ink transition-colors hover:bg-sandstone-100"
+        className={`mt-4 flex w-full items-center justify-center gap-3 rounded-xl border-2 border-sandstone-300 bg-white font-semibold text-ink transition-colors hover:bg-sandstone-100 ${compact ? "min-h-14 text-lg shadow-soft" : "min-h-12"}`}
       >
         <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true">
           <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
@@ -82,6 +84,8 @@ export function AccountSection() {
       </div>
         </>
       )}
+      {formOpen || !google ? (
+        <>
       <div role="group" aria-label="Sign in with" className="mt-3 grid grid-cols-2 gap-1 rounded-xl bg-sandstone-100 p-1">
         {(["email", "username"] as const).map((m) => (
           <button
@@ -143,6 +147,16 @@ export function AccountSection() {
           {busy ? "Please wait…" : signup ? "Create account" : "Log in"}
         </button>
       </form>
+        </>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setFormOpen(true)}
+          className="mt-3 min-h-12 w-full rounded-xl border border-navy-900/20 font-semibold text-navy-900 transition-colors hover:bg-sandstone-100"
+        >
+          ✉️ Continue with email or username
+        </button>
+      )}
       <button
         type="button"
         onClick={() => {

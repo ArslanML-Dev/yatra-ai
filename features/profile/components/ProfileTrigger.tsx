@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { accountStore } from "@/features/account/lib/account";
+import { openSignIn } from "@/features/account/components/SignInModal";
 import { useProfileUI } from "./ProfilePanel";
 
 /** The account button in the header: a person icon, or your initial once signed in. */
@@ -11,7 +12,7 @@ export function ProfileTrigger() {
   return (
     <button
       type="button"
-      onClick={togglePanel}
+      onClick={account ? togglePanel : () => openSignIn()}
       aria-label={account ? `Account: ${account.username}` : "Sign in or create an account"}
       title={account ? `@${account.username}` : "Account"}
       className={

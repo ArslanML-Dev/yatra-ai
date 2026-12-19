@@ -7,8 +7,11 @@ import { Manrope, Mukta, Playfair_Display, Yatra_One } from "next/font/google";
 import "./globals.css";
 import { NavBar } from "@/components/layout/NavBar";
 import { Footer } from "@/components/layout/Footer";
+import { NextSteps } from "@/components/layout/NextSteps";
+import { ACTIVE_CITY } from "@/lib/theme/city-themes";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { CookieNotice } from "@/components/layout/CookieNotice";
+import { SignInModal } from "@/features/account/components/SignInModal";
 import { AppProviders } from "@/components/providers/AppProviders";
 import { ServiceWorkerRegistrar } from "@/components/pwa/ServiceWorkerRegistrar";
 
@@ -66,6 +69,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      data-city={ACTIVE_CITY}
       suppressHydrationWarning
       className={`${playfair.variable} ${manrope.variable} ${yatra.variable} ${mukta.variable} h-full`}
     >
@@ -76,9 +80,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <AppProviders>
           <NavBar />
           <main id="main" className="flex-1">{children}</main>
+          <NextSteps />
           <Footer />
           <BottomNav />
           <CookieNotice />
+          <SignInModal />
         </AppProviders>
         <ServiceWorkerRegistrar />
       </body>

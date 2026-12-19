@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 
-const STORAGE_KEY = "yatra-storage-consent";
+// v2: everyone sees the banner once more after the July 2026 policy update.
+const STORAGE_KEY = "yatra-consent-v2";
 
 let listeners: (() => void)[] = [];
 const subscribe = (listener: () => void) => {
@@ -12,6 +13,16 @@ const subscribe = (listener: () => void) => {
     listeners = listeners.filter((l) => l !== listener);
   };
 };
+/** Shows the banner again, e.g. from the footer "Privacy choices" link. */
+export function reopenConsent() {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Storage blocked: the banner is already showing.
+  }
+  listeners.forEach((l) => l());
+}
+
 export type ConsentChoice = "all" | "necessary";
 
 function readConsent(): "seen" | "unset" {
@@ -45,10 +56,10 @@ export function CookieNotice() {
     <div
       role="dialog"
       aria-modal="false"
-      aria-labelledby="cookie-title"
+      aria-labelledby="yatra-privacy-choice"
       className="animate-rise fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-50 rounded-2xl border border-sandstone-200 bg-white p-5 shadow-2xl sm:inset-x-auto sm:bottom-6 sm:left-6 sm:max-w-md"
     >
-      <p id="cookie-title" className="font-display text-lg text-navy-900">
+      <p id="yatra-privacy-choice" className="font-display text-lg text-navy-900">
         🍪 We value your privacy
       </p>
       <p className="mt-2 text-base leading-relaxed text-ink">

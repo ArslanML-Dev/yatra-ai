@@ -9,6 +9,17 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 - [0.2.0 - 2026-12-18](#020---2026-12-18)
 - [0.1.0 - 2026-12-17](#010---2026-12-17)
 
+## [0.8.0] - 2026-12-19
+
+### Added
+- Quick sign-in sheet: one-tap Google, email behind a button, opened from the account icon and a "Save this trip" prompt. Preferences stay one tap away.
+- "Where to next" links on every feature page so users find hotels, plans, fares, Nearby and SOS without hunting.
+- India + city theme layer: tricolour band, Lucknow arch motif, jaali texture and city greeting, set per city in `lib/theme/city-themes.ts`.
+- Footer "Privacy choices" link reopens the consent banner.
+
+### Changed
+- Consent banner shows again for everyone (new storage key) and uses neutral ids so ad blockers don't hide it.
+
 ## [0.7.0] - 2026-12-18
 
 ### Added
