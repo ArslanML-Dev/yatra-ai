@@ -39,7 +39,7 @@ export function LanguagePicker() {
           <path d="M11 5v3a3 3 0 0 0 6 0V5a3 3 0 0 0-6 0Z" />
           <path d="M8 9a6 6 0 0 0 12 0M14 15v4M4 7h3M4 11h3" />
         </svg>
-        <span aria-hidden="true">{short}</span>
+        <span aria-hidden="true" className="hidden min-[400px]:inline">{short}</span>
         <span className="sr-only">Voice language</span>
         <select
           value={lang}

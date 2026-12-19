@@ -14,7 +14,7 @@ import { stayAsAccommodation, stayStore, type Stay } from "../lib/stay";
 import { CLASS_FILTERS, hotelClass, type HotelClass } from "../lib/hotel-class";
 import type { PlaceCategory } from "@/types/place";
 import wikimediaLoader from "@/lib/images/wikimedia-loader";
-import { MapThumb } from "@/components/ui/MapThumb";
+import { IllustrativeThumb } from "@/components/ui/IllustrativeThumb";
 
 /** Headings for the "close to" picker, in order. */
 const SIGHT_GROUPS: { category: PlaceCategory; title: string; icon: string }[] = [
@@ -241,7 +241,7 @@ export function HotelFinder({ sights }: { sights: Place[] }) {
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={h.photo} alt={`Photo of ${h.name}`} loading="lazy" className="h-18 w-18 shrink-0 rounded-lg object-cover" />
                   ) : (
-                    <MapThumb at={h.coordinates} label={h.name} size={72} />
+                    <IllustrativeThumb kind="hotel" label={h.name} size={72} />
                   )}
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-display text-base text-navy-900">{h.name}</span>
