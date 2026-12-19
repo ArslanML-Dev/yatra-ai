@@ -406,9 +406,10 @@ export function GodsEyeMap({ stops, line, autoPlay = false, narration = false, c
                   prefetchStories();
                 } else stopSpeaking();
               }}
-              className={`rounded-full px-4 py-2 text-sm font-semibold backdrop-blur transition ${guideOn ? "bg-ivory text-navy-950" : "bg-navy-950/60 text-ivory ring-1 ring-ivory/40"}`}
+              aria-label={guideOn ? "AI guide on. Turn off" : "AI guide off. Turn on"}
+              className={`rounded-full px-4 py-2 text-sm font-semibold backdrop-blur transition ${guideOn ? "bg-ivory text-navy-950 shadow-[0_0_0_3px_rgba(231,181,74,0.6)]" : "bg-navy-950/60 text-ivory/70 ring-1 ring-ivory/30"}`}
             >
-              {guideOn ? "🔊 AI guide on" : "🔈 AI guide"}
+              {guideOn ? "🔊 AI guide on" : "🔇 AI guide off"}
             </button>
           )}
           {guideError && (
