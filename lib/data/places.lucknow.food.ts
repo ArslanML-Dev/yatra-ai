@@ -353,7 +353,15 @@ export const foodPlaces: Place[] = [
     area: "hazratganj-central",
     coordinates: { lat: 26.8519877, lng: 80.9341182 },
     address: "Lucknow",
-    images: [],
+    images: [
+      {
+        url: "https://upload.wikimedia.org/wikipedia/commons/d/db/Sheermal_Lucknow.JPG",
+        alt: "Lucknowi sheermal bread (illustrative photo, not taken here)",
+        source: "Wikimedia Commons / Pranaykuma12",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Sheermal_Lucknow.JPG",
+        license: "CC BY-SA 4.0",
+      },
+    ],
     priceRange: "unknown",
     knownFor: ["Home-style Awadhi dishes"],
     tags: ["food"],
@@ -579,7 +587,15 @@ export const foodPlaces: Place[] = [
     area: "old-lucknow",
     coordinates: { lat: 26.8656725, lng: 80.9094428 },
     address: "Chowk, Lucknow",
-    images: [],
+    images: [
+      {
+        url: "https://upload.wikimedia.org/wikipedia/commons/2/2a/Sweets_Diwali_Mithai_India.jpg",
+        alt: "A tray of Indian mithai (illustrative photo, not taken here)",
+        source: "Wikimedia Commons / Krista",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Sweets_Diwali_Mithai_India.jpg",
+        license: "CC BY 2.0",
+      },
+    ],
     priceRange: "₹",
     knownFor: ["Milk sweets", "Mithai boxes"],
     tags: ["food"],
