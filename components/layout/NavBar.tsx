@@ -12,6 +12,7 @@ const links = [
   { href: "/explore", label: "Explore" },
   { href: "/map", label: "Map" },
   { href: "/hotels", label: "Hotels" },
+  { href: "/kids", label: "Kids" },
   { href: "/metro", label: "Metro" },
   { href: "/transport", label: "Getting Around" },
   { href: "/essentials", label: "Nearby" },

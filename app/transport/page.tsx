@@ -7,6 +7,8 @@ import Link from "next/link";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { PlaceCard } from "@/features/places/components/PlaceCard";
 import { FareEstimator } from "@/features/transport/components/FareEstimator";
+import { MetroCompare } from "@/features/transport/components/MetroCompare";
+import { wikipediaPages } from "@/lib/ai/discover";
 
 export const metadata: Metadata = {
   title: "Getting Around Lucknow — Yatra AI",
@@ -55,11 +57,11 @@ const ARRIVE = [
 ];
 
 const AROUND = [
-  { icon: "🚇", title: "Metro", body: "One line (Red Line) from the airport through Charbagh, Hazratganj and up to Munshi Pulia. Fares about ₹10–60, clean and air-conditioned. Best for long north–south trips." },
-  { icon: "🛺", title: "Auto-rickshaw", body: "Everywhere, for short and medium hops. Meters are rarely used: agree the price first. Shared autos on main roads cost far less." },
-  { icon: "🔋", title: "E-rickshaw", body: "Cheap shared rides on fixed routes, perfect for the old city (Chowk, Aminabad, Imambaras). Pay per seat." },
-  { icon: "🚕", title: "App cabs and bike taxis", body: "Uber, Ola and Rapido work across the city. The app price is a good honest reference even if you then take an auto." },
-  { icon: "🚶", title: "On foot", body: "Old Lucknow is best walked: Bara Imambara, Rumi Darwaza, Chota Imambara and the clock tower are a short stroll apart." },
+  { icon: "🚇", title: "Metro", wiki: "Lucknow Metro", body: "One line (Red Line) from the airport through Charbagh, Hazratganj and up to Munshi Pulia. Fares about ₹10–60, clean and air-conditioned. Best for long north–south trips." },
+  { icon: "🛺", title: "Auto-rickshaw", wiki: "Auto rickshaw", body: "Everywhere, for short and medium hops. Meters are rarely used: agree the price first. Shared autos on main roads cost far less." },
+  { icon: "🔋", title: "E-rickshaw", wiki: "Electric rickshaw", body: "Cheap shared rides on fixed routes, perfect for the old city (Chowk, Aminabad, Imambaras). Pay per seat." },
+  { icon: "🚕", title: "App cabs and bike taxis", wiki: "Taxicabs of India", body: "Uber, Ola and Rapido work across the city. The app price is a good honest reference even if you then take an auto." },
+  { icon: "🚶", title: "On foot", wiki: "Husainabad Clock Tower", body: "Old Lucknow is best walked: Bara Imambara, Rumi Darwaza, Chota Imambara and the clock tower are a short stroll apart." },
 ];
 
 const SCAM_TIPS = [
@@ -74,6 +76,7 @@ const SCAM_TIPS = [
 export default async function TransportPage() {
   const provider = getPlaceProvider("lucknow");
   const [hubs, all] = await Promise.all([provider.getPlacesByCategory("lucknow", "transport"), provider.getAllPlaces("lucknow")]);
+  const photos = await wikipediaPages(AROUND.map((m) => m.wiki));
   const spots = [...hubs, ...all.filter((p) => p.category !== "transport")].map((p) => ({ id: p.id, name: p.name, coordinates: p.coordinates }));
 
   return (
@@ -83,6 +86,10 @@ export default async function TransportPage() {
       <p className="mt-4 max-w-2xl text-lg text-ink-soft">
         How to reach Lucknow, the best way to move around once you&rsquo;re here, and what a ride should really cost, so nobody overcharges you.
       </p>
+
+      <div className="mt-10">
+        <MetroCompare />
+      </div>
 
       <section className="mt-12" aria-labelledby="arrive">
         <h2 id="arrive" className="font-display text-h3 text-navy-900">Reaching Lucknow</h2>
@@ -134,12 +141,19 @@ export default async function TransportPage() {
         <h2 id="around" className="font-display text-h3 text-navy-900">Moving around the city</h2>
         <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {AROUND.map((m) => (
-            <div key={m.title} className="rounded-2xl border border-sandstone-200 bg-white p-5">
+            <div key={m.title} className="overflow-hidden rounded-2xl border border-sandstone-200 bg-white">
+              {photos.get(m.wiki)?.image && (
+                // Wikipedia's free-licensed lead photo for this mode of transport.
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={photos.get(m.wiki)!.image} alt={m.title} loading="lazy" className="h-36 w-full object-cover" />
+              )}
+              <div className="p-5">
               <p className="flex items-center gap-2 font-display text-lg text-navy-900">
                 <span aria-hidden="true" className="text-2xl">{m.icon}</span>
                 {m.title}
               </p>
               <p className="mt-2 text-sm text-ink-soft">{m.body}</p>
+              </div>
             </div>
           ))}
         </div>

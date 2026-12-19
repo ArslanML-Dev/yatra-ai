@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils/cn";
 import { sanitizeSearchQuery } from "@/lib/security/input";
 import { useSpeechRecognition } from "@/lib/hooks/use-speech-recognition";
+import { LANGUAGES } from "@/lib/i18n/languages";
 import { searchSite, type SearchEntry, type SearchResultKind } from "../search-index";
 import { clearRecentSearches, recentSearchesStore, saveRecentSearch } from "../recent-searches";
 
@@ -41,7 +42,7 @@ export function SearchPanel({ autoFocus = false, onNavigate, initialQuery = "" }
     recentSearchesStore.get,
     recentSearchesStore.getServer,
   );
-  const [voiceLang, setVoiceLang] = useState<"en-IN" | "hi-IN">("en-IN");
+  const [voiceLang, setVoiceLang] = useState("en-IN");
   const voice = useSpeechRecognition(voiceLang);
   const [appliedTranscript, setAppliedTranscript] = useState("");
 
@@ -102,19 +103,26 @@ export function SearchPanel({ autoFocus = false, onNavigate, initialQuery = "" }
           value={query}
           onChange={(e) => applyQuery(e.target.value)}
           onKeyDown={onKeyDown}
-          placeholder={listening ? "Listening…" : "Places, food, hospital, metro…"}
+          placeholder={listening ? "Listening… speak now" : voice.status === "transcribing" ? "Working out what you said…" : "Places, food, hospital, metro…"}
           className="min-h-14 w-full bg-transparent text-lg text-ink outline-none placeholder:text-ink-soft/70"
         />
         {voice.status !== "unsupported" && (
           <>
-            <button
-              type="button"
-              onClick={() => setVoiceLang((l) => (l === "en-IN" ? "hi-IN" : "en-IN"))}
-              className="min-h-11 shrink-0 rounded-full px-2 text-xs font-semibold text-ink-soft hover:text-navy-900"
-              aria-label={voiceLang === "en-IN" ? "Voice language English. Switch to Hindi" : "Voice language Hindi. Switch to English"}
+            <label className="sr-only" htmlFor={`${listId}-lang`}>
+              Voice search language
+            </label>
+            <select
+              id={`${listId}-lang`}
+              value={voiceLang}
+              onChange={(e) => setVoiceLang(e.target.value)}
+              className="min-h-11 max-w-24 shrink-0 rounded-full bg-transparent px-1 text-xs font-semibold text-ink-soft outline-none hover:text-navy-900"
             >
-              {voiceLang === "en-IN" ? "EN" : <span lang="hi">हि</span>}
-            </button>
+              {LANGUAGES.map((l) => (
+                <option key={l.code} value={l.code}>
+                  {l.native}
+                </option>
+              ))}
+            </select>
             <button
               type="button"
               onClick={listening ? voice.stop : voice.start}

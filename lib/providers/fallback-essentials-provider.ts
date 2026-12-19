@@ -9,29 +9,47 @@ import { snapshotEssentialsProvider } from "./snapshot-essentials-provider";
 import { overpassEssentialsProvider } from "./overpass-essentials-provider";
 import { locationIQEssentialsProvider } from "./locationiq-essentials-provider";
 
+/** The longest a visitor waits on live map data before we answer. */
+export const LIVE_BUDGET_MS = 3000;
+
+const UNREACHABLE: EssentialsQueryResult = { status: "unreachable", results: [] };
+
+/** Resolves with the first "ok" answer, or "unreachable" once all fail or the time is up. */
+export function firstOk(tries: Promise<EssentialsQueryResult>[], budgetMs: number): Promise<EssentialsQueryResult> {
+  return new Promise((resolve) => {
+    let left = tries.length;
+    const timer = setTimeout(() => resolve(UNREACHABLE), budgetMs);
+    const done = (r: EssentialsQueryResult) => {
+      clearTimeout(timer);
+      resolve(r);
+    };
+    for (const t of tries) {
+      t.then(
+        (r) => (r.status === "ok" ? done(r) : --left === 0 && done(UNREACHABLE)),
+        () => --left === 0 && done(UNREACHABLE),
+      );
+    }
+  });
+}
+
 /**
- * Tries Overpass (free, unlimited, no key) first — it's the primary
- * source and works fine the overwhelming majority of the time. Falls
- * back to LocationIQ (a genuinely independent operator/infrastructure,
- * capped at a 5,000/day free quota) only when Overpass's own internal
- * retries have all failed, so the limited LocationIQ quota is spent on
- * real outages, not burned on every request. Only reports "unreachable"
- * once both independent sources have failed — never fabricates results
- * from either.
+ * Inside Lucknow the city snapshot answers at once (no network wait).
+ * Outside it, the two live sources (Overpass, LocationIQ) race each
+ * other and the visitor waits at most LIVE_BUDGET_MS: free public map
+ * servers can take 20-30 seconds under load, and nobody should stare at
+ * a spinner that long. Never fabricates results.
  */
 class FallbackEssentialsProvider implements EssentialsProvider {
-  async findNearby(
-    center: Coordinates,
-    categories: EssentialCategory[],
-    radiusKm: number,
-  ): Promise<EssentialsQueryResult> {
+  async findNearby(center: Coordinates, categories: EssentialCategory[], radiusKm: number): Promise<EssentialsQueryResult> {
     const snapshot = await snapshotEssentialsProvider.findNearby(center, categories, radiusKm);
     if (snapshot.status === "ok") return snapshot;
-
-    const primary = await overpassEssentialsProvider.findNearby(center, categories, radiusKm);
-    if (primary.status === "ok") return primary;
-
-    return locationIQEssentialsProvider.findNearby(center, categories, radiusKm);
+    return firstOk(
+      [
+        overpassEssentialsProvider.findNearby(center, categories, radiusKm),
+        locationIQEssentialsProvider.findNearby(center, categories, radiusKm),
+      ],
+      LIVE_BUDGET_MS,
+    );
   }
 }
 

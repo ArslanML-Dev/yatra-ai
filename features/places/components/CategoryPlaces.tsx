@@ -7,6 +7,7 @@
 import { useEffect, useState } from "react";
 import type { Place, PlaceCategory } from "@/types/place";
 import { isVegLike } from "@/types/user-preferences";
+import { useWikiImages } from "@/lib/images/use-wiki-images";
 import { useProfile } from "@/features/profile/lib/use-profile";
 import { postAi } from "@/lib/ai/client";
 import { LUCKNOW_DISHES } from "@/lib/data/lucknow-dishes";
@@ -21,13 +22,15 @@ interface Discovery {
   why: string;
   sourceUrl?: string;
   image?: string;
+  wiki?: string;
 }
 
-type FoodGroup = "veg" | "non-veg" | "sweets";
+type FoodGroup = "veg" | "non-veg" | "mixed" | "sweets";
 
 const GROUP_TITLE: Record<FoodGroup, string> = {
-  veg: "Veg",
+  veg: "Pure veg",
   "non-veg": "Non-veg",
+  mixed: "Veg & non-veg menu",
   sweets: "Sweets & desserts",
 };
 
@@ -35,15 +38,31 @@ function mapsLink(name: string): string {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name}, Lucknow`)}`;
 }
 
-/** Which food section a curated place belongs to ("both" counts as veg). */
-function placeGroup(place: Place): FoodGroup {
+/**
+ * Which food section a curated place belongs to. Only places verified as
+ * vegetarian go under Pure veg; a kitchen that also cooks meat (or whose
+ * menu we haven't verified) goes under "Veg & non-veg menu", never Veg.
+ */
+export function placeGroup(place: Place): FoodGroup {
   if (place.subcategory === "dessert" || place.subcategory === "sweets") return "sweets";
-  return place.dietary === "non-veg" ? "non-veg" : "veg";
+  if (place.dietary === "vegetarian") return "veg";
+  if (place.dietary === "non-veg") return "non-veg";
+  return "mixed";
+}
+
+const MEAT = /\b(kebab|kabab|biryani|nihari|korma|qorma|chicken|mutton|gosht|fish|egg|anda|keema|kheema|galouti|kakori|paya|haleem|shami|seekh|boti|tunday|meat|lamb|prawn)\b/i;
+const VEG_WORD = /\b(veg|vegetable|paneer|aloo|dal|subz|sabzi|soya|mushroom)\b/i;
+
+/** Double-checks a "veg" label: a dish named after meat is never filed under veg. */
+export function looksNonVeg(name: string): boolean {
+  return MEAT.test(name) && !VEG_WORD.test(name);
 }
 
 function dishGroup(d: Discovery): FoodGroup {
   if (d.sweet) return "sweets";
-  return d.veg ? "veg" : "non-veg";
+  if (d.kind === "dish") return d.veg && !looksNonVeg(d.name) ? "veg" : "non-veg";
+  // An eatery from Gemini: only verified-veg names go under Pure veg.
+  return d.veg && !looksNonVeg(`${d.name} ${d.why}`) ? "veg" : looksNonVeg(`${d.name} ${d.why}`) ? "non-veg" : "mixed";
 }
 
 const FALLBACK_DISHES: Discovery[] = LUCKNOW_DISHES.map((d) => ({
@@ -53,6 +72,7 @@ const FALLBACK_DISHES: Discovery[] = LUCKNOW_DISHES.map((d) => ({
   sweet: d.kind === "sweet",
   area: "",
   why: d.note,
+  wiki: d.wiki,
 }));
 
 /** One AI or built-in suggestion card, with a map search link. */
@@ -109,6 +129,7 @@ export function CategoryPlaces({ category, places }: { category: PlaceCategory; 
   const dietary = profile?.preferences.foodPreferences?.dietary;
   const [result, setResult] = useState<{ key: string; items: Discovery[] | null } | null>(null);
   const ai: Discovery[] | null | "loading" = result?.key === category ? result.items : "loading";
+  const dishPhotos = useWikiImages(category === "food" ? [...new Set(FALLBACK_DISHES.map((d) => d.wiki ?? ""))] : []);
 
   useEffect(() => {
     if (category === "transport") return;
@@ -146,10 +167,10 @@ export function CategoryPlaces({ category, places }: { category: PlaceCategory; 
   }
 
   const order: FoodGroup[] = isVegLike(dietary)
-    ? ["veg", "sweets", "non-veg"]
+    ? ["veg", "sweets", "mixed", "non-veg"]
     : dietary === "non-veg"
-      ? ["non-veg", "sweets", "veg"]
-      : ["veg", "non-veg", "sweets"];
+      ? ["non-veg", "mixed", "sweets", "veg"]
+      : ["veg", "non-veg", "mixed", "sweets"];
   // Verified AI dishes first, then our built-in list fills any gaps.
   const aiNames = new Set((Array.isArray(ai) ? ai : []).map((d) => d.name.toLowerCase()));
   const dishes = ai === "loading" ? [] : [...(ai ?? []), ...FALLBACK_DISHES.filter((d) => !aiNames.has(d.name.toLowerCase()))];
@@ -190,7 +211,7 @@ export function CategoryPlaces({ category, places }: { category: PlaceCategory; 
                   <h3 className="mt-6 text-sm font-semibold uppercase tracking-wide text-navy-700">Dishes and spots to try</h3>
                   <ul className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {extras.map((d) => (
-                      <DiscoveryCard key={d.name} d={d} />
+                      <DiscoveryCard key={d.name} d={d.image || !d.wiki ? d : { ...d, image: dishPhotos[d.wiki] }} />
                     ))}
                   </ul>
                 </>

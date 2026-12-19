@@ -73,6 +73,7 @@ function categoryFallbackName(category: EssentialCategory): string {
     gym: "Gym",
     hotel: "Hotel",
     toilet: "Public toilet",
+    kids: "Family fun spot",
   };
   return labels[category];
 }

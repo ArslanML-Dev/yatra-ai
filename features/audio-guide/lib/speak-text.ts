@@ -39,6 +39,8 @@ async function loadVoices(ms = 1200): Promise<SpeechSynthesisVoice[]> {
 // shared <audio>, unlocked by primeSpeech() inside a tap. If the server has
 // no narrator, the browser's own voice is used for the rest of the visit.
 let studioAvailable = true;
+/** The studio voice must start within this, or the browser voice takes over. */
+const STUDIO_WAIT_MS = 6000;
 let player: HTMLAudioElement | null = null;
 const SILENT_WAV = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
 
@@ -58,11 +60,15 @@ async function speakStudio(text: string, lang: string, run: number): Promise<Spe
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text, lang }),
+      signal: AbortSignal.timeout(STUDIO_WAIT_MS),
     });
-    if (res.status === 503) studioAvailable = false;
+    if (res.status === 503 || res.status === 429) studioAvailable = false;
     if (!res.ok) return null;
     url = URL.createObjectURL(await res.blob());
   } catch {
+    // Too slow (the free voice model can queue for minutes): use the
+    // browser's own voice for the rest of the visit, which starts at once.
+    studioAvailable = false;
     return null;
   }
   if (run !== currentRun) {

@@ -84,7 +84,7 @@ export async function POST(request: Request): Promise<Response> {
           speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: VOICE } } },
         },
       }),
-      signal: AbortSignal.timeout(25000),
+      signal: AbortSignal.timeout(8000),
     });
     if (!res.ok) {
       console.warn(`[tts] HTTP ${res.status}`);

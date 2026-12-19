@@ -25,6 +25,7 @@ const FEATURES: SearchEntry[] = [
   { id: "metro", kind: "feature", title: "Metro tours", subtitle: "Red Line stations and sights near each", href: "/metro", keywords: "metro train station red line मेट्रो" },
   { id: "transport", kind: "feature", title: "Getting around", subtitle: "Auto, cab and metro fares", href: "/transport", keywords: "transport auto rickshaw cab taxi fare ola uber travel ऑटो किराया" },
   { id: "nearby", kind: "feature", title: "Nearby essentials", subtitle: "Malls, shops, groceries, medical stores, hospitals and gyms within 5 km", href: "/essentials", keywords: "nearby near me essentials पास" },
+  { id: "kids", kind: "feature", title: "Lucknow with kids", subtitle: "Water parks, swimming pools, amusement parks, play zones and the zoo", href: "/kids", keywords: "kids children family child baby swimming pool water park amusement park playground zoo fun बच्चे बच्चों" },
   { id: "saved", kind: "feature", title: "Saved places", subtitle: "Places you bookmarked", href: "/saved", keywords: "saved bookmarks favourites favorites" },
 ];
 
@@ -40,6 +41,7 @@ const NEARBY_KEYWORDS: Record<EssentialCategory, string> = {
   shop: "shop store clothes electronics sweets दुकान",
   gym: "gym fitness workout exercise जिम",
   hotel: "hotel stay room guest house होटल",
+  kids: "kids children family swimming pool water park amusement park playground zoo बच्चे पार्क",
 };
 
 function buildIndex(): SearchEntry[] {
@@ -82,12 +84,11 @@ export function getSearchIndex(): SearchEntry[] {
 }
 
 /** Title matches count double, so "metro" ranks Metro tours above a station that mentions it. */
-export function searchSite(query: string, limit = 8): SearchEntry[] {
-  if (!query.trim()) return [];
+function rank(query: string, limit: number, loose: boolean): SearchEntry[] {
   return getSearchIndex()
     .map((entry) => {
-      const titleScore = scoreText(query, entry.title) * 2;
-      const fullScore = scoreText(query, `${entry.title} ${entry.subtitle} ${entry.keywords}`);
+      const titleScore = scoreText(query, entry.title, loose) * 2;
+      const fullScore = scoreText(query, `${entry.title} ${entry.subtitle} ${entry.keywords}`, loose);
       const kindBoost = entry.kind === "feature" ? 1 : 0;
       return { entry, score: Math.max(titleScore, fullScore) + (titleScore || fullScore ? kindBoost : 0) };
     })
@@ -95,4 +96,11 @@ export function searchSite(query: string, limit = 8): SearchEntry[] {
     .sort((a, b) => b.score - a.score)
     .slice(0, limit)
     .map((r) => r.entry);
+}
+
+/** Best matches for a query; if nothing matches, tries again allowing one more typo per word. */
+export function searchSite(query: string, limit = 8): SearchEntry[] {
+  if (!query.trim()) return [];
+  const strict = rank(query, limit, false);
+  return strict.length ? strict : rank(query, limit, true);
 }

@@ -35,6 +35,7 @@ export function formatEssentialCategoryLabel(category: string): string {
     shop: "Shops",
     gym: "Gym",
     hotel: "Hotel",
+    kids: "Kids & family",
     toilet: "Toilet",
   };
   return labels[category] ?? category;

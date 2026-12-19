@@ -9,6 +9,7 @@ import { LUCKNOW_METRO_RED_LINE } from "@/lib/data/metro-stations.lucknow";
 import { beyondTheLine, fareEstimate, metroTours, stationGuide } from "@/features/transport/lib/metro-tours";
 import { StationDirectory } from "@/features/transport/metro/StationDirectory";
 import { MetroLineDiagram } from "@/features/transport/metro/MetroLineDiagram";
+import { MetroCompare } from "@/features/transport/components/MetroCompare";
 import { MetroToursClient, type TourView } from "@/features/transport/metro/MetroToursClient";
 
 export const metadata: Metadata = {
@@ -64,6 +65,10 @@ export default async function MetroPage() {
           </div>
           <MetroLineDiagram highlight={tours.map((t) => t.station.name)} className="h-auto w-full text-ivory" />
         </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-6 pt-10">
+        <MetroCompare />
       </section>
 
       <section className="mx-auto max-w-6xl px-6 py-14">

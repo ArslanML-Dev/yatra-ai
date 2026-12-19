@@ -10,6 +10,7 @@ import { activeCityTheme } from "@/lib/theme/city-themes";
 const exploreLinks = [
   { href: "/explore", label: "Explore Lucknow" },
   { href: "/hotels", label: "Hotels" },
+  { href: "/kids", label: "Lucknow with kids" },
   { href: "/map", label: "Map" },
   { href: "/metro", label: "Metro tours" },
   { href: "/transport", label: "Getting Around" },

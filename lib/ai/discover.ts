@@ -69,7 +69,7 @@ interface WikiPage {
 }
 
 /** Looks up Wikipedia articles by title in one call; missing titles are absent. */
-async function wikipediaPages(titles: string[]): Promise<Map<string, WikiPage>> {
+export async function wikipediaPages(titles: string[]): Promise<Map<string, WikiPage>> {
   const out = new Map<string, WikiPage>();
   if (titles.length === 0) return out;
   const params = new URLSearchParams({
