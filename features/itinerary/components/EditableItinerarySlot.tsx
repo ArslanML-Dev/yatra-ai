@@ -21,21 +21,25 @@ const TIME_LABELS: Record<ItinerarySlot["timeOfDay"], string> = {
   night: "Night",
 };
 
-const PHASE_CHIP: Partial<Record<NonNullable<ItinerarySlot["phase"]>, string>> = {
-  breakfast: "🍳 Breakfast",
-  lunch: "🍛 Lunch",
-  dinner: "🍽️ Dinner",
+const PHASE_LABEL: Partial<Record<NonNullable<ItinerarySlot["phase"]>, string>> = {
+  breakfast: "Breakfast",
+  lunch: "Lunch",
+  dinner: "Dinner",
 };
 
-const CATEGORY_ICON: Record<Place["category"], string> = {
-  heritage: "🏛️",
-  food: "🍢",
-  shopping: "🛍️",
-  parks: "🌳",
-  riverfront_evening: "🌅",
-  culture: "🎭",
-  transport: "🚉",
+/** One colour per kind of stop, so the day reads as a route at a glance.
+ * Fixed hex (not theme tokens) so dots look the same in light and dark. */
+export const ROUTE_COLOR: Record<Place["category"], string> = {
+  heritage: "#e0702a",
+  food: "#c33f67",
+  shopping: "#d19a2a",
+  parks: "#5c8a64",
+  riverfront_evening: "#2f8f9d",
+  culture: "#8e5bb5",
+  transport: "#6b7a8a",
 };
+
+const titleCase = (s: string) => s.replace(/\b\w/g, (c) => c.toUpperCase());
 
 const DEFAULT_PREFS = {
   destinationId: "lucknow",
@@ -75,6 +79,12 @@ interface EditableItinerarySlotProps {
   dayNumber: number;
   isFirst: boolean;
   isLast: boolean;
+  /** 1-based position of this stop in the day, shown in its dot. */
+  stopNumber: number;
+  /** Draw the route line on below this stop (more stops or breaks follow). */
+  lineBelow: boolean;
+  /** Colour of the previous stop's dot, so the hop line blends into this one. */
+  previousColor?: string;
   totalDays: number;
   /** Travel from the previous stop (road route or straight-line estimate). */
   hop?: { walk?: Leg; drive?: Leg };
@@ -89,6 +99,9 @@ export function EditableItinerarySlot({
   dayNumber,
   isFirst,
   isLast,
+  stopNumber,
+  lineBelow,
+  previousColor,
   totalDays,
   hop,
   date,
@@ -106,8 +119,18 @@ export function EditableItinerarySlot({
 
   if (!place) return null;
   const menuItem = "w-full rounded-lg px-3 py-2 text-left text-sm text-navy-900 hover:bg-sandstone-100 disabled:opacity-40";
-  const chip = "inline-flex items-center gap-1 rounded-full bg-sandstone-100 px-2.5 py-0.5 text-xs text-ink-soft";
   const price = place.priceRange && place.priceRange !== "unknown" ? (place.priceRange === "free" ? "Free" : place.priceRange) : null;
+
+  const color = ROUTE_COLOR[place.category];
+  const clock = slotClock(slot);
+  const [time, meridiem] = clock.replace("~", "").split(" ");
+  const meta = [
+    slot.phase && PHASE_LABEL[slot.phase] && !isSnack(place) ? PHASE_LABEL[slot.phase] : null,
+    isSnack(place) ? "Snack" : null,
+    duration(place.category === "food" ? Math.min(place.estimatedVisitMinutes, 60) : place.estimatedVisitMinutes),
+    price,
+    place.area ? titleCase(place.area.replace(/-/g, " ")) : null,
+  ].filter(Boolean);
 
   return (
     <motion.li
@@ -116,20 +139,18 @@ export function EditableItinerarySlot({
       animate={{ opacity: 1, y: 0 }}
       exit={prefersReducedMotion ? undefined : { opacity: 0, x: -12 }}
       transition={{ duration: 0.25 }}
-      className="relative flex gap-2 sm:gap-4"
+      className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3 sm:grid-cols-[4rem_2rem_minmax(0,1fr)] sm:gap-x-3"
     >
-      {/* Timeline rail: a dot per stop and a line down to the next one. */}
-      <div aria-hidden="true" className="flex w-4 shrink-0 flex-col items-center">
-        <span
-          className={`mt-1.5 h-3 w-3 shrink-0 rounded-full border-2 ${
-            slot.locked ? "border-saffron-600 bg-saffron-600" : "border-navy-900/30 bg-ivory"
-          }`}
-        />
-        {!isLast && <span className="mt-1 w-px flex-1 bg-sandstone-200" />}
-      </div>
-
-      <div className="min-w-0 flex-1">
-        {previousPlace && hop && (
+      {/* The hop from the previous stop rides on the route line itself. */}
+      {previousPlace && hop && (
+        <>
+          <span aria-hidden="true" className="hidden sm:block" />
+          <span aria-hidden="true" className="flex justify-center">
+            <span
+              className="w-[3px] rounded-full"
+              style={{ backgroundImage: `linear-gradient(${previousColor ?? color}, ${color})` }}
+            />
+          </span>
           <HopInfo
             from={previousPlace}
             to={place}
@@ -138,33 +159,63 @@ export function EditableItinerarySlot({
             traveller={travellerFrom(trip?.itinerary.preferences ?? DEFAULT_PREFS)}
             hour={slotHour(slot)}
           />
-        )}
-        <div className="mt-1 flex gap-3 rounded-card border border-sandstone-200/70 bg-white p-3 shadow-soft">
-          <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-sandstone-100 sm:h-20 sm:w-20">
-            <PlaceImage place={place} sizes="80px" iconSize="sm" className="object-cover" />
-          </div>
+        </>
+      )}
 
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="rounded-full bg-saffron-600/10 px-2.5 py-0.5 text-xs font-semibold text-saffron-600">
-                {slotClock(slot)}
+      {/* Time column: crisp clock, approximate unless the outing set it. */}
+      <p
+        className="hidden pt-1 text-right leading-none sm:block"
+        title={clock.startsWith("~") ? "Approximate time" : undefined}
+      >
+        <span className="block text-sm font-semibold tabular-nums text-navy-900">{time}</span>
+        {meridiem && <span className="mt-1 block text-[10px] font-medium uppercase tracking-[0.14em] text-ink-soft">{meridiem}</span>}
+      </p>
+
+      {/* Route rail: a numbered dot in the stop's colour, line on to the next. */}
+      <span aria-hidden="true" className="flex flex-col items-center">
+        <span
+          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold text-[#fffaf0] ${
+            slot.locked ? "ring-2 ring-offset-2 ring-offset-ivory-dim" : ""
+          }`}
+          style={{ backgroundColor: color, ["--tw-ring-color" as string]: color, boxShadow: `0 0 0 4px ${color}22` }}
+        >
+          {stopNumber}
+        </span>
+        {lineBelow && (
+          <span
+            className="mt-1 w-[3px] flex-1 rounded-full"
+            style={{ backgroundImage: `linear-gradient(${color}, ${color}55)` }}
+          />
+        )}
+      </span>
+
+      <div className="flex min-w-0 gap-3 pb-6">
+        <div className="min-w-0 flex-1">
+          {/* On phones the time sits above the name, freeing the width. */}
+          <p className="mb-0.5 text-[11px] font-semibold tabular-nums sm:hidden" style={{ color }}>
+            {clock}
+          </p>
+          <Link
+            href={`/place/${place.id}`}
+            className="block font-display text-[17px] leading-snug text-navy-900 hover:underline sm:text-lg"
+          >
+            {place.name}
+          </Link>
+          <p className="mt-1 text-xs text-ink-soft">
+            {slot.locked && (
+              <span className="font-semibold" style={{ color }}>
+                Must-visit ·{" "}
               </span>
-              {slot.phase && PHASE_CHIP[slot.phase] && !isSnack(place) && <span className={chip}>{PHASE_CHIP[slot.phase]}</span>}
-              {isSnack(place) && <span className={chip}>🍨 Snack</span>}
-              {slot.locked && <span className={chip}>🔒 Must-visit</span>}
-            </div>
-            <Link href={`/place/${place.id}`} className="mt-1 block font-display text-base leading-snug text-navy-900 hover:underline">
-              <span aria-hidden="true">{CATEGORY_ICON[place.category]} </span>
-              {place.name}
-            </Link>
-            {slot.reason && <p className="mt-0.5 line-clamp-1 text-xs text-ink-soft">{slot.reason}</p>}
-            <div className="mt-1.5 flex flex-wrap gap-1.5">
-              <span className={chip}>⏱ {duration(place.category === "food" ? Math.min(place.estimatedVisitMinutes, 60) : place.estimatedVisitMinutes)}</span>
-              {price && <span className={chip}>{price}</span>}
-              {place.area && <span className={chip}>📍 {place.area.replace(/-/g, " ")}</span>}
-            </div>
-            <StopDetails place={place} date={date} previousPlace={previousPlace} />
-          </div>
+            )}
+            {meta.join(" · ")}
+          </p>
+          {slot.reason && <p className="mt-1 line-clamp-1 text-xs text-ink-soft/80">{slot.reason}</p>}
+          <StopDetails place={place} date={date} previousPlace={previousPlace} />
+        </div>
+
+        <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-sandstone-100 sm:h-16 sm:w-16">
+          <PlaceImage place={place} sizes="64px" iconSize="sm" className="object-cover" />
+        </div>
 
           {/* Every control lives in one menu, so the card stays calm. */}
           <details className="relative shrink-0 self-start">
@@ -210,7 +261,6 @@ export function EditableItinerarySlot({
               )}
             </div>
           </details>
-        </div>
       </div>
     </motion.li>
   );

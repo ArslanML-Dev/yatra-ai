@@ -7,6 +7,7 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { Itinerary } from "@/types/itinerary";
 import type { Place } from "@/types/place";
 import { useTrip } from "@/features/itinerary/trip/use-trip";
@@ -43,16 +44,19 @@ export function ItineraryPageClient({
   const conditions = useTripConditions(trip, places);
   const dayDate = (n: number) => (trip?.startDate ? tripDayDate(trip.startDate, n) : undefined);
   const initializedRef = useRef(false);
+  const router = useRouter();
 
   const placesById = useMemo(() => new Map(places.map((p) => [p.id, p])), [places]);
 
   useEffect(() => {
     if (!hydrated || initializedRef.current) return;
     initializedRef.current = true;
-    if (hasQueryParams || !trip) {
-      startTrip(wrapItineraryAsTrip(serverItinerary));
-    }
-  }, [hydrated, hasQueryParams, trip, serverItinerary, startTrip]);
+    if (hasQueryParams) startTrip(wrapItineraryAsTrip(serverItinerary));
+    // No trip yet: the person picks their choices first, never a ready-made plan.
+    else if (!trip) router.replace("/plan");
+  }, [hydrated, hasQueryParams, trip, serverItinerary, startTrip, router]);
+
+  const noTripYet = !hasQueryParams && (!hydrated || !trip);
 
   const itinerary = trip?.itinerary ?? serverItinerary;
   const summary = ruleBasedAIProvider.explainItinerary?.(itinerary);
@@ -64,6 +68,10 @@ export function ItineraryPageClient({
 
   function handleStartOver() {
     clearTrip();
+  }
+
+  if (noTripYet) {
+    return <p className="mx-auto max-w-3xl px-6 py-16 text-sm text-ink-soft">Opening the planner…</p>;
   }
 
   return (

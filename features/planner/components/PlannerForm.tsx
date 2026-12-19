@@ -156,10 +156,9 @@ export function PlannerForm({
   // straight to the one-tap summary (unless they came in from a mood link).
   if (hydrated && !applied) {
     setApplied(true);
-    // Choices set in the profile panel (diet, budget, interests) apply even
-    // before the first plan; only a full saved plan skips to the summary.
+    // Saved choices prefill the taps, but the taps always show: the person
+    // sees and confirms their choices before any plan is built.
     if (profile) setChoices(fromProfile(profile.preferences, initialMood));
-    if (profile?.preferences.outingLength && !initialMood) setEditing(false);
   }
 
   const set = <K extends keyof Choices>(key: K, value: Choices[K]) => {
@@ -348,7 +347,7 @@ export function PlannerForm({
         </Step>
       )}
 
-      <Step n={choices.focus === "both" ? 5 : 4} title="Budget and company">
+      <Step n={choices.focus === "both" ? 5 : 4} title="Budget and company" last>
         <Chips options={BUDGETS} value={choices.budget} onChange={(v) => set("budget", v)} />
         <div className="mt-3">
           <Chips options={GROUPS} value={choices.group} onChange={(v) => set("group", v)} />
@@ -448,11 +447,29 @@ function StartPicker({ start, onChange, dark = false }: { start: StartId; onChan
   );
 }
 
-function Step({ n, title, hint, children }: { n: number; title: string; hint?: string; children: React.ReactNode }) {
+/** Same colours as the day-plan route dots, one per step. */
+const STEP_COLOR = ["#e0702a", "#c33f67", "#d19a2a", "#5c8a64", "#2f8f9d"];
+
+function Step({ n, title, hint, last, children }: { n: number; title: string; hint?: string; last?: boolean; children: React.ReactNode }) {
+  const color = STEP_COLOR[(n - 1) % STEP_COLOR.length];
+  const next = STEP_COLOR[n % STEP_COLOR.length];
   return (
-    <section className="rounded-3xl border border-sandstone-200/70 bg-white p-5 shadow-soft md:p-6">
+    <section className="relative rounded-3xl border border-sandstone-200/70 bg-white p-5 shadow-soft md:p-6">
+      {/* A short route line joins this step's dot to the next, like stops. */}
+      {!last && (
+        <span
+          aria-hidden="true"
+          className="absolute -bottom-5 left-[2.1rem] h-5 w-[3px] rounded-full md:left-[2.35rem]"
+          style={{ backgroundImage: `linear-gradient(${color}, ${next})` }}
+        />
+      )}
       <div className="mb-4 flex items-baseline gap-3">
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-saffron-500 text-xs font-bold text-white">{n}</span>
+        <span
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold text-[#fffaf0]"
+          style={{ backgroundColor: color, boxShadow: `0 0 0 4px ${color}22` }}
+        >
+          {n}
+        </span>
         <h2 className="font-display text-lg text-navy-900 md:text-xl">{title}</h2>
         {hint && <span className="text-xs text-ink-soft">{hint}</span>}
       </div>

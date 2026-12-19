@@ -5,7 +5,7 @@ import { AnimatePresence } from "framer-motion";
 import type { ItineraryDay } from "@/types/itinerary";
 import type { Place } from "@/types/place";
 import { useTrip } from "@/features/itinerary/trip/use-trip";
-import { EditableItinerarySlot } from "./EditableItinerarySlot";
+import { EditableItinerarySlot, ROUTE_COLOR } from "./EditableItinerarySlot";
 import { NearbySuggestions } from "@/features/places/components/NearbySuggestions";
 import { EmptyState } from "@/components/ui/EmptyState";
 import type { DayAirQuality, DayWeather } from "@/lib/weather/open-meteo";
@@ -76,6 +76,13 @@ export function EditableItineraryDayCard({
       return b.hour >= prev && b.hour < next;
     });
 
+  const colorAt = (i: number) => {
+    const p = i >= 0 ? placesById.get(day.slots[i]?.placeId) : undefined;
+    return p ? ROUTE_COLOR[p.category] : undefined;
+  };
+  /** Breaks after the last stop end the route, so they draw no line below. */
+  const lastBreakIdx = (i: number) => (i === day.slots.length - 1 ? breaksAfter(i).length - 1 : -1);
+
   const lastSlot = day.slots[day.slots.length - 1];
   const lastPlace = lastSlot ? placesById.get(lastSlot.placeId) : undefined;
 
@@ -87,8 +94,13 @@ export function EditableItineraryDayCard({
     <section className="rounded-card border border-sandstone-200/70 bg-ivory-dim p-3 shadow-soft sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-baseline gap-3">
-          <span className="text-h3 font-display text-saffron-600">Day {day.dayNumber}</span>
+          <span className="shrink-0 whitespace-nowrap text-h3 font-display text-saffron-600">Day {day.dayNumber}</span>
           {day.theme && <span className="text-body-sm font-medium text-ink-soft">{day.theme}</span>}
+          {day.slots.length > 0 && (
+            <span className="hidden text-xs text-ink-soft/80 sm:inline">
+              {day.slots.length} {day.slots.length === 1 ? "stop" : "stops"} · times approx.
+            </span>
+          )}
         </div>
         <button
           type="button"
@@ -108,10 +120,10 @@ export function EditableItineraryDayCard({
           />
         </div>
       ) : (
-        <ul className="mt-4 flex flex-col gap-3">
+        <ul className="mt-6 flex flex-col">
           <AnimatePresence initial={false}>
             {breaksAfter(-1).map((b) => (
-              <BreakRow key={`b-${b.label}`} {...b} />
+              <BreakRow key={`b-${b.label}`} {...b} lineBelow />
             ))}
             {day.slots.flatMap((slot, i) => [
               <EditableItinerarySlot
@@ -122,11 +134,16 @@ export function EditableItineraryDayCard({
                 dayNumber={day.dayNumber}
                 isFirst={i === 0}
                 isLast={i === day.slots.length - 1}
+                stopNumber={i + 1}
+                lineBelow={i < day.slots.length - 1 || breaksAfter(i).length > 0}
+                previousColor={colorAt(i - 1)}
                 totalDays={totalDays}
                 date={date}
                 hop={i > 0 && allKnown ? { walk: legs.walk[i - 1], drive: legs.drive[i - 1] } : undefined}
               />,
-              ...breaksAfter(i).map((b) => <BreakRow key={`b-${b.label}`} {...b} />),
+              ...breaksAfter(i).map((b, j) => (
+                <BreakRow key={`b-${b.label}`} {...b} lineBelow={j !== lastBreakIdx(i)} />
+              )),
             ])}
           </AnimatePresence>
         </ul>
@@ -156,16 +173,18 @@ export function EditableItineraryDayCard({
   );
 }
 
-/** A meal or rest break on the timeline: a dashed pill, not a stop. */
-function BreakRow({ label, sub }: { label: string; sub: string }) {
+/** A meal or rest break on the route: a small hollow dot, quiet text. */
+function BreakRow({ label, sub, lineBelow }: { label: string; sub: string; lineBelow: boolean }) {
   return (
-    <li className="flex gap-2 sm:gap-4">
-      <div aria-hidden="true" className="flex w-4 shrink-0 justify-center">
-        <span className="w-px bg-sandstone-200" />
-      </div>
-      <p className="flex flex-wrap items-baseline gap-x-2 rounded-full border border-dashed border-sandstone-300 px-3 py-1 text-xs text-navy-900">
-        <span className="font-medium">{label}</span>
-        <span className="text-ink-soft">{sub}</span>
+    <li className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3 sm:grid-cols-[4rem_2rem_minmax(0,1fr)] sm:gap-x-3">
+      <span aria-hidden="true" className="hidden sm:block" />
+      <span aria-hidden="true" className="flex flex-col items-center">
+        <span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full border-2 border-sandstone-300 bg-ivory-dim" />
+        {lineBelow && <span className="mt-1 w-[3px] flex-1 rounded-full bg-sandstone-200" />}
+      </span>
+      <p className="pb-5 text-xs leading-5 text-ink-soft">
+        <span className="font-medium text-navy-900">{label}</span>
+        <span className="hidden sm:inline"> · {sub}</span>
       </p>
     </li>
   );

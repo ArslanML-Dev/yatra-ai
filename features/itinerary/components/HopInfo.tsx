@@ -32,22 +32,28 @@ export function HopInfo({
   const cost =
     pick.mode === "auto" && drive ? estimateAutoFare(drive.km) * Math.ceil(traveller.people / 3) : pick.cost;
   const href = buildDirectionsHref(to.coordinates, from.coordinates, pick.mode === "walk" ? "walking" : "driving");
-  const chip = "inline-flex items-center gap-1.5 rounded-full border border-sandstone-200 bg-white px-3 py-1 text-xs text-navy-900";
 
   return (
-    <div className="flex flex-wrap items-center gap-2 py-1" aria-label={`Getting here from ${from.name}`}>
-      <a href={href} target="_blank" rel="noopener noreferrer" className={`${chip} hover:border-saffron-600`} title={pick.why}>
-        <span aria-hidden="true">{RIDE_ICON[pick.mode]}</span>
-        <span className="font-medium">
-          {pick.mode === "metro" && pick.metro ? `Metro ${pick.metro.from.name} → ${pick.metro.to.name}` : RIDE_NAME[pick.mode]}
-          {cost > 0 && ` ≈ ₹${cost}`}
+    <div className="flex min-w-0 items-center gap-2 pb-5 pt-0.5" aria-label={`Getting here from ${from.name}`}>
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        title={pick.why}
+        className="inline-flex min-w-0 items-center gap-1.5 text-xs text-ink-soft transition-colors hover:text-navy-900"
+      >
+        <span aria-hidden="true" className="text-sm">{RIDE_ICON[pick.mode]}</span>
+        <span className="truncate">
+          <span className="font-medium text-navy-900">
+            {pick.mode === "metro" && pick.metro ? `Metro ${pick.metro.from.name} → ${pick.metro.to.name}` : RIDE_NAME[pick.mode]}
+          </span>
+          {cost > 0 && ` · ₹${cost}`}
+          {" · "}
+          {pick.mode === "metro" && pick.metro ? `${pick.metro.stops} stops` : `${leg?.estimated ? "≈" : ""}${minutes} min`}
+          {" · "}
+          {km(kmShown)}
         </span>
-        <span className="text-ink-soft">
-          · {pick.mode === "metro" && pick.metro ? `${pick.metro.stops} stops` : `${minutes} min`} · {km(kmShown)}
-        </span>
-        {leg?.estimated && <span className="text-ink-soft" title="Straight-line estimate, road route unavailable">≈</span>}
       </a>
-      <span className="text-[11px] text-ink-soft/80">{pick.why}</span>
     </div>
   );
 }
