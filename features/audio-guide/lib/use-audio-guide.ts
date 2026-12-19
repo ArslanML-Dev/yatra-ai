@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { pickVoice } from "./speech";
 import { pauseSpeaking, primeSpeech, resumeSpeaking, speakText, stopSpeaking } from "./speak-text";
+import { speakLocalized } from "./speak-localized";
 
 export type AudioStatus = "idle" | "playing" | "paused";
 
@@ -45,13 +46,15 @@ export function useAudioGuide() {
     setStatus("idle");
   }, []);
 
-  const play = useCallback((text: string, lang: string) => {
+  /** With `english`, a language no voice can read falls back to the English text. */
+  const play = useCallback((text: string, lang: string, english?: string) => {
     const id = ++run.current;
     // Inside the tap: unlock audio so the narrator can play after its fetch.
     primeSpeech();
     setFailed(false);
     setStatus("playing");
-    void speakText(text, lang).then((result) => {
+    const speaking = english && !lang.startsWith("en") ? speakLocalized(english, lang, text) : speakText(text, lang);
+    void speaking.then((result) => {
       if (run.current !== id) return;
       setStatus("idle");
       if (result === "failed") setFailed(true);

@@ -6,6 +6,7 @@ import { TricolourBand } from "@/components/brand/TricolourBand";
 import { ProfileTrigger } from "@/features/profile/components/ProfileTrigger";
 import { SiteSearch } from "@/features/search/components/SiteSearch";
 import { ThemeToggle } from "./ThemeToggle";
+import { LanguagePicker } from "./LanguagePicker";
 import { InstallButton } from "@/components/pwa/InstallButton";
 
 const links = [
@@ -42,6 +43,7 @@ export function NavBar() {
         <div className="flex shrink-0 items-center gap-2">
           <SiteSearch />
           <InstallButton />
+          <LanguagePicker />
           <ThemeToggle />
           <ProfileTrigger />
           <Link

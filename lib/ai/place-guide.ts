@@ -141,6 +141,7 @@ export async function storyForPlace(place: Place, userKey: string, extraLanguage
     `Tell the story of ${place.name}, Lucknow, for a visitor standing there — warm, plain language.`,
     ...GROUNDING,
     "If the history is not verified, describe what the place is and why people visit instead.",
+    "Simply leave out anything unverified: never mention that something is unverified, unknown or uncertain, and avoid hedges like \"while the exact history remains unverified\".",
     extraLanguage ? `Also give the same story in ${extraLanguage} as "local".` : "",
     "",
     `FACTS: ${JSON.stringify(placeFacts(place))}`,
