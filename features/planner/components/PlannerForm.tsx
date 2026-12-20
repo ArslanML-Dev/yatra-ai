@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import type { Place, PlaceCategory } from "@/types/place";
 import { kidsAgesFrom, type BudgetTier, type KidBand, type OutingFocus, type OutingLength, type ProfilePreferences } from "@/types/profile";
@@ -13,7 +13,8 @@ import type { Trip } from "@/types/trip";
 import { planOuting } from "@/features/itinerary/engine/plan-outing";
 import { generateItinerary } from "@/features/itinerary/engine/generate-itinerary";
 import { FreeTextInput } from "./FreeTextInput";
-import { parseTapHints } from "@/features/planner/nlu/parse-taps";
+import { parseTapHints, type TapHints } from "@/features/planner/nlu/parse-taps";
+import { postAi } from "@/lib/ai/client";
 
 const LENGTHS: { id: OutingLength; label: string; minutes: number }[] = [
   { id: "2h", label: "2 hours", minutes: 120 },
@@ -149,7 +150,11 @@ export function PlannerForm({
   const [applied, setApplied] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [rawText, setRawText] = useState(initialText ?? "");
-  const [typing, setTyping] = useState(false);
+  // Text waiting for Gemini's reading (any language); the on-device reading
+  // is applied at once, and Gemini's, when it answers, fills in the rest.
+  const [aiText, setAiText] = useState<string | null>(null);
+  const [understood, setUnderstood] = useState<string[]>([]);
+  const [readFrom, setReadFrom] = useState("");
 
   // Saved choices load once the profile store hydrates; a saved person goes
   // straight to the one-tap summary (unless they came in from a mood link).
@@ -160,8 +165,38 @@ export function PlannerForm({
     // A sentence from the homepage box prefills the taps on top of saved
     // choices; it never skips them.
     const saved = fromProfile(profile?.preferences, initialMood);
-    setChoices(initialText ? { ...saved, ...parseTapHints(initialText) } : saved);
+    setChoices(saved);
+    if (initialText?.trim()) applyText(initialText);
   }
+
+  /** Puts what a sentence says onto the taps, and notes what was read. */
+  function applyHints(h: TapHints) {
+    const { start: when, ...rest } = h;
+    setChoices((c) => ({ ...c, ...rest }));
+    if (when) setStart(when);
+    setUnderstood((prev) => [...new Set([...prev, ...hintLabels(h)])]);
+  }
+
+  function applyText(text: string) {
+    setError(null);
+    setUnderstood([]);
+    applyHints(parseTapHints(text));
+    setReadFrom(text.trim());
+    setAiText(text.trim());
+  }
+
+  useEffect(() => {
+    if (!aiText) return;
+    let live = true;
+    postAi<{ hints?: TapHints }>("/api/ai/understand", { text: aiText }, 9000).then((res) => {
+      if (!live) return;
+      if (res?.hints) applyHints(res.hints);
+      setAiText(null);
+    });
+    return () => {
+      live = false;
+    };
+  }, [aiText]);
 
   const set = <K extends keyof Choices>(key: K, value: Choices[K]) => {
     setError(null);
@@ -249,14 +284,10 @@ export function PlannerForm({
 
   // Typed or spoken text fills the taps; the person can still change any of
   // them before the plan is built.
-  const [readFrom, setReadFrom] = useState(initialText ?? "");
   function fillFromText() {
     if (!rawText.trim()) return;
-    setError(null);
-    setChoices((c) => ({ ...c, ...parseTapHints(rawText) }));
-    setReadFrom(rawText.trim());
-    setTyping(false);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    applyText(rawText);
+    document.getElementById("planner-taps")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
 
@@ -295,10 +326,24 @@ export function PlannerForm({
 
   return (
     <div className="flex flex-col gap-5">
+      <FreeTextInput value={rawText} onChange={setRawText} onParse={fillFromText} pending={aiText !== null} />
+      <p className="-mt-2 text-center text-xs font-semibold uppercase tracking-[0.2em] text-ink-soft/70">or tap your choices</p>
+      <div id="planner-taps" className="scroll-mt-24" />
       {readFrom && (
-        <p className="rounded-2xl border border-saffron-400/40 bg-saffron-500/10 px-4 py-3 text-sm text-navy-900">
-          We filled these in from <q className="italic">{readFrom}</q> and your saved choices. Check them, then build.
-        </p>
+        <div role="status" className="rounded-2xl border border-saffron-400/40 bg-saffron-500/10 px-4 py-3 text-sm text-navy-900">
+          <p>
+            From <q className="italic">{readFrom}</q>
+            {aiText !== null ? " we're reading the rest…" : understood.length > 0 ? " we understood:" : " we couldn't pick out any choices. Tap them below."}
+          </p>
+          {understood.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {understood.map((u) => (
+                <span key={u} className="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-navy-900 shadow-soft">✓ {u}</span>
+              ))}
+            </div>
+          )}
+          <p className="mt-2 text-xs text-ink-soft">Everything else comes from your saved choices. Change any tap, then build.</p>
+        </div>
       )}
       <Step n={1} title="How much time do you have?">
         <Chips options={LENGTHS} value={choices.length} onChange={(v) => set("length", v)} />
@@ -382,17 +427,23 @@ export function PlannerForm({
         Build my plan
       </button>
 
-      <div className="border-t border-sandstone-200 pt-5">
-        {typing ? (
-          <FreeTextInput value={rawText} onChange={setRawText} onParse={fillFromText} />
-        ) : (
-          <button type="button" onClick={() => setTyping(true)} className="text-sm font-semibold text-saffron-700 underline-offset-4 hover:underline">
-            Prefer to type or speak your plan instead?
-          </button>
-        )}
-      </div>
     </div>
   );
+}
+
+/** Short labels for what a sentence set, shown as ticks above the taps. */
+function hintLabels(h: TapHints): string[] {
+  return [
+    h.length === "multi-day" ? `${h.days ?? 2} days` : h.length ? LENGTHS.find((l) => l.id === h.length)?.label : undefined,
+    h.start ? STARTS.find((s) => s.id === h.start)?.label.replace(/ · .*/, "") : undefined,
+    h.focus ? FOCUS.find((f) => f.id === h.focus)?.label : undefined,
+    ...(h.moods ?? []).map((m) => MOODS.find((x) => x.id === m)?.label),
+    h.dietary ? DIETS.find((d) => d.id === h.dietary)?.label : undefined,
+    h.budget ? BUDGETS.find((b) => b.id === h.budget)?.label : undefined,
+    h.group ? GROUPS.find((g) => g.id === h.group)?.label : undefined,
+    h.kidsCount ? `${h.kidsCount} kid${h.kidsCount > 1 ? "s" : ""}` : undefined,
+    h.luggage === "heavy" ? "Heavy luggage" : undefined,
+  ].filter((x): x is string => !!x);
 }
 
 const primaryBtn =

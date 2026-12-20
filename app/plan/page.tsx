@@ -32,11 +32,11 @@ export default async function PlanPage({
         Plan my trip
       </p>
       <h1 className="mt-3 font-display text-[clamp(2.25rem,7vw,3rem)] leading-[1.05] text-navy-900">
-        Plan in five taps
+        Say it, type it or tap it
       </h1>
       <p className="mt-4 text-ink-soft">
-        Tell us how much time you have, your mood, how you eat and your budget. We fit the plan to your clock,
-        and remember your answers for next time.
+        Describe your trip in words or by voice and we fill in the choices, or tap them yourself. Check them,
+        then build: we fit the plan to your clock and remember your answers for next time.
       </p>
       <div className="mt-8">
         <PlannerForm places={places} initialText={initialText} initialMood={initialMood} />
