@@ -7,6 +7,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { useSpeechRecognition } from "@/lib/hooks/use-speech-recognition";
 import { FAR_HOLES, FAR_LAYER, MID_HOLES, MID_LAYER, NEAR_LAYER, SKYLINE_H, SKYLINE_W } from "./LucknowSkyline";
 
 const EXAMPLES = [
@@ -80,6 +81,14 @@ export function CinematicHero() {
   const router = useRouter();
   const reduced = useReducedMotion();
   const [text, setText] = useState("");
+  const voice = useSpeechRecognition("en-IN");
+  const [heard, setHeard] = useState("");
+  // A finished voice capture fills the box; the person checks it, then plans.
+  if (voice.status === "received" && voice.transcript && voice.transcript !== heard) {
+    setHeard(voice.transcript);
+    setText(voice.transcript.slice(0, 500));
+  }
+  const listening = voice.status === "listening";
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const still = !!reduced;
   const farY = useTransform(scrollYProgress, [0, 1], still ? ["0%", "0%"] : ["0%", "-6%"]);
@@ -180,14 +189,28 @@ export function CinematicHero() {
             id="hero-trip"
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="2 days with friends, kebabs and old monuments…"
+            placeholder={listening ? "Listening… speak now" : voice.status === "transcribing" ? "Working out what you said…" : "2 days with friends, kebabs and old monuments…"}
             maxLength={500}
             className="min-w-0 flex-1 bg-transparent py-2 text-base text-ivory placeholder:text-[#fbecd8]/85 focus:outline-none"
           />
+          {voice.status !== "unsupported" && (
+            <button
+              type="button"
+              onClick={listening ? voice.stop : voice.start}
+              aria-pressed={listening}
+              aria-label={listening ? "Stop voice input" : "Describe your trip by voice"}
+              className={`shrink-0 rounded-full p-2.5 text-lg transition ${listening ? "animate-pulse bg-saffron-500 text-white" : "text-ivory hover:bg-white/10"}`}
+            >
+              <span aria-hidden="true">🎙️</span>
+            </button>
+          )}
           <button type="submit" className="shrink-0 rounded-full bg-gradient-to-br from-gold-400 to-saffron-500 px-5 py-3 text-sm font-bold text-navy-950 shadow-[0_8px_30px_rgba(231,181,74,0.45)] transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400">
             Plan it
           </button>
         </motion.form>
+        {voice.errorMessage && !listening && (
+          <p role="status" className="mt-2 text-center text-sm text-[#fbecd8]">{voice.errorMessage}</p>
+        )}
         <motion.div {...rise(0.7)} className="mt-4 flex flex-wrap justify-center gap-2">
           {EXAMPLES.map((ex) => (
             <button
