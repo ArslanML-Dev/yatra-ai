@@ -77,23 +77,98 @@ export interface UseSpeechRecognitionResult {
  * "listening" indefinitely with no feedback), this is the longest a user
  * should ever be left waiting before we force an honest failure state. */
 const LISTENING_TIMEOUT_MS = 8000;
-const RECORD_MS = 5000;
+/** Longest recording; the mic stops sooner once the speaker goes quiet. */
+const RECORD_MAX_MS = 8000;
+const SILENCE_STOP_MS = 1400;
+const SPEECH_RMS = 0.02;
+const WAV_RATE = 16000;
 
 function canRecord(): boolean {
   return typeof window !== "undefined" && typeof MediaRecorder !== "undefined" && Boolean(navigator.mediaDevices?.getUserMedia);
 }
 
+/** Mono 16 kHz WAV: a format Gemini reads, whatever the browser recorded in
+ * (Chrome/Firefox record WebM or Ogg, Safari MP4). Null if decoding fails. */
+async function toWav(blob: Blob): Promise<Blob | null> {
+  try {
+    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctx || typeof OfflineAudioContext === "undefined") return null;
+    const ctx = new Ctx();
+    const decoded = await ctx.decodeAudioData(await blob.arrayBuffer());
+    void ctx.close();
+    const frames = Math.ceil(decoded.duration * WAV_RATE);
+    const offline = new OfflineAudioContext(1, frames, WAV_RATE);
+    const src = offline.createBufferSource();
+    src.buffer = decoded;
+    src.connect(offline.destination);
+    src.start();
+    const pcm = (await offline.startRendering()).getChannelData(0);
+    const view = new DataView(new ArrayBuffer(44 + pcm.length * 2));
+    const text = (o: number, t: string) => [...t].forEach((c, i) => view.setUint8(o + i, c.charCodeAt(0)));
+    text(0, "RIFF");
+    view.setUint32(4, 36 + pcm.length * 2, true);
+    text(8, "WAVEfmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, WAV_RATE, true);
+    view.setUint32(28, WAV_RATE * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    text(36, "data");
+    view.setUint32(40, pcm.length * 2, true);
+    pcm.forEach((v, i) => view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, v)) * 0x7fff, true));
+    return new Blob([view], { type: "audio/wav" });
+  } catch {
+    return null;
+  }
+}
+
+/** Stops the recorder once speech is followed by a pause. Returns a cleanup. */
+function stopOnSilence(stream: MediaStream, recorder: MediaRecorder): () => void {
+  try {
+    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctx) return () => {};
+    const ctx = new Ctx();
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 1024;
+    ctx.createMediaStreamSource(stream).connect(analyser);
+    const buf = new Float32Array(analyser.fftSize);
+    let heard = false;
+    let quietSince = 0;
+    const timer = setInterval(() => {
+      analyser.getFloatTimeDomainData(buf);
+      const rms = Math.sqrt(buf.reduce((sum, v) => sum + v * v, 0) / buf.length);
+      const now = Date.now();
+      if (rms > SPEECH_RMS) {
+        heard = true;
+        quietSince = 0;
+      } else if (heard) {
+        quietSince ||= now;
+        if (now - quietSince > SILENCE_STOP_MS && recorder.state === "recording") recorder.stop();
+      }
+    }, 100);
+    return () => {
+      clearInterval(timer);
+      void ctx.close();
+    };
+  } catch {
+    return () => {};
+  }
+}
+
 /** Sends a short recording to /api/ai/transcribe; null on any failure. */
 async function transcribe(blob: Blob, lang: string): Promise<string | null> {
   try {
-    const buf = new Uint8Array(await blob.arrayBuffer());
+    const audio = (await toWav(blob)) ?? blob;
+    const buf = new Uint8Array(await audio.arrayBuffer());
     let bin = "";
     for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
     const res = await fetch("/api/ai/transcribe", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ audio: btoa(bin), mimeType: blob.type, lang }),
-      signal: AbortSignal.timeout(12_000),
+      body: JSON.stringify({ audio: btoa(bin), mimeType: audio.type, lang }),
+      signal: AbortSignal.timeout(15_000),
     });
     if (!res.ok) return null;
     const body = (await res.json()) as { text?: string };
@@ -123,15 +198,16 @@ export function useSpeechRecognition(lang = "en-IN"): UseSpeechRecognitionResult
   useEffect(() => {
     // One-time client-only capability detection after mount — required to
     // avoid an SSR/hydration mismatch (the server has no `window` at all).
-    if (getSpeechRecognitionConstructor() !== null) return;
     if (canRecord()) useRecorder.current = true;
+    else if (getSpeechRecognitionConstructor() !== null) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     else setStatus("unsupported");
   }, []);
 
-  // Browsers without built-in recognition (Firefox, Brave, Android
-  // WebView) — or where it fails — record a few seconds and transcribe on
-  // our server with Gemini instead.
+  // Every browser that can record does so, and our server transcribes
+  // with Gemini. Built-in recognition only exists in some browsers and
+  // silently hears nothing in others (Edge, Opera, Android WebView), so
+  // it is kept only for the rare browser that can't record at all.
   const startRecording = useCallback(async () => {
     setTranscript("");
     setErrorMessage(null);
@@ -150,8 +226,10 @@ export function useSpeechRecognition(lang = "en-IN"): UseSpeechRecognitionResult
     recorder.ondataavailable = (e) => {
       if (e.data.size) chunks.push(e.data);
     };
+    let stopWatching = () => {};
     recorder.onstop = async () => {
       clearListeningTimeout();
+      stopWatching();
       stream.getTracks().forEach((t) => t.stop());
       const blob = new Blob(chunks, { type: recorder.mimeType || mimeType || "audio/webm" });
       if (blob.size < 1000) {
@@ -171,7 +249,8 @@ export function useSpeechRecognition(lang = "en-IN"): UseSpeechRecognitionResult
     };
     recorderRef.current = recorder;
     recorder.start();
-    timeoutRef.current = setTimeout(() => recorder.state === "recording" && recorder.stop(), RECORD_MS);
+    stopWatching = stopOnSilence(stream, recorder);
+    timeoutRef.current = setTimeout(() => recorder.state === "recording" && recorder.stop(), RECORD_MAX_MS);
   }, [clearListeningTimeout, lang]);
 
   const start = useCallback(() => {

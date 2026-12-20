@@ -6,8 +6,8 @@ import { generateJson, userKeyFrom, type JsonSchema } from "@/lib/ai/gemini";
 import { guardApiRequest } from "@/lib/security/api-guard";
 import { languageFor } from "@/lib/i18n/languages";
 
-/** About 8 seconds of compressed speech, base64-encoded. */
-const MAX_AUDIO_BYTES = 400 * 1024;
+/** About 10 seconds of 16 kHz mono WAV (or compressed audio), base64-encoded. */
+const MAX_AUDIO_BYTES = 512 * 1024;
 const MIME = /^audio\/(webm|ogg|mp4|mpeg|wav|aac)(;.*)?$/;
 
 const schema: JsonSchema = {
