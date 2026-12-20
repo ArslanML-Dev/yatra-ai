@@ -8,6 +8,8 @@ import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { useSpeechRecognition } from "@/lib/hooks/use-speech-recognition";
+import { useVoiceLanguage } from "@/lib/i18n/voice-language";
+import { languageFor } from "@/lib/i18n/languages";
 import { FAR_HOLES, FAR_LAYER, MID_HOLES, MID_LAYER, NEAR_LAYER, SKYLINE_H, SKYLINE_W } from "./LucknowSkyline";
 
 const EXAMPLES = [
@@ -81,7 +83,9 @@ export function CinematicHero() {
   const router = useRouter();
   const reduced = useReducedMotion();
   const [text, setText] = useState("");
-  const voice = useSpeechRecognition("en-IN");
+  // The mic listens in the language picked in the header menu.
+  const voiceLang = useVoiceLanguage();
+  const voice = useSpeechRecognition(voiceLang);
   const [heard, setHeard] = useState("");
   // A finished voice capture fills the box; the person checks it, then plans.
   if (voice.status === "received" && voice.transcript && voice.transcript !== heard) {
@@ -189,7 +193,7 @@ export function CinematicHero() {
             id="hero-trip"
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder={listening ? "Listening… speak now" : voice.status === "transcribing" ? "Working out what you said…" : "2 days with friends, kebabs and old monuments…"}
+            placeholder={listening ? `Listening in ${languageFor(voiceLang).native}… speak now` : voice.status === "transcribing" ? "Working out what you said…" : "2 days with friends, kebabs and old monuments…"}
             maxLength={500}
             className="min-w-0 flex-1 bg-transparent py-2 text-base text-ivory placeholder:text-[#fbecd8]/85 focus:outline-none"
           />
@@ -198,7 +202,7 @@ export function CinematicHero() {
               type="button"
               onClick={listening ? voice.stop : voice.start}
               aria-pressed={listening}
-              aria-label={listening ? "Stop voice input" : "Describe your trip by voice"}
+              aria-label={listening ? "Stop voice input" : `Describe your trip by voice, in ${languageFor(voiceLang).name}`}
               className={`shrink-0 rounded-full p-2.5 text-lg transition ${listening ? "animate-pulse bg-saffron-500 text-white" : "text-ivory hover:bg-white/10"}`}
             >
               <span aria-hidden="true">🎙️</span>

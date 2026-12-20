@@ -30,12 +30,12 @@ export function FreeTextInput({ value, onChange, onParse, pending = false }: Fre
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <label htmlFor="trip-description" className="font-display text-lg text-navy-900">
-              Describe your trip
+              Say or type your trip
             </label>
             <AiStatusBadge />
           </div>
           <p className="mt-1 text-sm text-ink-soft">
-            Duration, who&rsquo;s coming, what you care about — write it like you&rsquo;d tell a friend.
+            How long, who&rsquo;s coming, what you love, food and budget. Speak in your language or write it like you&rsquo;d tell a friend; we fill in the choices below.
           </p>
         </div>
         <VoiceInputButton onTranscript={onChange} />
@@ -71,7 +71,7 @@ export function FreeTextInput({ value, onChange, onParse, pending = false }: Fre
       </div>
       <div className="mt-4 flex items-center gap-3">
         <Button type="button" onClick={onParse} variant="dark" disabled={pending}>
-          {pending ? "Planning your trip…" : "Understand my trip"}
+          {pending ? "Reading your trip…" : "Fill in my choices"}
         </Button>
         <span className="hidden text-xs text-ink-soft sm:inline">or press Ctrl + Enter</span>
       </div>

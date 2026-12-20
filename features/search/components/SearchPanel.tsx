@@ -4,8 +4,6 @@ import { useId, useMemo, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils/cn";
 import { sanitizeSearchQuery } from "@/lib/security/input";
-import { useSpeechRecognition } from "@/lib/hooks/use-speech-recognition";
-import { LANGUAGES } from "@/lib/i18n/languages";
 import { searchSite, type SearchEntry, type SearchResultKind } from "../search-index";
 import { clearRecentSearches, recentSearchesStore, saveRecentSearch } from "../recent-searches";
 
@@ -42,18 +40,6 @@ export function SearchPanel({ autoFocus = false, onNavigate, initialQuery = "" }
     recentSearchesStore.get,
     recentSearchesStore.getServer,
   );
-  const [voiceLang, setVoiceLang] = useState("en-IN");
-  const voice = useSpeechRecognition(voiceLang);
-  const [appliedTranscript, setAppliedTranscript] = useState("");
-
-  // Adopt a finished voice capture as the query (render-time state update,
-  // React's recommended alternative to syncing state in an effect).
-  if (voice.status === "received" && voice.transcript && voice.transcript !== appliedTranscript) {
-    setAppliedTranscript(voice.transcript);
-    setQuery(sanitizeSearchQuery(voice.transcript));
-    setActiveIndex(0);
-  }
-
   const results = useMemo(() => searchSite(query), [query]);
 
   function open(entry: SearchEntry) {
@@ -80,8 +66,6 @@ export function SearchPanel({ autoFocus = false, onNavigate, initialQuery = "" }
     setActiveIndex(0);
   }
 
-  const listening = voice.status === "listening";
-
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-2 rounded-2xl border-2 border-sandstone-200 bg-white px-4 focus-within:border-saffron-500">
@@ -103,46 +87,10 @@ export function SearchPanel({ autoFocus = false, onNavigate, initialQuery = "" }
           value={query}
           onChange={(e) => applyQuery(e.target.value)}
           onKeyDown={onKeyDown}
-          placeholder={listening ? "Listening… speak now" : voice.status === "transcribing" ? "Working out what you said…" : "Places, food, hospital, metro…"}
+          placeholder="Places, food, hospital, metro…"
           className="min-h-14 w-full bg-transparent text-lg text-ink outline-none placeholder:text-ink-soft/70"
         />
-        {voice.status !== "unsupported" && (
-          <>
-            <label className="sr-only" htmlFor={`${listId}-lang`}>
-              Voice search language
-            </label>
-            <select
-              id={`${listId}-lang`}
-              value={voiceLang}
-              onChange={(e) => setVoiceLang(e.target.value)}
-              className="min-h-11 max-w-24 shrink-0 rounded-full bg-transparent px-1 text-xs font-semibold text-ink-soft outline-none hover:text-navy-900"
-            >
-              {LANGUAGES.map((l) => (
-                <option key={l.code} value={l.code}>
-                  {l.native}
-                </option>
-              ))}
-            </select>
-            <button
-              type="button"
-              onClick={listening ? voice.stop : voice.start}
-              aria-pressed={listening}
-              aria-label={listening ? "Stop voice search" : "Search by voice"}
-              className={cn(
-                "flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors",
-                listening ? "animate-pulse bg-saffron-500 text-white" : "text-navy-900 hover:bg-sandstone-100",
-              )}
-            >
-              <MicIcon className="h-5 w-5" />
-            </button>
-          </>
-        )}
       </div>
-      {voice.errorMessage && voice.status !== "listening" && (
-        <p role="status" className="text-sm text-saffron-600">
-          {voice.errorMessage}
-        </p>
-      )}
 
       {query.trim() ? (
         results.length > 0 ? (
@@ -230,15 +178,6 @@ export function SearchIcon({ className }: { className?: string }) {
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className={className} aria-hidden="true">
       <circle cx="11" cy="11" r="7" />
       <path d="M20 20l-3.5-3.5" />
-    </svg>
-  );
-}
-
-function MicIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className={className} aria-hidden="true">
-      <rect x="9" y="3" width="6" height="11" rx="3" />
-      <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
     </svg>
   );
 }

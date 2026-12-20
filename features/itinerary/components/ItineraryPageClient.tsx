@@ -23,6 +23,7 @@ import { ShareTripButton } from "./ShareTripButton";
 import { CalendarExportButton } from "./CalendarExportButton";
 import { ExpenseSplitter } from "./ExpenseSplitter";
 import { TripFlyover } from "./TripFlyover";
+import { TripAtAGlance } from "./TripAtAGlance";
 import { SafetyCard } from "@/features/emergency/components/SafetyCard";
 import { TripOrganizer, TripSectionNav } from "./TripOrganizer";
 import { Button } from "@/components/ui/Button";
@@ -107,6 +108,8 @@ export function ItineraryPageClient({
       )}
 
       <TripSectionNav />
+
+      <TripAtAGlance itinerary={itinerary} placesById={placesById} />
 
       <TripOrganizer startDate={trip?.startDate} firstStop={firstStop} />
 

@@ -1,16 +1,18 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { useSpeechRecognition } from "@/lib/hooks/use-speech-recognition";
+import { useVoiceLanguage } from "@/lib/i18n/voice-language";
+import { languageFor } from "@/lib/i18n/languages";
 
 interface VoiceInputButtonProps {
   onTranscript: (text: string) => void;
 }
 
 export function VoiceInputButton({ onTranscript }: VoiceInputButtonProps) {
-  // Hindi recognition returns Devanagari; English handles Hinglish
-  // (romanised). Gemini understands both downstream.
-  const [lang, setLang] = useState<"en-IN" | "hi-IN">("en-IN");
+  // Listens in the language picked in the header; the planner reads any
+  // language (Gemini turns it into the taps when it is on).
+  const lang = useVoiceLanguage();
   const { status, transcript, errorMessage, start, stop, reset } = useSpeechRecognition(lang);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -83,15 +85,9 @@ export function VoiceInputButton({ onTranscript }: VoiceInputButtonProps) {
 
   return (
     <div className="flex shrink-0 items-center gap-1.5">
-      <button
-        type="button"
-        onClick={() => setLang(lang === "en-IN" ? "hi-IN" : "en-IN")}
-        disabled={listening}
-        aria-label={`Voice language: ${lang === "en-IN" ? "English" : "Hindi"}. Switch language`}
-        className="h-8 rounded-full border border-sandstone-200 px-2.5 text-xs font-medium text-ink-soft transition-colors hover:bg-sandstone-100 disabled:opacity-50"
-      >
-        {lang === "en-IN" ? "EN" : "हिं"}
-      </button>
+      <span className="text-xs font-medium text-ink-soft" title="Change it from the language menu in the header">
+        {languageFor(lang).native}
+      </span>
       <button
         type="button"
         onClick={listening ? stop : start}
