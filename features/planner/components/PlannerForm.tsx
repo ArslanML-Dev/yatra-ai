@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import type { Place, PlaceCategory } from "@/types/place";
 import { kidsAgesFrom, type BudgetTier, type KidBand, type OutingFocus, type OutingLength, type ProfilePreferences } from "@/types/profile";
 import { fitsDietary, type Dietary, type GroupType, type UserPreferences } from "@/types/user-preferences";
-import { getAIProvider } from "@/lib/providers/provider-registry";
 import { useProfile } from "@/features/profile/lib/use-profile";
 import { useTrip } from "@/features/itinerary/trip/use-trip";
 import { wrapItineraryAsTrip } from "@/features/itinerary/trip/wrap-itinerary";
@@ -14,7 +13,7 @@ import type { Trip } from "@/types/trip";
 import { planOuting } from "@/features/itinerary/engine/plan-outing";
 import { generateItinerary } from "@/features/itinerary/engine/generate-itinerary";
 import { FreeTextInput } from "./FreeTextInput";
-import { dietFromText, parseTapHints } from "@/features/planner/nlu/parse-taps";
+import { parseTapHints } from "@/features/planner/nlu/parse-taps";
 
 const LENGTHS: { id: OutingLength; label: string; minutes: number }[] = [
   { id: "2h", label: "2 hours", minutes: 120 },
@@ -151,7 +150,6 @@ export function PlannerForm({
   const [error, setError] = useState<string | null>(null);
   const [rawText, setRawText] = useState(initialText ?? "");
   const [typing, setTyping] = useState(false);
-  const [planning, setPlanning] = useState(false);
 
   // Saved choices load once the profile store hydrates; a saved person goes
   // straight to the one-tap summary (unless they came in from a mood link).
@@ -249,20 +247,19 @@ export function PlannerForm({
     router.push("/plan/itinerary");
   }
 
-  async function planFromText() {
-    if (!rawText.trim() || planning) return;
-    setPlanning(true);
-    // The sentence's diet wins; otherwise the tapped or saved one applies,
-    // so a veg traveller never gets a kebab house from free text.
-    const dietary = dietFromText(rawText) ?? choices.dietary;
-    const plan = await getAIProvider().planTrip(rawText, places.filter((p) => fitsDietary(p, dietary)));
-    setPlanning(false);
-    if (dietary !== "no-preference") {
-      plan.itinerary.preferences = { ...plan.itinerary.preferences, foodPreferences: { ...plan.itinerary.preferences.foodPreferences, dietary } };
-    }
-    startTrip(wrapItineraryAsTrip(plan.itinerary));
-    router.push("/plan/itinerary");
+  // Typed or spoken text fills the taps; the person can still change any of
+  // them before the plan is built.
+  const [readFrom, setReadFrom] = useState(initialText ?? "");
+  function fillFromText() {
+    if (!rawText.trim()) return;
+    setError(null);
+    setChoices((c) => ({ ...c, ...parseTapHints(rawText) }));
+    setReadFrom(rawText.trim());
+    setTyping(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
+
+
 
 
   if (!editing) {
@@ -298,9 +295,9 @@ export function PlannerForm({
 
   return (
     <div className="flex flex-col gap-5">
-      {initialText && (
+      {readFrom && (
         <p className="rounded-2xl border border-saffron-400/40 bg-saffron-500/10 px-4 py-3 text-sm text-navy-900">
-          We filled these in from <q className="italic">{initialText}</q> and your saved choices. Check them, then build.
+          We filled these in from <q className="italic">{readFrom}</q> and your saved choices. Check them, then build.
         </p>
       )}
       <Step n={1} title="How much time do you have?">
@@ -387,7 +384,7 @@ export function PlannerForm({
 
       <div className="border-t border-sandstone-200 pt-5">
         {typing ? (
-          <FreeTextInput value={rawText} onChange={setRawText} onParse={planFromText} pending={planning} />
+          <FreeTextInput value={rawText} onChange={setRawText} onParse={fillFromText} />
         ) : (
           <button type="button" onClick={() => setTyping(true)} className="text-sm font-semibold text-saffron-700 underline-offset-4 hover:underline">
             Prefer to type or speak your plan instead?
