@@ -5,7 +5,7 @@
 import type { Itinerary, ItinerarySlot } from "@/types/itinerary";
 import type { Place, PlaceCategory, PriceRange, TimeOfDaySuitability } from "@/types/place";
 import type { BudgetTier, OutingFocus } from "@/types/profile";
-import { isVegLike, type Dietary, type GroupType } from "@/types/user-preferences";
+import { fitsDietary, type Dietary, type GroupType } from "@/types/user-preferences";
 import { haversineDistanceKm } from "@/lib/geo/distance";
 import { isSnack } from "./day-rhythm";
 
@@ -57,14 +57,8 @@ function fitsBudget(place: Place, tier: BudgetTier | undefined): boolean {
   return PRICE_RANK[place.priceRange ?? "unknown"] <= TIER_RANK[tier];
 }
 
-function fitsDiet(place: Place, dietary: Dietary | undefined): boolean {
-  if (place.category !== "food") return true;
-  // Veg travellers only get places verified as veg-friendly; a kebab house
-  // with no verified tag is not a safe guess.
-  if (isVegLike(dietary)) return place.dietary === "vegetarian" || place.dietary === "both";
-  if (dietary === "non-veg") return place.dietary !== "vegetarian";
-  return true;
-}
+/** One diet rule for every planner path (see fitsDietary). */
+const fitsDiet = (place: Place, dietary: Dietary | undefined): boolean => fitsDietary(place, dietary);
 
 /** Open on arrival and until the visit is done. Food places must suit the
  * time of day (no dinner spot at 10 AM); sights only rule out night. Other

@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import type { Place, PlaceCategory } from "@/types/place";
 import { kidsAgesFrom, type BudgetTier, type KidBand, type OutingFocus, type OutingLength, type ProfilePreferences } from "@/types/profile";
-import { isVegLike, type Dietary, type GroupType, type UserPreferences } from "@/types/user-preferences";
+import { fitsDietary, type Dietary, type GroupType, type UserPreferences } from "@/types/user-preferences";
 import { getAIProvider } from "@/lib/providers/provider-registry";
 import { useProfile } from "@/features/profile/lib/use-profile";
 import { useTrip } from "@/features/itinerary/trip/use-trip";
@@ -14,6 +14,7 @@ import type { Trip } from "@/types/trip";
 import { planOuting } from "@/features/itinerary/engine/plan-outing";
 import { generateItinerary } from "@/features/itinerary/engine/generate-itinerary";
 import { FreeTextInput } from "./FreeTextInput";
+import { dietFromText, parseTapHints } from "@/features/planner/nlu/parse-taps";
 
 const LENGTHS: { id: OutingLength; label: string; minutes: number }[] = [
   { id: "2h", label: "2 hours", minutes: 120 },
@@ -149,7 +150,7 @@ export function PlannerForm({
   const [applied, setApplied] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [rawText, setRawText] = useState(initialText ?? "");
-  const [typing, setTyping] = useState(Boolean(initialText));
+  const [typing, setTyping] = useState(false);
   const [planning, setPlanning] = useState(false);
 
   // Saved choices load once the profile store hydrates; a saved person goes
@@ -158,7 +159,10 @@ export function PlannerForm({
     setApplied(true);
     // Saved choices prefill the taps, but the taps always show: the person
     // sees and confirms their choices before any plan is built.
-    if (profile) setChoices(fromProfile(profile.preferences, initialMood));
+    // A sentence from the homepage box prefills the taps on top of saved
+    // choices; it never skips them.
+    const saved = fromProfile(profile?.preferences, initialMood);
+    setChoices(initialText ? { ...saved, ...parseTapHints(initialText) } : saved);
   }
 
   const set = <K extends keyof Choices>(key: K, value: Choices[K]) => {
@@ -202,9 +206,7 @@ export function PlannerForm({
     if (choices.length === "multi-day") {
       const budgetRank = { "₹": 1, "₹₹": 2, "₹₹₹": 3 }[choices.budget];
       const rank = (p: Place) => ({ free: 0, "₹": 1, "₹₹": 2, "₹₹₹": 3, unknown: 1 })[p.priceRange ?? "unknown"];
-      const pool = places.filter(
-        (p) => rank(p) <= budgetRank && !(p.category === "food" && isVegLike(choices.dietary) && p.dietary !== "vegetarian" && p.dietary !== "both"),
-      );
+      const pool = places.filter((p) => rank(p) <= budgetRank && fitsDietary(p, choices.dietary));
       const interests: PlaceCategory[] =
         choices.focus === "food" ? ["food"] : choices.focus === "places" ? choices.moods : [...choices.moods, "food"];
       const prefs: UserPreferences = {
@@ -250,20 +252,18 @@ export function PlannerForm({
   async function planFromText() {
     if (!rawText.trim() || planning) return;
     setPlanning(true);
-    const plan = await getAIProvider().planTrip(rawText, places);
+    // The sentence's diet wins; otherwise the tapped or saved one applies,
+    // so a veg traveller never gets a kebab house from free text.
+    const dietary = dietFromText(rawText) ?? choices.dietary;
+    const plan = await getAIProvider().planTrip(rawText, places.filter((p) => fitsDietary(p, dietary)));
     setPlanning(false);
+    if (dietary !== "no-preference") {
+      plan.itinerary.preferences = { ...plan.itinerary.preferences, foodPreferences: { ...plan.itinerary.preferences.foodPreferences, dietary } };
+    }
     startTrip(wrapItineraryAsTrip(plan.itinerary));
     router.push("/plan/itinerary");
   }
 
-  // Arriving from the homepage box with ?q=: plan from the sentence at once.
-  const autoParsed = useRef(false);
-  useEffect(() => {
-    if (!initialText || autoParsed.current) return;
-    autoParsed.current = true;
-    void planFromText();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialText]);
 
   if (!editing) {
     return (
@@ -298,6 +298,11 @@ export function PlannerForm({
 
   return (
     <div className="flex flex-col gap-5">
+      {initialText && (
+        <p className="rounded-2xl border border-saffron-400/40 bg-saffron-500/10 px-4 py-3 text-sm text-navy-900">
+          We filled these in from <q className="italic">{initialText}</q> and your saved choices. Check them, then build.
+        </p>
+      )}
       <Step n={1} title="How much time do you have?">
         <Chips options={LENGTHS} value={choices.length} onChange={(v) => set("length", v)} />
         {choices.length === "multi-day" && (
