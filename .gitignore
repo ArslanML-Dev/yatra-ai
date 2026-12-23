@@ -47,7 +47,8 @@ next-env.d.ts
 
 # editor/AI-tooling local settings
 /.vscode/
-/.claude/
+/.claude/*
+!/.claude/skills/
 
 # never track credentials/recovery material
 /recovery-codes.txt

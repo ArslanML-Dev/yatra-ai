@@ -88,7 +88,7 @@ export function PlaceDetail({ place, allPlaces }: { place: Place; allPlaces: Pla
         <aside className="flex flex-col gap-6 rounded-2xl border border-sandstone-200/70 bg-white p-6 h-fit">
           {place.estimatedVisitMinutes > 0 && (
             <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-ink-soft/70">
+              <p className="text-xs font-medium text-ink-soft/70">
                 Time required
               </p>
               <p className="mt-1 font-display text-lg text-navy-900">
@@ -98,7 +98,7 @@ export function PlaceDetail({ place, allPlaces }: { place: Place; allPlaces: Pla
           )}
           {place.bestTime && (
             <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-ink-soft/70">
+              <p className="text-xs font-medium text-ink-soft/70">
                 Best time
               </p>
               <p className="mt-1 text-sm text-ink-soft">{place.bestTime}</p>
@@ -106,7 +106,7 @@ export function PlaceDetail({ place, allPlaces }: { place: Place; allPlaces: Pla
           )}
           {place.address && (
             <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-ink-soft/70">
+              <p className="text-xs font-medium text-ink-soft/70">
                 Address
               </p>
               <p className="mt-1 text-sm text-ink-soft">{place.address}</p>

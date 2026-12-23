@@ -8,40 +8,56 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import type { Coordinates } from "@/types/place";
 import type { EssentialCategory, EssentialPOI } from "@/types/essentials";
-import { stayStore } from "@/features/hotels/lib/stay";
+import type { Trip } from "@/types/trip";
 import { contactsStore } from "@/features/emergency/lib/emergency-storage";
 import { getEssentialsProvider } from "@/lib/providers/provider-registry";
 import { buildDirectionsHref } from "@/lib/geo/directions-url";
+import { Icon } from "@/components/ui/Icon";
+import type { IconName } from "@/components/ui/icon-paths";
 
-const NEAR: { category: EssentialCategory; icon: string; label: string }[] = [
-  { category: "hospital", icon: "🏥", label: "Hospital" },
-  { category: "pharmacy", icon: "💊", label: "Pharmacy" },
-  { category: "atm", icon: "🏧", label: "ATM" },
-  { category: "police", icon: "🚓", label: "Police" },
+const NEAR: { category: EssentialCategory; icon: IconName; label: string }[] = [
+  { category: "hospital", icon: "hospital", label: "Hospital" },
+  { category: "pharmacy", icon: "pill", label: "Pharmacy" },
+  { category: "atm", icon: "card", label: "ATM" },
+  { category: "police", icon: "shield", label: "Police" },
 ];
 
-export const TRIP_SECTIONS = [
-  { id: "trip-overview", label: "Overview" },
-  { id: "trip-days", label: "Day plan" },
-  { id: "trip-checks", label: "Weather & checks" },
-  { id: "trip-budget", label: "Budget" },
-  { id: "trip-share", label: "Save & share" },
-];
+const TABS = [
+  { id: "days", label: "Day plan" },
+  { id: "ready", label: "Before you go" },
+  { id: "budget", label: "Budget" },
+  { id: "share", label: "Share" },
+] as const;
 
-/** Jump links that stay at the top while the traveller scrolls the plan. */
-export function TripSectionNav() {
+export type TripTab = (typeof TABS)[number]["id"];
+
+/** One part of the trip at a time, instead of one very long page. */
+export function TripTabs({ value, onChange }: { value: TripTab; onChange: (tab: TripTab) => void }) {
+  function onKeyDown(e: React.KeyboardEvent) {
+    const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!step) return;
+    const next = TABS[(TABS.findIndex((t) => t.id === value) + step + TABS.length) % TABS.length];
+    onChange(next.id);
+    document.getElementById(`tab-${next.id}`)?.focus();
+  }
   return (
-    <nav aria-label="Trip sections" className="sticky top-16 z-20 -mx-6 mt-6 overflow-x-auto border-y border-sandstone-200 bg-white/90 px-6 backdrop-blur">
-      <ul className="flex gap-5 whitespace-nowrap py-3 text-sm font-semibold">
-        {TRIP_SECTIONS.map((s) => (
-          <li key={s.id}>
-            <a href={`#${s.id}`} className="text-navy-900 hover:text-saffron-600">
-              {s.label}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <div role="tablist" aria-label="Trip" onKeyDown={onKeyDown} className="mt-8 grid grid-cols-4 gap-1 rounded-2xl bg-sandstone-100 p-1">
+      {TABS.map((t) => (
+        <button
+          key={t.id}
+          id={`tab-${t.id}`}
+          type="button"
+          role="tab"
+          aria-selected={t.id === value}
+          aria-controls={`trip-${t.id}`}
+          tabIndex={t.id === value ? 0 : -1}
+          onClick={() => onChange(t.id)}
+          className={`min-h-12 rounded-xl px-1 text-sm font-semibold leading-tight sm:px-3 ${t.id === value ? "bg-navy-900 text-ivory" : "text-navy-900 hover:bg-sandstone-200"}`}
+        >
+          {t.label}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -49,7 +65,7 @@ function Tile({ done, title, children }: { done: boolean; title: string; childre
   return (
     <li className={`rounded-2xl border p-4 ${done ? "border-leaf-500/40 bg-leaf-500/10" : "border-saffron-400/50 bg-saffron-400/10"}`}>
       <p className="text-sm font-bold text-navy-900">
-        <span aria-hidden="true">{done ? "✅ " : "👉 "}</span>
+        <Icon name={done ? "check" : "pin"} className="mr-1.5 h-4 w-4 align-[-0.15em]" />
         {title}
       </p>
       <div className="mt-1 text-sm text-ink">{children}</div>
@@ -62,8 +78,9 @@ function Tile({ done, title, children }: { done: boolean; title: string; childre
  * gets your SOS, and the nearest hospital, pharmacy, ATM and police to
  * your base, each with the next step if it isn't done yet.
  */
-export function TripOrganizer({ startDate, firstStop }: { startDate: string | null | undefined; firstStop?: Coordinates }) {
-  const stay = useSyncExternalStore(stayStore.subscribe, stayStore.get, stayStore.getServer);
+export function TripOrganizer({ trip, firstStop }: { trip: Trip | null; firstStop?: Coordinates }) {
+  const startDate = trip?.startDate;
+  const stay = trip?.accommodationLocation;
   const contacts = useSyncExternalStore(contactsStore.subscribe, contactsStore.get, contactsStore.getServer);
   const base = stay?.coordinates ?? firstStop;
   const [near, setNear] = useState<EssentialPOI[] | null>(null);
@@ -82,21 +99,20 @@ export function TripOrganizer({ startDate, firstStop }: { startDate: string | nu
   const nearest = (c: EssentialCategory) => near?.find((p) => p.category === c);
 
   return (
-    <section id="trip-overview" aria-labelledby="trip-overview-title" className="mt-8 scroll-mt-32">
-      <h2 id="trip-overview-title" className="font-display text-2xl text-navy-900">Trip at a glance</h2>
+    <section id="trip-overview" aria-labelledby="trip-overview-title" >
+      <h2 id="trip-overview-title" className="font-display text-2xl text-navy-900">Ready to go?</h2>
       <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Tile done={Boolean(startDate)} title="Dates">
           {startDate ? `Starts ${new Date(startDate + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}. Weather is checked for each day.` : "Set your start date above to get each day's weather and air quality."}
         </Tile>
-        <Tile done={Boolean(stay)} title="Where you stay">
+        <Tile done={Boolean(stay) || Boolean(trip?.noHotel) || trip?.itinerary.days.length === 1} title="Where you stay">
           {stay ? (
             <>
-              {stay.label}. Every day starts from here.{" "}
-              <Link href="/hotels" className="font-semibold text-saffron-600 underline">Change</Link>
+              {stay.label}. Change it from your day plan.
             </>
           ) : (
             <>
-              No hotel yet. <Link href="/hotels" className="font-semibold text-saffron-600 underline">Pick one near your plan</Link> and days start from it.
+              No hotel on this trip. <Link href="/hotels" className="font-semibold text-saffron-600 underline">Find one near your stops</Link>.
             </>
           )}
         </Tile>
@@ -118,7 +134,7 @@ export function TripOrganizer({ startDate, firstStop }: { startDate: string | nu
               const p = nearest(n.category);
               return (
                 <li key={n.category} className="text-sm text-ink">
-                  <span aria-hidden="true">{n.icon} </span>
+                  <Icon name={n.icon} className="mr-1.5 h-4 w-4 align-[-0.15em]" />
                   <span className="font-semibold">{n.label}:</span>{" "}
                   {near === null ? (
                     "…"

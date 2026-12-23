@@ -3,6 +3,7 @@
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import { accountStore, authenticate, signOut } from "../lib/account";
 import { emailAuth, googleSignInEnabled, signInWithGoogle } from "../lib/supabase-auth";
+import { Icon } from "@/components/ui/Icon";
 
 /** Sign up / log in at the top of the account panel. */
 /** `compact` (the quick sign-in sheet): Google first, the email form folded behind one tap. */
@@ -43,7 +44,7 @@ export function AccountSection({ compact = false }: { compact?: boolean } = {}) 
   if (account) {
     return (
       <section aria-label="Your account" className="rounded-2xl bg-navy-900 p-5 text-ivory">
-        <p className="text-caption uppercase text-ivory/70">Signed in</p>
+        <p className="text-sm text-ivory/70">Signed in</p>
         <p className="mt-1 break-all font-display text-h4">{account.username.includes("@") || account.username.includes(" ") ? account.username : `@${account.username}`}</p>
         <p className="mt-2 text-body-sm text-ivory/85">
           Your trip, saved places and preferences save to your account as you go. Log in on any phone to pick up where you left off.
@@ -77,7 +78,7 @@ export function AccountSection({ compact = false }: { compact?: boolean } = {}) 
         </svg>
         Continue with Google
       </button>
-      <div className="mt-4 flex items-center gap-3 text-xs font-semibold uppercase text-ink-soft">
+      <div className="mt-4 flex items-center gap-3 text-xs font-semibold text-ink-soft">
         <span className="h-px flex-1 bg-sandstone-200" />
         or with
         <span className="h-px flex-1 bg-sandstone-200" />
@@ -154,7 +155,7 @@ export function AccountSection({ compact = false }: { compact?: boolean } = {}) 
           onClick={() => setFormOpen(true)}
           className="mt-3 min-h-12 w-full rounded-xl border border-navy-900/20 font-semibold text-navy-900 transition-colors hover:bg-sandstone-100"
         >
-          ✉️ Continue with email or username
+          <Icon name="mail" /> Continue with email or username
         </button>
       )}
       <button

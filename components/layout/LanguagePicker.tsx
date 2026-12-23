@@ -87,7 +87,7 @@ export function LanguagePicker() {
           id={panelId}
           className="fixed inset-x-4 top-[4.25rem] z-20 rounded-2xl border border-sandstone-200 bg-ivory p-4 text-left text-navy-900 shadow-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-80"
         >
-          <label className="block text-xs font-bold uppercase tracking-widest text-ink-soft" htmlFor={`${panelId}-voice`}>
+          <label className="block text-xs font-bold text-ink-soft" htmlFor={`${panelId}-voice`}>
             Voice language
           </label>
           <select

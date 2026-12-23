@@ -8,11 +8,13 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 import { accountStore } from "../lib/account";
 import { useProfileUI } from "@/features/profile/components/ProfilePanel";
 import { AccountSection } from "./AccountSection";
+import { Icon } from "@/components/ui/Icon";
+import type { IconName } from "@/components/ui/icon-paths";
 
-const PERKS = [
-  { icon: "🧳", text: "Your trip and saved places on every device" },
-  { icon: "🍛", text: "Food, pace and budget preferences remembered" },
-  { icon: "🆘", text: "SOS contacts ready wherever you sign in" },
+const PERKS: { icon: IconName; text: string }[] = [
+  { icon: "luggage", text: "Your trip and saved places on every device" },
+  { icon: "food", text: "Food, pace and budget preferences remembered" },
+  { icon: "siren", text: "SOS contacts ready wherever you sign in" },
 ];
 
 let open = false;
@@ -78,7 +80,7 @@ export function SignInModal() {
           <ul className="mt-4 flex flex-col gap-2 text-sm text-white/90">
             {PERKS.map((p) => (
               <li key={p.text} className="flex items-center gap-2">
-                <span aria-hidden="true" className="flex h-7 w-7 items-center justify-center rounded-full bg-white/15">{p.icon}</span>
+                <span aria-hidden="true" className="flex h-7 w-7 items-center justify-center rounded-full bg-white/15"><Icon name={p.icon} className="h-4 w-4" /></span>
                 {p.text}
               </li>
             ))}
@@ -94,7 +96,7 @@ export function SignInModal() {
           }}
           className="mt-4 w-full text-center text-sm font-semibold text-saffron-600 underline-offset-2 hover:underline"
         >
-          Not now: just set my travel preferences →
+          Not now: just set my travel preferences
         </button>
         <p className="mt-4 text-center text-xs text-ink-soft">
           By continuing you agree to the <a href="/terms" className="underline">Terms</a> and <a href="/privacy" className="underline">Privacy Policy</a>.

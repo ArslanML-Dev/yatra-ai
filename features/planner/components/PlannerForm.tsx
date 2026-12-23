@@ -15,6 +15,8 @@ import { generateItinerary } from "@/features/itinerary/engine/generate-itinerar
 import { FreeTextInput } from "./FreeTextInput";
 import { parseTapHints, type TapHints } from "@/features/planner/nlu/parse-taps";
 import { postAi } from "@/lib/ai/client";
+import { Icon } from "@/components/ui/Icon";
+import type { IconName } from "@/components/ui/icon-paths";
 
 const LENGTHS: { id: OutingLength; label: string; minutes: number }[] = [
   { id: "2h", label: "2 hours", minutes: 120 },
@@ -35,12 +37,12 @@ const FOCUS: { id: OutingFocus; label: string }[] = [
   { id: "places", label: "Just places" },
   { id: "food", label: "Just food" },
 ];
-const MOODS: { id: PlaceCategory; label: string; emoji: string }[] = [
-  { id: "heritage", label: "History & monuments", emoji: "🕌" },
-  { id: "shopping", label: "Markets & malls", emoji: "🛍️" },
-  { id: "parks", label: "Parks & green", emoji: "🌳" },
-  { id: "riverfront_evening", label: "Riverfront evening", emoji: "🌅" },
-  { id: "culture", label: "Culture & leisure", emoji: "🎭" },
+const MOODS: { id: PlaceCategory; label: string; icon: IconName }[] = [
+  { id: "heritage", label: "History & monuments", icon: "monument" },
+  { id: "shopping", label: "Markets & malls", icon: "bag" },
+  { id: "parks", label: "Parks & green", icon: "tree" },
+  { id: "riverfront_evening", label: "Riverfront evening", icon: "sunset" },
+  { id: "culture", label: "Culture & leisure", icon: "masks" },
 ];
 const DIETS: { id: Dietary; label: string }[] = [
   { id: "veg", label: "Veg" },
@@ -62,8 +64,8 @@ const GROUPS: { id: GroupType; label: string }[] = [
 ];
 
 const LUGGAGE: { id: "light" | "heavy"; label: string }[] = [
-  { id: "light", label: "🎒 Light bags" },
-  { id: "heavy", label: "🧳 Heavy luggage" },
+  { id: "light", label: "Light bags" },
+  { id: "heavy", label: "Heavy luggage" },
 ];
 const KID_BANDS: { id: KidBand; label: string }[] = [
   { id: "under6", label: "Under 6" },
@@ -297,7 +299,7 @@ export function PlannerForm({
     return (
       <div className="flex flex-col gap-6">
         <div className="rounded-3xl bg-navy-950 p-6 text-ivory shadow-lift md:p-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-400">Your saved preferences</p>
+          <p className="text-xs font-semibold text-gold-400">Your saved preferences</p>
           <div className="mt-4 flex flex-wrap gap-2">
             {summary(choices).map((s) => (
               <span key={s} className="rounded-full bg-white/10 px-3 py-1.5 text-sm">
@@ -327,7 +329,7 @@ export function PlannerForm({
   return (
     <div className="flex flex-col gap-5">
       <FreeTextInput value={rawText} onChange={setRawText} onParse={fillFromText} pending={aiText !== null} />
-      <p className="-mt-2 text-center text-xs font-semibold uppercase tracking-[0.2em] text-ink-soft/70">or tap your choices</p>
+      <p className="-mt-2 text-center text-xs font-semibold text-ink-soft/70">or tap your choices</p>
       <div id="planner-taps" className="scroll-mt-24" />
       {readFrom && (
         <div role="status" className="rounded-2xl border border-saffron-400/40 bg-saffron-500/10 px-4 py-3 text-sm text-navy-900">
@@ -338,7 +340,7 @@ export function PlannerForm({
           {understood.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1.5">
               {understood.map((u) => (
-                <span key={u} className="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-navy-900 shadow-soft">✓ {u}</span>
+                <span key={u} className="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-navy-900 shadow-soft">{u}</span>
               ))}
             </div>
           )}
@@ -375,11 +377,11 @@ export function PlannerForm({
                   type="button"
                   aria-pressed={on}
                   onClick={() => set("moods", on ? choices.moods.filter((x) => x !== m.id) : [...choices.moods, m.id])}
-                  className={`flex items-center gap-2 rounded-2xl border px-3 py-3 text-left text-sm font-medium transition ${
+                  className={`flex min-w-0 items-center gap-2 rounded-xl border px-2.5 py-3 text-left text-sm [overflow-wrap:anywhere] font-medium transition ${
                     on ? "border-saffron-500 bg-saffron-500/10 text-navy-900" : "border-sandstone-200 bg-white text-ink-soft hover:border-saffron-400"
                   }`}
                 >
-                  <span aria-hidden="true" className="text-xl">{m.emoji}</span>
+                  <Icon name={m.icon} />
                   {m.label}
                 </button>
               );
@@ -400,7 +402,7 @@ export function PlannerForm({
           <Chips options={GROUPS} value={choices.group} onChange={(v) => set("group", v)} />
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <span className="text-sm font-medium text-navy-900">👶 Kids</span>
+          <span className="text-sm font-medium text-navy-900">Kids</span>
           <div className="flex items-center rounded-full border border-sandstone-200 bg-white">
             <button type="button" aria-label="Fewer kids" onClick={() => set("kidsCount", Math.max(0, choices.kidsCount - 1))} className="px-3 py-1.5 text-ink-soft">−</button>
             <span className="w-6 text-center text-sm font-semibold text-navy-900" aria-live="polite">{choices.kidsCount}</span>
@@ -478,7 +480,7 @@ function Chips<T extends string>({
 function StartPicker({ start, onChange, dark = false }: { start: StartId; onChange: (s: StartId) => void; dark?: boolean }) {
   return (
     <div className="mt-4">
-      <p className={`text-xs font-semibold uppercase tracking-wider ${dark ? "text-ivory/70" : "text-ink-soft/80"}`}>Starting</p>
+      <p className={`text-xs font-semibold ${dark ? "text-ivory/70" : "text-ink-soft/80"}`}>Starting</p>
       <div className="mt-2 flex flex-wrap gap-2">
         {STARTS.map((s) => (
           <button

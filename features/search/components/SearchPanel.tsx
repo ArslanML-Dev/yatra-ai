@@ -126,7 +126,7 @@ export function SearchPanel({ autoFocus = false, onNavigate, initialQuery = "" }
       ) : (
         <div className="flex flex-col gap-5">
           <div>
-            <p className="text-caption font-semibold uppercase text-ink-soft">Quick search</p>
+            <p className="text-sm font-semibold text-ink-soft">Quick search</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {QUICK_CHIPS.map((chip) => (
                 <button
@@ -143,7 +143,7 @@ export function SearchPanel({ autoFocus = false, onNavigate, initialQuery = "" }
           {recent.length > 0 && (
             <div>
               <div className="flex items-center justify-between">
-                <p className="text-caption font-semibold uppercase text-ink-soft">Recent</p>
+                <p className="text-sm font-semibold text-ink-soft">Recent</p>
                 <button
                   type="button"
                   onClick={clearRecentSearches}

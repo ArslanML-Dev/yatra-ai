@@ -19,7 +19,8 @@ export interface SearchEntry {
 const FEATURES: SearchEntry[] = [
   { id: "sos", kind: "feature", title: "Emergency SOS", subtitle: "Call 112, share your live location, helplines", href: "/sos", keywords: "sos emergency help police ambulance danger safety helpline 112 मदद आपातकाल बचाओ" },
   { id: "plan", kind: "feature", title: "Plan my trip", subtitle: "A day-by-day plan for Lucknow", href: "/plan", keywords: "plan trip itinerary day schedule yatra योजना यात्रा" },
-  { id: "trip", kind: "feature", title: "My trip", subtitle: "Your current day plan", href: "/plan/itinerary", keywords: "trips itinerary current plan मेरी यात्रा" },
+  { id: "trip", kind: "feature", title: "My trips", subtitle: "Open the trips you've made", href: "/trips", keywords: "trip history previous past old itinerary current plan मेरी यात्रा" },
+  { id: "hotels", kind: "feature", title: "Hotels", subtitle: "Places to stay near your stops", href: "/hotels", keywords: "hotel stay room night booking होटल" },
   { id: "explore", kind: "feature", title: "Explore Lucknow", subtitle: "Heritage, food, shopping, parks", href: "/explore", keywords: "explore places sights attractions things to do घूमना" },
   { id: "map", kind: "feature", title: "Map", subtitle: "Every curated place on one map", href: "/map", keywords: "map location where नक्शा" },
   { id: "metro", kind: "feature", title: "Metro tours", subtitle: "Red Line stations and sights near each", href: "/metro", keywords: "metro train station red line मेट्रो" },

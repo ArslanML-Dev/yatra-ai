@@ -34,7 +34,7 @@ export function CategoryCard({ category, place }: { category: PlaceCategory; pla
         </h3>
         <p className="mt-2 text-[0.95rem] font-medium leading-6 text-ivory [text-shadow:0_1px_12px_rgba(0,0,0,0.7)]">{descriptions[category]}</p>
         <span className="mt-3 inline-flex items-center text-sm font-medium text-saffron-400 [text-shadow:0_1px_10px_rgba(0,0,0,0.7)] transition-transform group-hover:translate-x-1">
-          Explore →
+          Explore
         </span>
       </div>
     </Link>

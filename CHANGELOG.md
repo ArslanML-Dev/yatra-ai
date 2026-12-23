@@ -9,6 +9,31 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 - [0.2.0 - 2026-12-18](#020---2026-12-18)
 - [0.1.0 - 2026-12-17](#010---2026-12-17)
 
+## [0.9.0] - 2026-12-23
+
+### Added
+- Back button on every page, which returns to the page you came from and works inside the installed app.
+- My trips (`/trips`): every trip you make is kept on the device, newest first. The planner no longer opens with a ready-made trip.
+- Automatic hotel: trips of two days or more get a hotel close to the stops and in your budget class. Swap it or turn it off in one tap.
+- Door-to-door comparison (walk, auto, metro) using Dijkstra's algorithm over the metro and road graph.
+- Shared algorithms in `lib/algo`: binary heap, Dijkstra, binary search. Day order uses Held-Karp.
+- Claude skills used on the site, in `.claude/skills` with their licences.
+
+### Changed
+- Five sections (Explore, Trips, Travel, Nearby, SOS) replace the long menus; each page belongs to one of them.
+- Live navigation matches GPS to the route, turns the arrow by travel direction or compass, reminds before each turn, and re-plans when you leave the route.
+- One narrator voice for every language, cached by the CDN; the device voice is the fallback, and goes first only for turn-by-turn prompts.
+- One line-icon set instead of emoji, calmer motion, plainer copy, and larger tap targets on every page.
+- `/api/ai/tts` is now GET.
+
+### Fixed
+- The narrator failed because its text-to-speech model had been retired.
+- Photos of places in other cities and countries are gone. Dish photos say so, and a place without a photo shows a plain tile.
+- White and red text on the dark theme's SOS page.
+
+### Removed
+- Homepage storyboard, 3D flyover and metro teaser (still available on the trip and metro pages).
+
 ## [0.8.0] - 2026-12-19
 
 ### Added

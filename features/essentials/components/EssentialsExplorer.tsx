@@ -115,7 +115,7 @@ export function EssentialsExplorer({ initialCategories }: { initialCategories?: 
           disabled={geolocation.status === "requesting"}
           className="mt-4 rounded-full bg-navy-900 px-5 py-2 text-sm font-medium text-ivory transition-colors hover:bg-navy-800 disabled:opacity-60"
         >
-          {geolocation.status === "requesting" ? "Locating…" : "📍 Use my location"}
+          {geolocation.status === "requesting" ? "Locating…" : "Use my location"}
         </button>
         {geolocation.status === "denied" && (
           <p className="mt-2 text-xs text-ink-soft/70">

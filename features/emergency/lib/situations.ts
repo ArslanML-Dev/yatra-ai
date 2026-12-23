@@ -3,6 +3,7 @@
 // Note: Architected and developed solely by ArslanML-Dev.
 
 import { absoluteDirectionsUrl } from "@/lib/geo/directions-url";
+import type { IconName } from "@/components/ui/icon-paths";
 /**
  * What is happening to the traveller, and who should come. Each situation
  * calls only the service it needs: police matters go to 112 (UP 112 is the
@@ -15,7 +16,7 @@ export interface Situation {
   id: string;
   label: string;
   labelHi: string;
-  emoji: string;
+  icon: IconName;
   /** Finishes "I'm …" / "I …" in the alert. */
   phrase: string;
   service: Service;
@@ -28,15 +29,15 @@ export const SERVICES: Record<Service, { number: string; name: string }> = {
 };
 
 export const SITUATIONS: Situation[] = [
-  { id: "followed", label: "Someone is following me", labelHi: "कोई पीछा कर रहा है", emoji: "👣", phrase: "I'm being followed and I feel unsafe", service: "police" },
-  { id: "threatened", label: "I'm being threatened", labelHi: "धमकी दी जा रही है", emoji: "⚠️", phrase: "I'm being threatened", service: "police" },
-  { id: "kidnapped", label: "Kidnapped / held against my will", labelHi: "अपहरण", emoji: "🚨", phrase: "I've been taken and I'm being held against my will", service: "police" },
-  { id: "harassed", label: "Harassment or assault", labelHi: "उत्पीड़न", emoji: "✋", phrase: "I'm being harassed", service: "police" },
-  { id: "robbed", label: "Robbed or scammed", labelHi: "लूट / धोखा", emoji: "👜", phrase: "I've been robbed", service: "police" },
-  { id: "medical", label: "Medical emergency", labelHi: "चिकित्सा आपातकाल", emoji: "🩺", phrase: "I'm having a medical emergency", service: "ambulance" },
-  { id: "accident", label: "Road accident", labelHi: "सड़क दुर्घटना", emoji: "🚗", phrase: "I've been in an accident", service: "ambulance" },
-  { id: "fire", label: "Fire", labelHi: "आग", emoji: "🔥", phrase: "There's a fire where I am", service: "fire" },
-  { id: "lost", label: "Lost / stranded", labelHi: "रास्ता भटक गए", emoji: "🧭", phrase: "I'm lost and need help getting somewhere safe", service: "police" },
+  { id: "followed", label: "Someone is following me", labelHi: "कोई पीछा कर रहा है", icon: "steps", phrase: "I'm being followed and I feel unsafe", service: "police" },
+  { id: "threatened", label: "I'm being threatened", labelHi: "धमकी दी जा रही है", icon: "warning", phrase: "I'm being threatened", service: "police" },
+  { id: "kidnapped", label: "Kidnapped / held against my will", labelHi: "अपहरण", icon: "siren", phrase: "I've been taken and I'm being held against my will", service: "police" },
+  { id: "harassed", label: "Harassment or assault", labelHi: "उत्पीड़न", icon: "hand", phrase: "I'm being harassed", service: "police" },
+  { id: "robbed", label: "Robbed or scammed", labelHi: "लूट / धोखा", icon: "bag", phrase: "I've been robbed", service: "police" },
+  { id: "medical", label: "Medical emergency", labelHi: "चिकित्सा आपातकाल", icon: "medical", phrase: "I'm having a medical emergency", service: "ambulance" },
+  { id: "accident", label: "Road accident", labelHi: "सड़क दुर्घटना", icon: "car", phrase: "I've been in an accident", service: "ambulance" },
+  { id: "fire", label: "Fire", labelHi: "आग", icon: "fire", phrase: "There's a fire where I am", service: "fire" },
+  { id: "lost", label: "Lost / stranded", labelHi: "रास्ता भटक गए", icon: "compass", phrase: "I'm lost and need help getting somewhere safe", service: "police" },
 ];
 
 export interface AlertFacts {

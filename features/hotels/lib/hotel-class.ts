@@ -33,9 +33,9 @@ export function hotelClass(name: string, osmStars?: string, kind?: string): Clas
 
 export const CLASS_FILTERS: { id: "all" | HotelClass | "unrated"; label: string }[] = [
   { id: "all", label: "All" },
-  { id: 5, label: "5★ luxury" },
-  { id: 4, label: "4★ upscale" },
-  { id: 3, label: "3★ comfort" },
+  { id: 5, label: "5-star luxury" },
+  { id: 4, label: "4-star upscale" },
+  { id: 3, label: "3-star comfort" },
   { id: 2, label: "Budget" },
   { id: "unrated", label: "Not rated" },
 ];

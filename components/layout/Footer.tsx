@@ -5,20 +5,8 @@ import { useProfileUI } from "@/features/profile/components/ProfilePanel";
 import { reopenConsent } from "./CookieNotice";
 import { CityMotif } from "@/components/brand/CityMotif";
 import { TricolourBand } from "@/components/brand/TricolourBand";
+import { SECTIONS } from "@/lib/nav/sections";
 import { activeCityTheme } from "@/lib/theme/city-themes";
-
-const exploreLinks = [
-  { href: "/explore", label: "Explore Lucknow" },
-  { href: "/hotels", label: "Hotels" },
-  { href: "/kids", label: "Lucknow with kids" },
-  { href: "/map", label: "Map" },
-  { href: "/metro", label: "Metro tours" },
-  { href: "/transport", label: "Getting Around" },
-  { href: "/sos", label: "Emergency SOS" },
-  { href: "/privacy", label: "Privacy" },
-  { href: "/terms", label: "Terms" },
-  { href: "/credits", label: "Photo credits" },
-];
 
 /**
  * A real multi-column footer mirroring NavBar's actual entry points —
@@ -33,7 +21,7 @@ export function Footer() {
     <footer className="bg-navy-950 text-ivory/85">
       <TricolourBand />
       <CityMotif className="mt-3 opacity-40" />
-      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-6 py-14 sm:grid-cols-[1.3fr_1fr_1fr]">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-6 py-14 lg:grid-cols-[1fr_1.8fr]">
         <div>
           <p className="text-h4 font-display text-ivory">
             Yatra <span className="text-saffron-400">AI</span>
@@ -48,58 +36,44 @@ export function Footer() {
           </p>
         </div>
 
-        <nav aria-label="Explore">
-          <p className="text-caption font-semibold uppercase text-ivory/75">Explore</p>
-          <ul className="mt-4 flex flex-col gap-2.5">
-            {exploreLinks.map((link) => (
-              <li key={link.href}>
-                <Link href={link.href} className="text-body-sm transition-colors hover:text-ivory">
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <nav aria-label="Plan">
-          <p className="text-caption font-semibold uppercase text-ivory/75">Plan</p>
-          <ul className="mt-4 flex flex-col gap-2.5">
-            <li>
-              <Link href="/plan" className="text-body-sm transition-colors hover:text-ivory">
-                Plan My Trip
-              </Link>
-            </li>
-            <li>
-              <button
-                type="button"
-                onClick={toggleProfilePanel}
-                className="text-body-sm transition-colors hover:text-ivory"
-              >
-                My account
-              </button>
-            </li>
-            <li>
-              <Link href="/saved" className="text-body-sm transition-colors hover:text-ivory">
-                Saved Places
-              </Link>
-            </li>
-            <li>
-              <button type="button" onClick={reopenConsent} className="text-body-sm transition-colors hover:text-ivory">
-                Privacy choices
-              </button>
-            </li>
-            <li>
-              <Link href="/app" className="text-body-sm font-semibold text-saffron-400 transition-colors hover:text-ivory">
-                Get the app
-              </Link>
-            </li>
-          </ul>
+        <nav aria-label="All pages" className="grid grid-cols-2 gap-8 sm:grid-cols-4">
+          {[
+            ...SECTIONS.filter((s) => s.pages.length > 1).map((s) => ({ title: s.label, links: s.pages })),
+            {
+              title: "Help",
+              links: [
+                { href: "/sos", label: "Emergency SOS" },
+                { href: "/essentials", label: "Nearby" },
+                { href: "/app", label: "Get the app" },
+              ],
+            },
+          ].map((group) => (
+            <div key={group.title}>
+              <p className="font-semibold text-ivory">{group.title}</p>
+              <ul className="mt-2 flex flex-col">
+                {group.links.map((link) => (
+                  <li key={link.href}>
+                    <Link href={link.href} className="inline-flex min-h-10 items-center text-body-sm hover:text-ivory">
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </nav>
       </div>
 
       <div className="border-t border-ivory/10">
         <div className="mx-auto flex max-w-6xl flex-col gap-1 px-6 py-6 text-caption text-ivory/60 sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 Yatra AI · Travel India like a local · Made in India 🇮🇳</p>
+          <ul className="flex flex-wrap gap-x-5">
+            <li><button type="button" onClick={toggleProfilePanel} className="min-h-10 hover:text-ivory">My account</button></li>
+            <li><button type="button" onClick={reopenConsent} className="min-h-10 hover:text-ivory">Privacy choices</button></li>
+            {[["/privacy", "Privacy"], ["/terms", "Terms"], ["/credits", "Photo credits"]].map(([href, label]) => (
+              <li key={href}><Link href={href} className="inline-flex min-h-10 items-center hover:text-ivory">{label}</Link></li>
+            ))}
+          </ul>
+          <p>© 2026 Yatra AI · Travel India like a local · Made in India</p>
           <p className="text-ivory/50">
             Designed and built in Lucknow by ArslanML-Dev · Maps ©{" "}
             <a href="https://www.openstreetmap.org/copyright" className="underline-offset-2 hover:underline" target="_blank" rel="noopener noreferrer">

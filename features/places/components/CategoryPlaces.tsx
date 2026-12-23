@@ -97,7 +97,7 @@ function DiscoveryCard({ d }: { d: Discovery }) {
       <p className="mt-1 text-sm text-navy-800">{d.why}</p>
       <div className="mt-2 flex gap-4 text-sm font-medium text-saffron-600">
         <a href={mapsLink(d.name)} target="_blank" rel="noopener noreferrer" className="hover:underline">
-          Find on map →
+          Find on map
         </a>
         {d.sourceUrl && (
           <a href={d.sourceUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">
@@ -179,7 +179,7 @@ export function CategoryPlaces({ category, places }: { category: PlaceCategory; 
     <>
       <nav className="mt-6 flex flex-wrap gap-2" aria-label="Food sections">
         {order.map((g) => (
-          <a key={g} href={`#food-${g}`} className="rounded-full border border-navy-900/15 px-3 py-1 text-sm font-medium text-navy-800 hover:border-saffron-500">
+          <a key={g} href={`#food-${g}`} className="flex min-h-11 items-center rounded-xl border border-navy-900/15 px-3.5 text-sm font-medium text-navy-800 hover:border-saffron-500">
             {GROUP_TITLE[g]}
             {g === order[0] && dietary && dietary !== "no-preference" ? " · your preference" : ""}
           </a>
@@ -208,7 +208,7 @@ export function CategoryPlaces({ category, places }: { category: PlaceCategory; 
             ) : (
               extras.length > 0 && (
                 <>
-                  <h3 className="mt-6 text-sm font-semibold uppercase tracking-wide text-navy-700">Dishes and spots to try</h3>
+                  <h3 className="mt-6 text-sm font-semibold text-navy-700">Dishes and spots to try</h3>
                   <ul className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {extras.map((d) => (
                       <DiscoveryCard key={d.name} d={d.image || !d.wiki ? d : { ...d, image: dishPhotos[d.wiki] }} />

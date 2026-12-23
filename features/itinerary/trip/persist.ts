@@ -6,7 +6,7 @@ import type { Trip } from "@/types/trip";
 
 const TRIP_KEY = "yatra-ai:trip:v1";
 
-function isTrip(value: unknown): value is Trip {
+export function isTrip(value: unknown): value is Trip {
   if (!value || typeof value !== "object") return false;
   const v = value as Record<string, unknown>;
   return (

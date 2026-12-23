@@ -31,7 +31,6 @@ export function TripFlyover({ itinerary, placesById }: { itinerary: Itinerary; p
     <section aria-labelledby="flyover-title">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-saffron-600">Upar se dekhiye</p>
           <h2 id="flyover-title" className="font-display text-2xl text-navy-900">Fly over your trip</h2>
         </div>
         {options.length > 1 && (

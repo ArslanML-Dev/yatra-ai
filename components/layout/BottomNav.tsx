@@ -2,57 +2,45 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { cn } from "@/lib/utils/cn";
+import { SECTIONS, sectionFor, type Section } from "@/lib/nav/sections";
 
-const TABS = [
-  { href: "/", label: "Home", match: (p: string) => p === "/", icon: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" },
-  { href: "/search", label: "Search", match: (p: string) => p.startsWith("/search"), icon: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5" },
-  { href: "/map", label: "Map", match: (p: string) => p.startsWith("/map") || p.startsWith("/essentials"), icon: "M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14" },
-  { href: "/plan/itinerary", label: "Trips", match: (p: string) => p.startsWith("/plan") || p.startsWith("/saved"), icon: "M4 7h16v12H4zM9 7V5h6v2M4 12h16" },
-] as const;
+const ICON: Record<Exclude<Section["id"], "sos">, string> = {
+  explore: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.5 8.5l-2 5-5 2 2-5z",
+  trips: "M5 6h14v14H5zM5 10h14M9 4v4M15 4v4",
+  around: "M5 16V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v8zM5 12h14M8 16v3M16 16v3",
+  nearby: "M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
+};
 
-/** Thumb-reachable navigation on phones; hidden from the small breakpoint up. */
+/** The five sections within thumb's reach on phones and tablets. */
 export function BottomNav() {
-  const pathname = usePathname() ?? "/";
+  const current = sectionFor(usePathname() ?? "/")?.id;
 
   return (
-    <nav
-      aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-sandstone-200 bg-ivory/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden"
-    >
-      <ul className="grid grid-cols-5">
-        {TABS.map((tab) => {
-          const active = tab.match(pathname);
-          return (
-            <li key={tab.href}>
-              <Link
-                href={tab.href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "flex h-16 flex-col items-center justify-center gap-1 text-xs font-semibold",
-                  active ? "text-saffron-600" : "text-ink-soft",
-                )}
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" className="h-6 w-6" aria-hidden="true">
-                  <path d={tab.icon} />
-                </svg>
-                {tab.label}
-              </Link>
-            </li>
-          );
-        })}
-        <li>
-          <Link
-            href="/sos"
-            aria-current={pathname.startsWith("/sos") ? "page" : undefined}
-            className="flex h-16 flex-col items-center justify-center gap-1 text-xs font-bold text-red-700"
-          >
-            <span className="flex h-7 min-w-10 items-center justify-center rounded-full bg-red-600 px-2 text-[11px] font-extrabold tracking-wide text-white">
-              SOS
-            </span>
-            Help
-          </Link>
-        </li>
+    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t border-sandstone-200 bg-ivory/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
+      <ul className="mx-auto grid max-w-xl grid-cols-5">
+        {SECTIONS.map((s) => (
+          <li key={s.id}>
+            <Link
+              href={s.pages[0].href}
+              aria-current={s.id === current ? "true" : undefined}
+              className={`flex h-16 flex-col items-center justify-center gap-1 whitespace-nowrap text-xs font-semibold ${s.id === "sos" ? "text-red-700" : s.id === current ? "text-saffron-600" : "text-ink-soft"}`}
+            >
+              {s.id === "sos" ? (
+                <>
+                  <span className="flex h-6 min-w-10 items-center justify-center rounded-full bg-red-600 px-2 text-[11px] font-extrabold tracking-wide text-white">SOS</span>
+                  Help
+                </>
+              ) : (
+                <>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" className="h-6 w-6" aria-hidden="true">
+                    <path d={ICON[s.id]} />
+                  </svg>
+                  {s.label}
+                </>
+              )}
+            </Link>
+          </li>
+        ))}
       </ul>
     </nav>
   );

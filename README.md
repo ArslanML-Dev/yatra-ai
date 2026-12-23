@@ -25,7 +25,7 @@ I live in Lucknow. Planning a trip to a city you don't know means hours of tabs 
 <h2><img src="docs/assets/h/see-it-plan.svg" height="64" alt="See it plan"></h2>
 
 <p align="center">
-  <img src="docs/assets/storyboard.gif" width="800" alt="Animation from the homepage: a sentence is typed, read back as chips (2 days, friends, heritage, food, relaxed pace), the planned places light up on a map of Lucknow and each day's route is drawn">
+  <img src="docs/assets/storyboard.gif" width="800" alt="Animation of the planner: a sentence is typed, read back as chips (2 days, friends, heritage, food, relaxed pace), the planned places light up on a map of Lucknow and each day's route is drawn">
 </p>
 
 This is the homepage explainer, and none of it is mocked. The chips are what the parser read, the dots are the 26 real places at their real coordinates, and the routes are the engine's actual plan for that sentence, computed when the page builds.

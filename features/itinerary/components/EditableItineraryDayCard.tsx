@@ -15,7 +15,7 @@ import { MEAL_PHASES, PHASE_REPRESENTATIVE_HOUR, RHYTHM_BY_PACE } from "@/featur
 import type { ItinerarySlot } from "@/types/itinerary";
 
 const TIME_OF_DAY_HOUR: Record<ItinerarySlot["timeOfDay"], number> = { morning: 10.5, afternoon: 15.5, evening: 18.5, night: 20 };
-const MEAL_GAP: Record<string, string> = { breakfast: "🍳 Breakfast near your stay", lunch: "🍛 Lunch near here", dinner: "🍽️ Dinner near here" };
+const MEAL_GAP: Record<string, string> = { breakfast: "Breakfast near your stay", lunch: "Lunch near here", dinner: "Dinner near here" };
 
 /** Breaks a real day needs that aren't stops: meals the plan has no food
  * stop for, and a rest after lunch. Each has a clock hour to sit at. */
@@ -28,7 +28,7 @@ function dayBreaks(day: ItineraryDay, byId: Map<string, Place>, pace: keyof type
     .filter((p) => MEAL_PHASES.includes(p) && !eaten.has(p))
     .map((p) => ({ hour: PHASE_REPRESENTATIVE_HOUR[p], label: MEAL_GAP[p], sub: "no food stop planned, any good local place works" }));
   if (pace !== "packed" || smallKids) {
-    out.push({ hour: 14.25, label: smallKids ? "😴 Nap & rest · 1h" : "☕ Rest · 45 min", sub: "back at your stay or a shady café" });
+    out.push({ hour: 14.25, label: smallKids ? "Nap & rest · 1h" : "Rest · 45 min", sub: "back at your stay or a shady café" });
   }
   return out;
 }

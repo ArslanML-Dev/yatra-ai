@@ -9,8 +9,8 @@ import type { TripConditions } from "@/features/itinerary/trip/use-trip-weather"
 const KIND_LABEL: Record<ProposalKind, string> = {
   closure: "Closure",
   rain: "Weather",
-  air: "😷 Air quality",
-  heat: "🌡️ Temperature",
+  air: "Air quality",
+  heat: "Temperature",
   meal: "Meals",
   pacing: "Pacing",
   route: "Route",
@@ -58,7 +58,7 @@ export function TripChecksPanel({ places, conditions }: { places: Place[]; condi
         <ul className="mt-4 flex flex-col gap-3">
           {visible.map((p) => (
             <li key={p.id} className="rounded-xl bg-sandstone-100 px-4 py-3 text-sm">
-              <p className="text-caption font-medium uppercase text-saffron-600">{KIND_LABEL[p.kind]}</p>
+              <p className="text-sm font-medium text-saffron-600">{KIND_LABEL[p.kind]}</p>
               <p className="mt-0.5 font-medium text-navy-900">{p.title}</p>
               {p.trip && <p className="text-xs text-ink-soft">Suggested change. Your plan stays as is unless you accept.</p>}
               <ul className="mt-1.5 flex flex-col gap-0.5 text-ink-soft">

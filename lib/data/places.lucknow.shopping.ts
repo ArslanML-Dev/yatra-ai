@@ -164,7 +164,15 @@ export const shoppingPlaces: Place[] = [
     // "representative, not this mall" stock photo, this is left empty so
     // PlaceImage's category-tinted fallback icon renders honestly until
     // a real, properly-licensed photo is available.
-    images: [],
+    images: [
+      {
+        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Phoenix_Palassio_Mall_grand_entrance_at_dusk%2C_Lucknow.jpg/960px-Phoenix_Palassio_Mall_grand_entrance_at_dusk%2C_Lucknow.jpg",
+        alt: "The grand entrance of Phoenix Palassio at dusk",
+        source: "Wikimedia Commons",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Phoenix_Palassio_Mall_grand_entrance_at_dusk,_Lucknow.jpg",
+        license: "CC0",
+      },
+    ],
     priceRange: "unknown",
     knownFor: [
       "Marketed by its operator as Lucknow's biggest mall (a self-published claim, not independently verified)",
@@ -192,10 +200,11 @@ export const shoppingPlaces: Place[] = [
     coordinates: { lat: 26.8552305, lng: 80.9462825 },
     images: [
       {
-        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Illuminated_exterior_and_garden_planter_outside_Sahara_Ganj_Mall_at_night%2C_Lucknow.jpg/960px-Illuminated_exterior_and_garden_planter_outside_Sahara_Ganj_Mall_at_night%2C_Lucknow.jpg",
+        url: "https://upload.wikimedia.org/wikipedia/commons/6/68/Saharaganj_Mall%2C_Lucknow.jpg",
         alt: "Sahara Ganj Mall lit up at night, Lucknow",
         source: "Wikimedia Commons",
-        sourceUrl: "https://commons.wikimedia.org/wiki/File:Illuminated_exterior_and_garden_planter_outside_Sahara_Ganj_Mall_at_night,_Lucknow.jpg",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Saharaganj_Mall,_Lucknow.jpg",
+        license: "CC BY-SA 3.0",
       },
     ],
     priceRange: "₹₹",

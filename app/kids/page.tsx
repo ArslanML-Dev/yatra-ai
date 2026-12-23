@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { PlaceCard } from "@/features/places/components/PlaceCard";
 import { KidsNearby } from "@/features/kids/KidsNearby";
+import { Icon } from "@/components/ui/Icon";
 
 export const metadata: Metadata = {
   title: "Lucknow with kids — Yatra AI",
@@ -26,9 +27,8 @@ export default async function KidsPage() {
   const family = all.filter((p) => p.tags.includes("kids") || p.tags.includes("family-friendly"));
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-16">
-      <p className="text-sm font-semibold uppercase tracking-widest text-saffron-600">Kids &amp; family</p>
-      <h1 className="mt-3 font-display text-[clamp(2.25rem,7vw,3.25rem)] leading-[1.05] text-navy-900">Lucknow with kids</h1>
+    <div className="mx-auto max-w-6xl px-6 py-8 md:py-14">
+      <h1 className="font-display text-[clamp(2.25rem,7vw,3.25rem)] leading-[1.05] text-navy-900">Lucknow with kids</h1>
       <p className="mt-4 max-w-2xl text-lg text-ink-soft">
         Places children enjoy and parents can relax in: the zoo, big parks and malls, plus every water park, swimming pool and play zone on the map.
       </p>
@@ -49,7 +49,7 @@ export default async function KidsPage() {
         <ul className="mt-3 grid grid-cols-1 gap-2 text-ivory/90 sm:grid-cols-2">
           {TIPS.map((t) => (
             <li key={t} className="flex gap-2">
-              <span aria-hidden="true" className="text-saffron-400">✓</span>
+              <Icon name="check" className="mt-1 h-4 w-4 text-saffron-400" />
               {t}
             </li>
           ))}

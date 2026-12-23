@@ -13,17 +13,15 @@ export const metadata: Metadata = {
 
 export default async function HotelsPage() {
   const places = await getPlaceProvider("lucknow").getAllPlaces("lucknow");
-  const sights = places.filter((p) => p.category !== "food" && p.category !== "transport");
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-16">
-      <p className="text-sm font-semibold uppercase tracking-widest text-saffron-600">Stay</p>
-      <h1 className="mt-3 font-display text-[clamp(2.25rem,7vw,3.25rem)] leading-[1.05] text-navy-900">Find the right place to stay</h1>
+    <div className="mx-auto max-w-6xl px-6 py-8 md:py-14">
+      <h1 className="font-display text-[clamp(2.25rem,7vw,3.25rem)] leading-[1.05] text-navy-900">Where to stay</h1>
       <p className="mt-4 max-w-2xl text-lg text-ink-soft">
-        Choose the sights you want to see and we&rsquo;ll point you to the best area. Pick a hotel, check live prices for your dates, and your plan starts from your door.
+        Yatra picks a hotel near the places in your plan. Keep it, swap it, or look around by area and check live prices for your dates.
       </p>
       <div className="mt-10">
-        <HotelFinder sights={sights} />
+        <HotelFinder places={places} />
       </div>
     </div>
   );

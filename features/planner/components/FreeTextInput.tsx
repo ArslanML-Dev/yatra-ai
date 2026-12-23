@@ -63,7 +63,7 @@ export function FreeTextInput({ value, onChange, onParse, pending = false }: Fre
             key={s.label}
             type="button"
             onClick={() => onChange(s.text)}
-            className="rounded-full border border-sandstone-200 bg-white px-3 py-1 text-xs text-ink-soft transition hover:-translate-y-0.5 hover:border-saffron-500 hover:text-navy-900 active:translate-y-0"
+            className="min-h-11 rounded-xl border border-sandstone-200 bg-white px-3.5 text-sm text-ink-soft transition hover:border-saffron-500 hover:text-navy-900 active:translate-y-0"
           >
             {s.label}
           </button>

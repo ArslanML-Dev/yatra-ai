@@ -6,7 +6,7 @@ type Variant = "primary" | "secondary" | "ghost" | "dark" | "outline";
 
 const variantClasses: Record<Variant, string> = {
   primary:
-    "bg-saffron-600 text-ivory shadow-[3px_3px_0_0_var(--color-navy-950)] hover:-translate-y-0.5 hover:bg-brick-700 hover:shadow-[5px_5px_0_0_var(--color-navy-950)] active:translate-y-0 active:shadow-none",
+    "bg-saffron-600 text-ivory hover:bg-brick-700",
   // For use on dark/hero backgrounds.
   secondary:
     "bg-transparent text-ivory border border-ivory/40 hover:border-ivory hover:bg-ivory/10",
@@ -36,7 +36,7 @@ export function Button({
   disabled,
 }: ButtonProps) {
   const classes = cn(
-    "inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-base font-semibold tracking-wide transition-all duration-200 disabled:cursor-wait disabled:opacity-60",
+    "inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-base font-semibold disabled:cursor-wait disabled:opacity-60",
     variantClasses[variant],
     className,
   );

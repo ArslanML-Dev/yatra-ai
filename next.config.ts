@@ -36,8 +36,9 @@ const CSP = [
   // listed here — see overpass-essentials-provider.ts for the evidence
   // that they 406 every real browser request regardless of app code.
   // api.open-meteo.com / air-quality-api.open-meteo.com: trip weather and
-  // AQI (no key). routing.openstreetmap.de: FOSSGIS OSRM walk/drive routes.
-  "connect-src 'self' https://yhrkfzpwckzkiwybkmxf.supabase.co https://tiles.openfreemap.org https://*.tile.openstreetmap.org https://overpass.kumi.systems https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de",
+  // AQI (no key). routing.openstreetmap.de: FOSSGIS OSRM walk/drive routes,
+  // with router.project-osrm.org as the backup for driving.
+  "connect-src 'self' https://yhrkfzpwckzkiwybkmxf.supabase.co https://tiles.openfreemap.org https://*.tile.openstreetmap.org https://overpass.kumi.systems https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de https://router.project-osrm.org",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

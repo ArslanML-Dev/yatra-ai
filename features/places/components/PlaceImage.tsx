@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Image from "next/image";
 import type { Place, PlaceCategory } from "@/types/place";
-import { illustrativePhoto } from "@/lib/images/illustrative";
 
 /**
  * One category-icon set, used everywhere a place image can fail or be
@@ -61,19 +60,16 @@ const CATEGORY_ICON: Record<PlaceCategory, React.ReactNode> = {
   ),
 };
 
-/** Soft, category-tinted ground for the icon on a light (card/thumbnail)
- * surface — reuses the app's existing palette so a fallback never looks
- * like a foreign/decorative element. */
-/** A category-coloured gradient used when a place has no photo (or the
- * photo fails), so a missing image still reads as a designed tile. */
-const CATEGORY_GRADIENT: Record<PlaceCategory, string> = {
-  heritage: "from-[#7a3b12] via-[#b5651d] to-[#e8a849]",
-  food: "from-[#5b2a0e] via-[#a4471b] to-[#e07a3a]",
-  shopping: "from-[#4a1d4f] via-[#8a3b7a] to-[#d27aa8]",
-  parks: "from-[#123d2a] via-[#2f7a4f] to-[#7cc08a]",
-  riverfront_evening: "from-[#0d1b3d] via-[#24407a] to-[#e3925a]",
-  culture: "from-[#1b2447] via-[#3b4f8f] to-[#8aa3e0]",
-  transport: "from-[#1f2933] via-[#3e4c59] to-[#9aa5b1]",
+/** Ground colour of the tile shown when a place has no photo of its own.
+ * An honest tile beats a photo of somewhere else. */
+const CATEGORY_GROUND: Record<PlaceCategory, string> = {
+  heritage: "bg-[#8a4a1a]",
+  food: "bg-[#8f3f1a]",
+  shopping: "bg-[#6d2f63]",
+  parks: "bg-[#25603f]",
+  riverfront_evening: "bg-[#24407a]",
+  culture: "bg-[#33447d]",
+  transport: "bg-[#3e4c59]",
 };
 
 interface PlaceImageProps {
@@ -97,49 +93,39 @@ interface PlaceImageProps {
 export function PlaceImage({ place, sizes, priority, className, iconSize = "lg", tone = "light" }: PlaceImageProps) {
   // 0 = first choice (resized thumbnail), 1 = full-size original, 2 = give up.
   const [attempt, setAttempt] = useState(0);
-  // No photo of its own: a photo of the same kind of place, marked "Illustrative".
-  const stand = place.images[0] ? null : illustrativePhoto(place.subcategory ?? place.category);
-  const image = place.images[0] ?? (stand ? { url: stand.url, alt: `Illustrative photo for ${place.name}` } : undefined);
+  const image = place.images[0];
   const src = image ? (attempt === 0 ? image.url : attempt === 1 ? originalOf(image.url) : undefined) : undefined;
 
   if (image && src) {
-    if (stand) {
-      return (
-        <>
-          <Image key={src} src={src} alt={image.alt} fill unoptimized priority={priority} sizes={sizes} className={`object-cover ${className ?? ""}`} onError={() => setAttempt(2)} />
-          {iconSize === "lg" && (
-            <span className="absolute bottom-2 left-2 rounded-full bg-navy-950/70 px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide text-ivory">Illustrative</span>
-          )}
-        </>
-      );
-    }
     return (
-      <Image
-        key={src}
-        src={src}
-        alt={image.alt}
-        fill
-        unoptimized
-        priority={priority}
-        sizes={sizes}
-        className={`object-cover ${className ?? ""}`}
-        onError={() => setAttempt((a) => (a === 0 && originalOf(image.url) !== image.url ? 1 : 2))}
-      />
+      <>
+        <Image
+          key={src}
+          src={src}
+          alt={image.alt}
+          fill
+          unoptimized
+          priority={priority}
+          sizes={sizes}
+          className={`object-cover ${className ?? ""}`}
+          onError={() => setAttempt((a) => (a === 0 && originalOf(image.url) !== image.url ? 1 : 2))}
+        />
+        {image.dishOnly && iconSize === "lg" && (
+          <span className="absolute bottom-2 left-2 rounded-md bg-navy-950/75 px-2 py-0.5 text-xs text-ivory">Photo of the dish</span>
+        )}
+      </>
     );
   }
 
   return (
     <div
-      className={`relative flex h-full w-full items-center justify-center overflow-hidden bg-gradient-to-br text-white/90 ${CATEGORY_GRADIENT[place.category]} ${tone === "dark" ? "brightness-75" : ""}`}
+      className={`absolute inset-0 flex justify-center overflow-hidden text-white/90 ${CATEGORY_GROUND[place.category]} ${tone === "dark" ? "items-start pt-6 brightness-75" : "items-center"}`}
     >
       <div className="bg-jaali-light pointer-events-none absolute inset-0 opacity-25" aria-hidden="true" />
       {iconSize === "sm" ? (
         <span className="relative h-6 w-6">{CATEGORY_ICON[place.category]}</span>
       ) : (
-        <div className="relative flex flex-col items-center gap-3 px-6 text-center">
-          <span className="h-14 w-14 drop-shadow">{CATEGORY_ICON[place.category]}</span>
-          <span className="font-display text-xl leading-tight text-white drop-shadow">{place.name}</span>
-        </div>
+        <span className="relative h-12 w-12">{CATEGORY_ICON[place.category]}</span>
       )}
     </div>
   );

@@ -26,7 +26,7 @@ export interface ReferencePoint {
 export interface NamedLocation {
   label: string;
   coordinates: Coordinates;
-  source: "user-stated" | "geolocation" | "profile-default";
+  source: "user-stated" | "geolocation" | "profile-default" | "auto";
   capturedAt: string;
 }
 
@@ -52,6 +52,8 @@ export interface Trip {
    */
   /** Persistent for the whole trip — where the user is staying. */
   accommodationLocation?: NamedLocation | null;
+  /** The traveller said they don't need a hotel, so none is picked for them. */
+  noHotel?: boolean;
   /** Optional override for "begin today's plan from here" when it
    * differs from accommodation; falls back to accommodationLocation
    * when null. */

@@ -9,9 +9,8 @@ import { haversineDistanceKm } from "@/lib/geo/distance";
 // Only worth proposing when the saving is real: ≥1 km and ≥10% shorter.
 const MIN_SAVED_KM = 1;
 const MIN_SAVED_RATIO = 0.1;
-// ponytail: brute force over permutations; 7 movable stops = 5,040 orders.
-// Switch to a heuristic (2-opt) if days ever get longer than this.
-const MAX_MOVABLE = 7;
+// Held-Karp needs 2^n * n states: 12 movable stops is 49,152, a few milliseconds.
+const MAX_MOVABLE = 12;
 
 export interface DayOrder {
   slotIds: string[];
@@ -19,26 +18,53 @@ export interface DayOrder {
   afterKm: number;
 }
 
-/** Straight-line length of visiting the slots in order. */
-export function pathKm(slots: ItinerarySlot[], placesById: Map<string, Place>): number {
-  let km = 0;
-  for (let i = 1; i < slots.length; i++) {
-    const a = placesById.get(slots[i - 1].placeId);
-    const b = placesById.get(slots[i].placeId);
-    if (a && b) km += haversineDistanceKm(a.coordinates, b.coordinates);
-  }
-  return km;
+function hopKm(from: ItinerarySlot, to: ItinerarySlot, placesById: Map<string, Place>): number {
+  const a = placesById.get(from.placeId);
+  const b = placesById.get(to.placeId);
+  return a && b ? haversineDistanceKm(a.coordinates, b.coordinates) : 0;
 }
 
-function permutations<T>(items: T[]): T[][] {
-  if (items.length <= 1) return [items];
-  return items.flatMap((item, i) => permutations([...items.slice(0, i), ...items.slice(i + 1)]).map((rest) => [item, ...rest]));
+/** Straight-line length of visiting the slots in order. */
+export function pathKm(slots: ItinerarySlot[], placesById: Map<string, Place>): number {
+  return slots.slice(1).reduce((km, slot, i) => km + hopKm(slots[i], slot, placesById), 0);
+}
+
+interface PartialOrder {
+  km: number;
+  order: ItinerarySlot[];
+}
+
+/** The shortest full order, filling `positions` with the stops that sit there now. */
+function heldKarp(slots: ItinerarySlot[], positions: number[], km: (a: ItinerarySlot, b: ItinerarySlot) => number): PartialOrder {
+  const movable = positions.map((i) => slots[i]);
+  const free = new Set(positions);
+  // Best way to have used the stops in `mask`, standing at the last one of `order`.
+  let layer = new Map<string, PartialOrder & { mask: number }>([["", { mask: 0, km: 0, order: [] }]]);
+  slots.forEach((slot, i) => {
+    const next: typeof layer = new Map();
+    for (const state of layer.values()) {
+      const options = free.has(i) ? movable.map((s, bit) => ({ s, bit: 1 << bit })).filter((o) => !(state.mask & o.bit)) : [{ s: slot, bit: 0 }];
+      for (const { s, bit } of options) {
+        const last = state.order[state.order.length - 1];
+        const total = state.km + (last ? km(last, s) : 0);
+        const mask = state.mask | bit;
+        const key = `${mask}:${s.id}`;
+        if (total < (next.get(key)?.km ?? Infinity)) next.set(key, { mask, km: total, order: [...state.order, s] });
+      }
+    }
+    layer = next;
+  });
+  return [...layer.values()].reduce((a, b) => (b.km < a.km ? b : a));
 }
 
 /**
  * Shortest order for one day's stops. The first stop, food stops (meal
  * timing) and locked stops keep their positions; the rest are permuted
  * through the remaining positions. Null when no worthwhile saving exists.
+ *
+ * Solved exactly with Held-Karp dynamic programming, O(2^n * n^2) instead of
+ * trying all n! orders. A state is (which movable stops are used, which stop
+ * we stand at); fixed stops simply sit between the choices.
  */
 export function bestDayOrder(slots: ItinerarySlot[], placesById: Map<string, Place>): DayOrder | null {
   const isFixed = (s: ItinerarySlot, i: number) => i === 0 || s.locked || placesById.get(s.placeId)?.category === "food";
@@ -46,13 +72,7 @@ export function bestDayOrder(slots: ItinerarySlot[], placesById: Map<string, Pla
   if (movablePositions.length < 2 || movablePositions.length > MAX_MOVABLE) return null;
 
   const beforeKm = pathKm(slots, placesById);
-  let best = { order: slots, km: beforeKm };
-  for (const perm of permutations(movablePositions.map((i) => slots[i]))) {
-    const order = [...slots];
-    movablePositions.forEach((pos, k) => (order[pos] = perm[k]));
-    const km = pathKm(order, placesById);
-    if (km < best.km) best = { order, km };
-  }
+  const best = heldKarp(slots, movablePositions, (a, b) => hopKm(a, b, placesById));
 
   const saved = beforeKm - best.km;
   if (saved < MIN_SAVED_KM || saved < beforeKm * MIN_SAVED_RATIO) return null;
