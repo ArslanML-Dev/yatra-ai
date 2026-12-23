@@ -1,7 +1,7 @@
 "use client";
 
 import "maplibre-gl/dist/maplibre-gl.css";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import type { Map as MlMap, Marker, Popup } from "maplibre-gl";
 import type { Coordinates, Place, PlaceCategory } from "@/types/place";
@@ -53,6 +53,20 @@ export interface MapPin {
   label: string;
 }
 
+/** One way to get there, drawn on the map. */
+export interface MapRoute {
+  id: string;
+  parts: { kind: "road" | "walk" | "metro"; line: [number, number][] }[];
+  /** Short text in the route's bubble ("24 min"), and where the bubble sits. */
+  label?: string;
+  labelAt?: [number, number];
+}
+
+export interface MapEnds {
+  from: MapPin | null;
+  to: MapPin | null;
+}
+
 interface MapViewProps {
   places: Place[];
   center: Coordinates;
@@ -62,8 +76,15 @@ interface MapViewProps {
   pin?: MapPin;
   /** Draws a search circle of this many km around `center`. */
   radiusKm?: number;
-  /** A road route to draw, as [lng, lat] points; the map fits to it. */
-  route?: [number, number][];
+  /** The ways to get there; the map fits to them. `chosen` is drawn in colour, the rest in grey. */
+  routes?: MapRoute[];
+  chosen?: string;
+  onChoose?: (id: string) => void;
+  /** The start and the destination. They can be dragged when `onMoveEnd` is set. */
+  ends?: MapEnds;
+  onMoveEnd?: (end: keyof MapEnds, at: Coordinates) => void;
+  /** A tap on the map itself, away from any marker or route. */
+  onTap?: (at: Coordinates) => void;
   /**
    * Live navigation: an arrow at this point, and the map follows it. The map
    * turns to `heading` (the way you travel); the arrow to `facing` (the way
@@ -141,7 +162,7 @@ function circle(center: Coordinates, km: number): GeoJSON.Feature<GeoJSON.Polygo
   return { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [points] } };
 }
 
-export function MapView({ places, center, highlightPlaceId, essentials, pin, radiusKm, route, follow }: MapViewProps) {
+export function MapView({ places, center, highlightPlaceId, essentials, pin, radiusKm, routes, chosen, onChoose, ends, onMoveEnd, onTap, follow }: MapViewProps) {
   const box = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MlMap | null>(null);
   const libRef = useRef<typeof import("maplibre-gl") | null>(null);
@@ -289,30 +310,141 @@ export function MapView({ places, center, highlightPlaceId, essentials, pin, rad
     };
   }, [ready, center, radiusKm]);
 
-  // The road route, redrawn after style changes.
+  const choose = useEffectEvent((id: string) => onChoose?.(id));
+  const moveEnd = useEffectEvent((end: keyof MapEnds, at: Coordinates) => onMoveEnd?.(end, at));
+  const tap = useEffectEvent((at: Coordinates) => onTap?.(at));
+
+  // The routes, redrawn after style changes.
   useEffect(() => {
     const map = mapRef.current;
-    if (!ready || !map || !route || route.length < 2) return;
-    const data: GeoJSON.Feature<GeoJSON.LineString> = { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: route } };
-    const draw = () => {
-      const source = map.getSource("route") as import("maplibre-gl").GeoJSONSource | undefined;
-      if (source) return source.setData(data);
-      map.addSource("route", { type: "geojson", data });
-      map.addLayer({ id: "route-casing", type: "line", source: "route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#ffffff", "line-width": 9 } });
-      map.addLayer({ id: "route-line", type: "line", source: "route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#0b4fa8", "line-width": 5 } });
+    if (!ready || !map || !routes) return;
+    const data: GeoJSON.FeatureCollection<GeoJSON.LineString> = {
+      type: "FeatureCollection",
+      features: routes.flatMap((r) =>
+        r.parts.map((p) => ({ type: "Feature" as const, properties: { id: r.id, kind: p.kind, on: r.id === chosen }, geometry: { type: "LineString" as const, coordinates: p.line } })),
+      ),
     };
-    if (map.isStyleLoaded()) draw();
-    map.on("style.load", draw);
-    let west = route[0][0], east = west, south = route[0][1], north = south;
-    for (const [lng, lat] of route) {
-      west = Math.min(west, lng); east = Math.max(east, lng); south = Math.min(south, lat); north = Math.max(north, lat);
+    const draw = () => {
+      const source = map.getSource("routes") as import("maplibre-gl").GeoJSONSource | undefined;
+      if (source) return source.setData(data);
+      map.addSource("routes", { type: "geojson", data });
+      const layout = { "line-cap": "round", "line-join": "round" } as const;
+      map.addLayer({ id: "other-casing", type: "line", source: "routes", filter: ["!", ["get", "on"]], layout, paint: { "line-color": "#ffffff", "line-width": 8 } });
+      map.addLayer({ id: "other-line", type: "line", source: "routes", filter: ["!", ["get", "on"]], layout, paint: { "line-color": "#8a949d", "line-width": 5 } });
+      map.addLayer({ id: "route-casing", type: "line", source: "routes", filter: ["get", "on"], layout, paint: { "line-color": "#ffffff", "line-width": 10 } });
+      map.addLayer({
+        id: "route-line",
+        type: "line",
+        source: "routes",
+        filter: ["all", ["get", "on"], ["!=", ["get", "kind"], "walk"]],
+        layout,
+        paint: { "line-color": ["match", ["get", "kind"], "metro", "#c4161c", "#0b4fa8"], "line-width": 6 },
+      });
+      map.addLayer({ id: "route-walk", type: "line", source: "routes", filter: ["all", ["get", "on"], ["==", ["get", "kind"], "walk"]], layout, paint: { "line-color": "#0b4fa8", "line-width": 6, "line-dasharray": [0, 1.7] } });
+    };
+    try {
+      draw();
+    } catch {
+      // The style is still loading: "style.load" draws it.
     }
-    // While navigating, the camera follows the traveller instead.
-    if (!isFollowing) map.fitBounds([[west, south], [east, north]], { padding: 48, duration: 600, maxZoom: 16, bearing: 0, pitch: 0 });
+    map.on("style.load", draw);
     return () => {
       map.off("style.load", draw);
     };
-  }, [ready, route, isFollowing]);
+  }, [ready, routes, chosen]);
+
+  // Each route's time, in a bubble that also chooses it.
+  useEffect(() => {
+    const map = mapRef.current;
+    const lib = libRef.current;
+    if (!ready || !map || !lib || !routes || isFollowing) return;
+    const bubbles = routes.flatMap((r) => {
+      if (!r.label || !r.labelAt) return [];
+      const el = document.createElement("button");
+      el.type = "button";
+      el.className = "yatra-bubble";
+      el.textContent = r.label;
+      el.setAttribute("aria-pressed", String(r.id === chosen));
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        choose(r.id);
+      });
+      return [new lib.Marker({ element: el, anchor: "bottom" }).setLngLat(r.labelAt).addTo(map)];
+    });
+    return () => bubbles.forEach((b) => b.remove());
+  }, [ready, routes, chosen, isFollowing]);
+
+  // Start and destination.
+  const movable = Boolean(onMoveEnd) && !isFollowing;
+  useEffect(() => {
+    const map = mapRef.current;
+    const lib = libRef.current;
+    if (!ready || !map || !lib || !ends) return;
+    const drawn = (["from", "to"] as const).flatMap((end) => {
+      const pin = ends[end];
+      if (!pin) return [];
+      const el = document.createElement("div");
+      el.className = "yatra-end";
+      el.dataset.end = end;
+      el.title = pin.label;
+      el.setAttribute("role", "img");
+      el.setAttribute("aria-label", `${end === "from" ? "Start" : "Destination"}: ${pin.label}`);
+      if (end === "to") el.innerHTML = `<span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON_PATHS.flag}"/></svg></span>`;
+      else el.innerHTML = "<span></span>";
+      el.addEventListener("click", (e) => e.stopPropagation());
+      const marker = new lib.Marker({ element: el, draggable: movable }).setLngLat([pin.coordinates.lng, pin.coordinates.lat]).addTo(map);
+      marker.on("dragend", () => {
+        const { lng, lat } = marker.getLngLat();
+        moveEnd(end, { lat, lng });
+      });
+      return [marker];
+    });
+    return () => drawn.forEach((m) => m.remove());
+  }, [ready, ends, movable]);
+
+  // A tap picks the grey route under the finger, else it is a point on the map.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map) return;
+    const click = (e: import("maplibre-gl").MapMouseEvent) => {
+      const { x, y } = e.point;
+      const hit = map.getLayer("other-line") && map.queryRenderedFeatures([[x - 10, y - 10], [x + 10, y + 10]], { layers: ["other-line"] })[0];
+      if (hit) choose(String(hit.properties.id));
+      else tap({ lat: e.lngLat.lat, lng: e.lngLat.lng });
+    };
+    map.on("click", click);
+    return () => {
+      map.off("click", click);
+    };
+  }, [ready]);
+
+  // Show the whole journey when an end changes, or when a route runs off the screen.
+  const fitted = useRef("");
+  useEffect(() => {
+    const map = mapRef.current;
+    const lib = libRef.current;
+    if (!ready || !map || !lib || !ends) return;
+    if (isFollowing) {
+      // While navigating, the camera follows the traveller instead.
+      fitted.current = "";
+      return;
+    }
+    const points = [ends.from, ends.to].flatMap((p): [number, number][] => (p ? [[p.coordinates.lng, p.coordinates.lat]] : []));
+    if (points.length === 0) return;
+    const key = points.join(";");
+    if (points.length === 1) {
+      if (fitted.current !== key) map.easeTo({ center: points[0], zoom: Math.max(14, map.getZoom()), bearing: 0, pitch: 0, duration: 600 });
+      fitted.current = key;
+      return;
+    }
+    const bounds = new lib.LngLatBounds();
+    for (const p of points) bounds.extend(p);
+    for (const r of routes ?? []) for (const part of r.parts) for (const p of part.line) bounds.extend(p);
+    const view = map.getBounds();
+    if (fitted.current === key && view.contains(bounds.getSouthWest()) && view.contains(bounds.getNorthEast())) return;
+    fitted.current = key;
+    map.fitBounds(bounds, { padding: 56, duration: 600, maxZoom: 16, bearing: 0, pitch: 0 });
+  }, [ready, ends, routes, isFollowing]);
 
   // Live navigation: glide the arrow between GPS fixes and keep the map pointed the way you go.
   // GPS gives a fix about once a second; each frame interpolates from where the arrow is drawn

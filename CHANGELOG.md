@@ -9,6 +9,17 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 - [0.2.0 - 2026-12-18](#020---2026-12-18)
 - [0.1.0 - 2026-12-17](#010---2026-12-17)
 
+## [0.11.0] - 2026-12-23
+
+### Added
+- Route map (`/directions`, a tab under Travel). Pick a start and a destination by typing, by tapping the map, by dragging the pins or from your location.
+- Up to three road routes, walking and the metro, drawn together with their times. Tap a route or its time to choose it, then go straight into live navigation. For a metro trip, navigation takes you to the station first.
+- The best route weighs time against fare, so a longer road wins only when it saves enough time. One line says why it won.
+
+### Changed
+- Road times allow for city traffic by hour of the day and for finding a ride. They are estimates, not live traffic.
+- One screen replaces the old directions page and its separate metro card. Old links still work.
+
 ## [0.10.0] - 2026-12-23
 
 ### Added

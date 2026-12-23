@@ -73,10 +73,26 @@ function isNoise(s: OsrmStep): boolean {
   return type === "exit roundabout" || type === "exit rotary" || type === "notification" || (type === "new name" && (!modifier || modifier.includes("straight") || modifier.includes("slight")));
 }
 
+interface OsrmRoute {
+  distance: number;
+  duration: number;
+  geometry?: { coordinates?: [number, number][] };
+  legs?: { steps?: OsrmStep[] }[];
+}
+
+/** OSRM response -> its routes, the router's favourite first. Empty if none is usable. */
+export function parseRoutes(body: unknown): Route[] {
+  const b = body as { code?: string; routes?: OsrmRoute[] } | null;
+  return b?.code === "Ok" ? (b.routes ?? []).map(toRoute).filter((r) => r !== null) : [];
+}
+
 /** OSRM response -> Route, or null if it isn't a usable route. */
 export function parseRoute(body: unknown): Route | null {
-  const r = (body as { code?: string; routes?: { distance: number; duration: number; geometry?: { coordinates?: [number, number][] }; legs?: { steps?: OsrmStep[] }[] }[] })?.routes?.[0];
-  if ((body as { code?: string })?.code !== "Ok" || !r?.geometry?.coordinates?.length) return null;
+  return parseRoutes(body)[0] ?? null;
+}
+
+function toRoute(r: OsrmRoute): Route | null {
+  if (!r.geometry?.coordinates?.length) return null;
   const kept: OsrmStep[] = [];
   for (const s of r.legs?.[0]?.steps ?? []) {
     const before = kept[kept.length - 1];
@@ -109,21 +125,26 @@ const ROUTERS: Record<TravelMode, string[]> = {
  * instead of opening with a turn back.
  */
 export async function fetchRoute(from: Coordinates, to: Coordinates, mode: TravelMode, heading?: number | null): Promise<Route> {
+  return (await fetchRoutes(from, to, mode, { heading }))[0];
+}
+
+/** Like `fetchRoute`, with up to two other ways to go when `alternatives` is set. Never empty. */
+export async function fetchRoutes(from: Coordinates, to: Coordinates, mode: TravelMode, { heading, alternatives = false }: { heading?: number | null; alternatives?: boolean } = {}): Promise<Route[]> {
   const coords = `${from.lng.toFixed(6)},${from.lat.toFixed(6)};${to.lng.toFixed(6)},${to.lat.toFixed(6)}`;
   const facing = mode === "drive" && typeof heading === "number" ? `&bearings=${Math.round(heading) % 360},60;` : "";
-  const query = `/${coords}?overview=full&geometries=geojson&steps=true`;
+  const query = `/${coords}?overview=full&geometries=geojson&steps=true${alternatives ? "&alternatives=3" : ""}`;
   const urls = ROUTERS[mode].map((base) => base + query);
   // If no road runs the way you're facing, the plain request comes next.
   if (facing) urls.unshift(urls[0] + facing);
   for (const url of urls) {
     try {
       const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
-      const route = res.ok ? parseRoute(await res.json()) : null;
-      if (route) return route;
+      const routes = res.ok ? parseRoutes(await res.json()) : [];
+      if (routes.length) return routes;
     } catch {
       // Try the next router.
     }
   }
   const km = Math.round(roadKm(from, to) * 100) / 100;
-  return { km, minutes: Math.max(1, Math.round((km / SPEED_KMH[mode]) * 60)), line: [[from.lng, from.lat], [to.lng, to.lat]], steps: [], estimated: true };
+  return [{ km, minutes: Math.max(1, Math.round((km / SPEED_KMH[mode]) * 60)), line: [[from.lng, from.lat], [to.lng, to.lat]], steps: [], estimated: true }];
 }
