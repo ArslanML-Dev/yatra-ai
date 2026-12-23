@@ -27,7 +27,7 @@ export default function TermsPage() {
       </PageHead>
       <div className="mt-8 flex flex-col gap-8 text-body text-ink-soft">
         <p>
-          These terms apply to Yatra AI, the website at yatra-ai-five.vercel.app and the Yatra AI Android app, built by
+          These terms apply to Yatra AI, the website at yatra-ai-xi.vercel.app and the Yatra AI Android app, built by
           ArslanML-Dev. By using Yatra AI you agree to them.
         </p>
 

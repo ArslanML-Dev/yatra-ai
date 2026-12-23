@@ -15,7 +15,7 @@
   change description.
 
 ## Project
-AI-assisted trip planner (Lucknow pilot), live at https://yatra-ai-five.vercel.app. Runs almost fully client-side.
+AI-assisted trip planner (Lucknow pilot), live at https://yatra-ai-xi.vercel.app. Runs almost fully client-side.
 
 ## Stack
 Next.js 16.3 (App Router), React 19, TypeScript, Tailwind CSS v4, Leaflet + react-leaflet (OpenStreetMap), MapLibre GL with OpenFreeMap tiles (3D flyover), framer-motion, Web Speech API. Deployed on Vercel.

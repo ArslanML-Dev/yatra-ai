@@ -1,6 +1,6 @@
 import type { Coordinates } from "@/types/place";
 
-export const SITE_URL = "https://yatra-ai-five.vercel.app";
+export const SITE_URL = "https://yatra-ai-xi.vercel.app";
 
 const pair = (c: Coordinates) => `${c.lat.toFixed(5)},${c.lng.toFixed(5)}`;
 
