@@ -189,7 +189,7 @@ features/
   planner/      sentence → preferences (nlu), chat intents (agent)      ← start here
   itinerary/    scoring, 4 km clustering, time slots (engine); trip state, budget, sharing (trip)
   map/          Leaflet map and the 3D god's-eye flyover
-  transport/    metro tours, fares, live navigation
+  transport/    trains and flights, metro tours, fares, live navigation
   places/, home/, profile/, audio-guide/
 components/     shared layout (header, bottom nav, footer) and UI primitives
 lib/            shared logic: AI client, providers, curated data, security, geo, weather
@@ -206,7 +206,7 @@ npm run dev        # http://localhost:3000
 npm run typecheck && npm run lint && npm test
 ```
 
-No API keys needed to run it. Put `GEMINI_API_KEY` in `.env.local` (free key from [Google AI Studio](https://aistudio.google.com/apikey)) to turn on the Gemini features; without it everything runs on the rule engine. `LOCATIONIQ_API_KEY` is optional and only adds a second source for nearby essentials.
+No API keys needed to run it. Put `GEMINI_API_KEY` in `.env.local` (free key from [Google AI Studio](https://aistudio.google.com/apikey)) to turn on the Gemini features; without it everything runs on the rule engine. `LOCATIONIQ_API_KEY` is optional and only adds a second source for nearby essentials. `RAILRADAR_API_KEY` is optional too: it adds live delays, platforms and coach order to `/trains`.
 
 <h2><img src="docs/assets/h/why.svg" height="64" alt="Why the problem is real"></h2>
 

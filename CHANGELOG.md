@@ -9,6 +9,17 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 - [0.2.0 - 2026-12-18](#020---2026-12-18)
 - [0.1.0 - 2026-12-17](#010---2026-12-17)
 
+## [0.11.0] - 2026-12-23
+
+### Added
+- Where is my train (`/trains`): trains between stations, every stop, and GPS tracking on board with the next stop, speed and an alarm before your station. Works without internet once opened.
+- Live delay, platforms, coach order and notices for a train, from RailRadar, when `RAILRADAR_API_KEY` is set on the server. Without it the page links to the railway's own site.
+- Where is my flight (`/flights`): a plane's live position, height, speed and distance left, and the planes around an airport, from adsb.lol.
+- `scripts/build-travel-data.mjs` rebuilds the station, route and airport files from public-domain data.
+
+### Changed
+- Travel opens on Trains.
+
 ## [0.10.1] - 2026-12-23
 
 ### Fixed

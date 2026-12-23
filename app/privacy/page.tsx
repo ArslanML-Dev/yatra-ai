@@ -59,6 +59,10 @@ export default function PrivacyPage() {
             from OpenFreeMap. What you type in the search is also looked up on Photon, an OpenStreetMap search service, by our
             server, without your location or IP address. We do not keep a history of where you have been.
           </p>
+          <p>
+            On the Trains page, your position is matched to the train&rsquo;s stations on your phone and is not sent anywhere.
+            Looking up a train or flight sends only its number to RailRadar or adsb.lol, through our server.
+          </p>
         </Section>
 
         <Section title="Emergency SOS">

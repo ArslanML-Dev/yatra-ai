@@ -30,7 +30,7 @@ function stepsFor(path: string): Step[] {
   if (path.startsWith("/plan/itinerary")) return [MOVE, NEARBY];
   if (path.startsWith("/plan") || path.startsWith("/trips")) return [EXPLORE, HOTELS];
   if (path.startsWith("/essentials")) return [SOS, PLAN];
-  if (path.startsWith("/transport") || path.startsWith("/metro")) return [PLAN, EXPLORE];
+  if (path.startsWith("/trains") || path.startsWith("/flights") || path.startsWith("/transport") || path.startsWith("/metro")) return [PLAN, EXPLORE];
   if (path.startsWith("/sos")) return [HOSPITALS, NEARBY];
   if (path.startsWith("/directions")) return [NEARBY, SOS];
   if (path.startsWith("/search")) return [PLAN, EXPLORE];

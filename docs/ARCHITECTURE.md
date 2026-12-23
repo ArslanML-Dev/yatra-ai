@@ -97,7 +97,7 @@ Yatra AI is online-first by design. The service worker in `public/sw.js`:
 - Every API route calls `guardApiRequest` first: same-origin check, body size cap and 30 calls per minute per IP.
 - User input is validated before it is stored or put into a link (`lib/security/input.ts`).
 - `next.config.ts` sets a Content Security Policy, `X-Frame-Options: DENY`, HSTS, `nosniff` and a Permissions-Policy that only allows geolocation and microphone.
-- No secrets reach the browser: `GEMINI_API_KEY` and `LOCATIONIQ_API_KEY` are read only in route handlers.
+- No secrets reach the browser: `GEMINI_API_KEY`, `LOCATIONIQ_API_KEY` and `RAILRADAR_API_KEY` are read only in route handlers.
 
 ## Related documents
 

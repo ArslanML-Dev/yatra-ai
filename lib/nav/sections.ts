@@ -49,8 +49,10 @@ export const SECTIONS: Section[] = [
   {
     id: "around",
     label: "Travel",
-    hint: "Routes and fair fares",
+    hint: "Trains, flights and fair fares",
     pages: [
+      { href: "/trains", label: "Trains", hint: "Every stop, and where your train is" },
+      { href: "/flights", label: "Flights", hint: "Where a plane is right now" },
       { href: "/transport", label: "Rides and fares", hint: "What an auto or cab should cost" },
       { href: "/metro", label: "Metro", hint: "Stations and what's near them" },
     ],
