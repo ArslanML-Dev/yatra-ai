@@ -9,6 +9,23 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 - [0.2.0 - 2026-12-18](#020---2026-12-18)
 - [0.1.0 - 2026-12-17](#010---2026-12-17)
 
+## [0.10.0] - 2026-12-23
+
+### Added
+- New look across every page: an Indian railway station, with yellow name boards, a departure board and a blue coach of photos. A small brush stroke over the line of each board is the site's signature.
+- Scroll movement with GSAP and Lenis, off when the device asks for reduced motion.
+- Search: "Did you mean" for misspelled words, whole questions, dishes, live results from all of Lucknow (petrol pumps, temples, cinemas and more, through OpenStreetMap), and "Ask Yatra" for an AI answer that links to real places in the guide.
+- A microphone on "Ask about this place".
+- `lib/algo`: trie, trigram index, k-d tree and top-k heap, used by search and nearby places.
+
+### Changed
+- One microphone button everywhere. It adapts to background noise, records up to 20 seconds and says exactly what went wrong.
+- The privacy page says where voice recordings and searches are sent.
+
+### Fixed
+- Speech was cut off at 8 seconds and 120 characters, the mic could stay on after leaving a page, and Safari could hear only silence.
+- The language button showed a microphone and looked like a broken one.
+
 ## [0.9.0] - 2026-12-23
 
 ### Added

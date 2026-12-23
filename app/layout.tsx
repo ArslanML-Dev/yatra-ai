@@ -3,12 +3,13 @@
 // Note: Architected and developed solely by ArslanML-Dev.
 
 import type { Metadata, Viewport } from "next";
-import { Manrope, Mukta, Playfair_Display, Yatra_One } from "next/font/google";
+import { Anek_Devanagari, Anek_Latin } from "next/font/google";
 import "./globals.css";
 import { NavBar } from "@/components/layout/NavBar";
 import { Footer } from "@/components/layout/Footer";
 import { SectionTabs } from "@/components/layout/SectionTabs";
 import { NextSteps } from "@/components/layout/NextSteps";
+import { SiteMotion } from "@/components/motion/SiteMotion";
 import { ACTIVE_CITY } from "@/lib/theme/city-themes";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { CookieNotice } from "@/components/layout/CookieNotice";
@@ -16,34 +17,20 @@ import { SignInModal } from "@/features/account/components/SignInModal";
 import { AppProviders } from "@/components/providers/AppProviders";
 import { ServiceWorkerRegistrar } from "@/components/pwa/ServiceWorkerRegistrar";
 
-// Playfair Display (headings) and Manrope (body) are variable fonts, so
-// every weight comes from one file each. Yatra One stays for the
-// Devanagari wordmark; Mukta covers Devanagari body text, so Hindi and
-// English sit together. Only Latin is preloaded to keep first paint fast.
-const playfair = Playfair_Display({
-  variable: "--font-playfair",
+// Anek, by the Indian foundry Ek Type, is drawn for Indian scripts and Latin
+// together, so a name board reads as one hand in Hindi and English. Both are
+// variable fonts (weight and width), one file each. Only Latin is preloaded.
+const anek = Anek_Latin({
+  variable: "--font-anek",
   subsets: ["latin"],
+  axes: ["wdth"],
   display: "swap",
 });
 
-const manrope = Manrope({
-  variable: "--font-manrope",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const yatra = Yatra_One({
-  variable: "--font-yatra",
+const anekHindi = Anek_Devanagari({
+  variable: "--font-anek-hi",
   subsets: ["devanagari"],
-  weight: "400",
-  display: "swap",
-  preload: false,
-});
-
-const mukta = Mukta({
-  variable: "--font-mukta",
-  subsets: ["devanagari"],
-  weight: ["400", "600"],
+  axes: ["wdth"],
   display: "swap",
   preload: false,
 });
@@ -61,8 +48,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fbf4e6" },
-    { media: "(prefers-color-scheme: dark)", color: "#14110f" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#14171a" },
   ],
 };
 
@@ -72,15 +59,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       data-city={ACTIVE_CITY}
       suppressHydrationWarning
-      className={`${playfair.variable} ${manrope.variable} ${yatra.variable} ${mukta.variable} h-full`}
+      className={`${anek.variable} ${anekHindi.variable} h-full`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="paper flex min-h-full flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] antialiased lg:pb-0">
+      <body className="flex min-h-full flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] antialiased lg:pb-0">
         <AppProviders>
           <NavBar />
           <SectionTabs />
+          <SiteMotion />
           <main id="main" className="flex-1">{children}</main>
           <NextSteps />
           <Footer />

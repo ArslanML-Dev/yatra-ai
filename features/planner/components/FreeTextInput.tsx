@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/Button";
 import { AiStatusBadge } from "@/components/ai/AiStatusBadge";
-import { VoiceInputButton } from "./VoiceInputButton";
+import { MicButton } from "@/components/ui/MicButton";
 
 const EXAMPLE =
   "I'm visiting Lucknow for 4 days with my family. I want heritage, good local food and a relaxed pace.";
@@ -38,7 +38,7 @@ export function FreeTextInput({ value, onChange, onParse, pending = false }: Fre
             How long, who&rsquo;s coming, what you love, food and budget. Speak in your language or write it like you&rsquo;d tell a friend; we fill in the choices below.
           </p>
         </div>
-        <VoiceInputButton onTranscript={onChange} />
+        <MicButton label="Speak your trip" onText={onChange} className="bg-board text-board-ink" />
       </div>
       <textarea
         id="trip-description"

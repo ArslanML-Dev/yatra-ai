@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageHead } from "@/components/brand/PageHead";
 
 export const metadata: Metadata = {
   title: "Terms of Service — Yatra AI",
@@ -21,8 +22,9 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 export default function TermsPage() {
   return (
     <article className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
-      <h1 className="font-display text-h2 text-navy-900">Terms of Service</h1>
-      <p className="mt-2 text-sm text-ink-soft">Last updated {UPDATED}</p>
+      <PageHead title="Terms of Service" hi="शर्तें">
+        Last updated {UPDATED}
+      </PageHead>
       <div className="mt-8 flex flex-col gap-8 text-body text-ink-soft">
         <p>
           These terms apply to Yatra AI, the website at yatra-ai-five.vercel.app and the Yatra AI Android app, built by

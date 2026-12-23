@@ -6,6 +6,9 @@ import { VOICE_FALLBACK_EVENT, useVoiceLanguage, voiceLanguage } from "@/lib/i18
 import { SITE_TEXT_UNAVAILABLE_EVENT, siteText, startSiteTranslation, useSiteText } from "@/lib/i18n/site-text";
 
 /**
+ * The button shows letters, never a microphone: people tapped the old mic
+ * icon here expecting to speak.
+ *
  * Header picker for the voice language. Place stories, the 3D tour guide
  * and navigation speak in the chosen language. Site text stays in English
  * unless the visitor also turns on "Show site text in this language too".
@@ -71,13 +74,9 @@ export function LanguagePicker() {
         aria-expanded={open}
         aria-controls={panelId}
         title="Language"
-        className="relative flex h-11 min-w-11 items-center justify-center gap-1 rounded-full px-2 text-sm font-semibold text-navy-900 transition-colors hover:bg-sandstone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-500"
+        className="relative flex h-11 min-w-11 items-center justify-center gap-1 rounded-lg px-2 text-sm font-semibold text-navy-900 transition-colors hover:bg-sandstone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-500"
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="h-4 w-4" aria-hidden="true">
-          <path d="M11 5v3a3 3 0 0 0 6 0V5a3 3 0 0 0-6 0Z" />
-          <path d="M8 9a6 6 0 0 0 12 0M14 15v4M4 7h3M4 11h3" />
-        </svg>
-        <span aria-hidden="true" className="hidden min-[400px]:inline">{short}</span>
+        <span aria-hidden="true" className="whitespace-nowrap">{english ? <>A <span lang="hi">अ</span></> : short}</span>
         <span className="sr-only">Language: {languageFor(lang).name}</span>
         {showSiteText && !english && <span className="absolute right-1 top-1.5 h-2 w-2 rounded-full bg-saffron-500" aria-hidden="true" />}
       </button>

@@ -9,7 +9,6 @@ import { ReferencePointPicker } from "./ReferencePointPicker";
 import { SavedToggle } from "./SavedToggle";
 import { PlaceImage } from "./PlaceImage";
 import { AskAboutPlace } from "./AskAboutPlace";
-import { Badge } from "@/components/ui/Badge";
 
 export function PlaceDetail({ place, allPlaces }: { place: Place; allPlaces: Place[] }) {
   const { referencePoint } = useTrip();
@@ -20,16 +19,19 @@ export function PlaceDetail({ place, allPlaces }: { place: Place; allPlaces: Pla
 
   return (
     <article>
-      <div className="relative flex h-[52vh] min-h-80 w-full items-end overflow-hidden bg-navy-950">
+      <div className="relative h-[48vh] min-h-72 w-full overflow-hidden bg-navy-950">
         <PlaceImage place={place} sizes="100vw" priority tone="dark" className="object-cover" />
-        <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-navy-950 via-navy-950/50 to-navy-950/10" />
-        <div className="relative z-10 mx-auto w-full max-w-4xl px-6 pb-10">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge tone="translucent">{formatCategoryLabel(place.category)}</Badge>
-            <DistanceBadge coordinates={place.coordinates} tone="light" />
+      </div>
+      <div className="mx-auto max-w-4xl px-4 sm:px-6">
+        <div className="board-stand relative z-10 -mt-16">
+          <div className="name-board">
+            <p className="text-lg font-semibold leading-tight">{formatCategoryLabel(place.category)}</p>
+            <h1 className="text-[clamp(2.1rem,8vw,3.6rem)] leading-[0.98]">{place.name}</h1>
           </div>
-          <h1 className="mt-4 text-h1 font-display text-ivory">{place.name}</h1>
-          <p className="mt-3 max-w-2xl text-body-lg text-ivory/80">{place.description}</p>
+        </div>
+        <p className="mt-5 max-w-2xl text-xl leading-snug text-ink">{place.description}</p>
+        <div className="mt-3">
+          <DistanceBadge coordinates={place.coordinates} />
         </div>
       </div>
 
@@ -114,7 +116,7 @@ export function PlaceDetail({ place, allPlaces }: { place: Place; allPlaces: Pla
           )}
           <a
             href={directions?.url}
-            className="inline-flex items-center justify-center rounded-full bg-navy-900 px-5 py-2.5 text-sm font-medium text-ivory transition-colors hover:bg-navy-800"
+            className="inline-flex items-center justify-center rounded-lg bg-navy-900 px-5 py-2.5 text-sm font-medium text-ivory transition-colors hover:bg-navy-800"
           >
             Get directions
           </a>

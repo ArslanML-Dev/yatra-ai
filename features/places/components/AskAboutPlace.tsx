@@ -6,6 +6,7 @@ import { AudioGuideControls } from "./AudioGuideControls";
 import { AiStatusBadge } from "@/components/ai/AiStatusBadge";
 import { LANGUAGES, languageFor } from "@/lib/i18n/languages";
 import { useVoiceLanguage, voiceLanguage } from "@/lib/i18n/voice-language";
+import { MicButton } from "@/components/ui/MicButton";
 import { Icon } from "@/components/ui/Icon";
 
 interface Turn {
@@ -135,6 +136,7 @@ export function AskAboutPlace({ placeId, placeName }: { placeId: string; placeNa
           placeholder="Ask anything… कब जाना सबसे अच्छा है?"
           className="min-w-0 flex-1 min-h-11 rounded-xl border border-sandstone-300 px-4 py-2.5 text-sm outline-none focus-visible:border-saffron-500"
         />
+        <MicButton label="Ask by voice" onText={setQuestion} />
         <button
           type="submit"
           disabled={asking}

@@ -4,6 +4,7 @@
 // Project: Yatra AI
 // Note: Architected and developed solely by ArslanML-Dev.
 
+import { Wordmark } from "@/components/brand/Wordmark";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { accountStore } from "../lib/account";
 import { useProfileUI } from "@/features/profile/components/ProfilePanel";
@@ -69,18 +70,18 @@ export function SignInModal() {
         role="dialog"
         aria-modal="true"
         aria-label="Sign in to Yatra AI"
-        className="animate-rise relative max-h-[92vh] w-full overflow-y-auto rounded-t-3xl border border-sandstone-200 bg-white p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl sm:max-w-md sm:rounded-3xl"
+        className="animate-rise relative max-h-[92vh] w-full overflow-y-auto rounded-t-xl border border-sandstone-200 bg-white p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl sm:max-w-md sm:rounded-xl"
       >
         <button type="button" onClick={closeSignIn} aria-label="Close" className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full text-xl text-white hover:bg-white/15">
           ×
         </button>
-        <div className="-mx-6 -mt-6 rounded-t-3xl bg-[linear-gradient(135deg,#0b1626_0%,#1d3557_55%,#e8803a_140%)] px-6 pb-6 pt-7 text-white">
-          <p className="font-display text-3xl">यात्रा</p>
-          <p className="mt-1 font-display text-xl">Your personalised AI travel companion</p>
+        <div className="-mx-6 -mt-6 border-b-4 border-board bg-board-ink px-6 pb-6 pt-7 text-white">
+          <Wordmark />
+          <p className="mt-3 font-display text-xl">Your personalised AI travel companion</p>
           <ul className="mt-4 flex flex-col gap-2 text-sm text-white/90">
             {PERKS.map((p) => (
               <li key={p.text} className="flex items-center gap-2">
-                <span aria-hidden="true" className="flex h-7 w-7 items-center justify-center rounded-full bg-white/15"><Icon name={p.icon} className="h-4 w-4" /></span>
+                <span aria-hidden="true" className="flex h-7 w-7 items-center justify-center rounded bg-white/15"><Icon name={p.icon} className="h-4 w-4" /></span>
                 {p.text}
               </li>
             ))}

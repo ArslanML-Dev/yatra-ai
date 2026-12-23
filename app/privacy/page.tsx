@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageHead } from "@/components/brand/PageHead";
 
 export const metadata: Metadata = {
   title: "Privacy Policy — Yatra AI",
@@ -21,8 +22,9 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 export default function PrivacyPage() {
   return (
     <article className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
-      <h1 className="font-display text-h2 text-navy-900">Privacy Policy</h1>
-      <p className="mt-2 text-sm text-ink-soft">Last updated {UPDATED}</p>
+      <PageHead title="Privacy Policy" hi="निजता">
+        Last updated {UPDATED}
+      </PageHead>
       <div className="mt-8 flex flex-col gap-8 text-body text-ink-soft">
         <p>
           Yatra AI (yatra-ai-five.vercel.app and the Yatra AI Android app) is a personalised AI travel companion for India, built by
@@ -54,7 +56,8 @@ export default function PrivacyPage() {
           <p>
             We ask for your location only when you use a feature that needs it: nearby places, directions, hotels near you
             or SOS. To draw a route, the start and end points are sent to the OpenStreetMap routing service; map tiles come
-            from OpenFreeMap. We do not keep a history of where you have been.
+            from OpenFreeMap. What you type in the search is also looked up on Photon, an OpenStreetMap search service, by our
+            server, without your location or IP address. We do not keep a history of where you have been.
           </p>
         </Section>
 
@@ -68,13 +71,16 @@ export default function PrivacyPage() {
 
         <Section title="AI features">
           <p>
-            Trip requests and questions you ask about a place are sent to Google Gemini to draft an answer. We do not send
+            Trip requests, questions you ask about a place and searches where you tap &ldquo;Ask Yatra&rdquo; are sent to Google Gemini to draft an answer. We do not send
             your location, contacts or account details with them.
           </p>
         </Section>
 
         <Section title="Microphone">
-          <p>Voice search uses the microphone only while it is on. Your browser turns speech into text.</p>
+          <p>
+            The microphone is on only after you tap it, and stops when you pause. The recording is sent to Google Gemini to
+            be written down as text. We do not keep it.
+          </p>
         </Section>
 
         <Section title="Your choices">

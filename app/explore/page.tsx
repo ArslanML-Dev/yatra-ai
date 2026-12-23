@@ -40,10 +40,10 @@ export default async function ExplorePage() {
   return (
     <>
       <CityIntro scenes={LUCKNOW_REEL} city="Lucknow" tagline="The City of Nawabs: grand monuments, legendary food and a famous old-world courtesy." />
-    <div className="mx-auto max-w-6xl px-6 py-8 md:py-14">
+    <div className="mx-auto max-w-7xl px-6 py-8 md:py-14">
       <section aria-labelledby="about-city" className="grid grid-cols-1 gap-10 lg:grid-cols-[1.4fr_1fr]">
         <div>
-          <h2 id="about-city" className="mt-3 font-display text-[clamp(2rem,6vw,3.25rem)] leading-[1.08] text-navy-900">
+          <h2 id="about-city" className="font-display text-[clamp(2rem,6vw,3.25rem)] leading-[1.08] text-navy-900">
             &ldquo;Muskuraiye, aap Lucknow mein hain.&rdquo;
           </h2>
           <p className="mt-2 text-ink-soft">Smile, you are in Lucknow.</p>
@@ -65,33 +65,34 @@ export default async function ExplorePage() {
         </div>
         <dl className="grid grid-cols-2 gap-3 self-start">
           {FACTS.map((f) => (
-            <div key={f.label} className="rounded-2xl border border-sandstone-200 bg-white p-5">
+            <div key={f.label} className="border-t-[6px] border-board bg-white p-5">
               <dt className="sr-only">{f.label}</dt>
-              <dd className="font-display text-3xl text-saffron-600">{f.value}</dd>
+              <dd className="font-display text-3xl text-navy-900">{f.value}</dd>
               <dd className="mt-1 text-sm text-ink-soft">{f.label}</dd>
             </div>
           ))}
         </dl>
       </section>
 
-      <h2 className="mt-3 max-w-2xl font-display text-[clamp(2rem,6vw,2.75rem)] leading-[1.05] text-navy-900">
+      <h2 className="mt-16 max-w-2xl font-display text-[clamp(2rem,6vw,2.75rem)] leading-[1.05] text-navy-900">
         Pick what you love
       </h2>
       <p className="mt-4 max-w-xl text-lg text-ink-soft">
         Monuments, food, markets, parks, riverfront evenings and culture, grouped the way you&rsquo;d actually plan a day.
       </p>
-      <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
         {CATEGORIES.map((category) => (
           <CategoryCard key={category} category={category} place={selectRepresentativePlace(places, category)} />
         ))}
-        <Link
-          href="/kids"
-          className="group relative flex h-72 flex-col justify-end overflow-hidden rounded-2xl border-2 border-sandstone-300/80 bg-brick-700 p-6 shadow-soft transition-[box-shadow,border-color] hover:border-saffron-500 hover:shadow-lift"
-        >
-          <Icon name="wheel" className="absolute right-6 top-6 h-14 w-14" />
-          <h3 className="font-display text-2xl leading-tight text-[#fff8ec]">Kids &amp; family</h3>
-          <p className="mt-2 text-[0.95rem] font-medium leading-6 text-[#fff8ec]">Water parks, pools, amusement parks, play zones and the zoo.</p>
-          <span className="mt-3 inline-flex items-center text-sm font-medium text-gold-400">Explore</span>
+        <Link href="/kids" className="group block">
+          <div className="grid aspect-[3/2] place-items-center rounded-xl bg-coach pb-8 text-white">
+            <Icon name="wheel" className="h-24 w-24" />
+          </div>
+          <div className="name-board -mt-12 ml-4 px-5 py-3">
+            <p lang="hi" className="text-lg leading-tight">बच्चे</p>
+            <h3 className="text-2xl leading-none">Kids &amp; family</h3>
+          </div>
+          <p className="mt-3 pl-4 text-base leading-snug text-ink-soft underline-offset-4 group-hover:underline">Water parks, pools, amusement parks, play zones and the zoo.</p>
         </Link>
       </div>
     </div>

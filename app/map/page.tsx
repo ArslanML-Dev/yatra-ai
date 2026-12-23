@@ -5,6 +5,7 @@
 import type { Metadata } from "next";
 import { getMapProvider, getPlaceProvider } from "@/lib/providers/provider-registry";
 import { MapExplorer } from "@/features/map/components/MapExplorer";
+import { PageHead } from "@/components/brand/PageHead";
 
 export const metadata: Metadata = {
   title: "Map — Yatra AI",
@@ -27,11 +28,9 @@ export default async function MapPage({ searchParams }: MapPageProps) {
 
   return (
     <div className="mx-auto max-w-6xl px-6 py-8 md:py-14">
-      <h1 className="font-display text-[clamp(2.25rem,7vw,3rem)] leading-[1.05] text-navy-900">Lucknow, on the map</h1>
-      <p className="mt-4 max-w-xl text-ink-soft">
-        Toggle a category to see just what you care about. Everything shown here has a
-        curated, sourced location.
-      </p>
+      <PageHead title="Lucknow, on the map" hi="नक्शा">
+        Toggle a category to see just what you care about. Everything shown here has a curated, sourced location.
+      </PageHead>
       <div className="mt-10">
         <MapExplorer places={places} center={center} highlightPlaceId={highlightPlaceId} />
       </div>

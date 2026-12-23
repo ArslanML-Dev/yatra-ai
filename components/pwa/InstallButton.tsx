@@ -14,7 +14,7 @@ export function InstallButton() {
     <button
       type="button"
       onClick={() => void promptInstall()}
-      className="hidden min-h-11 items-center gap-1.5 rounded-full border border-navy-900/20 px-4 text-sm font-semibold text-navy-900 transition-colors hover:bg-sandstone-100 xl:inline-flex"
+      className="hidden min-h-11 items-center gap-1.5 rounded-lg border border-navy-900/20 px-4 text-sm font-semibold text-navy-900 transition-colors hover:bg-sandstone-100 xl:inline-flex"
     >
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />

@@ -51,7 +51,7 @@ export function MapExplorer({ places, center, highlightPlaceId }: MapExplorerPro
             type="button"
             onClick={() => setShowTripOnly((v) => !v)}
             aria-pressed={showTripOnly}
-            className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+            className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
               showTripOnly ? "bg-leaf-600 text-ivory" : "bg-sandstone-100 text-ink-soft hover:bg-sandstone-200"
             }`}
           >

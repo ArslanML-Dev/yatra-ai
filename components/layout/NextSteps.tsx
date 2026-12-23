@@ -9,7 +9,6 @@ import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { accountStore } from "@/features/account/lib/account";
 import { openSignIn } from "@/features/account/components/SignInModal";
-import { CityMotif } from "@/components/brand/CityMotif";
 import { Icon } from "@/components/ui/Icon";
 import type { IconName } from "@/components/ui/icon-paths";
 
@@ -51,9 +50,8 @@ export function NextSteps() {
   const offerSave = !account && path.startsWith("/plan/itinerary");
 
   return (
-    <section aria-labelledby="next-steps-title" className="jaali bg-sandstone-100/50">
-      <CityMotif />
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <section aria-labelledby="next-steps-title" className="border-t border-sandstone-200 bg-sandstone-100">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
         <h2 id="next-steps-title" className="font-display text-2xl text-navy-900">
           Where to next
         </h2>
@@ -72,10 +70,10 @@ export function NextSteps() {
         ) : null}
         <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
           {steps.map((s) => (
-            <li key={s.href}>
+            <li key={s.href} data-reveal>
               <Link
                 href={s.href}
-                className="city-card flex h-full items-start gap-3 rounded-2xl border-2 border-sandstone-200 bg-white p-4 transition hover:border-saffron-500"
+                className="flex h-full items-start gap-4 rounded-xl border-l-[10px] border-board bg-white p-5 transition hover:bg-board hover:text-board-ink [&:hover_*]:text-board-ink"
               >
                 <Icon name={s.icon} className="h-6 w-6 text-saffron-600" />
                 <span>

@@ -36,7 +36,7 @@ export function CalendarExportButton({ itinerary, placesById, startDate }: Calen
       type="button"
       onClick={download}
       title={startDate ? undefined : "No trip date set, so day 1 is today"}
-      className="rounded-full border border-navy-900/20 px-5 py-2.5 text-sm font-medium text-navy-900 transition-colors hover:bg-sandstone-100"
+      className="rounded-lg border border-navy-900/20 px-5 py-2.5 text-sm font-medium text-navy-900 transition-colors hover:bg-sandstone-100"
     >
       Add to calendar
     </button>

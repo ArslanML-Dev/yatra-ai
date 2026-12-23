@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banner.png" alt="Yatra AI banner: Pehle aap, Lucknow. A mehrab arch with a kesar sun and the word यात्रा">
+  <img src="docs/assets/banner.png" alt="Yatra AI banner: a yellow Lucknow station board in front of Rumi Darwaza">
 </p>
 
 <h3 align="center">
@@ -33,7 +33,7 @@ This is the homepage explainer, and none of it is mocked. The chips are what the
 <h2><img src="docs/assets/h/fly-over.svg" height="64" alt="Fly over the city"></h2>
 
 <p align="center">
-  <img src="docs/assets/hero.png" width="860" alt="Homepage hero: Lucknow at dusk, with Rumi Darwaza, the Bara Imambara domes and the clock tower in layered silhouette, kites in a peacock-to-kesar sky, the gold title Pehle aap, Lucknow. and a box to type the trip">
+  <img src="docs/assets/hero.png" width="860" alt="Homepage: the Lucknow station board in front of Rumi Darwaza, and a box to type or say your trip">
 </p>
 
 The homepage opens on Lucknow at dusk. The skyline is three layers drawn in SVG (Bara Imambara, Rumi Darwaza, the Husainabad clock tower) that part as you scroll, and the box under the title takes your sentence straight to the planner.
@@ -52,19 +52,18 @@ Every plan, and the homepage demo, then gets a **god's-eye view**: a tilted 3D L
 
 <table>
 <tr>
-<td width="34%" valign="top"><img src="docs/assets/home-phone.png" alt="Homepage on a phone: Pehle aap, Lucknow. headline in Yatra One over a jaali pattern"></td>
+<td width="34%" valign="top"><img src="docs/assets/home-phone.png" alt="Homepage on a phone: a yellow Lucknow station board in front of Rumi Darwaza"></td>
 <td valign="top">
 
 The look comes from the city, not a template:
 
-- **Pehle aap** (after you), Lucknow's famous courtesy line, is the headline.
-- **A dusk skyline** of Rumi Darwaza, the Imambaras and the clock tower, with patang kites and gold dust.
-- **Mehrab arches** like Rumi Darwaza frame the photos.
-- **Jaali** lattice from the Imambaras is the background tile.
-- **Chikan** running-stitch dots underline every page title.
-- **Rail-ticket stubs** hold the parsed trip and each poster day.
-- **Colours:** chikan ivory, kesar, lakhori brick, peacock teal and Lucknow rose.
-- **Type:** [Yatra One](https://fonts.google.com/specimen/Yatra+One), drawn from Indian hand-painted signs, with [Mukta](https://fonts.google.com/specimen/Mukta) for Hindi and English body text.
+- **A station name board** in Hindi, English and Urdu opens the homepage, and every page has its own.
+- **Pehle aap** (after you), Lucknow's famous courtesy line, invites you to type or say your trip.
+- **A split-flap departure board** lists every part of the app.
+- **A blue railway coach** holds photos of the monuments in its windows; scrolling drives it along the platform.
+- **The painter's stroke:** the last brush of blue always runs over the line on a board. On purpose.
+- **Colours:** board yellow, signal black, coach blue and platform grey.
+- **Type:** [Anek](https://fonts.google.com/specimen/Anek+Latin) by Ek Type, one family for Latin and Devanagari.
 
 </td>
 </tr>
@@ -162,7 +161,7 @@ Planning is the first hour. These are for the next three days, and none of them 
 <tr>
 <td width="50%" valign="top"><img src="docs/assets/kharcha-split.png" alt="Split the kharcha: three friends log ₹4,050 and the app says Kabir pays Me ₹1,200 and Riya pays Me ₹450, each with a Pay with UPI button"></td>
 <td width="25%" valign="top"><img src="docs/assets/safety-card.png" alt="Safety card on a phone: tap-to-call 112, 1363 tourist helpline and 1091 women's helpline, and a Send my location on WhatsApp button"></td>
-<td width="25%" valign="top"><img src="docs/assets/trip-poster.png" alt="A story-size trip poster: a peacock-teal arch with लखनऊ and '3 days in Lucknow', then one coloured ticket per day"></td>
+<td width="25%" valign="top"><img src="docs/assets/trip-poster.png" alt="A story-size trip poster: a yellow Lucknow station board, then one ticket per day"></td>
 </tr>
 <tr>
 <td valign="top"><b>Split the kharcha.</b> Log who paid for the kebabs and the auto. It works out the fewest payments to settle up, and on Android opens GPay, PhonePe or Paytm with the amount filled in (<code>upi://pay</code>). Money is counted in paise, so ₹100 split three ways still adds up. <a href="features/itinerary/trip/expense-split.ts"><code>expense-split.ts</code></a></td>

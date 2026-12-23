@@ -25,7 +25,7 @@ const STYLE = {
 
 const PLACE_BADGE: Record<PlaceCategory, { color: string; icon: IconName }> = {
   heritage: { color: "#b5651d", icon: "monument" },
-  food: { color: "#c2410c", icon: "food" },
+  food: { color: "#0b4fa8", icon: "food" },
   shopping: { color: "#9d3b8a", icon: "bag" },
   parks: { color: "#2f7a4f", icon: "tree" },
   riverfront_evening: { color: "#24407a", icon: "sunset" },
@@ -37,7 +37,7 @@ const ESSENTIAL_BADGE: Record<EssentialCategory, { color: string; icon: IconName
   hospital: { color: "#dc2626", icon: "hospital" },
   pharmacy: { color: "#059669", icon: "pill" },
   grocery: { color: "#ca8a04", icon: "cart" },
-  food: { color: "#c2410c", icon: "food" },
+  food: { color: "#0b4fa8", icon: "food" },
   atm: { color: "#2563eb", icon: "card" },
   toilet: { color: "#64748b", icon: "toilet" },
   police: { color: "#1e3a8a", icon: "shield" },
@@ -98,7 +98,7 @@ function badge(color: string, icon: IconName, size: number, title: string): HTML
   el.setAttribute("aria-label", title);
   el.style.cssText = `width:${size}px;height:${size}px;background:${color}`;
   const px = Math.round(size * 0.55);
-  el.innerHTML = `<svg viewBox="0 0 24 24" width="${px}" height="${px}" fill="none" stroke="#fffaf0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON_PATHS[icon]}"/></svg>`;
+  el.innerHTML = `<svg viewBox="0 0 24 24" width="${px}" height="${px}" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON_PATHS[icon]}"/></svg>`;
   return el;
 }
 
@@ -279,8 +279,8 @@ export function MapView({ places, center, highlightPlaceId, essentials, pin, rad
       const source = map.getSource("radius") as import("maplibre-gl").GeoJSONSource | undefined;
       if (source) return source.setData(data);
       map.addSource("radius", { type: "geojson", data });
-      map.addLayer({ id: "radius-fill", type: "fill", source: "radius", paint: { "fill-color": "#e8803a", "fill-opacity": 0.07 } });
-      map.addLayer({ id: "radius-line", type: "line", source: "radius", paint: { "line-color": "#e8803a", "line-width": 2, "line-dasharray": [2, 2] } });
+      map.addLayer({ id: "radius-fill", type: "fill", source: "radius", paint: { "fill-color": "#0b4fa8", "fill-opacity": 0.07 } });
+      map.addLayer({ id: "radius-line", type: "line", source: "radius", paint: { "line-color": "#0b4fa8", "line-width": 2, "line-dasharray": [2, 2] } });
     };
     if (map.isStyleLoaded()) draw();
     map.on("style.load", draw);
@@ -299,7 +299,7 @@ export function MapView({ places, center, highlightPlaceId, essentials, pin, rad
       if (source) return source.setData(data);
       map.addSource("route", { type: "geojson", data });
       map.addLayer({ id: "route-casing", type: "line", source: "route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#ffffff", "line-width": 9 } });
-      map.addLayer({ id: "route-line", type: "line", source: "route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#e8803a", "line-width": 5 } });
+      map.addLayer({ id: "route-line", type: "line", source: "route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#0b4fa8", "line-width": 5 } });
     };
     if (map.isStyleLoaded()) draw();
     map.on("style.load", draw);
@@ -418,7 +418,7 @@ export function MapView({ places, center, highlightPlaceId, essentials, pin, rad
             if (glide.current) glide.current.settled = false;
             setLoose(false);
           }}
-          className="absolute bottom-4 left-1/2 min-h-11 -translate-x-1/2 rounded-full bg-navy-900 px-5 font-semibold text-white shadow-lift"
+          className="absolute bottom-4 left-1/2 min-h-11 -translate-x-1/2 rounded-lg bg-navy-900 px-5 font-semibold text-white shadow-lift"
         >
           Re-centre
         </button>

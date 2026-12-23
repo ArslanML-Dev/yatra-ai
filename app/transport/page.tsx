@@ -11,6 +11,7 @@ import { MetroCompare } from "@/features/transport/components/MetroCompare";
 import { wikipediaPages } from "@/lib/ai/discover";
 import { Icon } from "@/components/ui/Icon";
 import type { IconName } from "@/components/ui/icon-paths";
+import { PageHead } from "@/components/brand/PageHead";
 
 export const metadata: Metadata = {
   title: "Getting Around Lucknow — Yatra AI",
@@ -83,10 +84,9 @@ export default async function TransportPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-6 py-8 md:py-14">
-      <h1 className="font-display text-[clamp(2.25rem,7vw,3.25rem)] leading-[1.05] text-navy-900">Arrive easy, ride fair</h1>
-      <p className="mt-4 max-w-2xl text-lg text-ink-soft">
+      <PageHead title="Arrive easy, ride fair" hi="सवारी और किराया">
         How to reach Lucknow, the best way to move around once you&rsquo;re here, and what a ride should really cost, so nobody overcharges you.
-      </p>
+      </PageHead>
 
       <div className="mt-10">
         <MetroCompare />

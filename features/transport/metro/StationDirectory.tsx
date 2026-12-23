@@ -27,7 +27,7 @@ export function StationDirectory({ guide }: { guide: StationGuide[] }) {
               href={mapsLink(g.station.lat, g.station.lng)}
               target="_blank"
               rel="noopener noreferrer"
-              className="shrink-0 rounded-full border border-sandstone-200 flex min-h-11 items-center px-3 text-xs font-semibold text-navy-900 hover:border-navy-700"
+              className="shrink-0 rounded-lg border border-sandstone-200 flex min-h-11 items-center px-3 text-xs font-semibold text-navy-900 hover:border-navy-700"
             >
               Directions ↗
             </a>

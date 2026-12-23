@@ -30,13 +30,13 @@ const PHASE_LABEL: Partial<Record<NonNullable<ItinerarySlot["phase"]>, string>> 
 /** One colour per kind of stop, so the day reads as a route at a glance.
  * Fixed hex (not theme tokens) so dots look the same in light and dark. */
 export const ROUTE_COLOR: Record<Place["category"], string> = {
-  heritage: "#e0702a",
-  food: "#c33f67",
-  shopping: "#d19a2a",
-  parks: "#5c8a64",
-  riverfront_evening: "#2f8f9d",
-  culture: "#8e5bb5",
-  transport: "#6b7a8a",
+  heritage: "#0b4fa8",
+  food: "#b3261e",
+  shopping: "#8a5a00",
+  parks: "#2f6b3f",
+  riverfront_evening: "#0f6a78",
+  culture: "#6b3f96",
+  transport: "#4b5258",
 };
 
 const titleCase = (s: string) => s.replace(/\b\w/g, (c) => c.toUpperCase());
@@ -174,7 +174,7 @@ export function EditableItinerarySlot({
       {/* Route rail: a numbered dot in the stop's colour, line on to the next. */}
       <span aria-hidden="true" className="flex flex-col items-center">
         <span
-          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold text-[#fffaf0] ${
+          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold text-[#ffffff] ${
             slot.locked ? "ring-2 ring-offset-2 ring-offset-ivory-dim" : ""
           }`}
           style={{ backgroundColor: color, ["--tw-ring-color" as string]: color, boxShadow: `0 0 0 4px ${color}22` }}

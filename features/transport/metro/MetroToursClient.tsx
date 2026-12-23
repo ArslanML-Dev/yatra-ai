@@ -42,13 +42,13 @@ export function MetroToursClient({ tours, line }: { tours: TourView[]; line: Lng
             role="tab"
             aria-selected={i === sel}
             onClick={() => setSel(i)}
-            className={`lift rounded-2xl border-2 p-4 text-left transition ${i === sel ? "border-gold-400 bg-navy-950 text-ivory" : "border-sandstone-200 bg-white text-ink"}`}
+            className={`rounded-2xl border-2 p-4 text-left transition ${i === sel ? "border-gold-400 bg-navy-950 text-ivory" : "border-sandstone-200 bg-white text-ink"}`}
           >
             <p className="flex items-baseline justify-between gap-2">
               <span className="font-display text-xl">{tour.station.name}</span>
               <span lang="hi" className={`text-sm ${i === sel ? "text-gold-400" : "text-gulabi-500"}`}>{tour.station.nameHi}</span>
             </p>
-            <p className={`mt-1 text-sm ${i === sel ? "text-[#f3dfc6]" : "text-ink-soft"}`}>
+            <p className={`mt-1 text-sm ${i === sel ? "text-[#d9dde1]" : "text-ink-soft"}`}>
               {tour.stops.length} stops · {fmtKm(tour.walkKm)} on foot · about {fmtMin(tour.minutes)}
             </p>
           </button>
@@ -75,7 +75,7 @@ export function MetroToursClient({ tours, line }: { tours: TourView[]; line: Lng
             <ol className="mt-3 space-y-2 text-sm">
               {t.stops.map((s, i) => (
                 <li key={s.id} className="flex gap-3">
-                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-saffron-600 text-xs font-bold text-white">{i + 1}</span>
+                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-saffron-500 text-xs font-bold text-board-ink">{i + 1}</span>
                   <span>
                     <Link href={`/place/${s.id}`} className="font-semibold text-navy-900 hover:underline">
                       {s.name}

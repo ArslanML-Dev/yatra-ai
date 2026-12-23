@@ -62,9 +62,11 @@ export function CityIntro({ scenes, city, tagline, heading = "h1" }: { scenes: I
       <div className="absolute inset-0 z-[2] bg-[linear-gradient(180deg,rgba(5,12,24,0.55)_0%,rgba(5,12,24,0.1)_35%,rgba(5,12,24,0.85)_100%)]" />
 
       <div className="relative z-10 mx-auto flex h-full max-w-6xl flex-col justify-end px-6 pb-14">
-        <p className="intro-rise text-sm font-bold text-saffron-400">Welcome to</p>
-        <Heading className="intro-rise mt-2 font-display text-[clamp(3.5rem,13vw,8rem)] leading-[0.92] tracking-tight [animation-delay:150ms]">{city}</Heading>
-        <p className="intro-rise mt-3 max-w-xl text-lg text-white/90 sm:text-xl [animation-delay:300ms]">{tagline}</p>
+        <div className="name-board intro-rise">
+          <p className="text-lg font-semibold leading-tight">Welcome to</p>
+          <Heading className="text-[clamp(3rem,9vw,6rem)] uppercase leading-[0.9]">{city}</Heading>
+        </div>
+        <p className="intro-rise mt-4 max-w-xl text-lg text-white sm:text-xl [animation-delay:150ms]">{tagline}</p>
         <ul className="sr-only">
           {scenes.map((s) => (
             <li key={s.image}>
@@ -72,7 +74,7 @@ export function CityIntro({ scenes, city, tagline, heading = "h1" }: { scenes: I
             </li>
           ))}
         </ul>
-        <div key={index} aria-hidden="true" className="intro-caption mt-8 border-l-4 border-saffron-500 pl-4">
+        <div key={index} aria-hidden="true" className="intro-caption mt-6">
           <p className="text-xs font-bold text-white/75">{scene.kicker}</p>
           <p className="font-display text-2xl sm:text-3xl">{scene.title}</p>
         </div>

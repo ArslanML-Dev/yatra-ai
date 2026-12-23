@@ -302,7 +302,7 @@ export function PlannerForm({
           <p className="text-xs font-semibold text-gold-400">Your saved preferences</p>
           <div className="mt-4 flex flex-wrap gap-2">
             {summary(choices).map((s) => (
-              <span key={s} className="rounded-full bg-white/10 px-3 py-1.5 text-sm">
+              <span key={s} className="rounded-lg bg-white/10 px-3 py-1.5 text-sm">
                 {s}
               </span>
             ))}
@@ -315,7 +315,7 @@ export function PlannerForm({
             <button
               type="button"
               onClick={() => setEditing(true)}
-              className="rounded-full border border-white/30 px-5 py-3 text-sm font-semibold text-ivory hover:bg-white/10"
+              className="rounded-lg border border-white/30 px-5 py-3 text-sm font-semibold text-ivory hover:bg-white/10"
             >
               Change preferences
             </button>
@@ -340,7 +340,7 @@ export function PlannerForm({
           {understood.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1.5">
               {understood.map((u) => (
-                <span key={u} className="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-navy-900 shadow-soft">{u}</span>
+                <span key={u} className="rounded-lg bg-white px-2.5 py-1 text-xs font-medium text-navy-900 shadow-soft">{u}</span>
               ))}
             </div>
           )}
@@ -378,7 +378,7 @@ export function PlannerForm({
                   aria-pressed={on}
                   onClick={() => set("moods", on ? choices.moods.filter((x) => x !== m.id) : [...choices.moods, m.id])}
                   className={`flex min-w-0 items-center gap-2 rounded-xl border px-2.5 py-3 text-left text-sm [overflow-wrap:anywhere] font-medium transition ${
-                    on ? "border-saffron-500 bg-saffron-500/10 text-navy-900" : "border-sandstone-200 bg-white text-ink-soft hover:border-saffron-400"
+                    on ? "border-board-ink bg-board text-board-ink" : "border-sandstone-200 bg-white text-ink-soft hover:border-saffron-400"
                   }`}
                 >
                   <Icon name={m.icon} />
@@ -449,11 +449,11 @@ function hintLabels(h: TapHints): string[] {
 }
 
 const primaryBtn =
-  "rounded-full bg-saffron-500 px-6 py-3 text-sm font-semibold text-white shadow-soft transition hover:bg-saffron-600 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400";
+  "rounded-lg bg-saffron-500 px-6 py-3 text-sm font-semibold text-board-ink shadow-soft transition hover:bg-saffron-400 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400";
 
 function chip(on: boolean): string {
-  return `rounded-full border px-4 py-2 text-sm font-medium transition ${
-    on ? "border-navy-900 bg-navy-900 text-ivory" : "border-sandstone-200 bg-white text-ink-soft hover:border-navy-700"
+  return `rounded-lg border px-4 py-2 text-sm font-medium transition ${
+    on ? "border-board-ink bg-board text-board-ink" : "border-sandstone-200 bg-white text-ink-soft hover:border-navy-700"
   }`;
 }
 
@@ -490,7 +490,7 @@ function StartPicker({ start, onChange, dark = false }: { start: StartId; onChan
             onClick={() => onChange(s.id)}
             className={
               dark
-                ? `rounded-full px-3 py-1.5 text-sm ${start === s.id ? "bg-gold-400 text-navy-950" : "bg-white/10 text-ivory hover:bg-white/20"}`
+                ? `rounded-lg px-3 py-1.5 text-sm ${start === s.id ? "bg-gold-400 text-navy-950" : "bg-white/10 text-ivory hover:bg-white/20"}`
                 : chip(start === s.id)
             }
           >
@@ -503,7 +503,7 @@ function StartPicker({ start, onChange, dark = false }: { start: StartId; onChan
 }
 
 /** Same colours as the day-plan route dots, one per step. */
-const STEP_COLOR = ["#e0702a", "#c33f67", "#d19a2a", "#5c8a64", "#2f8f9d"];
+const STEP_COLOR = ["#ffc800", "#c33f67", "#d19a2a", "#5c8a64", "#2f8f9d"];
 
 function Step({ n, title, hint, last, children }: { n: number; title: string; hint?: string; last?: boolean; children: React.ReactNode }) {
   const color = STEP_COLOR[(n - 1) % STEP_COLOR.length];
@@ -520,7 +520,7 @@ function Step({ n, title, hint, last, children }: { n: number; title: string; hi
       )}
       <div className="mb-4 flex items-baseline gap-3">
         <span
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold text-[#fffaf0]"
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold text-[#ffffff]"
           style={{ backgroundColor: color, boxShadow: `0 0 0 4px ${color}22` }}
         >
           {n}

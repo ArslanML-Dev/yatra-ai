@@ -107,13 +107,13 @@ export function EssentialsExplorer({ initialCategories }: { initialCategories?: 
       <div className="rounded-card border border-sandstone-200/70 bg-white p-8 text-center">
         <p className="font-display text-lg text-navy-900">Where should we look nearby?</p>
         <p className="mt-2 text-sm text-ink-soft">
-          Nearby Essentials needs a starting point — your live location, or where you&rsquo;re staying.
+          Share your location, or pick where you&rsquo;re staying.
         </p>
         <button
           type="button"
           onClick={geolocation.requestLocation}
           disabled={geolocation.status === "requesting"}
-          className="mt-4 rounded-full bg-navy-900 px-5 py-2 text-sm font-medium text-ivory transition-colors hover:bg-navy-800 disabled:opacity-60"
+          className="mt-4 rounded-lg bg-navy-900 px-5 py-2 text-sm font-medium text-ivory transition-colors hover:bg-navy-800 disabled:opacity-60"
         >
           {geolocation.status === "requesting" ? "Locating…" : "Use my location"}
         </button>
@@ -161,7 +161,7 @@ export function EssentialsExplorer({ initialCategories }: { initialCategories?: 
                 <button
                   type="button"
                   onClick={() => setRetryToken((n) => n + 1)}
-                  className="rounded-full bg-navy-900 px-5 py-2 text-sm font-medium text-ivory transition-colors hover:bg-navy-800"
+                  className="rounded-lg bg-navy-900 px-5 py-2 text-sm font-medium text-ivory transition-colors hover:bg-navy-800"
                 >
                   Try again
                 </button>

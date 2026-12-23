@@ -28,8 +28,6 @@ place data is sourced and verified.
 
 ## Theme
 
-Each city has a look on top of the shared India layer. Add an entry to
-`CITY_THEMES` in `lib/theme/city-themes.ts` (name, Hindi name, greeting,
-motif) and a `[data-city="<id>"]` block in `app/globals.css` with
-`--city-accent`, `--city-accent-2` and `--city-motif-shape` (an SVG mask
-tile of a local landmark).
+The station look is shared by every city. Add an entry to `CITY_THEMES` in
+`lib/theme/city-themes.ts` (name, Hindi name, greeting) for the boards and
+the footer.

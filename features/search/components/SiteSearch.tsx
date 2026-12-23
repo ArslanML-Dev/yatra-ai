@@ -46,10 +46,10 @@ export function SiteSearch() {
         onClick={() => setOpen(true)}
         aria-label="Search places, food, hospitals and features"
         aria-keyshortcuts="/"
-        className="flex h-11 min-w-11 items-center gap-2 rounded-full border border-sandstone-300 bg-white/70 px-3 text-sm text-ink-soft transition-colors hover:border-saffron-500 md:w-40 md:px-4 lg:w-56 xl:w-40 2xl:w-56"
+        className="flex h-11 min-w-11 items-center gap-2 rounded-lg border border-sandstone-300 bg-white/70 px-3 text-sm text-ink-soft transition-colors hover:border-saffron-500 md:w-40 md:px-4 lg:w-56 xl:w-40 2xl:w-56"
       >
         <SearchIcon className="h-5 w-5 shrink-0 text-navy-900" />
-        <span className="hidden truncate whitespace-nowrap md:inline">Search Lucknow…</span>
+        <span className="hidden truncate whitespace-nowrap md:inline">Search</span>
         <kbd className="ml-auto hidden rounded border border-sandstone-300 px-1.5 font-mono text-xs md:inline">/</kbd>
       </button>
       {open &&
@@ -67,7 +67,7 @@ export function SiteSearch() {
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="min-h-11 rounded-full px-3 text-sm font-medium text-ink-soft hover:text-navy-900"
+                  className="min-h-11 rounded-lg px-3 text-sm font-medium text-ink-soft hover:text-navy-900"
                 >
                   Close
                 </button>

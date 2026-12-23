@@ -88,7 +88,7 @@ function DiscoveryCard({ d }: { d: Discovery }) {
       <div className="flex items-start justify-between gap-2">
         <h4 className="font-display text-lg text-navy-900">{d.name}</h4>
         {d.kind === "dish" && (
-          <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${d.veg ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}>
+          <span className={`shrink-0 rounded-lg px-2 py-0.5 text-xs font-medium ${d.veg ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}>
             {d.veg ? "Veg" : "Non-veg"}
           </span>
         )}

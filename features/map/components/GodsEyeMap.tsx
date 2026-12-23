@@ -79,8 +79,8 @@ function pinElement(n: number, name: string): HTMLElement {
 function decorate(map: MlMap, stops: FlyStop[], line: Props["line"]) {
   try {
     map.setSky({
-      "sky-color": "#0e3a41",
-      "horizon-color": "#f4a14f",
+      "sky-color": "#14171a",
+      "horizon-color": "#ffd84d",
       "fog-color": "#f6e5cb",
       "sky-horizon-blend": 0.6,
       "horizon-fog-blend": 0.7,
@@ -90,20 +90,20 @@ function decorate(map: MlMap, stops: FlyStop[], line: Props["line"]) {
     /* older styles without sky support */
   }
   if (map.getLayer("building-3d")) {
-    map.setPaintProperty("building-3d", "fill-extrusion-color", ["interpolate", ["linear"], ["get", "render_height"], 0, "#ecd0a7", 30, "#d9ab74", 80, "#b0431a"]);
+    map.setPaintProperty("building-3d", "fill-extrusion-color", ["interpolate", ["linear"], ["get", "render_height"], 0, "#ecd0a7", 30, "#d9ab74", 80, "#0b4fa8"]);
     map.setPaintProperty("building-3d", "fill-extrusion-opacity", 0.88);
   }
   if (line) {
     map.addSource("extra-line", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: line.coords } } });
-    map.addLayer({ id: "extra-line-casing", type: "line", source: "extra-line", paint: { "line-color": "#fffaf0", "line-width": 9, "line-opacity": 0.9 }, layout: { "line-cap": "round", "line-join": "round" } });
+    map.addLayer({ id: "extra-line-casing", type: "line", source: "extra-line", paint: { "line-color": "#ffffff", "line-width": 9, "line-opacity": 0.9 }, layout: { "line-cap": "round", "line-join": "round" } });
     map.addLayer({ id: "extra-line", type: "line", source: "extra-line", paint: { "line-color": line.color, "line-width": 5 }, layout: { "line-cap": "round", "line-join": "round" } });
   }
   const full = stops.slice(1).flatMap((s, i) => arcBetween([stops[i].lng, stops[i].lat], [s.lng, s.lat]));
   map.addSource("route-ghost", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: full.length ? full : [[stops[0].lng, stops[0].lat]] } } });
-  map.addLayer({ id: "route-ghost", type: "line", source: "route-ghost", paint: { "line-color": "#082a2f", "line-width": 2, "line-dasharray": [2, 2], "line-opacity": 0.45 } });
+  map.addLayer({ id: "route-ghost", type: "line", source: "route-ghost", paint: { "line-color": "#14171a", "line-width": 2, "line-dasharray": [2, 2], "line-opacity": 0.45 } });
   map.addSource("route", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: [] } } });
-  map.addLayer({ id: "route-glow", type: "line", source: "route", paint: { "line-color": "#e7b54a", "line-width": 14, "line-blur": 8, "line-opacity": 0.7 }, layout: { "line-cap": "round" } });
-  map.addLayer({ id: "route", type: "line", source: "route", paint: { "line-color": "#e0702a", "line-width": 4.5 }, layout: { "line-cap": "round", "line-join": "round" } });
+  map.addLayer({ id: "route-glow", type: "line", source: "route", paint: { "line-color": "#ffc800", "line-width": 14, "line-blur": 8, "line-opacity": 0.7 }, layout: { "line-cap": "round" } });
+  map.addLayer({ id: "route", type: "line", source: "route", paint: { "line-color": "#ffc800", "line-width": 4.5 }, layout: { "line-cap": "round", "line-join": "round" } });
 }
 
 /** How long a stop waits for its AI story before using our own note. */
@@ -356,7 +356,7 @@ export function GodsEyeMap({ stops, line, autoPlay = false, narration = false, c
       <div ref={box} className="absolute inset-0 h-full w-full" aria-label="3D map of the route" role="region" />
 
       {status !== "ready" && status !== "failed" && (
-        <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(circle_at_50%_70%,#1f6a73,#082a2f)] text-ivory">
+        <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(circle_at_50%_70%,#1f6a73,#14171a)] text-ivory">
           <p className="ai-thinking text-sm">Loading the 3D map…</p>
         </div>
       )}
@@ -371,7 +371,7 @@ export function GodsEyeMap({ stops, line, autoPlay = false, narration = false, c
           </p>
           <p className="mt-1 font-display text-2xl leading-tight">{current.name}</p>
           {story && (
-            <p className="mt-2 line-clamp-5 text-sm leading-relaxed text-[#f3dfc6]">
+            <p className="mt-2 line-clamp-5 text-sm leading-relaxed text-[#d9dde1]">
               {story.ai && <span className="mr-1 text-gold-400">AI guide:</span>}
               {story.text}
             </p>
@@ -389,7 +389,7 @@ export function GodsEyeMap({ stops, line, autoPlay = false, narration = false, c
               if (guideOnRef.current) primeSpeech();
               void play();
             }}
-            className="flex min-h-11 items-center rounded-xl bg-[#b0431a] px-4 text-sm font-bold text-[#fffaf0] hover:bg-[#8c2f1c]"
+            className="flex min-h-11 items-center rounded-xl bg-[#0b4fa8] px-4 text-sm font-bold text-[#ffffff] hover:bg-[#083c80]"
           >
             <Icon name={playing ? "stop" : "play"} className="mr-1.5 h-4 w-4 align-[-0.15em]" />
             {playing ? "Stop" : "Fly over"}
@@ -416,14 +416,14 @@ export function GodsEyeMap({ stops, line, autoPlay = false, narration = false, c
             </button>
           )}
           {guideError && (
-            <span role="status" className="rounded-full bg-navy-950/70 px-3 py-2 text-xs text-ivory">
+            <span role="status" className="rounded-lg bg-navy-950/70 px-3 py-2 text-xs text-ivory">
               This browser has no voice for the guide; read the captions instead.
             </span>
           )}
         </div>
       )}
       {status === "ready" && line && (
-        <p className="absolute bottom-4 right-14 hidden rounded-full bg-navy-950/70 px-3 py-1 text-xs text-ivory md:block">
+        <p className="absolute bottom-4 right-14 hidden rounded-lg bg-navy-950/70 px-3 py-1 text-xs text-ivory md:block">
           <span className="mr-1 inline-block h-2 w-4 rounded-full align-middle" style={{ background: line.color }} />
           {line.label}
         </p>
@@ -441,14 +441,14 @@ function FlatSketch({ stops }: { stops: FlyStop[] }) {
   const sy = (lat: number) => 40 + ((n - lat) / (n - s || 1)) * 320 * (1 - pad) + 320 * pad * 0.5;
   const d = pts.map(([x, y], i) => `${i ? "L" : "M"}${sx(x).toFixed(1)} ${sy(y).toFixed(1)}`).join("");
   return (
-    <div className="bg-jaali-light absolute inset-0 grid place-items-center bg-navy-900 [perspective:900px]">
+    <div className="absolute inset-0 grid place-items-center bg-navy-900 [perspective:900px]">
       <svg viewBox="0 0 600 400" className="w-[92%] [transform:rotateX(38deg)]" aria-label="Route sketch">
-        <rect x="10" y="10" width="580" height="380" rx="24" fill="#fbf4e6" opacity="0.95" />
-        <path d={d} fill="none" stroke="#e0702a" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+        <rect x="10" y="10" width="580" height="380" rx="24" fill="#ffffff" opacity="0.95" />
+        <path d={d} fill="none" stroke="#ffc800" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
         {pts.map(([x, y], i) => (
           <g key={i}>
-            <circle cx={sx(x)} cy={sy(y)} r="11" fill="#b0431a" stroke="#e7b54a" strokeWidth="3" />
-            <text x={sx(x)} y={sy(y) + 4} textAnchor="middle" fontSize="11" fill="#fffaf0" fontWeight="700">
+            <circle cx={sx(x)} cy={sy(y)} r="11" fill="#0b4fa8" stroke="#ffc800" strokeWidth="3" />
+            <text x={sx(x)} y={sy(y) + 4} textAnchor="middle" fontSize="11" fill="#ffffff" fontWeight="700">
               {i + 1}
             </text>
           </g>

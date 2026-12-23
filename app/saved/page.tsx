@@ -5,6 +5,7 @@
 import type { Metadata } from "next";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { SavedPlacesList } from "@/features/places/components/SavedPlacesList";
+import { PageHead } from "@/components/brand/PageHead";
 
 export const metadata: Metadata = {
   title: "Saved places — Yatra AI",
@@ -17,10 +18,9 @@ export default async function SavedPlacesPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-6 py-8 md:py-14">
-      <h1 className="font-display text-[clamp(2.25rem,7vw,3rem)] leading-[1.05] text-navy-900">Your saved places</h1>
-      <p className="mt-4 max-w-xl text-ink-soft">
+      <PageHead title="Your saved places" hi="सहेजी जगहें">
         Stored on this device, the same way your travel preferences are. No account needed.
-      </p>
+      </PageHead>
       <div className="mt-10">
         <SavedPlacesList allPlaces={allPlaces} />
       </div>

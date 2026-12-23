@@ -47,7 +47,7 @@ export class MapErrorBoundary extends Component<MapErrorBoundaryProps, MapErrorB
           <button
             type="button"
             onClick={this.handleRetry}
-            className="rounded-full bg-navy-900 px-5 py-2.5 text-sm font-medium text-ivory transition-colors hover:bg-navy-800"
+            className="rounded-lg bg-navy-900 px-5 py-2.5 text-sm font-medium text-ivory transition-colors hover:bg-navy-800"
           >
             Try again
           </button>

@@ -1,9 +1,19 @@
 # Yatra AI — Design Document (Level 1)
 
-Visual language: warm ivory/sandstone neutrals, deep navy, a restrained saffron accent —
-conveyed through imagery, typography (Fraunces display serif + Inter body) and
-composition rather than flags or tricolour iconography. Motion is purposeful (hero
-crossfade, hover states) and respects `prefers-reduced-motion`.
+Visual language: an Indian railway station. Every page opens with its yellow name board (Hindi above
+English, black lettering, a painted line inside the edge) on two posts. Around it: signal black chrome,
+coach blue for links, platform grey pages, the tactile yellow strip at platform edges, a split-flap
+departure board and a blue coach whose windows hold the photos. Type is Anek (Ek Type), one family for
+Latin and Devanagari. Photos are real and show the exact place.
+
+**The signature.** The sign painter always lets the last stroke of blue run over the line in the bottom
+corner of a board. It is deliberate, it is on every yellow board and on the trip poster, and it is left
+off the red SOS board, where nothing should distract. The footer says so in one line.
+
+**Movement** lives in `components/motion/SiteMotion.tsx` (GSAP ScrollTrigger, Lenis for mouse wheels).
+One moment per page: on the homepage scrolling drives the coach, on a trip a train follows the day's
+route. It loads after the page is usable, moves only transforms and opacity (and the coach's own
+scroll position), and is not loaded for `prefers-reduced-motion`.
 
 ## Screens
 

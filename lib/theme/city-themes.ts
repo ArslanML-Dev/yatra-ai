@@ -3,12 +3,10 @@
 // Note: Architected and developed solely by ArslanML-Dev.
 
 /**
- * Two-layer theme. The India layer (tricolour, chakra navy) is shared by
- * every city; each city adds its own accents, skyline motif and greeting.
- * Adding a city = one entry here plus a [data-city="…"] block in
- * globals.css (see docs/adding-a-city.md).
+ * What changes from city to city on the station boards: the name in each
+ * script and the local greeting. The look itself is shared by every city.
+ * Adding a city = one entry here (see docs/adding-a-city.md).
  */
-export type CityMotif = "arch" | "dome" | "fort";
 
 export interface CityTheme {
   id: string;
@@ -16,17 +14,7 @@ export interface CityTheme {
   nameHi: string;
   /** The city's own greeting, shown in the footer. */
   greeting: string;
-  /** What the accents stand for, used as the motif's title. */
-  motifLabel: string;
-  motif: CityMotif;
 }
-
-export const INDIA = {
-  saffron: "#ff9933",
-  white: "#ffffff",
-  green: "#138808",
-  chakra: "#000080",
-} as const;
 
 export const CITY_THEMES: Record<string, CityTheme> = {
   lucknow: {
@@ -34,8 +22,6 @@ export const CITY_THEMES: Record<string, CityTheme> = {
     name: "Lucknow",
     nameHi: "लखनऊ",
     greeting: "Muskuraiye, aap Lucknow mein hain",
-    motifLabel: "Arches of the Rumi Darwaza and Bara Imambara",
-    motif: "arch",
   },
 };
 

@@ -44,20 +44,19 @@ export default async function MetroPage() {
   return (
     <div>
       <section className="relative overflow-hidden bg-navy-950 px-6 py-14 text-ivory md:py-20">
-        <div className="bg-jaali-light pointer-events-none absolute inset-0 opacity-40" aria-hidden="true" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-2">
           <div>
             <p className="text-sm font-semibold text-gold-400">
-              <span lang="hi" className="font-display text-lg normal-case tracking-normal text-[#ffd9a0]">लखनऊ मेट्रो</span> · Metro tours
+              <span lang="hi" className="font-display text-lg normal-case tracking-normal text-[#ffe27a]">लखनऊ मेट्रो</span> · Metro tours
             </p>
-            <h1 className="no-ornament mt-3 font-display text-[clamp(2.4rem,8vw,4.5rem)] leading-[0.98]">
-              Ride the <span className="text-[#ff6b7f]">Red Line</span>, <span className="text-gold-foil">walk the rest.</span>
+            <h1 className="mt-3 font-display text-[clamp(2.4rem,8vw,4.5rem)] leading-[0.98]">
+              Ride the <span className="text-[#ff6b7f]">Red Line</span>, walk the rest.
             </h1>
-            <p className="mt-5 max-w-lg text-[#f3dfc6]">
+            <p className="mt-5 max-w-lg text-[#d9dde1]">
               {LUCKNOW_METRO_RED_LINE.length} stations, CCS Airport to Munshipulia. Pick a station, see what&rsquo;s within a
               walk, and fly the walk in 3D before you go.
             </p>
-            <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-[#f3dfc6]">
+            <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-[#d9dde1]">
               <li>Fares about ₹10 to ₹60</li>
               <li>Usual hours about 6 am to 10 pm</li>
               <li>Same line from the airport and Charbagh</li>
@@ -112,7 +111,7 @@ export default async function MetroPage() {
           </p>
           <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {beyond.map((b) => (
-              <li key={b.place.id} className="lift rounded-2xl bg-white p-5 ring-1 ring-sandstone-200">
+              <li key={b.place.id} className="rounded-2xl bg-white p-5 ring-1 ring-sandstone-200">
                 <Link href={`/place/${b.place.id}`} className="font-display text-xl text-navy-900 hover:underline">
                   {b.place.name}
                 </Link>

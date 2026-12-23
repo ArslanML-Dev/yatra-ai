@@ -11,6 +11,7 @@ import { fetchRoute, type Route } from "./route";
 import { LiveNavigation, type NavFix } from "./LiveNavigation";
 import { DoorToDoorCard } from "./DoorToDoorCard";
 import { haversineDistanceKm } from "@/lib/geo/distance";
+import { PageHead } from "@/components/brand/PageHead";
 
 /** Beyond this distance from the city centre, a road route and ride quote make no sense. */
 const OUTSIDE_CITY_KM = 50;
@@ -103,8 +104,9 @@ export function DirectionsView({ to, from: given, name, mode: initialMode }: { t
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1.3fr]">
       <div className="flex flex-col gap-5">
         <div>
-          <h1 className="font-display text-[clamp(1.9rem,6vw,2.6rem)] leading-tight text-navy-900">{name}</h1>
-          <p className="mt-1 text-ink-soft">{from === CHARBAGH ? "From Charbagh station" : from === AIRPORT ? "From the airport" : given && from === given ? "From your previous stop" : from ? "From where you are now" : "Starting point needed"}</p>
+          <PageHead title={name}>
+            {from === CHARBAGH ? "From Charbagh station" : from === AIRPORT ? "From the airport" : given && from === given ? "From your previous stop" : from ? "From where you are now" : "Starting point needed"}
+          </PageHead>
         </div>
         <div className="flex gap-2">
           {tab("drive", "By road")}

@@ -54,7 +54,7 @@ export function MetroLineDiagram({ highlight = [], className = "" }: { highlight
         transition={{ duration: 2.4, ease: [0.65, 0, 0.35, 1] }}
       />
       {!reduced && (
-        <circle r="7" fill="#fffaf0" stroke="#e7b54a" strokeWidth="3">
+        <circle r="7" fill="#ffffff" stroke="#ffc800" strokeWidth="3">
           <animateMotion dur="14s" repeatCount="indefinite" path={PATH} keyPoints="0;1;0" keyTimes="0;0.5;1" calcMode="linear" />
         </circle>
       )}
@@ -66,7 +66,7 @@ export function MetroLineDiagram({ highlight = [], className = "" }: { highlight
         const right = i === 0 ? true : i === STATIONS.length - 1 ? false : i % 2 === 1;
         return (
           <g key={p.osmNodeId}>
-            <circle cx={p.x} cy={p.y} r={on ? 8 : 5} fill={on ? "#e7b54a" : "#fffaf0"} stroke={on ? "#fffaf0" : "#d4314a"} strokeWidth="2.5" />
+            <circle cx={p.x} cy={p.y} r={on ? 8 : 5} fill={on ? "#ffc800" : "#ffffff"} stroke={on ? "#ffffff" : "#d4314a"} strokeWidth="2.5" />
             {(on || end) && (
               <text x={p.x + (right ? 14 : -14)} y={p.y + 5} textAnchor={right ? "start" : "end"} fontSize="14" fontWeight="700" fill="currentColor" paintOrder="stroke" stroke="rgba(8,42,47,0.55)" strokeWidth="3">
                 {label}

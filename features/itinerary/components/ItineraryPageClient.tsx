@@ -31,6 +31,7 @@ import type { HotelPick } from "@/features/hotels/lib/auto-pick";
 import { stayAsAccommodation, stayStore } from "@/features/hotels/lib/stay";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
+import { PageHead } from "@/components/brand/PageHead";
 
 interface ItineraryPageClientProps {
   serverItinerary: Itinerary;
@@ -90,7 +91,7 @@ export function ItineraryPageClient({
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-10 md:py-14">
-      <h1 className="font-display text-[clamp(2.25rem,7vw,3rem)] leading-[1.05] text-navy-900">Your Lucknow trip</h1>
+      <PageHead title="Your Lucknow trip" hi="आपकी लखनऊ यात्रा" />
       {summary && <p className="mt-4 text-ink-soft">{summary}</p>}
 
       <div className="mt-4 flex flex-wrap gap-2">

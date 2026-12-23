@@ -128,7 +128,7 @@ export function ExpenseSplitter({ tripId }: { tripId: string }) {
 
       <div className="mt-4 flex flex-wrap gap-2" aria-label="People on this trip">
         {ledger.members.map((m) => (
-          <span key={m} className="flex items-center gap-1 rounded-full bg-sandstone-100 px-3 py-1 text-xs text-navy-900">
+          <span key={m} className="flex items-center gap-1 rounded-lg bg-sandstone-100 px-3 py-1 text-xs text-navy-900">
             {m}
             {ledger.members.length > 1 && (
               <button
@@ -160,7 +160,7 @@ export function ExpenseSplitter({ tripId }: { tripId: string }) {
             maxLength={24}
             className={`${inputClass} w-32 py-1 text-xs`}
           />
-          <button type="submit" className="rounded-full border border-navy-900/20 px-3 py-1 text-xs font-medium text-navy-900 hover:bg-sandstone-100">
+          <button type="submit" className="rounded-lg border border-navy-900/20 px-3 py-1 text-xs font-medium text-navy-900 hover:bg-sandstone-100">
             Add
           </button>
         </form>
@@ -179,7 +179,7 @@ export function ExpenseSplitter({ tripId }: { tripId: string }) {
             </option>
           ))}
         </select>
-        <button type="submit" className="col-span-2 rounded-full bg-navy-900 px-4 py-2 text-sm font-medium text-ivory hover:bg-navy-800 sm:col-span-1">
+        <button type="submit" className="col-span-2 rounded-lg bg-navy-900 px-4 py-2 text-sm font-medium text-ivory hover:bg-navy-800 sm:col-span-1">
           Log it
         </button>
       </form>
@@ -234,7 +234,7 @@ export function ExpenseSplitter({ tripId }: { tripId: string }) {
                           className={`${inputClass} w-40 py-1 text-xs ${upiId && !isUpiId(upiId) ? "border-red-400" : ""}`}
                         />
                         {link ? (
-                          <a href={link} className="rounded-full bg-navy-900 px-3 py-1 text-xs font-medium text-ivory hover:bg-navy-800">
+                          <a href={link} className="rounded-lg bg-navy-900 px-3 py-1 text-xs font-medium text-ivory hover:bg-navy-800">
                             Pay with UPI
                           </a>
                         ) : null}
@@ -245,14 +245,14 @@ export function ExpenseSplitter({ tripId }: { tripId: string }) {
               </ul>
             )}
             <div className="mt-3 flex flex-wrap gap-2">
-              <button type="button" onClick={copySummary} className="rounded-full border border-navy-900/20 px-3 py-1 text-xs font-medium hover:bg-white">
+              <button type="button" onClick={copySummary} className="rounded-lg border border-navy-900/20 px-3 py-1 text-xs font-medium hover:bg-white">
                 {copied ? "Copied!" : "Copy summary"}
               </button>
               <a
                 href={`https://wa.me/?text=${encodeURIComponent(settlementText(transfers, total))}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-full border border-navy-900/20 px-3 py-1 text-xs font-medium hover:bg-white"
+                className="rounded-lg border border-navy-900/20 px-3 py-1 text-xs font-medium hover:bg-white"
               >
                 Send to the group on WhatsApp
               </a>
