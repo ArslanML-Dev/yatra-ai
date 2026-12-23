@@ -49,7 +49,7 @@ export function formatTripAsText(
 
   if (itinerary.disclaimer) lines.push(itinerary.disclaimer);
   lines.push("");
-  lines.push("Planned with Yatra AI — yatra-ai-five.vercel.app");
+  lines.push("Planned with Yatra AI — yatra-ai-xi.vercel.app");
 
   return lines.join("\n");
 }

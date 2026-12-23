@@ -3,7 +3,7 @@
 </p>
 
 <h3 align="center">
-  <a href="https://yatra-ai-five.vercel.app">Open the live app</a> &nbsp;·&nbsp;
+  <a href="https://yatra-ai-xi.vercel.app">Open the live app</a> &nbsp;·&nbsp;
   <a href="docs/ARCHITECTURE.md">Architecture</a> &nbsp;·&nbsp;
   <a href="docs/FEATURES.md">Features</a> &nbsp;·&nbsp;
   <a href="docs/API.md">API</a> &nbsp;·&nbsp;

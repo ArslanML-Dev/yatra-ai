@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
 
-const SITE_URL = "https://yatra-ai-five.vercel.app";
+const SITE_URL = "https://yatra-ai-xi.vercel.app";
 
 const STATIC_ROUTES = [
   "",
