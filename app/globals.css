@@ -438,6 +438,19 @@ body {
   overflow-x: clip;
 }
 
+/* Route map: the two ends, and each route's time (features/map/components/MapView.tsx). */
+.yatra-end { display: grid; place-items: center; width: 44px; height: 44px; color: #14171a; }
+.yatra-end span { display: grid; place-items: center; box-sizing: border-box; box-shadow: 0 2px 6px rgb(0 0 0 / 0.4); }
+.yatra-end[data-end="from"] span { width: 22px; height: 22px; border: 6px solid #14171a; border-radius: 999px; background: #ffffff; }
+.yatra-end[data-end="to"] span { width: 32px; height: 32px; border: 2px solid #14171a; border-radius: 6px; background: #ffc800; }
+.yatra-end[class*="draggable"] { cursor: grab; }
+.yatra-bubble {
+  min-height: 32px; padding: 0 10px; border: 2px solid #14171a; border-radius: 6px; background: #ffffff; color: #14171a;
+  font: 700 14px/1 var(--font-body); font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer;
+}
+.yatra-bubble::after { content: ""; position: absolute; inset: -6px; }
+.yatra-bubble[aria-pressed="true"] { z-index: 1; background: #ffc800; }
+
 /* Live navigation arrow (features/transport/directions/LiveNavigation.tsx). */
 .yatra-nav-arrow { filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.35)); }
 

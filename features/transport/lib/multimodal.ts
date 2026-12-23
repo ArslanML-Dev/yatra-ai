@@ -38,7 +38,8 @@ export interface DoorToDoor {
 
 const WALK_KMH = 4.5;
 const AUTO_KMH = 18;
-const AUTO_PICKUP_MIN = 5;
+/** Finding an auto or waiting for a cab. */
+export const AUTO_PICKUP_MIN = 5;
 /** Security, ticket and the average wait for a train. */
 const ENTER_MIN = 5;
 const EXIT_MIN = 2;
@@ -58,7 +59,7 @@ interface Hop {
   to: string;
 }
 
-function autoFare(km: number): number {
+export function autoFare(km: number): number {
   const auto = fareRanges(km).find((r) => r.mode.startsWith("Auto"))!;
   return (auto.low + auto.high) / 2;
 }
