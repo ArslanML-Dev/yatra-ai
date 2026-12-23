@@ -221,11 +221,13 @@ table, dl, time, .tabular-nums {
   --color-sandstone-300: #525a63;
   --color-saffron-600: #86b8ff;
   --color-saffron-700: #a9ccff;
+  --color-gulabi-500: #ff8fa0;
   --color-gulabi-100: #3a1d26;
   --color-leaf-600: #7ccf9b;
 }
 
-[data-theme="dark"] :is(.bg-navy-950, footer, [class*="text-ivory"]) {
+/* Small dark things (buttons, chips) turn light instead, or they would vanish. */
+[data-theme="dark"] :is(.bg-navy-950, footer, [class*="text-ivory"]:not(:is(a, button, span, p).bg-navy-900)) {
   --color-ivory: #f3f4f2;
   --color-ivory-dim: #e7e9e5;
   --color-ink: #1b1f23;
@@ -242,9 +244,16 @@ table, dl, time, .tabular-nums {
   --color-leaf-600: #1e6b3f;
 }
 
+/* Dark panels step up from the page so their edges still show. */
+[data-theme="dark"] :is(section, div).bg-navy-900[class*="text-ivory"] { background-color: #23292f; }
+
 /* White lettering stays white, and danger red stays readable, in the dark. */
-[data-theme="dark"] .text-white { color: #ffffff; }
+[data-theme="dark"] :is([class^="text-white"], [class*=" text-white"]) { --color-white: #ffffff; }
 [data-theme="dark"] .text-red-700 { color: #ff9b8f; }
+
+/* Route colours as lettering: full strength by day, lifted towards white at night. */
+.route-ink { color: var(--route); }
+[data-theme="dark"] .route-ink { color: color-mix(in srgb, var(--route) 45%, #ffffff); }
 
 /* ---------- Station motifs ---------- */
 

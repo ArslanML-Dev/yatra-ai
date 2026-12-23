@@ -329,7 +329,7 @@ export function PlannerForm({
   return (
     <div className="flex flex-col gap-5">
       <FreeTextInput value={rawText} onChange={setRawText} onParse={fillFromText} pending={aiText !== null} />
-      <p className="-mt-2 text-center text-xs font-semibold text-ink-soft/70">or tap your choices</p>
+      <p className="-mt-2 text-center text-xs font-semibold text-ink-soft">or tap your choices</p>
       <div id="planner-taps" className="scroll-mt-24" />
       {readFrom && (
         <div role="status" className="rounded-2xl border border-saffron-400/40 bg-saffron-500/10 px-4 py-3 text-sm text-navy-900">
@@ -480,7 +480,7 @@ function Chips<T extends string>({
 function StartPicker({ start, onChange, dark = false }: { start: StartId; onChange: (s: StartId) => void; dark?: boolean }) {
   return (
     <div className="mt-4">
-      <p className={`text-xs font-semibold ${dark ? "text-ivory/70" : "text-ink-soft/80"}`}>Starting</p>
+      <p className={`text-xs font-semibold ${dark ? "text-ivory/70" : "text-ink-soft"}`}>Starting</p>
       <div className="mt-2 flex flex-wrap gap-2">
         {STARTS.map((s) => (
           <button

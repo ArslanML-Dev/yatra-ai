@@ -43,7 +43,7 @@ function loadLedger(tripId: string): Ledger {
 }
 
 const inputClass =
-  "rounded-lg border border-sandstone-200 bg-white px-3 py-2 text-sm text-navy-900 placeholder:text-ink-soft/60 focus:border-saffron-600 focus:outline-none";
+  "rounded-lg border border-sandstone-200 bg-white px-3 py-2 text-sm text-navy-900 placeholder:text-ink-soft focus:border-saffron-600 focus:outline-none";
 
 /** "Kharcha": log who paid for what during the trip and settle it over UPI. */
 export function ExpenseSplitter({ tripId }: { tripId: string }) {
@@ -120,7 +120,7 @@ export function ExpenseSplitter({ tripId }: { tripId: string }) {
         <h2 id="kharcha-title" className="font-display text-lg text-navy-900">
           Split the kharcha
         </h2>
-        <p className="text-xs text-ink-soft/70">Saved on this phone only. Nothing is uploaded.</p>
+        <p className="text-xs text-ink-soft">Saved on this phone only. Nothing is uploaded.</p>
       </div>
       <p className="mt-1 text-sm text-ink-soft">
         Add who&apos;s on the trip, log what each person paid, and get the fewest UPI payments that settle it.
@@ -190,7 +190,7 @@ export function ExpenseSplitter({ tripId }: { tripId: string }) {
             {ledger.expenses.map((e) => (
               <li key={e.id} className="flex items-center justify-between gap-2 text-ink-soft">
                 <span>
-                  {e.label} <span className="text-xs text-ink-soft/70">· {e.paidBy}</span>
+                  {e.label} <span className="text-xs text-ink-soft">· {e.paidBy}</span>
                 </span>
                 <span className="flex items-center gap-2">
                   <span className="font-medium text-navy-900">{formatRupees(e.amount)}</span>
@@ -198,7 +198,7 @@ export function ExpenseSplitter({ tripId }: { tripId: string }) {
                     type="button"
                     onClick={() => setLedger({ ...ledger, expenses: ledger.expenses.filter((x) => x.id !== e.id) })}
                     aria-label={`Delete ${e.label}`}
-                    className="text-ink-soft/60 hover:text-navy-900"
+                    className="text-ink-soft hover:text-navy-900"
                   >
                     ×
                   </button>
@@ -257,7 +257,7 @@ export function ExpenseSplitter({ tripId }: { tripId: string }) {
                 Send to the group on WhatsApp
               </a>
             </div>
-            <p className="mt-2 text-xs text-ink-soft/80">
+            <p className="mt-2 text-xs text-ink-soft">
               &quot;Pay with UPI&quot; opens your UPI app with the amount filled in. You confirm the payment there; Yatra AI never touches money.
             </p>
           </div>

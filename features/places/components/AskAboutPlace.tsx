@@ -182,7 +182,7 @@ export function AskAboutPlace({ placeId, placeName }: { placeId: string; placeNa
             </p>
             {storyText && <AudioGuideControls text={storyText} lang={storySpeechLang} english={story?.en} />}
             {story.fallback && (
-              <p className="mt-2 text-xs text-ink-soft/70">Shown from our stored history — the AI guide is unavailable.</p>
+              <p className="mt-2 text-xs text-ink-soft">Shown from our stored history — the AI guide is unavailable.</p>
             )}
           </div>
         )}

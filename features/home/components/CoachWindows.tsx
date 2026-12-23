@@ -11,7 +11,7 @@ import { formatMinutes } from "@/lib/utils/format";
 import { PlaceImage } from "@/features/places/components/PlaceImage";
 import { SavedToggle } from "@/features/places/components/SavedToggle";
 
-const arrow = "flex h-12 w-12 items-center justify-center rounded-lg bg-board-ink text-white hover:bg-[#2b3036]";
+const arrow = "flex h-12 w-12 items-center justify-center rounded-lg bg-navy-900 text-ivory hover:bg-navy-800";
 
 /**
  * The must-see monuments through the windows of a blue Indian Railways coach.

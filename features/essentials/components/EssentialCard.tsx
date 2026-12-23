@@ -40,7 +40,7 @@ export function EssentialCard({ poi, origin, thumbnail = true }: { poi: Essentia
         <p className="mt-0.5 truncate font-display text-base text-navy-900">{poi.name}</p>
         {poi.address && <p className="mt-0.5 truncate text-xs text-ink-soft">{poi.address}</p>}
         <div className="mt-2 flex items-center gap-3 text-xs">
-          <span className="text-ink-soft/80">{formatDistanceKm(poi.distanceKm)} away</span>
+          <span className="text-ink-soft">{formatDistanceKm(poi.distanceKm)} away</span>
           {directions && (
             <Link href={directions.url} className="flex min-h-11 items-center text-sm font-semibold text-saffron-600 underline underline-offset-2">
               Navigate

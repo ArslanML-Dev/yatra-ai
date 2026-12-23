@@ -156,7 +156,7 @@ export function ProfilePanel() {
                 </span>
                 <div>
                   <h2 className="text-h4 font-display text-navy-900">Your account</h2>
-                  <p className="text-caption text-ink-soft/60">Progress and preferences save automatically</p>
+                  <p className="text-caption text-ink-soft">Progress and preferences save automatically</p>
                 </div>
               </div>
               <button
@@ -178,7 +178,7 @@ export function ProfilePanel() {
                 </p>
 
                 <div>
-                  <label htmlFor="profile-name" className="text-sm font-medium text-ink-soft/70">
+                  <label htmlFor="profile-name" className="text-sm font-medium text-ink-soft">
                     Name (optional)
                   </label>
                   <input
@@ -192,7 +192,7 @@ export function ProfilePanel() {
                 </div>
 
                 <div>
-                  <p id="profile-group-label" className="text-sm font-medium text-ink-soft/70">
+                  <p id="profile-group-label" className="text-sm font-medium text-ink-soft">
                     Usually travelling as
                   </p>
                   <div role="group" aria-labelledby="profile-group-label" className="mt-2 flex flex-wrap gap-2">
@@ -211,7 +211,7 @@ export function ProfilePanel() {
                 </div>
 
                 <div>
-                  <p id="profile-pace-label" className="text-sm font-medium text-ink-soft/70">
+                  <p id="profile-pace-label" className="text-sm font-medium text-ink-soft">
                     Preferred pace
                   </p>
                   <div role="group" aria-labelledby="profile-pace-label" className="mt-2 flex flex-wrap gap-2">
@@ -230,7 +230,7 @@ export function ProfilePanel() {
                 </div>
 
                 <div>
-                  <p id="profile-interests-label" className="text-sm font-medium text-ink-soft/70">
+                  <p id="profile-interests-label" className="text-sm font-medium text-ink-soft">
                     Usual interests
                   </p>
                   <div role="group" aria-labelledby="profile-interests-label" className="mt-2 flex flex-wrap gap-2">
@@ -249,7 +249,7 @@ export function ProfilePanel() {
                 </div>
 
                 <div>
-                  <p id="profile-walking-label" className="text-sm font-medium text-ink-soft/70">
+                  <p id="profile-walking-label" className="text-sm font-medium text-ink-soft">
                     Walking tolerance
                   </p>
                   <div role="group" aria-labelledby="profile-walking-label" className="mt-2 flex flex-wrap gap-2">
@@ -268,7 +268,7 @@ export function ProfilePanel() {
                 </div>
 
                 <div>
-                  <p id="profile-diet-label" className="text-sm font-medium text-ink-soft/70">
+                  <p id="profile-diet-label" className="text-sm font-medium text-ink-soft">
                     Dietary preference
                   </p>
                   <div role="group" aria-labelledby="profile-diet-label" className="mt-2 flex flex-wrap gap-2">
@@ -292,7 +292,7 @@ export function ProfilePanel() {
                 </div>
 
                 <div>
-                  <p id="profile-spice-label" className="text-sm font-medium text-ink-soft/70">
+                  <p id="profile-spice-label" className="text-sm font-medium text-ink-soft">
                     Spice tolerance
                   </p>
                   <div role="group" aria-labelledby="profile-spice-label" className="mt-2 flex flex-wrap gap-2">

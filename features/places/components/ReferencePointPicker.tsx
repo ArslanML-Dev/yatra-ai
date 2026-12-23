@@ -80,12 +80,12 @@ export function ReferencePointPicker({ places }: ReferencePointPickerProps) {
           Choose starting point
         </button>
         {status === "denied" && (
-          <span className="text-xs text-ink-soft/70">
+          <span className="text-xs text-ink-soft">
             {error ?? "Location permission denied"}. Choose a starting point instead.
           </span>
         )}
         {status === "unsupported" && (
-          <span className="text-xs text-ink-soft/70">Location isn&rsquo;t supported in this browser.</span>
+          <span className="text-xs text-ink-soft">Location isn&rsquo;t supported in this browser.</span>
         )}
       </div>
 

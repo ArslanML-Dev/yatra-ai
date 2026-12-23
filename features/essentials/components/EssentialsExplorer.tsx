@@ -118,7 +118,7 @@ export function EssentialsExplorer({ initialCategories }: { initialCategories?: 
           {geolocation.status === "requesting" ? "Locating…" : "Use my location"}
         </button>
         {geolocation.status === "denied" && (
-          <p className="mt-2 text-xs text-ink-soft/70">
+          <p className="mt-2 text-xs text-ink-soft">
             {geolocation.error ?? "Location permission denied"} — set where you&rsquo;re staying from a
             place page instead.
           </p>
@@ -132,7 +132,7 @@ export function EssentialsExplorer({ initialCategories }: { initialCategories?: 
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-sandstone-200/70 bg-white p-2.5 shadow-soft">
         <EssentialsFilter active={activeCategories} onChange={setActiveCategories} />
         {anchorLabel && (
-          <span className="px-2 text-xs text-ink-soft/70">Near {anchorLabel}</span>
+          <span className="px-2 text-xs text-ink-soft">Near {anchorLabel}</span>
         )}
       </div>
 
@@ -144,7 +144,7 @@ export function EssentialsExplorer({ initialCategories }: { initialCategories?: 
           {activeCategories.length > 0 && status === "loading" && (
             <>
               {slowLoad && (
-                <p className="text-xs text-ink-soft/70">
+                <p className="text-xs text-ink-soft">
                   Checking live map data for this area. This takes a few seconds at most.
                 </p>
               )}
@@ -175,7 +175,7 @@ export function EssentialsExplorer({ initialCategories }: { initialCategories?: 
             />
           )}
           {activeCategories.length > 0 && status === "ok" && results.length > 0 && radiusUsedKm !== undefined && radiusUsedKm !== SEARCH_RADIUS_KM && (
-            <p className="text-xs text-ink-soft/70">
+            <p className="text-xs text-ink-soft">
               {radiusUsedKm > SEARCH_RADIUS_KM
                 ? `Nothing within ${SEARCH_RADIUS_KM} km, so these are the nearest within ${radiusUsedKm} km.`
                 : `High demand on the live data service right now, so this search was narrowed to ${radiusUsedKm} km.`}
