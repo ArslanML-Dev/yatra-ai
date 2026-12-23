@@ -65,7 +65,7 @@ export function TripAtAGlance({ itinerary, placesById }: { itinerary: Itinerary;
           </li>
         ))}
       </ol>
-      <h3 className="mt-5 text-xs font-semibold text-ink-soft/80">Before you go</h3>
+      <h3 className="mt-5 text-xs font-semibold text-ink-soft">Before you go</h3>
       <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-sm text-ink-soft">
         {notes.map((n) => (
           <li key={n}>{n}</li>

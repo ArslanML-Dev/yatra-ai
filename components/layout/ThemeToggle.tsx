@@ -1,8 +1,20 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useLayoutEffect, useSyncExternalStore } from "react";
 
 type Theme = "light" | "dark";
+
+/** The saved choice, or the device's own setting. Same rule as the inline script. */
+function savedTheme(): Theme {
+  let saved: string | null = null;
+  try {
+    saved = localStorage.getItem("yatra-theme");
+  } catch {
+    // Storage is blocked: follow the device.
+  }
+  if (saved === "light" || saved === "dark") return saved;
+  return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
 
 // The theme lives on <html data-theme>, set before first paint by the
 // inline script in app/layout.tsx; this reads it as an external store.
@@ -16,6 +28,11 @@ const getTheme = (): Theme => (document.documentElement.dataset.theme === "dark"
 
 export function ThemeToggle() {
   const theme = useSyncExternalStore<Theme>(subscribe, getTheme, () => "light");
+  // When React has to build the page in the browser (a "not found" answer, for
+  // one), the inline script never runs. Set the theme before the first paint.
+  useLayoutEffect(() => {
+    if (!document.documentElement.dataset.theme) document.documentElement.dataset.theme = savedTheme();
+  }, []);
   const next: Theme = theme === "dark" ? "light" : "dark";
 
   function toggle() {

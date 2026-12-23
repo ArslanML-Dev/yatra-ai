@@ -4,7 +4,6 @@
 
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import Link from "next/link";
 import type { PlaceCategory } from "@/types/place";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { formatCategoryLabel } from "@/lib/utils/format";

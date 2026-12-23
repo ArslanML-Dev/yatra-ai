@@ -359,7 +359,7 @@ export function BudgetPlanner({ itinerary, placesById }: { itinerary: Itinerary;
         )}
       </div>
 
-      <p className="mt-4 text-xs text-ink-soft/70">
+      <p className="mt-4 text-xs text-ink-soft">
         Built from your {plan.days.flatMap((d) => d.lines).length} plan items; {verifiedLines} use verified place prices (marked with a tick), the rest typical rates.
         Hotels: check booking sites for your dates.
       </p>

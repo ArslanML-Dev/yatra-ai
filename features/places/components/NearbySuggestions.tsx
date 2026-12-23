@@ -119,7 +119,7 @@ export function NearbySuggestions({ origin, curatedNearby, allPlaces, framing }:
                 Add to my trip
               </button>
             ) : (
-              <span className="shrink-0 text-xs text-ink-soft/60">Start a trip to add this</span>
+              <span className="shrink-0 text-xs text-ink-soft">Start a trip to add this</span>
             )}
           </li>
         ))}

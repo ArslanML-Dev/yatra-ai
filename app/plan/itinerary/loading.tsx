@@ -34,7 +34,7 @@ export default function ItineraryLoading() {
             </span>
             <div>
               <p className="text-body-sm font-medium text-navy-900">{stage.label}</p>
-              <p className="text-xs text-ink-soft/70">{stage.detail}</p>
+              <p className="text-xs text-ink-soft">{stage.detail}</p>
             </div>
           </li>
         ))}

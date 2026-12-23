@@ -4,7 +4,8 @@
 
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useReducedMotion } from "@/lib/hooks/use-reduced-motion";
 import { LUCKNOW_METRO_RED_LINE } from "@/lib/data/metro-stations.lucknow";
 
 const W = 600;
@@ -51,7 +52,7 @@ export function MetroLineDiagram({ highlight = [], className = "" }: { highlight
         initial={reduced ? undefined : { pathLength: 0 }}
         whileInView={{ pathLength: 1 }}
         viewport={{ once: true, amount: 0.4 }}
-        transition={{ duration: 2.4, ease: [0.65, 0, 0.35, 1] }}
+        transition={{ duration: reduced ? 0 : 2.4, ease: [0.65, 0, 0.35, 1] }}
       />
       {!reduced && (
         <circle r="7" fill="#ffffff" stroke="#ffc800" strokeWidth="3">

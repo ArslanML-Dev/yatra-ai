@@ -9,6 +9,14 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 - [0.2.0 - 2026-12-18](#020---2026-12-18)
 - [0.1.0 - 2026-12-17](#010---2026-12-17)
 
+## [0.10.1] - 2026-12-23
+
+### Fixed
+- Dark mode: white text on the homepage hero and departure board was unreadable, black buttons vanished on dark cards, and dark panels had no visible edge. Buttons and selected chips are now light on dark.
+- Explore and Metro fell back to the light theme for visitors who ask for reduced motion, and so did "not found" pages.
+- Small grey text is full strength in both themes. Every page measures at least 4.5:1 for text (3:1 for large text).
+- "Ask Yatra" answers in the language of the question.
+
 ## [0.10.0] - 2026-12-23
 
 ### Added
