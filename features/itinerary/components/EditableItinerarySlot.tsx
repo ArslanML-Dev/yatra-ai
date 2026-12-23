@@ -192,7 +192,7 @@ export function EditableItinerarySlot({
       <div className="flex min-w-0 gap-3 pb-6">
         <div className="min-w-0 flex-1">
           {/* On phones the time sits above the name, freeing the width. */}
-          <p className="mb-0.5 text-[11px] font-semibold tabular-nums sm:hidden" style={{ color }}>
+          <p className="route-ink mb-0.5 text-xs font-semibold tabular-nums sm:hidden" style={{ ["--route" as string]: color }}>
             {clock}
           </p>
           <Link
@@ -203,13 +203,13 @@ export function EditableItinerarySlot({
           </Link>
           <p className="mt-1 text-xs text-ink-soft">
             {slot.locked && (
-              <span className="font-semibold" style={{ color }}>
+              <span className="route-ink font-semibold" style={{ ["--route" as string]: color }}>
                 Must-visit ·{" "}
               </span>
             )}
             {meta.join(" · ")}
           </p>
-          {slot.reason && <p className="mt-1 line-clamp-1 text-xs text-ink-soft/80">{slot.reason}</p>}
+          {slot.reason && <p className="mt-1 line-clamp-1 text-xs text-ink-soft">{slot.reason}</p>}
           <StopDetails place={place} date={date} previousPlace={previousPlace} />
         </div>
 

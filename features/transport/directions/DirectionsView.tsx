@@ -94,7 +94,7 @@ export function DirectionsView({ to, from: given, name, mode: initialMode }: { t
       type="button"
       onClick={() => setMode(m)}
       aria-pressed={mode === m}
-      className={`min-h-11 flex-1 rounded-xl px-4 font-semibold transition-colors ${mode === m ? "bg-navy-900 text-white" : "bg-sandstone-100 text-navy-900 hover:bg-sandstone-200"}`}
+      className={`min-h-11 flex-1 rounded-xl px-4 font-semibold transition-colors ${mode === m ? "bg-navy-900 text-ivory" : "bg-sandstone-100 text-navy-900 hover:bg-sandstone-200"}`}
     >
       {label}
     </button>
@@ -124,7 +124,7 @@ export function DirectionsView({ to, from: given, name, mode: initialMode }: { t
             <p className="font-display text-2xl text-navy-900">You&apos;re outside Lucknow</p>
             <p className="mt-1 text-ink-soft">You are about {Math.round(awayKm)} km from the city, too far for a ride quote. Take a train or a flight in, then start from where you arrive.</p>
             <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-              <Link href="/transport" className="min-h-11 rounded-xl bg-navy-900 px-4 py-2.5 text-center font-semibold text-white hover:bg-navy-800">Trains and flights to Lucknow</Link>
+              <Link href="/transport" className="min-h-11 rounded-xl bg-navy-900 px-4 py-2.5 text-center font-semibold text-ivory hover:bg-navy-800">Trains and flights to Lucknow</Link>
               <button type="button" onClick={() => setFrom(CHARBAGH)} className="min-h-11 rounded-xl bg-sandstone-100 px-4 font-semibold text-navy-900 hover:bg-sandstone-200">Start from Charbagh station</button>
               <button type="button" onClick={() => setFrom(AIRPORT)} className="min-h-11 rounded-xl bg-sandstone-100 px-4 font-semibold text-navy-900 hover:bg-sandstone-200">Start from the airport</button>
             </div>

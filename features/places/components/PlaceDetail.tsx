@@ -41,7 +41,7 @@ export function PlaceDetail({ place, allPlaces }: { place: Place; allPlaces: Pla
           <SavedToggle placeId={place.id} placeName={place.name} />
         </div>
         {image && (
-          <p className="mt-3 text-xs text-ink-soft/60">
+          <p className="mt-3 text-xs text-ink-soft">
             Photo: {image.source}
           </p>
         )}
@@ -90,7 +90,7 @@ export function PlaceDetail({ place, allPlaces }: { place: Place; allPlaces: Pla
         <aside className="flex flex-col gap-6 rounded-2xl border border-sandstone-200/70 bg-white p-6 h-fit">
           {place.estimatedVisitMinutes > 0 && (
             <div>
-              <p className="text-xs font-medium text-ink-soft/70">
+              <p className="text-xs font-medium text-ink-soft">
                 Time required
               </p>
               <p className="mt-1 font-display text-lg text-navy-900">
@@ -100,7 +100,7 @@ export function PlaceDetail({ place, allPlaces }: { place: Place; allPlaces: Pla
           )}
           {place.bestTime && (
             <div>
-              <p className="text-xs font-medium text-ink-soft/70">
+              <p className="text-xs font-medium text-ink-soft">
                 Best time
               </p>
               <p className="mt-1 text-sm text-ink-soft">{place.bestTime}</p>
@@ -108,7 +108,7 @@ export function PlaceDetail({ place, allPlaces }: { place: Place; allPlaces: Pla
           )}
           {place.address && (
             <div>
-              <p className="text-xs font-medium text-ink-soft/70">
+              <p className="text-xs font-medium text-ink-soft">
                 Address
               </p>
               <p className="mt-1 text-sm text-ink-soft">{place.address}</p>

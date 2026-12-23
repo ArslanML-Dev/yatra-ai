@@ -159,7 +159,7 @@ export function SearchPanel({ autoFocus = false, onNavigate, initialQuery = "" }
           onChange={(e) => applyQuery(e.target.value)}
           onKeyDown={onKeyDown}
           placeholder="Places, food, hospital, metro…"
-          className="min-h-14 w-full bg-transparent text-lg text-ink outline-none placeholder:text-ink-soft/70"
+          className="min-h-14 w-full bg-transparent text-lg text-ink outline-none placeholder:text-ink-soft"
         />
       </div>
 

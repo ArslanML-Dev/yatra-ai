@@ -75,7 +75,7 @@ export function TripEditChat({ allPlaces }: { allPlaces: Place[] }) {
               key={i}
               className={
                 turn.role === "user"
-                  ? "rounded-xl bg-sandstone-100 px-4 py-2.5 text-ink-soft/70"
+                  ? "rounded-xl bg-sandstone-100 px-4 py-2.5 text-ink-soft"
                   : "rounded-xl bg-sandstone-100 px-4 py-2.5 text-navy-900"
               }
             >

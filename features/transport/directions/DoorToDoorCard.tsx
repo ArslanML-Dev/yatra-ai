@@ -32,7 +32,7 @@ export function DoorToDoorCard({ from, to }: { from: Coordinates; to: Coordinate
       type="button"
       onClick={() => setPick(id)}
       aria-pressed={pick === id}
-      className={`min-h-11 flex-1 rounded-xl px-3 py-2 text-left ${pick === id ? "bg-navy-900 text-white" : "bg-sandstone-100 text-navy-900 hover:bg-sandstone-200"}`}
+      className={`min-h-11 flex-1 rounded-xl px-3 py-2 text-left ${pick === id ? "bg-navy-900 text-ivory" : "bg-sandstone-100 text-navy-900 hover:bg-sandstone-200"}`}
     >
       <span className="block text-sm font-semibold">{label}</span>
       <span className="block text-sm tabular-nums opacity-85">{t.minutes} min · ₹{t.cost}</span>

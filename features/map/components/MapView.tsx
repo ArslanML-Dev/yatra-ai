@@ -418,7 +418,7 @@ export function MapView({ places, center, highlightPlaceId, essentials, pin, rad
             if (glide.current) glide.current.settled = false;
             setLoose(false);
           }}
-          className="absolute bottom-4 left-1/2 min-h-11 -translate-x-1/2 rounded-lg bg-navy-900 px-5 font-semibold text-white shadow-lift"
+          className="absolute bottom-4 left-1/2 min-h-11 -translate-x-1/2 rounded-lg bg-navy-900 px-5 font-semibold text-ivory shadow-lift"
         >
           Re-centre
         </button>

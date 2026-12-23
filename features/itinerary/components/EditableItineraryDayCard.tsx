@@ -97,7 +97,7 @@ export function EditableItineraryDayCard({
           <span className="shrink-0 whitespace-nowrap text-h3 font-display text-saffron-600">Day {day.dayNumber}</span>
           {day.theme && <span className="text-body-sm font-medium text-ink-soft">{day.theme}</span>}
           {day.slots.length > 0 && (
-            <span className="hidden text-xs text-ink-soft/80 sm:inline">
+            <span className="hidden text-xs text-ink-soft sm:inline">
               {day.slots.length} {day.slots.length === 1 ? "stop" : "stops"} · times approx.
             </span>
           )}
