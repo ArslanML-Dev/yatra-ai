@@ -16,7 +16,7 @@ export function SectionTabs() {
   if (!section || !active || section.pages.length < 2) return null;
 
   return (
-    <nav aria-label={`${section.label} pages`} className="border-b border-sandstone-200 bg-ivory">
+    <nav aria-label={`${section.label} pages`} className="border-b border-sandstone-200 bg-white">
       <ul className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-3 sm:px-6">
         {section.pages.map((page) => {
           const on = page.href === active.href;
@@ -25,7 +25,7 @@ export function SectionTabs() {
               <Link
                 href={page.href}
                 aria-current={on ? "page" : undefined}
-                className={`flex min-h-12 items-center border-b-[3px] px-3 text-sm font-semibold ${on ? "border-saffron-600 text-navy-900" : "border-transparent text-ink-soft hover:text-navy-900"}`}
+                className={`flex min-h-12 items-center border-b-[5px] px-3 text-base font-semibold ${on ? "border-board text-navy-900" : "border-transparent text-ink-soft hover:text-navy-900"}`}
               >
                 {page.label}
               </Link>

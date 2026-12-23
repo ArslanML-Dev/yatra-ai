@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Place, PlaceCategory } from "@/types/place";
 import { formatCategoryLabel } from "@/lib/utils/format";
+import { CATEGORY_HINDI } from "@/lib/data/category-hindi";
 import { PlaceImage } from "@/features/places/components/PlaceImage";
 
 const descriptions: Record<PlaceCategory, string> = {
@@ -15,28 +16,15 @@ const descriptions: Record<PlaceCategory, string> = {
 
 export function CategoryCard({ category, place }: { category: PlaceCategory; place?: Place }) {
   return (
-    <Link
-      href={`/explore/${category}`}
-      className="group relative flex h-72 flex-col justify-end overflow-hidden rounded-2xl border-2 border-sandstone-300/80 p-6 shadow-soft transition-[box-shadow,border-color] hover:border-saffron-500 hover:shadow-lift"
-    >
-      <div className="absolute inset-0">
-        {place ? (
-          <PlaceImage place={place} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" tone="dark" iconSize="lg" />
-        ) : (
-          <div className="h-full w-full bg-navy-900" />
-        )}
+    <Link href={`/explore/${category}`} className="group block">
+      <div className="relative aspect-[3/2] overflow-hidden rounded-xl bg-navy-950">
+        {place && <PlaceImage place={place} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" tone="dark" iconSize="lg" />}
       </div>
-      <div className="absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-navy-950/90 via-navy-950/40 to-transparent transition-opacity group-hover:from-navy-950" />
-
-      <div className="relative z-10">
-        <h3 className="font-display text-2xl leading-tight text-ivory [text-shadow:0_2px_16px_rgba(0,0,0,0.7)]">
-          {formatCategoryLabel(category)}
-        </h3>
-        <p className="mt-2 text-[0.95rem] font-medium leading-6 text-ivory [text-shadow:0_1px_12px_rgba(0,0,0,0.7)]">{descriptions[category]}</p>
-        <span className="mt-3 inline-flex items-center text-sm font-medium text-saffron-400 [text-shadow:0_1px_10px_rgba(0,0,0,0.7)] transition-transform group-hover:translate-x-1">
-          Explore
-        </span>
+      <div className="name-board -mt-12 ml-4 px-5 py-3">
+        <p lang="hi" className="text-lg leading-tight">{CATEGORY_HINDI[category]}</p>
+        <h3 className="text-2xl leading-none">{formatCategoryLabel(category)}</h3>
       </div>
+      <p className="mt-3 pl-4 text-base leading-snug text-ink-soft underline-offset-4 group-hover:underline">{descriptions[category]}</p>
     </Link>
   );
 }

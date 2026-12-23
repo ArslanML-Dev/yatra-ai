@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { useProfileUI } from "@/features/profile/components/ProfilePanel";
 import { reopenConsent } from "./CookieNotice";
-import { CityMotif } from "@/components/brand/CityMotif";
-import { TricolourBand } from "@/components/brand/TricolourBand";
+import { Wordmark } from "@/components/brand/Wordmark";
 import { SECTIONS } from "@/lib/nav/sections";
 import { activeCityTheme } from "@/lib/theme/city-themes";
 
@@ -19,20 +18,20 @@ export function Footer() {
 
   return (
     <footer className="bg-navy-950 text-ivory/85">
-      <TricolourBand />
-      <CityMotif className="mt-3 opacity-40" />
-      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-6 py-14 lg:grid-cols-[1fr_1.8fr]">
+      <div className="platform-edge" aria-hidden="true" />
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-6 py-14 lg:grid-cols-[1fr_1.8fr]">
         <div>
-          <p className="text-h4 font-display text-ivory">
-            Yatra <span className="text-saffron-400">AI</span>
-          </p>
-          <p className="mt-1 text-body-sm font-semibold text-ivory">Your personalised AI travel companion</p>
+          <Wordmark />
+          <p className="mt-5 font-semibold text-ivory">Your personalised AI travel companion</p>
           <p className="mt-3 max-w-sm text-body-sm">
             Everything you need to explore India, in one place. Discover the city, find a hotel,
             plan days that fit your time, ride at fair prices, and get help fast if something goes wrong.
           </p>
-          <p className="mt-4 font-display text-lg italic text-saffron-400">
+          <p className="mt-4 font-display text-lg text-saffron-400">
             <span lang="hi">{city.nameHi}</span> · {city.greeting}
+          </p>
+          <p className="mt-2 text-sm text-ivory/75">
+            The blue stroke on our boards is on purpose. Our painter always runs over the line.
           </p>
         </div>
 
@@ -65,7 +64,7 @@ export function Footer() {
       </div>
 
       <div className="border-t border-ivory/10">
-        <div className="mx-auto flex max-w-6xl flex-col gap-1 px-6 py-6 text-caption text-ivory/60 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mx-auto flex max-w-7xl flex-col gap-1 px-6 py-6 text-caption text-ivory/60 sm:flex-row sm:items-center sm:justify-between">
           <ul className="flex flex-wrap gap-x-5">
             <li><button type="button" onClick={toggleProfilePanel} className="min-h-10 hover:text-ivory">My account</button></li>
             <li><button type="button" onClick={reopenConsent} className="min-h-10 hover:text-ivory">Privacy choices</button></li>

@@ -29,7 +29,7 @@ export function EssentialsFilter({ active, onChange }: EssentialsFilterProps) {
         aria-pressed={active.length === ALL_CATEGORIES.length}
         onClick={() => onChange(active.length === ALL_CATEGORIES.length ? [] : ALL_CATEGORIES)}
         className={cn(
-          "rounded-full px-4 py-2 text-sm font-medium transition-colors",
+          "rounded-lg px-4 py-2 text-sm font-medium transition-colors",
           active.length === ALL_CATEGORIES.length
             ? "bg-navy-900 text-ivory"
             : "bg-sandstone-100 text-ink-soft hover:bg-sandstone-200",
@@ -44,7 +44,7 @@ export function EssentialsFilter({ active, onChange }: EssentialsFilterProps) {
           aria-pressed={active.includes(category)}
           onClick={() => toggle(category)}
           className={cn(
-            "rounded-full px-4 py-2 text-sm font-medium transition-colors",
+            "rounded-lg px-4 py-2 text-sm font-medium transition-colors",
             active.includes(category)
               ? "bg-navy-900 text-ivory"
               : "bg-sandstone-100 text-ink-soft hover:bg-sandstone-200",

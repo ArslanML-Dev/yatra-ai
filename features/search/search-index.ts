@@ -2,9 +2,16 @@ import { allLucknowPlaces } from "@/lib/data";
 import { LUCKNOW_METRO_RED_LINE } from "@/lib/data/metro-stations.lucknow";
 import { formatCategoryLabel, formatEssentialCategoryLabel } from "@/lib/utils/format";
 import { ESSENTIAL_CATEGORIES, type EssentialCategory } from "@/types/essentials";
-import { scoreText } from "./fuzzy-match";
+import { topK } from "@/lib/algo/top-k";
+import { getDirectionsLink } from "@/lib/geo/directions-url";
+import { loadSnapshot, type Snapshot } from "@/lib/providers/snapshot-essentials-provider";
+import { LUCKNOW_DISHES } from "@/lib/data/lucknow-dishes";
+import { normalizeText } from "./fuzzy-match";
+import { meaningfulWords, SpellingGuide } from "./spelling";
+import { SEARCH_TOPICS, topicFor } from "./topics";
+import { TextIndex } from "./text-index";
 
-export type SearchResultKind = "feature" | "place" | "nearby" | "metro";
+export type SearchResultKind = "feature" | "place" | "nearby" | "metro" | "dish" | "local";
 
 export interface SearchEntry {
   id: string;
@@ -21,7 +28,7 @@ const FEATURES: SearchEntry[] = [
   { id: "plan", kind: "feature", title: "Plan my trip", subtitle: "A day-by-day plan for Lucknow", href: "/plan", keywords: "plan trip itinerary day schedule yatra योजना यात्रा" },
   { id: "trip", kind: "feature", title: "My trips", subtitle: "Open the trips you've made", href: "/trips", keywords: "trip history previous past old itinerary current plan मेरी यात्रा" },
   { id: "hotels", kind: "feature", title: "Hotels", subtitle: "Places to stay near your stops", href: "/hotels", keywords: "hotel stay room night booking होटल" },
-  { id: "explore", kind: "feature", title: "Explore Lucknow", subtitle: "Heritage, food, shopping, parks", href: "/explore", keywords: "explore places sights attractions things to do घूमना" },
+  { id: "explore", kind: "feature", title: "Explore Lucknow", subtitle: "Heritage, food, shopping, parks", href: "/explore", keywords: "explore places sights attractions things to do river front घूमना" },
   { id: "map", kind: "feature", title: "Map", subtitle: "Every curated place on one map", href: "/map", keywords: "map location where नक्शा" },
   { id: "metro", kind: "feature", title: "Metro tours", subtitle: "Red Line stations and sights near each", href: "/metro", keywords: "metro train station red line मेट्रो" },
   { id: "transport", kind: "feature", title: "Getting around", subtitle: "Auto, cab and metro fares", href: "/transport", keywords: "transport auto rickshaw cab taxi fare ola uber travel ऑटो किराया" },
@@ -73,35 +80,137 @@ function buildIndex(): SearchEntry[] {
     keywords: station.nameHi,
   }));
 
-  return [...FEATURES, ...nearby, ...places, ...stations];
+  const dishes = LUCKNOW_DISHES.map<SearchEntry>((dish) => ({
+    id: `dish-${normalizeText(dish.name)}`,
+    kind: "dish",
+    title: dish.name,
+    subtitle: dish.note,
+    href: "/explore/food",
+    keywords: dish.veg ? `${dish.kind} veg vegetarian` : `${dish.kind} non veg meat`,
+  }));
+
+  return [...FEATURES, ...nearby, ...places, ...stations, ...dishes];
 }
 
-let index: SearchEntry[] | null = null;
+/** Every named hospital, shop, cafe and hotel in the city's map snapshot. */
+function localEntries(snapshot: Snapshot): SearchEntry[] {
+  const known = new Set(allLucknowPlaces.map((p) => normalizeText(p.name)));
+  const out: SearchEntry[] = [];
+  for (const category of ESSENTIAL_CATEGORIES) {
+    for (const [id, name, lat, lng, address] of snapshot.cats[category] ?? []) {
+      const key = normalizeText(name ?? "");
+      if (!key || known.has(key)) continue;
+      out.push({
+        id: `local-${category}-${id}`,
+        kind: "local",
+        title: name,
+        subtitle: [formatEssentialCategoryLabel(category), address].filter(Boolean).join(" · "),
+        href: getDirectionsLink({ lat, lng }, undefined, name).url,
+        keywords: "",
+      });
+    }
+  }
+  return out;
+}
 
-/** The searchable index, built once on first use. */
+interface Site {
+  entries: SearchEntry[];
+  titles: TextIndex;
+  everything: TextIndex;
+  spelling: SpellingGuide;
+}
+
+let site: Site | null = null;
+let localsLoaded = false;
+
+function addTo(target: Site, entries: SearchEntry[]): void {
+  for (const entry of entries) {
+    const id = target.entries.push(entry) - 1;
+    target.titles.add(id, entry.title);
+    target.everything.add(id, `${entry.title} ${entry.subtitle} ${entry.keywords}`);
+    target.spelling.add(`${entry.title} ${entry.keywords}`);
+  }
+}
+
+function getSite(): Site {
+  if (!site) {
+    site = { entries: [], titles: new TextIndex(), everything: new TextIndex(), spelling: new SpellingGuide() };
+    addTo(site, buildIndex());
+    for (const topic of SEARCH_TOPICS) site.spelling.add(`${topic.title} ${topic.words}`);
+  }
+  return site;
+}
+
+/** Adds the snapshot's places to the search (tests pass their own). */
+export function addLocalPlaces(snapshot: Snapshot): void {
+  if (localsLoaded) return;
+  localsLoaded = true;
+  addTo(getSite(), localEntries(snapshot));
+}
+
+/** Loads them once, when the search is first opened. True if they were added. */
+export async function loadLocalPlaces(): Promise<boolean> {
+  if (localsLoaded) return false;
+  const snapshot = await loadSnapshot();
+  if (!snapshot || localsLoaded) return false;
+  addLocalPlaces(snapshot);
+  return true;
+}
+
+/** The searchable entries. */
 export function getSearchIndex(): SearchEntry[] {
-  index ??= buildIndex();
-  return index;
+  return getSite().entries;
 }
 
 /** Title matches count double, so "metro" ranks Metro tours above a station that mentions it. */
-function rank(query: string, limit: number, loose: boolean): SearchEntry[] {
-  return getSearchIndex()
-    .map((entry) => {
-      const titleScore = scoreText(query, entry.title, loose) * 2;
-      const fullScore = scoreText(query, `${entry.title} ${entry.subtitle} ${entry.keywords}`, loose);
-      const kindBoost = entry.kind === "feature" ? 1 : 0;
-      return { entry, score: Math.max(titleScore, fullScore) + (titleScore || fullScore ? kindBoost : 0) };
-    })
-    .filter((r) => r.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, limit)
-    .map((r) => r.entry);
+function rank(query: string, limit: number, loose: boolean | "exact"): SearchEntry[] {
+  const { entries, titles, everything } = getSite();
+  const byTitle = titles.search(query, loose);
+  const byText = everything.search(query, loose);
+  const score = (id: number): number => {
+    const best = Math.max((byTitle.get(id) ?? 0) * 2, byText.get(id) ?? 0);
+    // Our own guide comes before the hundreds of map entries with a common word in the name.
+    return entries[id].kind === "local" ? best / 2 : entries[id].kind === "feature" ? best + 1 : best;
+  };
+  const ids = [...new Set([...byTitle.keys(), ...byText.keys()])].sort((a, b) => a - b);
+  return topK(ids, limit, score).map((id) => entries[id]);
 }
 
-/** Best matches for a query; if nothing matches, tries again allowing one more typo per word. */
+/** For "gifts for mom chikan": entries that match the most of the words, when none matches all. */
+function rankAnyWord(words: string[], limit: number): SearchEntry[] {
+  const total = new Map<SearchEntry, number>();
+  for (const word of words) {
+    // Longer words say more: in "gud coffee shop", coffee counts most.
+    rank(word, limit * 2, "exact").forEach((entry, i) => total.set(entry, (total.get(entry) ?? 0) + word.length * (1 - i / (limit * 4))));
+  }
+  return topK([...total.keys()], limit, (entry) => total.get(entry)!);
+}
+
+/**
+ * Best matches for a query. Words like "best" and "near me" are ignored. The
+ * corrected spelling is tried first, then the words as typed, then entries
+ * that match some of the words, and for a single word one more typo.
+ */
 export function searchSite(query: string, limit = 8): SearchEntry[] {
-  if (!query.trim()) return [];
-  const strict = rank(query, limit, false);
-  return strict.length ? strict : rank(query, limit, true);
+  const words = meaningfulWords(query);
+  if (!words.length) return [];
+  const typed = words.join(" ");
+  const corrected = didYouMean(typed);
+  const wanted = corrected ?? typed;
+  // A petrol pump isn't in our guide. The city search finds those; a shop whose
+  // address says "opposite petrol pump" only gets in the way.
+  if (topicFor(wanted)) {
+    const named = wanted.split(" ");
+    return rank(wanted, limit, false).filter((e) => e.kind !== "local" || named.some((w) => normalizeText(e.title).includes(w)));
+  }
+  const exact = corrected ? rank(corrected, limit, false) : [];
+  if (exact.length) return exact;
+  const strict = rank(typed, limit, false);
+  if (strict.length) return strict;
+  return words.length > 1 ? rankAnyWord(wanted.split(" "), limit) : rank(typed, limit, true);
+}
+
+/** "Did you mean": the query with misspelled words corrected, or null. */
+export function didYouMean(query: string): string | null {
+  return getSite().spelling.suggest(query);
 }

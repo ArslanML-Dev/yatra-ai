@@ -20,11 +20,11 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#0b1626",
+          background: "#14171a",
           borderRadius: 6,
         }}
       >
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e0a05f" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffc800" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
           <path d="M4 21V10.5L12 4l8 6.5V21" />
           <path d="M9 21v-6a3 3 0 0 1 6 0v6" />
           <path d="M4 21h16" />

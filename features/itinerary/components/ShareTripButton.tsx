@@ -55,10 +55,8 @@ export function ShareTripButton({ itinerary, placesById }: ShareTripButtonProps)
     setPosterState("drawing");
     try {
       const css = getComputedStyle(document.documentElement);
-      const fonts = {
-        display: css.getPropertyValue("--font-yatra").trim() || "serif",
-        body: css.getPropertyValue("--font-mukta").trim() || "sans-serif",
-      };
+      const anek = [css.getPropertyValue("--font-anek"), css.getPropertyValue("--font-anek-hi"), "sans-serif"].map((f) => f.trim()).filter(Boolean).join(", ");
+      const fonts = { display: anek, body: anek };
       const blob = await renderPoster(itinerary, placesById, summary?.key === planKey ? summary.value : null, fonts);
       const file = new File([blob], "lucknow-trip-poster.png", { type: "image/png" });
       if (navigator.canShare?.({ files: [file] })) {
@@ -103,7 +101,7 @@ export function ShareTripButton({ itinerary, placesById }: ShareTripButtonProps)
       <button
         type="button"
         onClick={handleShare}
-        className="rounded-full bg-navy-900 px-5 py-2.5 text-sm font-medium text-ivory transition-colors hover:bg-navy-800"
+        className="rounded-lg bg-navy-900 px-5 py-2.5 text-sm font-medium text-ivory transition-colors hover:bg-navy-800"
       >
         {canShare ? "Share my trip" : copied ? "Copied!" : "Copy itinerary"}
       </button>
@@ -111,7 +109,7 @@ export function ShareTripButton({ itinerary, placesById }: ShareTripButtonProps)
         href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="rounded-full border border-navy-900/20 px-5 py-2.5 text-sm font-medium text-navy-900 transition-colors hover:bg-sandstone-100"
+        className="rounded-lg border border-navy-900/20 px-5 py-2.5 text-sm font-medium text-navy-900 transition-colors hover:bg-sandstone-100"
       >
         Share on WhatsApp
       </a>
@@ -119,7 +117,7 @@ export function ShareTripButton({ itinerary, placesById }: ShareTripButtonProps)
         type="button"
         onClick={handlePoster}
         disabled={posterState === "drawing"}
-        className="rounded-full border-2 border-gulabi-500 px-5 py-2.5 text-sm font-semibold text-gulabi-500 transition-colors hover:bg-gulabi-100 disabled:cursor-wait disabled:opacity-60"
+        className="rounded-lg border-2 border-gulabi-500 px-5 py-2.5 text-sm font-semibold text-gulabi-500 transition-colors hover:bg-gulabi-100 disabled:cursor-wait disabled:opacity-60"
       >
         {posterState === "drawing" ? "Drawing…" : "Trip poster"}
       </button>

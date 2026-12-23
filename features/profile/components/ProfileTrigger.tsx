@@ -17,7 +17,7 @@ export function ProfileTrigger() {
       title={account ? `@${account.username}` : "Account"}
       className={
         account
-          ? "flex h-9 w-9 items-center justify-center rounded-full bg-saffron-600 font-display text-base font-semibold uppercase text-white transition-transform"
+          ? "flex h-9 w-9 items-center justify-center rounded-full bg-saffron-500 font-display text-base font-semibold uppercase text-board-ink transition-transform"
           : "flex h-9 w-9 items-center justify-center rounded-full border border-navy-900/20 text-navy-900 transition-colors hover:bg-sandstone-100"
       }
     >

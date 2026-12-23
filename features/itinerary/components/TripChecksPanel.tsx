@@ -71,7 +71,7 @@ export function TripChecksPanel({ places, conditions }: { places: Place[]; condi
                   <button
                     type="button"
                     onClick={() => replaceTrip(p.trip!)}
-                    className="rounded-full bg-navy-900 px-4 py-1.5 text-xs font-medium text-ivory transition-colors hover:bg-navy-800"
+                    className="rounded-lg bg-navy-900 px-4 py-1.5 text-xs font-medium text-ivory transition-colors hover:bg-navy-800"
                   >
                     Accept
                   </button>
@@ -79,7 +79,7 @@ export function TripChecksPanel({ places, conditions }: { places: Place[]; condi
                 <button
                   type="button"
                   onClick={() => dismiss(p.id)}
-                  className="rounded-full border border-navy-900/20 px-4 py-1.5 text-xs font-medium text-navy-900 transition-colors hover:bg-white"
+                  className="rounded-lg border border-navy-900/20 px-4 py-1.5 text-xs font-medium text-navy-900 transition-colors hover:bg-white"
                 >
                   {p.trip ? "Dismiss" : "Got it"}
                 </button>

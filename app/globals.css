@@ -1,43 +1,49 @@
 @import "tailwindcss";
 
 @theme {
-  /* Awadh travel-poster palette. Token names are kept from v1 so every
-     page re-themes at once; the values are new:
-     ivory = chikan cloth, navy = peacock (Mor), saffron = kesar and
-     lakhori brick, sandstone = Chunar sandstone of the Imambaras,
-     gulabi = Lucknow rose, leaf = Gomti bank green. */
-  --color-ivory: #fbf4e6;
-  --color-ivory-dim: #f3e6cf;
-  --color-ink: #2a1a1f;
-  --color-ink-soft: #46323a;
+  /* Indian Railways palette: the black-on-yellow station name board, signal
+     black, coach blue and platform grey. Token names are kept from v1 so
+     every page re-themes at once:
+     ivory = platform (page), navy = signal black (headings, dark buttons),
+     saffron-400/500 = board yellow (fills), saffron-600/700 = coach blue
+     (links, selection), sandstone = concrete greys. */
+  --color-ivory: #f3f4f2;
+  --color-ivory-dim: #e7e9e5;
+  --color-ink: #1b1f23;
+  --color-ink-soft: #4b5258;
 
-  --color-navy-950: #082a2f;
-  --color-navy-900: #0e3a41;
-  --color-navy-800: #155058;
-  --color-navy-700: #1f6a73;
+  --color-navy-950: #14171a;
+  --color-navy-900: #14171a;
+  --color-navy-800: #2b3036;
+  --color-navy-700: #434a52;
 
-  --color-saffron-600: #b0431a;
-  --color-saffron-500: #e0702a;
-  --color-saffron-400: #f4a14f;
+  --color-saffron-700: #083c80;
+  --color-saffron-600: #0b4fa8;
+  --color-saffron-500: #ffc800;
+  --color-saffron-400: #ffd84d;
 
-  --color-sandstone-100: #f6e5cb;
-  --color-sandstone-200: #ecd0a7;
-  --color-sandstone-300: #d9ab74;
+  --color-sandstone-100: #e9ebe7;
+  --color-sandstone-200: #d8dbd6;
+  --color-sandstone-300: #b9beb8;
 
-  --color-leaf-600: #3d6a48;
-  --color-leaf-500: #5c8a64;
+  --color-leaf-600: #1e6b3f;
+  --color-leaf-500: #2e8b57;
 
-  /* Cards read as warm paper, not screen white. */
-  --color-white: #fffaf0;
+  --color-white: #ffffff;
 
-  --color-gulabi-500: #c33f67;
-  --color-gulabi-100: #f8dde3;
-  --color-brick-700: #8c2f1c;
-  --color-gold-400: #e7b54a;
+  --color-gulabi-500: #c21f3a;
+  --color-gulabi-100: #fbe3e6;
+  --color-brick-700: #083c80;
+  --color-gold-400: #ffc800;
 
-  --font-display: var(--font-playfair), var(--font-yatra), Georgia, serif;
-  --font-body: var(--font-manrope), var(--font-mukta), system-ui, sans-serif;
-  --font-devanagari: var(--font-yatra), var(--font-mukta), serif;
+  /* The same in light and dark: lettering on yellow is always black. */
+  --color-board: #ffc800;
+  --color-board-ink: #14171a;
+  --color-coach: #0b4fa8;
+
+  --font-display: var(--font-anek), var(--font-anek-hi), system-ui, sans-serif;
+  --font-body: var(--font-anek), var(--font-anek-hi), system-ui, sans-serif;
+  --font-devanagari: var(--font-anek-hi), system-ui, sans-serif;
 
   /* Semantic type scale — layered on top of Tailwind's default scale,
      not a replacement for it. Used where a section needs deliberate
@@ -86,10 +92,15 @@
 
   /* Semantic elevation tokens — one soft resting shadow, one lifted
      hover/active shadow, used instead of ad hoc shadow-* utilities. */
-  --shadow-soft: 0 1px 2px rgba(11, 22, 38, 0.04), 0 8px 24px -4px rgba(11, 22, 38, 0.08);
-  --shadow-lift: 0 4px 8px rgba(11, 22, 38, 0.06), 0 16px 40px -8px rgba(11, 22, 38, 0.16);
+  --shadow-soft: 0 1px 0 rgb(20 23 26 / 0.08);
+  --shadow-lift: 0 2px 0 rgb(20 23 26 / 0.14), 0 10px 24px -8px rgb(20 23 26 / 0.22);
 
-  --radius-card: 1.25rem;
+  /* Enamel plates have small corners, not pills. */
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.3125rem;
+  --radius-2xl: 0.375rem;
+  --radius-3xl: 0.5rem;
+  --radius-card: 0.375rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -114,9 +125,7 @@ body {
   background: var(--color-ivory);
   color: var(--color-ink);
   font-family: var(--font-body), system-ui, sans-serif;
-  line-height: 1.65;
-  letter-spacing: 0.006em;
-  word-spacing: 0.03em;
+  line-height: 1.55;
 }
 
 /* Motion: one page fade on arrival, and nothing else moves by itself.
@@ -168,14 +177,12 @@ h4 {
   font-family: var(--font-display), Georgia, serif;
 }
 
-/* Tailwind's preflight resets heading weight; set it explicitly.
-   Playfair is high-contrast, so a semibold with slightly tight tracking
-   reads as editorial rather than heavy. */
+/* Signwriter's lettering: heavy, slightly narrow, tightly set. */
 .font-display,
 h1, h2, h3, h4 {
-  font-weight: 600;
+  font-weight: 700;
+  font-stretch: 92%;
   letter-spacing: -0.012em;
-  font-optical-sizing: auto;
   text-wrap: balance;
 }
 
@@ -188,7 +195,6 @@ table, dl, time, .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Hindi lines keep the Indian display face rather than Playfair's fallback. */
 [lang="hi"] {
   font-family: var(--font-devanagari);
   letter-spacing: 0;
@@ -196,92 +202,131 @@ table, dl, time, .tabular-nums {
 
 /* ---------- Dark mode ----------
    Tokens are swapped, not classes: every page re-themes with no dark:
-   variants. Surfaces (ivory, white, sandstone) go dark and ink goes light;
-   navy, used for both headings and primary buttons, turns light so
-   headings stay readable and buttons invert (light button, dark label).
-   Anything dark by design (footer, photo heroes, anything set in ivory
-   text) restores the light-mode tokens so it looks the same in both. */
+   variants. The attribute also works on one element: the header and the
+   phone tab bar carry it in both themes, so they are always signal black.
+   Anything dark by design (footer, photos, anything set in ivory text)
+   restores the light-mode tokens so it looks the same in both. */
 [data-theme="dark"] {
   color-scheme: dark;
-  --color-ivory: #14110f;
-  --color-ivory-dim: #1d1916;
-  --color-ink: #efe4d2;
-  --color-ink-soft: #c9b9a3;
-  --color-white: #1f1b18;
-  --color-navy-900: #f1dfbd;
-  --color-navy-800: #e3cb9e;
-  --color-navy-700: #d6b67f;
-  --color-sandstone-100: #2a231d;
-  --color-sandstone-200: #3a3027;
-  --color-sandstone-300: #5a4a3a;
-  --color-saffron-600: #f08a4b;
+  --color-ivory: #101214;
+  --color-ivory-dim: #171a1d;
+  --color-ink: #e9ebed;
+  --color-ink-soft: #b1b8be;
+  --color-white: #1b1f23;
+  --color-navy-900: #f4f5f6;
+  --color-navy-800: #d9dde1;
+  --color-navy-700: #b9c0c7;
+  --color-sandstone-100: #262b30;
+  --color-sandstone-200: #343a41;
+  --color-sandstone-300: #525a63;
+  --color-saffron-600: #86b8ff;
+  --color-saffron-700: #a9ccff;
   --color-gulabi-100: #3a1d26;
+  --color-leaf-600: #7ccf9b;
 }
 
 [data-theme="dark"] :is(.bg-navy-950, footer, [class*="text-ivory"]) {
-  --color-ivory: #fbf4e6;
-  --color-ivory-dim: #f3e6cf;
-  --color-ink: #2a1a1f;
-  --color-ink-soft: #46323a;
-  --color-white: #fffaf0;
-  --color-navy-900: #0e3a41;
-  --color-navy-800: #155058;
-  --color-navy-700: #1f6a73;
-  --color-sandstone-100: #f6e5cb;
-  --color-sandstone-200: #ecd0a7;
-  --color-sandstone-300: #d9ab74;
-  --color-saffron-600: #b0431a;
+  --color-ivory: #f3f4f2;
+  --color-ivory-dim: #e7e9e5;
+  --color-ink: #1b1f23;
+  --color-ink-soft: #4b5258;
+  --color-white: #ffffff;
+  --color-navy-900: #14171a;
+  --color-navy-800: #2b3036;
+  --color-navy-700: #434a52;
+  --color-sandstone-100: #e9ebe7;
+  --color-sandstone-200: #d8dbd6;
+  --color-sandstone-300: #b9beb8;
+  --color-saffron-600: #0b4fa8;
+  --color-saffron-700: #083c80;
+  --color-leaf-600: #1e6b3f;
 }
 
 /* White lettering stays white, and danger red stays readable, in the dark. */
-[data-theme="dark"] .text-white { color: #fffaf0; }
+[data-theme="dark"] .text-white { color: #ffffff; }
 [data-theme="dark"] .text-red-700 { color: #ff9b8f; }
 
-[data-theme="dark"] .paper {
-  background-image: none;
+/* ---------- Station motifs ---------- */
+
+/* The name board: black lettering on yellow enamel with a painted line just
+   inside the edge, on two posts that stand on the platform. */
+.name-board {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  /* Top to bottom: the painter's stroke, the yellow face, the painted line, the edge.
+     The stroke is the site's signature: the sign painter always lets the last
+     brush of blue run over the line in the bottom corner. It is meant to be there. */
+  background:
+    var(--painters-stroke) right 4px bottom -5px / 66px 20px no-repeat,
+    linear-gradient(var(--color-board), var(--color-board)) 6px 6px / calc(100% - 12px) calc(100% - 12px) no-repeat,
+    linear-gradient(var(--color-board-ink), var(--color-board-ink)) 4px 4px / calc(100% - 8px) calc(100% - 8px) no-repeat,
+    var(--color-board);
+  --painters-stroke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 26'%3E%3Cstyle%3Erect{transform-origin:0 0}@media (prefers-reduced-motion:no-preference){rect{animation:p .5s .75s cubic-bezier(.3,.7,.3,1) both}@keyframes p{from{transform:scaleX(0)}}}%3C/style%3E%3CclipPath id='c'%3E%3Crect width='84' height='26'/%3E%3C/clipPath%3E%3Cg clip-path='url(%23c)' fill='%230b4fa8'%3E%3Cpath d='M3 17.5C1.6 14.6 4 12.6 8 12.3c13-.9 27-1.6 40-4.2 9.500-1.900 19-4.300 28.500-7.200-5.700 3.900-12.200 6.800-19 9.200 5.200-.9 10.300-2.200 15.300-3.700-6.600 4-14.200 6.500-21.800 8.300-14.500 3.400-29.300 4.900-44 5.300-1.800 0-3.200-.9-4-2.500z'/%3E%3Cpath d='M57 14.900c6-1.500 11.700-3.500 17-6.300-4.800 4.200-10.700 6.700-17 6.300zM30 21.200c7.600-.7 15-1.800 22.300-3.800-6.900 3.400-14.500 4.800-22.300 3.800z' opacity='.8'/%3E%3C/g%3E%3C/svg%3E");
+  color: var(--color-board-ink);
+  border-radius: 4px;
+  padding: 0.7rem 1.25rem 1.1rem;
+}
+.name-board :is(h1, h2, h3) { color: inherit; }
+.name-board [lang="hi"] { font-weight: 700; line-height: 1.2; }
+.name-board[data-tone="red"] { --color-board: #c4161c; --color-board-ink: #ffffff; --painters-stroke: linear-gradient(transparent, transparent); }
+
+.board-stand { padding-bottom: 28px; border-bottom: 3px solid var(--color-navy-900); }
+.board-stand > .name-board::before,
+.board-stand > .name-board::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  width: 8px;
+  height: 28px;
+  background: var(--color-navy-900);
+}
+.board-stand > .name-board::before { left: 14%; }
+.board-stand > .name-board::after { right: 14%; }
+
+/* Homepage board: its posts stand on the platform edge just below. */
+.hero-board-stand { padding-bottom: clamp(20px, 5vw, 56px); position: relative; }
+.hero-board-stand::before, .hero-board-stand::after {
+  content: ""; position: absolute; bottom: 0; width: 12px; height: clamp(20px, 5vw, 56px); background: #14171a;
+}
+.hero-board-stand::before { left: 12%; }
+.hero-board-stand::after { right: 12%; }
+.urdu { font-family: "Noto Nastaliq Urdu", "Urdu Typesetting", "Geeza Pro", "Noto Naskh Arabic", serif; line-height: 1.35; letter-spacing: 0; }
+.coach-track { scrollbar-width: none; }
+
+/* Tactile paving: the yellow strip along the edge of every platform. */
+.platform-edge {
+  height: 20px;
+  background:
+    radial-gradient(circle at 50% 42%, #ffe07a 0 2px, #d9a400 2.6px 3.6px, transparent 4px) 0 0 / 10px 10px,
+    #ffc800;
 }
 
-/* ---------- Awadh motifs ---------- */
-
-/* Jaali: the pierced stone screen of the Imambaras, as a repeating tile. */
-.bg-jaali {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23b0431a' stroke-opacity='.16' stroke-width='1.2'%3E%3Cpath d='M24 4l6 14 14 6-14 6-6 14-6-14-14-6 14-6z'/%3E%3Ccircle cx='24' cy='24' r='5'/%3E%3Cpath d='M0 0l8 8M48 0l-8 8M0 48l8-8M48 48l-8-8'/%3E%3C/g%3E%3C/svg%3E");
+/* Departure board: one letter per flap, split across the middle. */
+.flap {
+  display: inline-flex;
+  justify-content: center;
+  width: 0.78em;
+  margin-right: 1px;
+  border-radius: 2px;
+  background: linear-gradient(#2b3036 0 49%, #0a0c0d 49% 52%, #23282d 52%);
+  color: #ffc800;
+  font-stretch: 80%;
 }
-.bg-jaali-light {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23fbf4e6' stroke-opacity='.10' stroke-width='1.2'%3E%3Cpath d='M24 4l6 14 14 6-14 6-6 14-6-14-14-6 14-6z'/%3E%3Ccircle cx='24' cy='24' r='5'/%3E%3Cpath d='M0 0l8 8M48 0l-8 8M0 48l8-8M48 48l-8-8'/%3E%3C/g%3E%3C/svg%3E");
-}
+.flap[data-space] { background: none; }
 
-/* Paper grain so flat fills read as printed poster stock. */
-.paper {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-/* Mehrab: the cusped Awadhi arch of Rumi Darwaza, as a clip for photos. */
-.mehrab {
-  clip-path: path("M0 1000 L0 380 C0 170 120 60 250 0 C380 60 500 170 500 380 L500 1000 Z");
-}
-
-/* Rail-ticket stub: punched half-circles on both sides. */
-.ticket {
-  --punch: 10px;
-  mask: radial-gradient(circle var(--punch) at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat,
-    radial-gradient(circle var(--punch) at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
-}
-
-/* A postmark-style circular stamp. */
-.stamp {
-  border: 2px dashed currentColor;
-  border-radius: 9999px;
-  outline: 2px solid currentColor;
-  outline-offset: 3px;
-}
-
-/* Chikan stitch: a dotted running-stitch rule. */
-.stitch {
-  background-image: radial-gradient(circle, currentColor 1.2px, transparent 1.6px);
-  background-size: 10px 4px;
-  background-repeat: repeat-x;
-  height: 4px;
+/* The name board swings into place when a page opens. CSS, so it starts with
+   the first paint; everything that follows the scroll is in SiteMotion.tsx. */
+@media (prefers-reduced-motion: no-preference) {
+  .board-stand > .name-board, .hero-board-stand > .name-board {
+    transform-origin: 50% 100%;
+    animation: board-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes board-up {
+    from { transform: perspective(700px) rotateX(-72deg); }
+    55% { transform: perspective(700px) rotateX(9deg); }
+    to { transform: perspective(700px) rotateX(0); }
+  }
 }
 
 :focus-visible {
@@ -296,7 +341,7 @@ input[role="combobox"]:focus-visible {
 
 /* Shimmer on the trip box while the AI planner is working. */
 .ai-thinking {
-  background-image: linear-gradient(100deg, transparent 30%, rgba(207, 127, 55, 0.12) 50%, transparent 70%);
+  background-image: linear-gradient(100deg, transparent 30%, rgba(255, 200, 0, 0.28) 50%, transparent 70%);
   background-size: 200% 100%;
   animation: ai-shimmer 1.4s linear infinite;
 }
@@ -316,42 +361,26 @@ input[role="combobox"]:focus-visible {
   }
 }
 
-/* Every page title gets a chikan running-stitch underline. */
-main h1:not(.no-ornament)::after {
-  content: "";
-  display: block;
-  width: 7rem;
-  height: 6px;
-  margin-top: 0.9rem;
-  background: radial-gradient(circle, var(--color-saffron-500) 1.4px, transparent 1.8px) 0 0 / 10px 6px repeat-x;
-}
-
-/* A row of mehrab arches, used as a section divider. */
-.arch-row {
-  height: 28px;
-  background:
-    radial-gradient(circle at 50% 100%, transparent 13px, currentColor 14px, currentColor 15px, transparent 16px) 0 0 / 34px 28px repeat-x;
-}
 /* God's-eye map pins. */
 .gods-pin { display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; }
 .gods-pin-dot, .gods-pin-label { pointer-events: auto; cursor: pointer; }
 .gods-pin:focus-visible { outline: none; }
-.gods-pin:focus-visible .gods-pin-dot { box-shadow: 0 0 0 4px #e7b54a; }
+.gods-pin:focus-visible .gods-pin-dot { box-shadow: 0 0 0 4px #ffc800; }
 .gods-pin-dot {
   display: grid; place-items: center; width: 30px; height: 30px; border-radius: 999px;
-  background: #b0431a; color: #fffaf0; font: 700 13px/1 var(--font-body);
-  border: 3px solid #e7b54a; box-shadow: 0 6px 18px rgba(8, 42, 47, 0.45);
+  background: #ffc800; color: #14171a; font: 700 13px/1 var(--font-body);
+  border: 3px solid #14171a; box-shadow: 0 6px 18px rgba(20, 23, 26, 0.45);
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), background 0.4s;
 }
 .gods-pin-label {
-  order: -1; max-width: 160px; padding: 3px 9px; border-radius: 999px; background: rgba(8, 42, 47, 0.82);
-  color: #fffaf0; font: 600 11px/1.3 var(--font-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  order: -1; max-width: 160px; padding: 3px 9px; border-radius: 999px; background: rgba(20, 23, 26, 0.82);
+  color: #ffffff; font: 600 11px/1.3 var(--font-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.gods-pin.is-active .gods-pin-dot { transform: scale(1.35); background: #c33f67; box-shadow: 0 0 0 8px rgba(231, 181, 74, 0.35), 0 10px 24px rgba(8, 42, 47, 0.5); }
+.gods-pin.is-active .gods-pin-dot { transform: scale(1.35); background: #ffffff; box-shadow: 0 0 0 8px rgba(255, 200, 0, 0.35), 0 10px 24px rgba(20, 23, 26, 0.5); }
 
 /* 2D map (features/map/components/MapView.tsx) */
 .yatra-badge {
-  display: flex; align-items: center; justify-content: center; border-radius: 999px; border: 3px solid #fffaf0;
+  display: flex; align-items: center; justify-content: center; border-radius: 999px; border: 3px solid #ffffff;
   box-shadow: 0 6px 16px rgba(8, 20, 40, 0.35); cursor: pointer; line-height: 1; transition: transform 0.18s ease;
 }
 .yatra-badge:hover, .yatra-badge:focus-visible { transform: scale(1.18); }
@@ -362,9 +391,9 @@ main h1:not(.no-ornament)::after {
 @keyframes yatra-pulse { to { box-shadow: 0 0 0 22px rgba(220, 38, 38, 0); } }
 .yatra-map .maplibregl-popup-content { border-radius: 14px; padding: 12px 14px; box-shadow: 0 12px 30px rgba(8, 20, 40, 0.25); }
 .yatra-popup { display: flex; flex-direction: column; gap: 4px; min-width: 170px; font-family: var(--font-body); }
-.yatra-popup-kicker { font-size: 13px; font-weight: 700; color: #c2410c; }
-.yatra-popup-title { font-family: var(--font-display); font-size: 17px; line-height: 1.25; color: #0b1626; margin-bottom: 4px; }
-.yatra-popup a { font-size: 14px; font-weight: 600; color: #c2410c; text-decoration: underline; text-underline-offset: 2px; }
+.yatra-popup-kicker { font-size: 13px; font-weight: 700; color: #0b4fa8; }
+.yatra-popup-title { font-family: var(--font-display); font-size: 17px; line-height: 1.25; color: #14171a; margin-bottom: 4px; }
+.yatra-popup a { font-size: 14px; font-weight: 600; color: #0b4fa8; text-decoration: underline; text-underline-offset: 2px; }
 .yatra-map .maplibregl-ctrl-attrib { font-size: 10px; }
 @media (prefers-reduced-motion: reduce) { .yatra-pulse { animation: none; } }
 
@@ -398,52 +427,6 @@ main h1:not(.no-ornament)::after {
 html,
 body {
   overflow-x: clip;
-}
-
-/* ---- Theme layers ------------------------------------------------------
-   India layer: tricolour + chakra navy, shared by every city.
-   City layer: [data-city] sets the accent colours and skyline motif.
-   A new city adds one [data-city="…"] block below and an entry in
-   lib/theme/city-themes.ts. */
-:root {
-  --india-saffron: #ff9933;
-  --india-white: #ffffff;
-  --india-green: #138808;
-  --india-chakra: #000080;
-  --city-accent: var(--color-saffron-500);
-  --city-accent-2: var(--color-navy-800);
-  --city-motif-shape: none;
-  --city-motif-width: 28px;
-}
-[data-city="lucknow"] {
-  /* Kesar and Lucknow rose; Rumi Darwaza / Imambara cusped arches. */
-  --city-accent: var(--color-saffron-500);
-  --city-accent-2: var(--color-gulabi-500);
-  --city-motif-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 30'%3E%3Cpath fill-rule='evenodd' d='M3 30V16C3 9 9 6 14 3C19 6 25 9 25 16V30ZM7 30V17C7 12 10.5 9.5 14 7.5C17.5 9.5 21 12 21 17V30Z'/%3E%3Ccircle cx='14' cy='1.6' r='1.6'/%3E%3Crect x='0' y='28' width='28' height='2'/%3E%3C/svg%3E");
-  --city-motif-width: 28px;
-}
-
-.tricolour-band {
-  position: relative;
-  height: 4px;
-  overflow: hidden;
-  background: linear-gradient(90deg, var(--india-saffron) 0 33.4%, var(--india-white) 33.4% 66.6%, var(--india-green) 66.6% 100%);
-}
-.city-motif {
-  height: 30px;
-  background: var(--city-accent);
-  -webkit-mask: var(--city-motif-shape) repeat-x left bottom / var(--city-motif-width) 30px;
-  mask: var(--city-motif-shape) repeat-x left bottom / var(--city-motif-width) 30px;
-  opacity: 0.55;
-}
-
-/* Chikankari-style jaali dots for feature strips. */
-.jaali {
-  background-image:
-    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--city-accent) 22%, transparent) 1.2px, transparent 1.6px),
-    radial-gradient(circle at 0 0, color-mix(in srgb, var(--city-accent-2) 14%, transparent) 1px, transparent 1.4px);
-  background-size: 18px 18px, 18px 18px;
-  background-position: 0 0, 9px 9px;
 }
 
 /* Live navigation arrow (features/transport/directions/LiveNavigation.tsx). */

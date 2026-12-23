@@ -41,7 +41,7 @@ export function TripFlyover({ itinerary, placesById }: { itinerary: Itinerary; p
                 type="button"
                 aria-pressed={day === o}
                 onClick={() => setDay(o)}
-                className={`rounded-full px-3 py-1.5 text-sm font-semibold transition ${day === o ? "bg-navy-900 text-ivory" : "bg-sandstone-100 text-navy-900 hover:bg-sandstone-200"}`}
+                className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition ${day === o ? "bg-navy-900 text-ivory" : "bg-sandstone-100 text-navy-900 hover:bg-sandstone-200"}`}
               >
                 {o === "all" ? "Whole trip" : `Day ${o}`}
               </button>

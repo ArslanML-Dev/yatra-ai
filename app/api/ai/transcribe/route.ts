@@ -6,8 +6,10 @@ import { generateJson, userKeyFrom, type JsonSchema } from "@/lib/ai/gemini";
 import { guardApiRequest } from "@/lib/security/api-guard";
 import { languageFor } from "@/lib/i18n/languages";
 
-/** About 10 seconds of 16 kHz mono WAV (or compressed audio), base64-encoded. */
-const MAX_AUDIO_BYTES = 512 * 1024;
+/** The mic records up to 20 seconds: 16 kHz mono WAV is 640 KB, 854 KB in base64. */
+const MAX_AUDIO_BYTES = 1024 * 1024;
+/** A spoken trip is a sentence or three; the trip box takes this many characters. */
+const MAX_TEXT = 500;
 const MIME = /^audio\/(webm|ogg|mp4|mpeg|wav|aac)(;.*)?$/;
 
 const schema: JsonSchema = {
@@ -17,9 +19,8 @@ const schema: JsonSchema = {
 };
 
 /**
- * POST { audio (base64), mimeType, lang } -> { text }. Voice search for
- * browsers without built-in speech recognition (Firefox, Brave, the
- * Android app's WebView): the recording is transcribed by Gemini.
+ * POST { audio (base64), mimeType, lang } -> { text }. The recording
+ * behind every microphone on the site is transcribed by Gemini.
  * 503 when AI is off, so the mic says so instead of failing silently.
  */
 export async function POST(request: Request): Promise<Response> {
@@ -34,12 +35,12 @@ export async function POST(request: Request): Promise<Response> {
   const lang = languageFor(typeof body?.lang === "string" ? body.lang : null);
   const hint = `The speaker is probably using ${lang.name}${lang.code === "en-IN" ? " or Hindi" : ""}.`;
   const result = await generateJson<{ text: string }>({
-    prompt: `Transcribe this short voice search for a Lucknow travel app. ${hint} Return only the spoken words; do not answer them.`,
+    prompt: `Transcribe this short recording for a Lucknow travel app: a trip someone wants, a change to a trip, or a question about a place. ${hint} Return only the spoken words, all of them; do not answer them. If there is no speech, return an empty string.`,
     schema,
     userKey: userKeyFrom(request),
     media: { mimeType, data: audio },
-    timeoutMs: 8000,
+    timeoutMs: 20_000,
   });
   if (!result.ok) return Response.json({ error: "Transcription unavailable" }, { status: result.reason === "no-key" ? 503 : 502 });
-  return Response.json({ text: result.data.text.trim().slice(0, 120) });
+  return Response.json({ text: result.data.text.trim().slice(0, MAX_TEXT) });
 }

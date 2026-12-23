@@ -14,10 +14,12 @@ const STAGES: { icon: IconName; label: string; detail: string }[] = [
 
 import { Icon } from "@/components/ui/Icon";
 import type { IconName } from "@/components/ui/icon-paths";
+import { PageHead } from "@/components/brand/PageHead";
+
 export default function ItineraryLoading() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col items-center px-6 py-24 text-center">
-      <h1 className="mt-3 text-h2 font-display text-navy-900">Building your Lucknow trip</h1>
+      <PageHead title="Building your Lucknow trip" hi="आपकी यात्रा" />
       <ul className="mt-10 flex w-full max-w-sm flex-col gap-4 text-left">
         {STAGES.map((stage) => (
           <li

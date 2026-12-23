@@ -56,14 +56,14 @@ export function TrustedContacts({ contacts, sender }: { contacts: TrustedContact
                     <span className="ml-2 text-sm text-ink-soft">+91 {c.phone}</span>
                   </span>
                   <span className="flex gap-1">
-                    <a href={`tel:+91${c.phone}`} className="flex min-h-11 items-center rounded-full bg-navy-900 px-4 text-sm font-semibold text-ivory">
+                    <a href={`tel:+91${c.phone}`} className="flex min-h-11 items-center rounded-lg bg-navy-900 px-4 text-sm font-semibold text-ivory">
                       Call
                     </a>
                     <button
                       type="button"
                       onClick={() => contactsStore.set(contacts.filter((x) => x.phone !== c.phone))}
                       aria-label={`Remove ${c.name}`}
-                      className="min-h-11 rounded-full px-3 text-sm text-ink-soft hover:text-red-700"
+                      className="min-h-11 rounded-lg px-3 text-sm text-ink-soft hover:text-red-700"
                     >
                       Remove
                     </button>
@@ -90,7 +90,7 @@ export function TrustedContacts({ contacts, sender }: { contacts: TrustedContact
           <input id="contact-phone" value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" maxLength={16} autoComplete="tel" placeholder="Mobile number" className="min-h-12 rounded-xl border border-sandstone-300 bg-ivory px-4 text-ink outline-none focus:border-saffron-500" />
           <label className="sr-only" htmlFor="contact-email">Email (optional)</label>
           <input id="contact-email" value={email} onChange={(e) => setEmail(e.target.value)} inputMode="email" maxLength={120} autoComplete="email" placeholder="Email (optional)" className="min-h-12 rounded-xl border border-sandstone-300 bg-ivory px-4 text-ink outline-none focus:border-saffron-500" />
-          <button type="submit" className="min-h-12 rounded-xl bg-saffron-600 px-5 font-semibold text-white">
+          <button type="submit" className="min-h-12 rounded-xl bg-saffron-500 px-5 font-semibold text-board-ink">
             Add contact
           </button>
         </form>

@@ -105,7 +105,7 @@ export function EditableItineraryDayCard({
         <button
           type="button"
           onClick={() => handleRegenerate()}
-          className="rounded-full border border-navy-900/20 px-4 py-1.5 text-xs font-medium text-navy-900 transition-colors hover:bg-sandstone-100"
+          className="rounded-lg border border-navy-900/20 px-4 py-1.5 text-xs font-medium text-navy-900 transition-colors hover:bg-sandstone-100"
         >
           Regenerate this day
         </button>
@@ -120,7 +120,11 @@ export function EditableItineraryDayCard({
           />
         </div>
       ) : (
-        <ul className="mt-6 flex flex-col">
+        <div className="relative mt-6">
+        <span data-train aria-hidden="true" className="invisible absolute left-0 top-0 z-10 flex w-7 justify-center sm:left-[4.75rem] sm:w-8">
+          <svg viewBox="0 0 24 30" className="h-8 w-6 drop-shadow"><rect x="2" y="1" width="20" height="28" rx="6" fill="#0b4fa8" stroke="#fff" strokeWidth="2" /><rect x="6" y="18" width="12" height="6" rx="2" fill="#cfe0f5" /><path d="M6 7h12M6 12h12" stroke="#ffc800" strokeWidth="2.5" /></svg>
+        </span>
+        <ul className="flex flex-col">
           <AnimatePresence initial={false}>
             {breaksAfter(-1).map((b) => (
               <BreakRow key={`b-${b.label}`} {...b} lineBelow />
@@ -147,6 +151,7 @@ export function EditableItineraryDayCard({
             ])}
           </AnimatePresence>
         </ul>
+        </div>
       )}
 
       {lastPlace && (
@@ -179,7 +184,7 @@ function BreakRow({ label, sub, lineBelow }: { label: string; sub: string; lineB
     <li className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3 sm:grid-cols-[4rem_2rem_minmax(0,1fr)] sm:gap-x-3">
       <span aria-hidden="true" className="hidden sm:block" />
       <span aria-hidden="true" className="flex flex-col items-center">
-        <span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full border-2 border-sandstone-300 bg-ivory-dim" />
+        <span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full border border-sandstone-300 bg-ivory-dim" />
         {lineBelow && <span className="mt-1 w-[3px] flex-1 rounded-full bg-sandstone-200" />}
       </span>
       <p className="pb-5 text-xs leading-5 text-ink-soft">

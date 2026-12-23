@@ -226,7 +226,7 @@ export function EmergencyPanel() {
                   <span className="mr-2 inline-block h-2.5 w-2.5 animate-pulse rounded-full bg-white align-middle" />
                   Sharing live location. Keep this screen open.
                 </span>
-                <button type="button" onClick={stopLive} className="min-h-10 rounded-full border border-white/60 px-4 font-semibold">
+                <button type="button" onClick={stopLive} className="min-h-10 rounded-lg border border-white/60 px-4 font-semibold">
                   Stop sharing
                 </button>
               </div>

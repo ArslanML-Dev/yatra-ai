@@ -1,7 +1,7 @@
 /**
- * Typo-tolerant matching for the site search. Small on purpose: the index
- * is a few hundred entries, so a straight scan with an edit-distance check
- * is fast enough on any phone and needs no search library.
+ * Typo-tolerant matching: the rules for when two words count as the same.
+ * The site search applies them through text-index.ts, which avoids comparing
+ * every word; `scoreText` compares one text directly.
  */
 
 /** Lowercases, strips accents and punctuation, and collapses spaces. */
@@ -67,7 +67,7 @@ export function phoneticKey(word: string): string {
 }
 
 /** Typos allowed for a query word: none for very short words. `loose` adds one. */
-function allowedTypos(word: string, loose = false): number {
+export function allowedTypos(word: string, loose = false): number {
   const base = word.length <= 3 ? 0 : word.length <= 6 ? 1 : word.length <= 9 ? 2 : 3;
   return loose && word.length >= 3 ? base + 1 : base;
 }

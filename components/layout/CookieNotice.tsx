@@ -57,15 +57,15 @@ export function CookieNotice() {
       role="dialog"
       aria-modal="false"
       aria-labelledby="yatra-privacy-choice"
-      className="animate-rise fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-50 rounded-2xl border border-sandstone-200 bg-white p-4 shadow-lift sm:inset-x-auto sm:bottom-6 sm:left-6 sm:max-w-md"
+      className="animate-rise fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-50 rounded-xl border border-sandstone-300 bg-white p-3 shadow-lift lg:inset-x-auto lg:bottom-4 lg:left-4 lg:flex lg:max-w-3xl lg:items-center lg:gap-5"
     >
-      <p id="yatra-privacy-choice" className="text-sm text-ink">
+      <p id="yatra-privacy-choice" className="text-sm leading-snug text-ink">
         Yatra saves your trips and choices on this device. No advertising cookies.{" "}
         <Link href="/privacy" className="font-semibold text-saffron-700 underline underline-offset-2">
           Cookie policy
         </Link>
       </p>
-      <div className="mt-3 flex gap-2">
+      <div className="mt-2 flex shrink-0 gap-2 lg:mt-0">
         <button
           type="button"
           onClick={() => choose("all")}

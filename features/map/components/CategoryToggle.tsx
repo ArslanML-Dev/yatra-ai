@@ -22,7 +22,7 @@ export function CategoryToggle({ active, onChange }: CategoryToggleProps) {
           aria-pressed={active === option}
           onClick={() => onChange(option)}
           className={cn(
-            "rounded-full px-4 py-2 text-sm font-medium transition-colors",
+            "rounded-lg px-4 py-2 text-sm font-medium transition-colors",
             active === option
               ? "bg-navy-900 text-ivory"
               : "bg-sandstone-100 text-ink-soft hover:bg-sandstone-200",

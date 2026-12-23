@@ -121,7 +121,6 @@ export function PlaceImage({ place, sizes, priority, className, iconSize = "lg",
     <div
       className={`absolute inset-0 flex justify-center overflow-hidden text-white/90 ${CATEGORY_GROUND[place.category]} ${tone === "dark" ? "items-start pt-6 brightness-75" : "items-center"}`}
     >
-      <div className="bg-jaali-light pointer-events-none absolute inset-0 opacity-25" aria-hidden="true" />
       {iconSize === "sm" ? (
         <span className="relative h-6 w-6">{CATEGORY_ICON[place.category]}</span>
       ) : (

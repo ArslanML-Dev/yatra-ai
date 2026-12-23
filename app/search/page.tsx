@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { SearchPanel } from "@/features/search/components/SearchPanel";
 import { sanitizeSearchQuery } from "@/lib/security/input";
+import { PageHead } from "@/components/brand/PageHead";
 
 export const metadata: Metadata = {
   title: "Search — Yatra AI",
@@ -13,8 +14,9 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-14">
-      <h1 className="no-ornament font-display text-h2 text-navy-900">Search</h1>
-      <p className="mt-2 text-ink-soft">Type or speak. Spelling mistakes are fine, and so is Hindi.</p>
+      <PageHead title="Search" hi="खोज">
+        Places, dishes, petrol pumps, temples, or a whole question. Spelling mistakes are fine, and so is Hindi.
+      </PageHead>
       <div className="mt-6">
         <SearchPanel autoFocus initialQuery={initialQuery} />
       </div>

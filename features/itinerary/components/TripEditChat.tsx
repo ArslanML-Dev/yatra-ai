@@ -9,7 +9,7 @@ import { useState, type FormEvent } from "react";
 import type { Place } from "@/types/place";
 import { useTravelAgent } from "@/features/planner/agent/use-travel-agent";
 import { EDIT_COMMAND_EXAMPLES } from "@/features/planner/nlu/parse-edit-command";
-import { VoiceInputButton } from "@/features/planner/components/VoiceInputButton";
+import { MicButton } from "@/components/ui/MicButton";
 import { AiStatusBadge } from "@/components/ai/AiStatusBadge";
 
 const RECENT_TURNS_SHOWN = 10;
@@ -56,17 +56,17 @@ export function TripEditChat({ allPlaces }: { allPlaces: Place[] }) {
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder="Remove shopping, keep Tunday Kababi..."
-          className="min-w-0 flex-1 rounded-full border border-sandstone-200 px-4 py-2.5 text-sm outline-none focus-visible:border-saffron-500"
+          className="min-w-0 flex-1 rounded-lg border border-sandstone-200 px-4 py-2.5 text-sm outline-none focus-visible:border-saffron-500"
         />
+        <MicButton label="Say what to change" onText={setText} />
         <button
           type="submit"
           disabled={pending}
-          className="rounded-full bg-navy-900 px-5 py-2.5 text-sm font-medium text-ivory transition-colors hover:bg-navy-800 disabled:cursor-wait disabled:opacity-60"
+          className="rounded-lg bg-navy-900 px-5 py-2.5 text-sm font-medium text-ivory transition-colors hover:bg-navy-800 disabled:cursor-wait disabled:opacity-60"
         >
           {pending ? "Working…" : "Apply"}
         </button>
       </form>
-      <VoiceInputButton onTranscript={setText} />
 
       {recentTurns.length > 0 && (
         <ul className="mt-4 flex flex-col gap-2 text-sm">

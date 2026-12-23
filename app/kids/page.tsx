@@ -7,6 +7,7 @@ import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { PlaceCard } from "@/features/places/components/PlaceCard";
 import { KidsNearby } from "@/features/kids/KidsNearby";
 import { Icon } from "@/components/ui/Icon";
+import { PageHead } from "@/components/brand/PageHead";
 
 export const metadata: Metadata = {
   title: "Lucknow with kids — Yatra AI",
@@ -28,10 +29,9 @@ export default async function KidsPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-6 py-8 md:py-14">
-      <h1 className="font-display text-[clamp(2.25rem,7vw,3.25rem)] leading-[1.05] text-navy-900">Lucknow with kids</h1>
-      <p className="mt-4 max-w-2xl text-lg text-ink-soft">
+      <PageHead title="Lucknow with kids" hi="बच्चों के साथ">
         Places children enjoy and parents can relax in: the zoo, big parks and malls, plus every water park, swimming pool and play zone on the map.
-      </p>
+      </PageHead>
 
       <section aria-labelledby="family-sights" className="mt-12">
         <h2 id="family-sights" className="font-display text-h3 text-navy-900">Family-friendly sights</h2>

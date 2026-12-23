@@ -5,6 +5,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
+import { PageHead } from "@/components/brand/PageHead";
 
 export const metadata: Metadata = {
   title: "Photo credits — Yatra AI",
@@ -17,11 +18,9 @@ export default async function CreditsPage() {
   const rows = places.flatMap((p) => p.images.map((img) => ({ place: p, img })));
   return (
     <article className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-      <h1 className="font-display text-h2 text-navy-900">Photo credits</h1>
-      <p className="mt-3 text-body text-ink-soft">
-        Place photos come from Wikimedia Commons under free licences (mostly CC BY-SA). Each one links to its file page,
-        which names the photographer and the exact licence. Maps use OpenStreetMap data (ODbL).
-      </p>
+      <PageHead title="Photo credits" hi="तस्वीरें">
+        Place photos come from Wikimedia Commons under free licences (mostly CC BY-SA). Each one links to its file page, which names the photographer and the exact licence. Maps use OpenStreetMap data (ODbL).
+      </PageHead>
       <ul className="mt-8 flex flex-col divide-y divide-sandstone-300/60">
         {rows.map(({ place, img }) => (
           <li key={img.url} className="py-3 text-sm">

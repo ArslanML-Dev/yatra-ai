@@ -119,7 +119,7 @@ export function HotelFinder({ places }: { places: Place[] }) {
       {!trip && (
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-navy-900 p-5 text-ivory">
           <p className="max-w-xl">Plan a trip and Yatra picks the hotel for you, close to the places in your plan. You can still change it.</p>
-          <Link href="/plan" className="flex min-h-11 items-center rounded-xl bg-[#fffaf0] px-5 font-semibold text-[#0e3a41]">Plan my trip</Link>
+          <Link href="/plan" className="flex min-h-11 items-center rounded-xl bg-[#ffffff] px-5 font-semibold text-[#14171a]">Plan my trip</Link>
         </div>
       )}
       {!trip && stay && (
@@ -187,7 +187,7 @@ export function HotelFinder({ places }: { places: Place[] }) {
             >
               <span className="flex items-center justify-between gap-2">
                 <span className="font-display text-lg text-navy-900">{a.name}</span>
-                {pickedPlaces.length > 0 && i === 0 && <span className="rounded-full bg-saffron-600 px-2 py-0.5 text-xs font-bold text-white">Best match</span>}
+                {pickedPlaces.length > 0 && i === 0 && <span className="rounded-lg bg-saffron-500 px-2 py-0.5 text-xs font-bold text-board-ink">Best match</span>}
               </span>
               <span className="mt-1 text-sm text-ink-soft">{a.vibe}</span>
               <span className="mt-2 text-sm text-ink">Good for: {a.goodFor}</span>
@@ -232,7 +232,7 @@ export function HotelFinder({ places }: { places: Place[] }) {
               type="button"
               aria-pressed={stars === f.id}
               onClick={() => setStars(f.id)}
-              className={`min-h-11 rounded-full px-4 text-sm font-semibold ${stars === f.id ? "bg-navy-900 text-ivory" : "bg-sandstone-100 text-ink hover:bg-sandstone-200"}`}
+              className={`min-h-11 rounded-lg px-4 text-sm font-semibold ${stars === f.id ? "bg-navy-900 text-ivory" : "bg-sandstone-100 text-ink hover:bg-sandstone-200"}`}
             >
               {f.label}
               {status === "ok" && <span className="ml-1 opacity-70">({countOf(f.id)})</span>}
@@ -281,7 +281,7 @@ export function HotelFinder({ places }: { places: Place[] }) {
                   <button
                     type="button"
                     onClick={() => chooseStay({ label: h.name, coordinates: h.coordinates })}
-                    className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-semibold ${stayLabel === h.name ? "bg-leaf-600 text-white" : "bg-saffron-600 text-white"}`}
+                    className={`min-h-11 shrink-0 rounded-lg px-4 text-sm font-semibold ${stayLabel === h.name ? "bg-leaf-600 text-board-ink" : "bg-saffron-500 text-board-ink"}`}
                   >
                     {stayLabel === h.name ? "Staying" : "Stay here"}
                   </button>

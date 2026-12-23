@@ -28,7 +28,7 @@ export function StopDetails({ place, date, previousPlace }: { place: Place; date
   const closure = date ? closureOn(place, date) : null;
   const hours = place.openingHours?.weekdayText.join("; ");
   const price = place.priceRange ? PRICE_LABEL[place.priceRange] : undefined;
-  const link = "rounded-full border border-navy-900/20 px-3 py-1 text-xs font-medium text-navy-900 transition-colors hover:bg-sandstone-100";
+  const link = "rounded-lg border border-navy-900/20 px-3 py-1 text-xs font-medium text-navy-900 transition-colors hover:bg-sandstone-100";
 
   async function loadEssentials() {
     // Retry after a failure (reopening the panel), never while loading or after success.

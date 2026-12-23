@@ -16,18 +16,18 @@ export function BottomNav() {
   const current = sectionFor(usePathname() ?? "/")?.id;
 
   return (
-    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t border-sandstone-200 bg-ivory/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
+    <nav aria-label="Main" data-theme="dark" className="fixed inset-x-0 bottom-0 z-40 bg-board-ink pb-[env(safe-area-inset-bottom)] lg:hidden">
       <ul className="mx-auto grid max-w-xl grid-cols-5">
         {SECTIONS.map((s) => (
           <li key={s.id}>
             <Link
               href={s.pages[0].href}
               aria-current={s.id === current ? "true" : undefined}
-              className={`flex h-16 flex-col items-center justify-center gap-1 whitespace-nowrap text-xs font-semibold ${s.id === "sos" ? "text-red-700" : s.id === current ? "text-saffron-600" : "text-ink-soft"}`}
+              className={`flex h-16 flex-col items-center justify-center gap-1 whitespace-nowrap text-xs font-semibold ${s.id === current ? "text-board shadow-[inset_0_4px_0_var(--color-board)]" : "text-ink-soft"}`}
             >
               {s.id === "sos" ? (
                 <>
-                  <span className="flex h-6 min-w-10 items-center justify-center rounded-full bg-red-600 px-2 text-[11px] font-extrabold tracking-wide text-white">SOS</span>
+                  <span className="flex h-6 min-w-10 items-center justify-center rounded-lg bg-red-600 px-2 text-[11px] font-extrabold tracking-wide text-white">SOS</span>
                   Help
                 </>
               ) : (

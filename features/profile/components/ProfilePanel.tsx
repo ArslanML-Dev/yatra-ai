@@ -46,7 +46,7 @@ const SPICE_OPTIONS = ["mild", "medium", "spicy"] as const;
 
 function pillClass(active: boolean): string {
   return cn(
-    "rounded-full px-3.5 py-1.5 text-xs font-medium capitalize transition-colors",
+    "rounded-lg px-3.5 py-1.5 text-xs font-medium capitalize transition-colors",
     active ? "bg-navy-900 text-ivory" : "bg-sandstone-100 text-ink-soft hover:bg-sandstone-200",
   );
 }
@@ -323,7 +323,7 @@ export function ProfilePanel() {
                     <button
                       type="button"
                       onClick={closePanel}
-                      className="rounded-full bg-navy-900 px-5 py-2.5 text-sm font-medium text-ivory transition-colors hover:bg-navy-800"
+                      className="rounded-lg bg-navy-900 px-5 py-2.5 text-sm font-medium text-ivory transition-colors hover:bg-navy-800"
                     >
                       Done
                     </button>
@@ -331,7 +331,7 @@ export function ProfilePanel() {
                       <button
                         type="button"
                         onClick={handleClear}
-                        className="rounded-full border border-navy-900/20 px-5 py-2.5 text-sm font-medium text-navy-900 transition-colors hover:bg-sandstone-100"
+                        className="rounded-lg border border-navy-900/20 px-5 py-2.5 text-sm font-medium text-navy-900 transition-colors hover:bg-sandstone-100"
                       >
                         Clear
                       </button>

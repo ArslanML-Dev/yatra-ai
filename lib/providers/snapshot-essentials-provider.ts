@@ -4,13 +4,14 @@
 
 import type { Coordinates } from "@/types/place";
 import type { EssentialCategory, EssentialPOI } from "@/types/essentials";
-import { haversineDistanceKm } from "@/lib/geo/distance";
+import { KdTree } from "@/lib/algo/kd-tree";
+import { topK } from "@/lib/algo/top-k";
 import type { EssentialsProvider, EssentialsQueryResult } from "./essentials-provider";
 import { categoryFallbackName } from "./overpass-essentials-provider";
 
 /** One row of public/data/lucknow-osm.json: id, name, lat, lng, address. */
 type Row = [string, string, number, number, string?, ...string[]];
-interface Snapshot {
+export interface Snapshot {
   bbox: string;
   cats: Partial<Record<EssentialCategory, Row[]>>;
   /** OSM id -> a Wikimedia photo of the place, when OSM links one. */
@@ -37,20 +38,27 @@ function insideBbox(snapshot: Snapshot, c: Coordinates): boolean {
   return c.lat >= south && c.lat <= north && c.lng >= west && c.lng <= east;
 }
 
+const MAX_RESULTS = 150;
+const trees = new WeakMap<Row[], KdTree<Row>>();
+
+/** Each category's k-d tree, built the first time it is asked for. */
+function treeFor(rows: Row[]): KdTree<Row> {
+  let tree = trees.get(rows);
+  if (!tree) trees.set(rows, (tree = new KdTree(rows, ([, , lat, lng]) => ({ lat, lng }))));
+  return tree;
+}
+
 /** Pure lookup, exported for tests: places of these categories within radiusKm, nearest first. */
 export function nearbyFromSnapshot(snapshot: Snapshot, center: Coordinates, categories: EssentialCategory[], radiusKm: number): EssentialPOI[] {
   const out: EssentialPOI[] = [];
   for (const category of categories) {
-    for (const row of snapshot.cats[category] ?? []) {
+    for (const { item: row, distanceKm } of treeFor(snapshot.cats[category] ?? []).within(center, radiusKm)) {
       const [id, name, lat, lng, address] = row;
-      const coordinates = { lat, lng };
-      const distanceKm = haversineDistanceKm(center, coordinates);
-      if (distanceKm > radiusKm) continue;
       out.push({
         id: `osm-${id}`,
         name: name || categoryFallbackName(category),
         category,
-        coordinates,
+        coordinates: { lat, lng },
         distanceKm,
         address: address || undefined,
         photo: snapshot.photos?.[id],
@@ -59,7 +67,7 @@ export function nearbyFromSnapshot(snapshot: Snapshot, center: Coordinates, cate
       });
     }
   }
-  return out.sort((a, b) => a.distanceKm - b.distanceKm).slice(0, 150);
+  return topK(out, MAX_RESULTS, (poi) => -poi.distanceKm);
 }
 
 /**

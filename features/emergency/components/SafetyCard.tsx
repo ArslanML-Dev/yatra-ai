@@ -57,7 +57,7 @@ export function SafetyCard({ compact = false }: { compact?: boolean }) {
           type="button"
           onClick={shareLocation}
           disabled={state === "locating"}
-          className="rounded-full bg-navy-900 px-4 py-2 text-sm font-medium text-ivory hover:bg-navy-800 disabled:cursor-wait disabled:opacity-60"
+          className="rounded-lg bg-navy-900 px-4 py-2 text-sm font-medium text-ivory hover:bg-navy-800 disabled:cursor-wait disabled:opacity-60"
         >
           {state === "locating" ? "Finding you..." : "Send my location on WhatsApp"}
         </button>

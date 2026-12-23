@@ -81,7 +81,7 @@ export function KidsNearby() {
           </p>
         </div>
         {!geo.coordinates && (
-          <button type="button" onClick={geo.requestLocation} className="min-h-11 rounded-full bg-navy-900 px-5 text-sm font-semibold text-ivory">
+          <button type="button" onClick={geo.requestLocation} className="min-h-11 rounded-lg bg-navy-900 px-5 text-sm font-semibold text-ivory">
             <Icon name="pin" className="h-4 w-4" /> {geo.status === "requesting" ? "Locating…" : "Nearest to me"}
           </button>
         )}

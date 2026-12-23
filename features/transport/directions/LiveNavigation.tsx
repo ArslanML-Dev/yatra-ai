@@ -246,7 +246,7 @@ export function LiveNavigation({
   if (mode === "off") {
     return (
       <div className="flex flex-col gap-2 sm:flex-row">
-        <button type="button" onClick={() => start("live")} className="min-h-12 flex-1 rounded-xl bg-saffron-600 px-5 text-base font-bold text-white hover:bg-saffron-700">
+        <button type="button" onClick={() => start("live")} className="min-h-12 flex-1 rounded-xl bg-saffron-500 px-5 text-base font-bold text-board-ink hover:bg-saffron-400">
           <Icon name="compass" /> Start live navigation
         </button>
         <button type="button" onClick={() => start("preview")} className="min-h-12 rounded-xl border border-navy-900/20 px-5 font-semibold text-navy-900 hover:bg-sandstone-100">
@@ -286,14 +286,14 @@ export function LiveNavigation({
             spoken.current = null; // say the next turn again in the new language
           }}
           aria-label={lang.startsWith("en") ? "Switch voice to Hindi" : "Switch voice to English"}
-          className="min-h-10 rounded-full bg-white/10 px-3 font-semibold hover:bg-white/20"
+          className="min-h-10 rounded-lg bg-white/10 px-3 font-semibold hover:bg-white/20"
         >
           {lang.startsWith("en") ? "EN" : voiceLang === "hi" ? "हिं" : lang.split("-")[0].toUpperCase()}
         </button>
-        <button type="button" onClick={() => setVoice((v) => !v)} aria-pressed={voice} className="min-h-10 rounded-full bg-white/10 px-3 font-semibold hover:bg-white/20">
+        <button type="button" onClick={() => setVoice((v) => !v)} aria-pressed={voice} className="min-h-10 rounded-lg bg-white/10 px-3 font-semibold hover:bg-white/20">
           <Icon name={voice ? "sound" : "mute"} /> {voice ? "Voice on" : "Voice off"}
         </button>
-        <button type="button" onClick={stop} className="min-h-10 rounded-full bg-white px-4 font-bold text-navy-900">
+        <button type="button" onClick={stop} className="min-h-10 rounded-lg bg-white px-4 font-bold text-navy-900">
           End
         </button>
       </div>

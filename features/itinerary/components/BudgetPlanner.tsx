@@ -68,7 +68,7 @@ function parseSaved(raw: unknown): Saved | null {
 const budgetStore = createLocalStore<Saved | null>("yatra-ai:budget:v1", parseSaved, null);
 
 const pill = (on: boolean) =>
-  `rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+  `rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
     on ? "bg-navy-900 text-ivory" : "bg-sandstone-100 text-ink-soft hover:bg-sandstone-200"
   }`;
 
@@ -151,7 +151,7 @@ export function BudgetPlanner({ itinerary, placesById }: { itinerary: Itinerary;
             {formatRupees(plan.total)}
           </p>
           {plan.remaining !== null && (
-            <span className={`rounded-full px-3 py-1 text-sm font-semibold ${over ? "bg-red-700/10 text-red-700" : "bg-leaf-600/10 text-leaf-600"}`}>
+            <span className={`rounded-lg px-3 py-1 text-sm font-semibold ${over ? "bg-red-700/10 text-red-700" : "bg-leaf-600/10 text-leaf-600"}`}>
               {over ? `${formatRupees(-plan.remaining)} over` : `${formatRupees(plan.remaining)} left`}
             </span>
           )}
@@ -205,7 +205,7 @@ export function BudgetPlanner({ itinerary, placesById }: { itinerary: Itinerary;
             value={plan.area.id}
             disabled={settings.stayBooked}
             onChange={(e) => update({ areaId: e.target.value })}
-            className="rounded-full border border-sandstone-200 bg-white px-3 py-1.5 text-xs text-navy-900 disabled:opacity-50"
+            className="rounded-lg border border-sandstone-200 bg-white px-3 py-1.5 text-xs text-navy-900 disabled:opacity-50"
           >
             {STAY_AREAS.map((a) => (
               <option key={a.id} value={a.id}>
@@ -319,7 +319,7 @@ export function BudgetPlanner({ itinerary, placesById }: { itinerary: Itinerary;
                 <div className="flex shrink-0 items-center gap-2">
                   <span className="text-xs font-semibold text-leaf-600">−{formatRupees(l.saving)}</span>
                   {l.id !== "family-room" && (
-                    <button type="button" onClick={() => update(l.settings)} className="rounded-full bg-navy-900 px-3 py-1 text-xs font-medium text-ivory hover:bg-navy-800">
+                    <button type="button" onClick={() => update(l.settings)} className="rounded-lg bg-navy-900 px-3 py-1 text-xs font-medium text-ivory hover:bg-navy-800">
                       Apply
                     </button>
                   )}
@@ -329,7 +329,7 @@ export function BudgetPlanner({ itinerary, placesById }: { itinerary: Itinerary;
           </ul>
         )}
         {swaps === null ? (
-          <button type="button" onClick={findSwaps} disabled={loadingSwaps || !trip} className="mt-3 rounded-full border border-navy-900/20 bg-white px-4 py-1.5 text-xs font-medium text-navy-900 hover:bg-sandstone-100 disabled:opacity-60">
+          <button type="button" onClick={findSwaps} disabled={loadingSwaps || !trip} className="mt-3 rounded-lg border border-navy-900/20 bg-white px-4 py-1.5 text-xs font-medium text-navy-900 hover:bg-sandstone-100 disabled:opacity-60">
             {loadingSwaps ? "Finding cheaper stops…" : "Find cheaper stops"}
           </button>
         ) : swaps.length === 0 ? (
@@ -348,7 +348,7 @@ export function BudgetPlanner({ itinerary, placesById }: { itinerary: Itinerary;
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
                     {saving > 0 && <span className="text-xs font-semibold text-leaf-600">≈ −{formatRupees(saving)}</span>}
-                    <button type="button" onClick={() => applySwap(swap)} className="rounded-full bg-navy-900 px-3 py-1 text-xs font-medium text-ivory hover:bg-navy-800">
+                    <button type="button" onClick={() => applySwap(swap)} className="rounded-lg bg-navy-900 px-3 py-1 text-xs font-medium text-ivory hover:bg-navy-800">
                       Swap
                     </button>
                   </div>
