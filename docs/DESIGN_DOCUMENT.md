@@ -50,6 +50,11 @@ the plan on the map.
 **Transport** (`/transport`) — Airport/station cards plus static, area-specific mobility
 guidance (old-city walking vs. modern-area cabs) — deliberately not live traffic data.
 
+**Route map** (`/directions`) — Two fields and a map. Every way to go is drawn at once: the chosen one in
+coach blue (metro red, walking dotted), the rest grey, each with its time in a small bubble. Best first in
+the list below, with the reason in one line. Times are labelled as estimates. While navigating, only the
+next turn and the map stay on a phone's screen.
+
 ## Responsive & accessibility
 
 Mobile-first grid utilities throughout (`grid-cols-1` base, `sm:`/`lg:` overrides); a
