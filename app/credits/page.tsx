@@ -21,6 +21,9 @@ export default async function CreditsPage() {
       <PageHead title="Photo credits" hi="तस्वीरें">
         Place photos come from Wikimedia Commons under free licences (mostly CC BY-SA). Each one links to its file page, which names the photographer and the exact licence. Maps use OpenStreetMap data (ODbL).
       </PageHead>
+      <p className="mt-6 text-ink-soft">
+        Train routes and station positions: DataMeet&rsquo;s Indian Railways data (CC0, collected in 2016). Live train details: RailRadar. Airports: OurAirports (public domain). Usual flight routes: Virtual Radar Server standing data (CC0). Live aircraft: adsb.lol contributors (ODbL).
+      </p>
       <ul className="mt-8 flex flex-col divide-y divide-sandstone-300/60">
         {rows.map(({ place, img }) => (
           <li key={img.url} className="py-3 text-sm">

@@ -1,26 +1,27 @@
-// Yatra AI service worker. No library; offline is for emergencies only.
+// Yatra AI service worker. No library; offline is for emergencies and trains.
 // Author: ArslanML-Dev
 //
 // Yatra AI is online-first by design: plans, maps, search and essentials
 // always come from the network, like YouTube. Only the emergency tools
-// work with no connection:
-// - /sos and /offline are precached with the scripts and styles they use,
+// and the train tracker, used where there is no signal, work offline:
+// - /sos, /offline and /trains are precached with the scripts and styles they use,
 //   and refreshed (network-first) whenever they are opened online. A
 //   stalled network (no answer in NAV_TIMEOUT_MS) gets the saved copy.
 // - Any other page opened offline gets /offline, which shows the SOS tools.
-// - /_next/static/* and icons: cache-first (content-hashed, immutable), so
+// - /_next/static/*, icons and /rail/* (station lists, versioned by ?v=):
+//   cache-first (immutable), so
 //   repeat visits load fast on slow networks.
 // - /api/* and every cross-origin request (AI, weather, routing, map tiles,
 //   Overpass): never touched here; the app shows its own "unavailable" states.
 //
 // Bump VERSION to drop old caches after changing this file.
 
-const VERSION = "v5";
+const VERSION = "v6";
 const PAGES = `yatra-pages-${VERSION}`;
 const STATIC = `yatra-static-${VERSION}`;
 const MAX_STATIC = 300;
 const NAV_TIMEOUT_MS = 4000;
-const OFFLINE_PAGES = ["/sos", "/offline"];
+const OFFLINE_PAGES = ["/sos", "/offline", "/trains"];
 
 const assetsIn = (html) => [...new Set(html.match(/\/_next\/static\/[^"'\s)<>]+/g) ?? [])];
 
@@ -72,7 +73,7 @@ self.addEventListener("activate", (event) => {
 });
 
 const isStatic = (url) =>
-  url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/pwa-icon/") || url.pathname.startsWith("/fonts/");
+  url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/pwa-icon/") || url.pathname.startsWith("/fonts/") || url.pathname.startsWith("/rail/");
 
 self.addEventListener("fetch", (event) => {
   const { request } = event;

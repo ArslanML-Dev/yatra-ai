@@ -59,7 +59,7 @@ test("every page has a section, a lit tab and a way back", () => {
   assert.equal(parentOf("/place/bara-imambara"), "/explore");
   assert.equal(parentOf("/explore/food"), "/explore");
   assert.equal(parentOf("/explore"), "/");
-  assert.equal(parentOf("/metro"), "/transport");
+  assert.equal(parentOf("/metro"), "/trains");
   assert.equal(parentOf("/sos"), "/");
 });
 
