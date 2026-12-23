@@ -21,6 +21,7 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 - The best route weighs time against fare, so a longer road wins only when it saves enough time. One line says why it won.
 
 ### Changed
+- Every stop in a trip has a large Directions button that opens the route map, and the Budget tab has one for each stop too. It used to sit inside two menus.
 - Travel opens on Trains.
 - Road times allow for city traffic by hour of the day and for finding a ride. They are estimates, not live traffic.
 - One screen replaces the old directions page and its separate metro card. Old links still work.

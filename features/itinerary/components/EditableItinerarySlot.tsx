@@ -6,13 +6,13 @@ import type { ItinerarySlot } from "@/types/itinerary";
 import type { Place } from "@/types/place";
 import type { UserPreferences } from "@/types/user-preferences";
 import { useTrip } from "@/features/itinerary/trip/use-trip";
-import { useDirectionsLink } from "@/lib/geo/use-directions-link";
 import { PlaceImage } from "@/features/places/components/PlaceImage";
 import type { Leg } from "@/features/transport/lib/osrm";
 import { HopInfo } from "./HopInfo";
 import { travellerFrom } from "@/features/transport/lib/choose-ride";
 import { isSnack, PHASE_REPRESENTATIVE_HOUR } from "@/features/itinerary/engine/day-rhythm";
 import { StopDetails } from "./StopDetails";
+import { DirectionsButton } from "./DirectionsButton";
 
 const TIME_LABELS: Record<ItinerarySlot["timeOfDay"], string> = {
   morning: "Morning",
@@ -106,17 +106,9 @@ export function EditableItinerarySlot({
   hop,
   date,
 }: EditableItinerarySlotProps) {
-  const { trip, referencePoint, toggleLock, removeStop, reorderStop, moveStopToDay } = useTrip();
+  const { trip, toggleLock, removeStop, reorderStop, moveStopToDay } = useTrip();
 
   const prefersReducedMotion = useReducedMotion();
-  // Honest default origin: the previous stop that day, or the user's
-  // chosen reference point for the first stop, or nothing.
-  const directions = useDirectionsLink(
-    place?.coordinates,
-    previousPlace?.coordinates ?? referencePoint?.coordinates,
-    place?.name,
-  );
-
   if (!place) return null;
   const menuItem = "w-full rounded-lg px-3 py-2 text-left text-sm text-navy-900 hover:bg-sandstone-100 disabled:opacity-40";
   const price = place.priceRange && place.priceRange !== "unknown" ? (place.priceRange === "free" ? "Free" : place.priceRange) : null;
@@ -210,6 +202,8 @@ export function EditableItinerarySlot({
             {meta.join(" · ")}
           </p>
           {slot.reason && <p className="mt-1 line-clamp-1 text-xs text-ink-soft">{slot.reason}</p>}
+          {/* The day starts wherever the traveller is; after that, from the stop before. */}
+          <DirectionsButton to={place} from={previousPlace} className="mt-3 w-full sm:w-fit" />
           <StopDetails place={place} date={date} previousPlace={previousPlace} />
         </div>
 
@@ -226,7 +220,6 @@ export function EditableItinerarySlot({
               ⋯
             </summary>
             <div className="absolute right-0 z-20 mt-1 flex w-52 flex-col rounded-xl border border-sandstone-200 bg-white p-1.5 shadow-lift">
-              <a href={directions?.url} className={menuItem}>Directions</a>
               <Link href={`/map?highlight=${place.id}`} className={menuItem}>View on map</Link>
               <button type="button" disabled={isFirst} onClick={() => reorderStop(dayNumber, slot.id, "up")} className={menuItem}>
                 ↑ Earlier in the day

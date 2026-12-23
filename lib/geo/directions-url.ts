@@ -12,12 +12,14 @@ export function buildDirectionsHref(
   origin?: Coordinates,
   mode: "driving" | "walking" = "driving",
   name?: string,
+  originName?: string,
 ): string {
   // Commas stay readable ("to=26.85,80.94") so the link is easy to read in a text message.
   const parts = [`to=${pair(destination)}`];
   if (origin) parts.push(`from=${pair(origin)}`);
   if (mode === "walking") parts.push("mode=walk");
   if (name) parts.push(`name=${encodeURIComponent(name)}`);
+  if (origin && originName) parts.push(`fromName=${encodeURIComponent(originName)}`);
   return `/directions?${parts.join("&")}`;
 }
 

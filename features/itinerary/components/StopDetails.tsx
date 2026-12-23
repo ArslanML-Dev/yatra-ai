@@ -62,9 +62,6 @@ export function StopDetails({ place, date, previousPlace }: { place: Place; date
         <p className="mt-1.5">Hours: {hours ?? "not verified"}</p>
         <p>Ticket price: {price ?? "not verified"}</p>
         <div className="mt-2 flex flex-wrap gap-1.5">
-          <a className={link} target="_blank" rel="noopener noreferrer" href={buildDirectionsHref(place.coordinates, previousPlace?.coordinates, "driving", place.name)}>
-            Directions
-          </a>
           <a className={link} target="_blank" rel="noopener noreferrer" href={uberLink(place.coordinates, place.name)}>
             Uber
           </a>
