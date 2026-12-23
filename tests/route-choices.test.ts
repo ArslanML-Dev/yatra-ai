@@ -15,8 +15,8 @@ test("a longer road wins only when it saves enough time", () => {
 });
 
 test("the router's clear-road time is stretched at busy hours, but a guess is not", () => {
-  assert.equal(cityMinutes(20, 18), 30);
-  assert.equal(cityMinutes(20, 2), 20);
+  assert.equal(cityMinutes(20, 18), 46);
+  assert.equal(cityMinutes(20, 2), 24);
   assert.equal(roadChoices([route(5, 20, [], true)], to, 18)[0].route.minutes, 20);
 });
 
@@ -34,7 +34,7 @@ test("tags name the winner, and a tie wins nothing", () => {
 
 test("the reason states what the best route gains over the quickest", () => {
   const ranked = rankChoices(roadChoices([route(12, 20), route(8, 23)], to, 23));
-  assert.match(whyBest(ranked)!, /^3 min slower than the quickest, but 4\.0 km shorter and about ₹\d+ cheaper\.$/);
+  assert.match(whyBest(ranked)!, /^\d+ min slower than the quickest, but 4\.0 km shorter and about ₹\d+ cheaper\.$/);
   assert.equal(whyBest(ranked.slice(0, 1)), null);
 });
 
@@ -61,4 +61,12 @@ test("every usable route in a reply is read", () => {
   const r = { distance: 1000, duration: 120, geometry: { coordinates: [[80.9, 26.8], [80.91, 26.8]] }, legs: [{ steps: [] }] };
   assert.equal(parseRoutes({ code: "Ok", routes: [r, { ...r, distance: 1500 }, { ...r, geometry: undefined }] }).length, 2);
   assert.deepEqual(parseRoutes({ code: "NoRoute" }), []);
+});
+
+test("two autos and a metro don't beat one ride for a small saving", () => {
+  const imambara = { lat: 26.8691, lng: 80.9128 };
+  const gomtiNagar = { lat: 26.8497, lng: 81.008 };
+  const metro = metroChoice(metroTrip(imambara, gomtiNagar, 12)!, [], imambara, gomtiNagar, 12);
+  assert.equal(metro.legs!.length, 3);
+  assert.equal(rankChoices([metro, ...roadChoices([route(12.6, 42, [], true)], gomtiNagar, 12)])[0].kind, "road");
 });

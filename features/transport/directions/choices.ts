@@ -12,7 +12,7 @@ import type { Route } from "./route";
 
 /**
  * The ways to get from one point to another, side by side: up to three road
- * routes, walking and the metro. The best one weighs time against money, and
+ * routes, walking and the metro. The best one weighs time against money and changes, and
  * since a fare grows with every kilometre, a longer road only wins when it
  * saves enough time to be worth it.
  */
@@ -43,17 +43,18 @@ export interface RouteChoice {
   estimated: boolean;
 }
 
-/** ₹ that one minute is worth when comparing: a ₹50 dearer ride has to save 10 minutes. */
-const RUPEES_PER_MIN = 5;
+/** ₹ that one minute is worth when comparing: a ₹40 dearer ride has to save 5 minutes. */
+const RUPEES_PER_MIN = 8;
 
 /**
- * The router assumes clear roads. Yatra's own allowance for city traffic by
- * hour of the day; an estimate, not live traffic, and the screen says so.
+ * The router assumes clear roads, about 45 km/h across Lucknow. This is Yatra's
+ * own allowance for city traffic by hour of the day: airport to Hazratganj
+ * comes to about 40 minutes at rush hour. An estimate, and the screen says so.
  */
 export function cityMinutes(clearRoadMinutes: number, hour: number): number {
   const busy = (hour >= 8 && hour < 11) || (hour >= 17 && hour < 21);
   const quiet = hour >= 23 || hour < 6;
-  return Math.max(1, Math.round(clearRoadMinutes * (busy ? 1.5 : quiet ? 1 : 1.25)));
+  return Math.max(1, Math.round(clearRoadMinutes * (busy ? 2.3 : quiet ? 1.2 : 1.8)));
 }
 
 /** The road's minutes for this hour. A straight-line guess already uses a city speed. */
@@ -111,13 +112,16 @@ export function walkChoice(route: Route, to: Coordinates): RouteChoice {
   };
 }
 
-const effort = (minutes: number, rupees: number) => minutes + rupees / RUPEES_PER_MIN;
+/** Minutes of bother in each change, such as finding a second auto. */
+const CHANGE_MIN = 5;
+
+const effort = (minutes: number, rupees: number, legs = 1) => minutes + rupees / RUPEES_PER_MIN + (legs - 1) * CHANGE_MIN;
 
 /** The best trip that rides the metro, or null when it isn't worth taking or has closed. */
 export function metroTrip(from: Coordinates, to: Coordinates, hour: number): DoorToDoor | null {
   const { fastest, cheapest } = doorToDoor(from, to, hour);
   const riding = [cheapest, fastest].filter((t) => t.legs.some((l) => l.mode === "metro"));
-  riding.sort((a, b) => effort(a.minutes, a.cost) - effort(b.minutes, b.cost));
+  riding.sort((a, b) => effort(a.minutes, a.cost, a.legs.length) - effort(b.minutes, b.cost, b.legs.length));
   return riding[0] ?? null;
 }
 
@@ -177,7 +181,7 @@ const price = (c: RouteChoice) => (c.cost.low + c.cost.high) / 2;
 
 /** Best first. */
 export function rankChoices(choices: RouteChoice[]): RouteChoice[] {
-  return [...choices].sort((a, b) => effort(a.minutes, price(a)) - effort(b.minutes, price(b)));
+  return [...choices].sort((a, b) => effort(a.minutes, price(a), a.legs?.length) - effort(b.minutes, price(b), b.legs?.length));
 }
 
 const least = (choices: RouteChoice[], value: (c: RouteChoice) => number) => {
