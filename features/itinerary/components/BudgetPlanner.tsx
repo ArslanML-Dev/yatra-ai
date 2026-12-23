@@ -27,6 +27,7 @@ import {
   type CostCategory,
   type RideMode,
 } from "@/features/itinerary/trip/budget-plan";
+import { DirectionsButton } from "./DirectionsButton";
 import { Icon } from "@/components/ui/Icon";
 import type { IconName } from "@/components/ui/icon-paths";
 
@@ -182,6 +183,8 @@ export function BudgetPlanner({ itinerary, placesById }: { itinerary: Itinerary;
           ))}
         </ul>
       </div>
+
+      <StopRoutes itinerary={itinerary} placesById={placesById} />
 
       {/* Settings: each one re-prices the whole trip. */}
       <div className="mt-5 flex flex-col gap-3 rounded-xl bg-sandstone-100/60 p-3">
@@ -364,6 +367,42 @@ export function BudgetPlanner({ itinerary, placesById }: { itinerary: Itinerary;
         Hotels: check booking sites for your dates.
       </p>
     </div>
+  );
+}
+
+/** The way to every stop, one day at a time. */
+function StopRoutes({ itinerary, placesById }: { itinerary: Itinerary; placesById: Map<string, Place> }) {
+  const [dayNumber, setDayNumber] = useState(1);
+  const day = itinerary.days.find((d) => d.dayNumber === dayNumber) ?? itinerary.days[0];
+  const stops = day?.slots.flatMap((s) => placesById.get(s.placeId) ?? []) ?? [];
+  if (stops.length === 0 && itinerary.days.length < 2) return null;
+  return (
+    <section aria-labelledby="stop-routes" className="mt-5">
+      <h3 id="stop-routes" className="font-display text-xl text-navy-900">Get to your stops</h3>
+      {itinerary.days.length > 1 && (
+        <div className="mt-2 flex flex-wrap gap-2">
+          {itinerary.days.map((d) => (
+            <button
+              key={d.dayNumber}
+              type="button"
+              aria-pressed={d === day}
+              onClick={() => setDayNumber(d.dayNumber)}
+              className={`min-h-11 rounded-lg px-4 font-semibold ${d === day ? "bg-navy-900 text-ivory" : "bg-sandstone-100 text-navy-900 hover:bg-sandstone-200"}`}
+            >
+              Day {d.dayNumber}
+            </button>
+          ))}
+        </div>
+      )}
+      <ul className="mt-2 flex flex-col divide-y divide-sandstone-200">
+        {stops.map((place, i) => (
+          <li key={`${place.id}-${i}`} className="flex items-center justify-between gap-3 py-2">
+            <span className="min-w-0 font-semibold text-navy-900">{place.name}</span>
+            <DirectionsButton to={place} from={stops[i - 1]} className="shrink-0" />
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

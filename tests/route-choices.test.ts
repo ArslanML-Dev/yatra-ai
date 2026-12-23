@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { choiceTags, cityMinutes, labelPoint, metroChoice, metroTrip, rankChoices, roadChoices, roadNames, walkChoice, whyBest } from "@/features/transport/directions/choices";
+import { buildDirectionsHref } from "@/lib/geo/directions-url";
 import { parseRoutes, type Route } from "@/features/transport/directions/route";
 
 const from = { lat: 26.832, lng: 80.919 };
@@ -69,4 +70,10 @@ test("two autos and a metro don't beat one ride for a small saving", () => {
   const metro = metroChoice(metroTrip(imambara, gomtiNagar, 12)!, [], imambara, gomtiNagar, 12);
   assert.equal(metro.legs!.length, 3);
   assert.equal(rankChoices([metro, ...roadChoices([route(12.6, 42, [], true)], gomtiNagar, 12)])[0].kind, "road");
+});
+
+test("a stop's directions carry both ends by name", () => {
+  const q = new URL(buildDirectionsHref(to, from, "driving", "Hazratganj", "Rumi Darwaza"), "https://x.test").searchParams;
+  assert.deepEqual([q.get("name"), q.get("fromName")], ["Hazratganj", "Rumi Darwaza"]);
+  assert.equal(new URL(buildDirectionsHref(to, undefined, "driving", "Hazratganj", "Rumi Darwaza"), "https://x.test").searchParams.get("fromName"), null);
 });
