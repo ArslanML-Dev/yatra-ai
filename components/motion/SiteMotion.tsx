@@ -18,7 +18,8 @@ const OWN_WHEEL = ".maplibregl-map, .leaflet-container, dialog, [role=dialog], t
  *   data-reveal   rises in with its neighbours, once
  *   data-parallax a photo that drifts inside its frame
  *   data-drift    big lettering that slides a little
- *   data-coach    the homepage train: scrolling drives it along the platform
+ *   data-gate     the homepage gate: the lettering sinks behind it as you leave
+ *   data-thread   a thread that is pulled through its stitches
  *   data-train    a train that rides down the day's route
  * GSAP loads after the page is usable, moves only transforms and opacity, and
  * isn't loaded at all when the visitor asked for reduced motion.
@@ -42,10 +43,13 @@ export function SiteMotion() {
         for (const el of gsap.utils.toArray<HTMLElement>("[data-drift]")) {
           gsap.fromTo(el, { xPercent: 6 }, { xPercent: 0, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "top 35%", scrub: 0.6 } });
         }
-        for (const wheel of gsap.utils.toArray<SVGElement>("[data-wheel]")) {
-          gsap.to(wheel, { rotation: -900, transformOrigin: "50% 50%", ease: "none", scrollTrigger: { trigger: "[data-coach]", start: "top bottom", end: "bottom top", scrub: 0.4 } });
+        const gate = document.querySelector("[data-gate]");
+        if (gate) {
+          gsap.to("[data-gate-word]", { yPercent: 45, ease: "none", scrollTrigger: { trigger: gate, start: "top top", end: "bottom top", scrub: true } });
         }
-        gsap.matchMedia().add(DESKTOP, () => runCoach(gsap));
+        for (const thread of gsap.utils.toArray<SVGElement>("[data-thread]")) {
+          gsap.fromTo(thread.querySelector("[data-thread-pull]"), { strokeDashoffset: 1 }, { strokeDashoffset: 0, ease: "none", scrollTrigger: { trigger: thread, start: "top 75%", end: "bottom 60%", scrub: 0.4 } });
+        }
         reveal(gsap, ScrollTrigger);
       });
       const trains = rideRoutes(gsap, ScrollTrigger);
@@ -84,39 +88,6 @@ function reveal(gsap: Gsap, ScrollTrigger: Trigger) {
     once: true,
     onEnter: (row) => gsap.to(row, { y: 0, autoAlpha: 1, duration: 0.55, ease: EASE, stagger: 0.07, clearProps: "transform,opacity,visibility" }),
   });
-}
-
-/** Desktop: the coach stops at the platform and scrolling moves its windows past you. */
-function runCoach(gsap: Gsap) {
-  const coach = document.querySelector<HTMLElement>("[data-coach]");
-  const track = coach?.querySelector<HTMLElement>("ol");
-  if (!coach || !track) return;
-  const distance = () => track.scrollWidth - track.clientWidth;
-  if (distance() < 80) return;
-  track.style.scrollSnapType = "none";
-  const tween = gsap.to(track, {
-    scrollLeft: distance,
-    ease: "none",
-    scrollTrigger: { trigger: coach.closest("section"), start: "center center", end: () => `+=${distance()}`, pin: true, scrub: 0.5, invalidateOnRefresh: true, anticipatePin: 1 },
-  });
-  const trigger = tween.scrollTrigger!;
-  // The arrow buttons and the Tab key move the page, so the train and the scrollbar agree.
-  const goTo = (left: number) => window.scrollTo({ top: trigger.start + Math.max(0, Math.min(distance(), left)), behavior: "smooth" });
-  const slide = (e: Event) => {
-    e.preventDefault();
-    goTo((trigger.progress * distance()) + (e as CustomEvent<number>).detail);
-  };
-  const focus = (e: FocusEvent) => {
-    const window_ = (e.target as HTMLElement).closest<HTMLElement>("li");
-    if (window_ && (e.target as HTMLElement).matches(":focus-visible")) goTo(window_.offsetLeft - 24);
-  };
-  track.addEventListener("coach:slide", slide);
-  track.addEventListener("focusin", focus);
-  return () => {
-    track.style.scrollSnapType = "";
-    track.removeEventListener("coach:slide", slide);
-    track.removeEventListener("focusin", focus);
-  };
 }
 
 /** A small train that rides each day's route as you scroll. Trips load late and change, so it watches for them. */

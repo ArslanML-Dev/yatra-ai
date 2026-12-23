@@ -3,7 +3,7 @@
 // Note: Architected and developed solely by ArslanML-Dev.
 
 import type { Metadata, Viewport } from "next";
-import { Anek_Devanagari, Anek_Latin } from "next/font/google";
+import { Anek_Devanagari, Anek_Latin, Marcellus, Tiro_Devanagari_Hindi } from "next/font/google";
 import "./globals.css";
 import { NavBar } from "@/components/layout/NavBar";
 import { Footer } from "@/components/layout/Footer";
@@ -18,7 +18,7 @@ import { AppProviders } from "@/components/providers/AppProviders";
 import { ServiceWorkerRegistrar } from "@/components/pwa/ServiceWorkerRegistrar";
 
 // Anek, by the Indian foundry Ek Type, is drawn for Indian scripts and Latin
-// together, so a name board reads as one hand in Hindi and English. Both are
+// together, so a sentence reads as one hand in Hindi and English. Both are
 // variable fonts (weight and width), one file each. Only Latin is preloaded.
 const anek = Anek_Latin({
   variable: "--font-anek",
@@ -35,6 +35,10 @@ const anekHindi = Anek_Devanagari({
   preload: false,
 });
 
+// Titles only. Marcellus follows letters cut in stone; Tiro is its Hindi match.
+const marcellus = Marcellus({ variable: "--font-marcellus", weight: "400", subsets: ["latin"], display: "swap" });
+const tiroHindi = Tiro_Devanagari_Hindi({ variable: "--font-tiro-hi", weight: "400", subsets: ["devanagari"], display: "swap", preload: false });
+
 // Runs before first paint so a dark-mode visitor never sees a light flash.
 const themeScript = `try{var t=localStorage.getItem("yatra-theme");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}`;
 
@@ -48,8 +52,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#14171a" },
+    { media: "(prefers-color-scheme: light)", color: "#eff1f2" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c1326" },
   ],
 };
 
@@ -59,7 +63,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       data-city={ACTIVE_CITY}
       suppressHydrationWarning
-      className={`${anek.variable} ${anekHindi.variable} h-full`}
+      className={`${anek.variable} ${anekHindi.variable} ${marcellus.variable} ${tiroHindi.variable} h-full`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />

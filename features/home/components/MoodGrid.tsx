@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { Place, PlaceCategory } from "@/types/place";
 import { PlaceImage } from "@/features/places/components/PlaceImage";
-import { CATEGORY_HINDI } from "@/lib/data/category-hindi";
 import { selectRepresentativePlace } from "@/lib/data/select-representative-place";
 
 interface Mood {
@@ -19,38 +18,27 @@ const MOODS: Mood[] = [
   { category: "culture", title: "Culture & leisure", hint: "Museum, zoo, Ekana Stadium" },
 ];
 
-/** Six moods, each a photo with its name board: open its places, or start a plan around it. */
+/** Six kinds of day: open the places, or start a plan around one. */
 export function MoodGrid({ places }: { places: Place[] }) {
   return (
-    <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 md:py-20">
-      <h2 className="text-[clamp(1.9rem,5vw,2.9rem)] leading-none text-navy-900">Six ways to spend a day</h2>
-      <ul className="mt-8 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+    <section className="mx-auto max-w-7xl px-4 pt-20 sm:px-6 md:pt-28">
+      <h2 className="home-title">What kind of day?</h2>
+      <ul className="mt-6 grid gap-x-12 md:mt-10 lg:grid-cols-2">
         {MOODS.map((mood) => {
           const count = places.filter((p) => p.category === mood.category).length;
           const cover = selectRepresentativePlace(places, mood.category);
           return (
-            <li key={mood.category} data-reveal className="group relative">
-              <div className="relative aspect-[3/2] overflow-hidden rounded-xl bg-navy-950">
-                {cover && (
-                  <div data-parallax className="absolute inset-0">
-                    <PlaceImage place={cover} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" tone="dark" />
-                  </div>
-                )}
+            <li key={mood.category} data-reveal className="group relative flex items-center gap-4 border-b border-sandstone-300 py-4 sm:gap-6">
+              <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-dusk sm:h-32 sm:w-44">
+                {cover && <PlaceImage place={cover} sizes="176px" iconSize="sm" />}
               </div>
-              <div className="name-board -mt-12 ml-4 px-5 py-3">
-                <p lang="hi" className="text-lg leading-tight">{CATEGORY_HINDI[mood.category]}</p>
-                <h3 className="text-2xl leading-none">
+              <div className="min-w-0 flex-1">
+                <h3 className="text-xl leading-tight text-navy-900 underline-offset-4 group-hover:underline sm:text-2xl">
                   <Link href={`/explore/${mood.category}`} className="after:absolute after:inset-0">{mood.title}</Link>
                 </h3>
-              </div>
-              <div className="mt-3 flex items-center justify-between gap-3 pl-4">
-                <p className="text-base leading-snug text-ink-soft">{mood.hint}. {count} places.</p>
-                <Link
-                  href={`/plan?mood=${mood.category}`}
-                  aria-label={`Plan a day of ${mood.title}`}
-                  className="relative flex min-h-11 shrink-0 items-center rounded-lg bg-navy-900 px-4 font-semibold text-ivory hover:bg-navy-800"
-                >
-                  Plan this
+                <p className="mt-1 text-base leading-snug text-ink-soft">{mood.hint}. {count} places.</p>
+                <Link href={`/plan?mood=${mood.category}`} aria-label={`Plan a day of ${mood.title}`} className="relative -mb-2 inline-flex min-h-11 items-center font-semibold text-saffron-600 underline underline-offset-4">
+                  Plan this day
                 </Link>
               </div>
             </li>
