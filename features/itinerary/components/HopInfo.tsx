@@ -3,6 +3,7 @@ import type { Leg } from "@/features/transport/lib/osrm";
 import { chooseRide, RIDE_ICON, RIDE_NAME, type Traveller } from "@/features/transport/lib/choose-ride";
 import { estimateAutoFare } from "@/features/transport/lib/fare";
 import { buildDirectionsHref } from "@/lib/geo/directions-url";
+import { Icon } from "@/components/ui/Icon";
 
 const km = (n: number) => `${n < 10 ? n.toFixed(1) : Math.round(n)} km`;
 
@@ -42,7 +43,7 @@ export function HopInfo({
         title={pick.why}
         className="inline-flex min-w-0 items-center gap-1.5 text-xs text-ink-soft transition-colors hover:text-navy-900"
       >
-        <span aria-hidden="true" className="text-sm">{RIDE_ICON[pick.mode]}</span>
+        <Icon name={RIDE_ICON[pick.mode]} className="h-4 w-4" />
         <span className="truncate">
           <span className="font-medium text-navy-900">
             {pick.mode === "metro" && pick.metro ? `Metro ${pick.metro.from.name} → ${pick.metro.to.name}` : RIDE_NAME[pick.mode]}

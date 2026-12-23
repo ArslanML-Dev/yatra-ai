@@ -13,6 +13,7 @@ import {
 } from "../lib/emergency-storage";
 import { TrustedContacts } from "./TrustedContacts";
 import { InstallAppCard } from "@/components/pwa/InstallAppCard";
+import { Icon } from "@/components/ui/Icon";
 
 type LocateState = "idle" | "locating" | "live" | "denied" | "unsupported";
 type AlertState = { kind: "idle" } | { kind: "sending" } | { kind: "done"; sent: number };
@@ -152,7 +153,7 @@ export function EmergencyPanel() {
                 situation?.id === s.id ? "border-red-600 bg-red-600 text-white" : "border-sandstone-200 bg-ivory text-ink hover:border-red-300"
               }`}
             >
-              <span aria-hidden="true" className="text-2xl">{s.emoji}</span>
+              <Icon name={s.icon} className="h-6 w-6" />
               <span className="leading-tight">
                 <span className="block font-semibold">{s.label}</span>
                 <span lang="hi" className={`block text-sm ${situation?.id === s.id ? "text-white/85" : "text-ink-soft"}`}>{s.labelHi}</span>
@@ -191,7 +192,7 @@ export function EmergencyPanel() {
             {alert.kind === "done" && (
               <p role="status" className="mt-3 rounded-xl bg-white/15 p-3 text-sm font-semibold">
                 {alert.sent > 0
-                  ? `✓ Alert delivered automatically to ${alert.sent} ${alert.sent === 1 ? "contact" : "contacts"}. Also tap WhatsApp below so they see it fast.`
+                  ? `Alert delivered automatically to ${alert.sent} ${alert.sent === 1 ? "contact" : "contacts"}. Also tap WhatsApp below so they see it fast.`
                   : "Now tap WhatsApp for each person below. Your message is already written; just press Send."}
               </p>
             )}
@@ -303,7 +304,7 @@ function LocationLine({ location, locate }: { location: LastKnownLocation | null
   if (locate === "denied" && location) {
     return (
       <p className="mt-2 text-sm text-white/90">
-        📍 Using your last saved location ({location.lat.toFixed(5)}, {location.lng.toFixed(5)}) from {timeFormat.format(new Date(location.at))}. Turn on location for live updates.
+        Using your last saved location ({location.lat.toFixed(5)}, {location.lng.toFixed(5)}) from {timeFormat.format(new Date(location.at))}. Turn on location for live updates.
       </p>
     );
   }
@@ -312,7 +313,7 @@ function LocationLine({ location, locate }: { location: LastKnownLocation | null
   if (!location) return <p className="mt-2 text-sm">Finding your location… GPS works even without internet.</p>;
   return (
     <p className="mt-2 text-sm text-white/90">
-      📍 {location.lat.toFixed(5)}, {location.lng.toFixed(5)} (±{location.accuracyM} m) at {timeFormat.format(new Date(location.at))}
+      {location.lat.toFixed(5)}, {location.lng.toFixed(5)} (±{location.accuracyM} m) at {timeFormat.format(new Date(location.at))}
       {locate === "live" && " · updating live"}
     </p>
   );

@@ -47,11 +47,11 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   const places = await provider.getPlacesByCategory("lucknow", category);
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-16">
+    <div className="mx-auto max-w-6xl px-6 py-8 md:py-14">
       <Link href="/explore" className="text-sm font-medium text-saffron-600 hover:underline">
-        ← All categories
+        All categories
       </Link>
-      <h1 className="mt-3 font-display text-[clamp(2.25rem,7vw,3rem)] leading-[1.05] text-navy-900">
+      <h1 className="font-display text-[clamp(2.25rem,7vw,3rem)] leading-[1.05] text-navy-900">
         {formatCategoryLabel(category)}
       </h1>
 

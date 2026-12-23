@@ -14,15 +14,19 @@ import { stayAsAccommodation, stayStore, type Stay } from "../lib/stay";
 import { CLASS_FILTERS, hotelClass, type HotelClass } from "../lib/hotel-class";
 import type { PlaceCategory } from "@/types/place";
 import wikimediaLoader from "@/lib/images/wikimedia-loader";
-import { IllustrativeThumb } from "@/components/ui/IllustrativeThumb";
+import { Icon } from "@/components/ui/Icon";
+import type { IconName } from "@/components/ui/icon-paths";
+import { MIN_DAYS_FOR_HOTEL } from "../lib/auto-pick";
+import { useHotelPicks } from "../lib/use-hotel-picks";
+import { StayCard } from "./StayCard";
 
 /** Headings for the "close to" picker, in order. */
-const SIGHT_GROUPS: { category: PlaceCategory; title: string; icon: string }[] = [
-  { category: "heritage", title: "Heritage", icon: "🕌" },
-  { category: "shopping", title: "Markets & malls", icon: "🛍️" },
-  { category: "parks", title: "Parks & gardens", icon: "🌳" },
-  { category: "riverfront_evening", title: "Riverfront", icon: "🌅" },
-  { category: "culture", title: "Stadium, museums & zoo", icon: "🏟️" },
+const SIGHT_GROUPS: { category: PlaceCategory; title: string; icon: IconName }[] = [
+  { category: "heritage", title: "Heritage", icon: "monument" },
+  { category: "shopping", title: "Markets & malls", icon: "bag" },
+  { category: "parks", title: "Parks & gardens", icon: "tree" },
+  { category: "riverfront_evening", title: "Riverfront", icon: "sunset" },
+  { category: "culture", title: "Stadium, museums & zoo", icon: "masks" },
 ];
 
 const MapView = dynamic(() => import("@/features/map/components/MapView").then((m) => m.MapView), {
@@ -43,9 +47,12 @@ function avgKm(area: StayArea, picks: Place[]): number {
  * OpenStreetMap; prices for your dates open on booking sites. "Stay here"
  * makes plans start from that hotel.
  */
-export function HotelFinder({ sights }: { sights: Place[] }) {
+export function HotelFinder({ places }: { places: Place[] }) {
+  const sights = useMemo(() => places.filter((p) => p.category !== "food" && p.category !== "transport"), [places]);
+  const placesById = useMemo(() => new Map(places.map((p) => [p.id, p])), [places]);
   const stay = useSyncExternalStore(stayStore.subscribe, stayStore.get, stayStore.getServer);
   const { trip, setAccommodationLocation } = useTrip();
+  const picks = useHotelPicks(trip?.itinerary, placesById);
   const [picked, setPicked] = useState<string[]>([]);
   const [areaId, setAreaId] = useState(STAY_AREAS[0].id);
   const [dates, setDates] = useState<StayDates>({});
@@ -53,6 +60,7 @@ export function HotelFinder({ sights }: { sights: Place[] }) {
   const [status, setStatus] = useState<"loading" | "ok" | "unreachable">("loading");
   const [stars, setStars] = useState<"all" | HotelClass | "unrated">("all");
 
+  const stayLabel = trip ? trip.accommodationLocation?.label : stay?.label;
   const pickedPlaces = sights.filter((s) => picked.includes(s.id));
   const ranked = useMemo(
     () => (pickedPlaces.length ? [...STAY_AREAS].sort((a, b) => avgKm(a, pickedPlaces) - avgKm(b, pickedPlaces)) : STAY_AREAS),
@@ -99,17 +107,33 @@ export function HotelFinder({ sights }: { sights: Place[] }) {
 
   return (
     <div className="flex flex-col gap-10">
-      {stay && (
+      {trip && trip.itinerary.days.length >= MIN_DAYS_FOR_HOTEL && (
+        <StayCard
+          stay={trip.accommodationLocation}
+          picks={picks}
+          noHotel={Boolean(trip.noHotel)}
+          onChoose={(p) => chooseStay({ label: p.hotel.name, coordinates: p.hotel.coordinates })}
+          onNone={() => setAccommodationLocation(null)}
+        />
+      )}
+      {!trip && (
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-navy-900 p-5 text-ivory">
+          <p className="max-w-xl">Plan a trip and Yatra picks the hotel for you, close to the places in your plan. You can still change it.</p>
+          <Link href="/plan" className="flex min-h-11 items-center rounded-xl bg-[#fffaf0] px-5 font-semibold text-[#0e3a41]">Plan my trip</Link>
+        </div>
+      )}
+      {!trip && stay && (
         <p className="rounded-2xl border border-leaf-600/30 bg-leaf-600/10 p-4 text-ink">
-          🏨 You&rsquo;re staying at <strong>{stay.label}</strong>. New plans start from here.{" "}
-          <button type="button" onClick={() => stayStore.set(null)} className="font-semibold text-saffron-600 underline-offset-2 hover:underline">
-            Change
+          You&rsquo;re staying at <strong>{stay.label}</strong>. New plans start from here.{" "}
+          <button type="button" onClick={() => stayStore.set(null)} className="min-h-11 font-semibold text-saffron-600 underline-offset-2 hover:underline">
+            Remove
           </button>
         </p>
       )}
 
-      <section aria-labelledby="near-what">
-        <h2 id="near-what" className="font-display text-h3 text-navy-900">1. What do you want to be close to?</h2>
+      <h2 className="font-display text-h3 text-navy-900">Or choose one yourself</h2>
+      <details className="rounded-2xl border border-sandstone-200 bg-white p-4">
+        <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-navy-900">Sort areas by the places I want to see</summary>
         <p className="mt-1 text-ink-soft">Tap the places you plan to visit. We&rsquo;ll suggest the best area.</p>
         <div className="mt-4 flex flex-col gap-5">
           {SIGHT_GROUPS.map((g) => {
@@ -117,8 +141,8 @@ export function HotelFinder({ sights }: { sights: Place[] }) {
             if (!inGroup.length) return null;
             return (
               <div key={g.category}>
-                <h3 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-navy-700">
-                  <span aria-hidden="true">{g.icon}</span> {g.title}
+                <h3 className="flex items-center gap-2 text-sm font-bold text-navy-700">
+                  <Icon name={g.icon} /> {g.title}
                 </h3>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {inGroup.map((s) => {
@@ -136,9 +160,9 @@ export function HotelFinder({ sights }: { sights: Place[] }) {
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={wikimediaLoader({ src: img.url, width: 330 })} alt="" loading="lazy" onError={(e) => (e.currentTarget.style.visibility = "hidden")} className="h-9 w-9 rounded-full bg-white/60 object-cover" />
                         ) : (
-                          <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-full bg-white/60">{g.icon}</span>
+                          <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-full bg-white/60"><Icon name={g.icon} /></span>
                         )}
-                        {on ? "✓ " : ""}
+                        {on && <Icon name="check" className="h-4 w-4" />}
                         {s.name}
                       </button>
                     );
@@ -148,10 +172,10 @@ export function HotelFinder({ sights }: { sights: Place[] }) {
             );
           })}
         </div>
-      </section>
+      </details>
 
       <section aria-labelledby="which-area">
-        <h2 id="which-area" className="font-display text-h3 text-navy-900">2. Pick an area</h2>
+        <h3 id="which-area" className="font-display text-xl text-navy-900">Pick an area</h3>
         <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
           {ranked.map((a, i) => (
             <button
@@ -182,7 +206,7 @@ export function HotelFinder({ sights }: { sights: Place[] }) {
       </section>
 
       <section aria-labelledby="hotels-in" className="flex flex-col gap-4">
-        <h2 id="hotels-in" className="font-display text-h3 text-navy-900">3. Hotels in {area.name}</h2>
+        <h3 id="hotels-in" className="font-display text-xl text-navy-900">Hotels in {area.name}</h3>
         <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-sandstone-200 bg-white p-4">
           <label className="flex flex-col gap-1 text-sm font-semibold text-ink">
             Check-in
@@ -241,12 +265,12 @@ export function HotelFinder({ sights }: { sights: Place[] }) {
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={h.photo} alt={`Photo of ${h.name}`} loading="lazy" className="h-18 w-18 shrink-0 rounded-lg object-cover" />
                   ) : (
-                    <IllustrativeThumb kind="hotel" label={h.name} size={72} />
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-sandstone-100 text-navy-700"><Icon name="bed" className="h-6 w-6" /></span>
                   )}
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-display text-base text-navy-900">{h.name}</span>
                     <span className="text-sm font-semibold text-saffron-600">
-                      {cls.stars ? (cls.stars === 2 ? "Budget" : `${"★".repeat(cls.stars)} ${cls.stars}-star`) : "Not rated"}
+                      {cls.stars ? (cls.stars === 2 ? "Budget" : `${cls.stars}-star`) : "Not rated"}
                       {cls.basis === "brand" && <span className="font-normal text-ink-soft"> · typical for the brand</span>}
                     </span>
                     <span className="text-sm text-ink-soft">{h.distanceKm.toFixed(1)} km from {area.name.split(" (")[0]} centre</span>
@@ -257,9 +281,9 @@ export function HotelFinder({ sights }: { sights: Place[] }) {
                   <button
                     type="button"
                     onClick={() => chooseStay({ label: h.name, coordinates: h.coordinates })}
-                    className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-semibold ${stay?.label === h.name ? "bg-leaf-600 text-white" : "bg-saffron-600 text-white"}`}
+                    className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-semibold ${stayLabel === h.name ? "bg-leaf-600 text-white" : "bg-saffron-600 text-white"}`}
                   >
-                    {stay?.label === h.name ? "✓ Staying" : "Stay here"}
+                    {stayLabel === h.name ? "Staying" : "Stay here"}
                   </button>
                 </li>
               ))}
@@ -270,9 +294,9 @@ export function HotelFinder({ sights }: { sights: Place[] }) {
         </div>
       </section>
 
-      {stay && (
+      {!trip && stay && (
         <Link href="/plan" className="flex min-h-14 items-center justify-center rounded-2xl bg-navy-900 text-lg font-semibold text-ivory">
-          Plan my days from {stay.label} →
+          Plan my days from {stay.label}
         </Link>
       )}
     </div>

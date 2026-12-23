@@ -49,7 +49,6 @@
   --text-sm--line-height: 1.6;
   --text-caption: 0.8125rem;
   --text-caption--line-height: 1.4;
-  --text-caption--letter-spacing: 0.08em;
 
   --text-body-sm: 0.875rem;
   --text-body-sm--line-height: 1.65;
@@ -120,8 +119,8 @@ body {
   word-spacing: 0.03em;
 }
 
-/* Motion: pages fade up on arrival, sections rise into view as you
-   scroll, and cards lift on hover. All of it is off for reduced motion. */
+/* Motion: one page fade on arrival, and nothing else moves by itself.
+   Off for reduced motion. */
 @keyframes page-in {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: none; }
@@ -137,25 +136,18 @@ body {
   }
 }
 ::view-transition-old(.page-exit) {
-  animation: vt-page-out 180ms ease-in both;
+  animation: vt-page-out 120ms ease-in both;
 }
 ::view-transition-new(.page-enter) {
-  animation: vt-page-in 420ms cubic-bezier(0.22, 1, 0.36, 1) 90ms both;
+  animation: vt-page-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-@keyframes vt-page-out { to { opacity: 0; transform: translateY(-12px) scale(0.985); filter: blur(4px); } }
-@keyframes vt-page-in { from { opacity: 0; transform: translateY(18px) scale(1.01); filter: blur(6px); } }
+@keyframes vt-page-out { to { opacity: 0; } }
+@keyframes vt-page-in { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(.page-exit), ::view-transition-new(.page-enter) { animation: none; }
 }
 .animate-rise {
   animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-@supports (animation-timeline: view()) {
-  main section {
-    animation: rise linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 35%;
-  }
 }
 a, button {
   transition-property: color, background-color, border-color, box-shadow, transform, opacity;
@@ -165,17 +157,8 @@ a, button {
 :is(a, button):active {
   transform: scale(0.98);
 }
-.rounded-card, .rounded-2xl.shadow-soft, li.rounded-2xl {
-  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease;
-}
-@media (hover: hover) {
-  :is(.rounded-card, .rounded-2xl.shadow-soft):hover {
-    transform: translateY(-4px);
-  }
-}
 @media (prefers-reduced-motion: reduce) {
-  main section { animation: none !important; }
-  :is(a, button):active, :is(.rounded-card, .rounded-2xl.shadow-soft):hover { transform: none !important; }
+  :is(a, button):active { transform: none !important; }
 }
 
 h1,
@@ -198,6 +181,11 @@ h1, h2, h3, h4 {
 
 p {
   text-wrap: pretty;
+}
+
+/* Fares, times and distances line up in columns. */
+table, dl, time, .tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Hindi lines keep the Indian display face rather than Playfair's fallback. */
@@ -244,6 +232,10 @@ p {
   --color-sandstone-300: #d9ab74;
   --color-saffron-600: #b0431a;
 }
+
+/* White lettering stays white, and danger red stays readable, in the dark. */
+[data-theme="dark"] .text-white { color: #fffaf0; }
+[data-theme="dark"] .text-red-700 { color: #ff9b8f; }
 
 [data-theme="dark"] .paper {
   background-image: none;
@@ -334,51 +326,12 @@ main h1:not(.no-ornament)::after {
   background: radial-gradient(circle, var(--color-saffron-500) 1.4px, transparent 1.8px) 0 0 / 10px 6px repeat-x;
 }
 
-/* Cinematic hero: gold-foil type, frosted glass, twinkling stars, rising gold dust. */
-.text-gold-foil {
-  background: linear-gradient(100deg, #b8862b 0%, #f7dc8a 28%, #fff3c4 42%, #e7b54a 58%, #f7dc8a 74%, #b8862b 100%);
-  background-size: 220% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: foil-sheen 7s ease-in-out infinite;
-  filter: drop-shadow(0 4px 24px rgba(231, 181, 74, 0.35));
-}
-@keyframes foil-sheen {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-}
-.glass {
-  background: rgba(255, 250, 240, 0.1);
-  border: 1px solid rgba(255, 217, 160, 0.35);
-  box-shadow: 0 20px 60px rgba(4, 26, 30, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.15);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-}
-.animate-twinkle { animation: twinkle 3.6s ease-in-out infinite; }
-@keyframes twinkle {
-  0%, 100% { opacity: 0.25; }
-  50% { opacity: 1; }
-}
-.animate-dust { opacity: 0; animation: dust-rise linear infinite; }
-@keyframes dust-rise {
-  0% { transform: translateY(0) translateX(0); opacity: 0; }
-  10% { opacity: 0.9; }
-  100% { transform: translateY(-85vh) translateX(30px); opacity: 0; }
-}
-/* Cards that lift toward the light. */
-.lift { transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.5s; }
-.lift:hover { transform: translateY(-6px) rotateX(2deg); box-shadow: 0 24px 50px -20px rgba(8, 42, 47, 0.45), 0 0 0 1px rgba(231, 181, 74, 0.5); }
 /* A row of mehrab arches, used as a section divider. */
 .arch-row {
   height: 28px;
   background:
     radial-gradient(circle at 50% 100%, transparent 13px, currentColor 14px, currentColor 15px, transparent 16px) 0 0 / 34px 28px repeat-x;
 }
-@media (prefers-reduced-motion: reduce) {
-  .text-gold-foil, .animate-twinkle, .animate-dust { animation: none; }
-}
-
 /* God's-eye map pins. */
 .gods-pin { display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; }
 .gods-pin-dot, .gods-pin-label { pointer-events: auto; cursor: pointer; }
@@ -409,7 +362,7 @@ main h1:not(.no-ornament)::after {
 @keyframes yatra-pulse { to { box-shadow: 0 0 0 22px rgba(220, 38, 38, 0); } }
 .yatra-map .maplibregl-popup-content { border-radius: 14px; padding: 12px 14px; box-shadow: 0 12px 30px rgba(8, 20, 40, 0.25); }
 .yatra-popup { display: flex; flex-direction: column; gap: 4px; min-width: 170px; font-family: var(--font-body); }
-.yatra-popup-kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #c2410c; }
+.yatra-popup-kicker { font-size: 13px; font-weight: 700; color: #c2410c; }
 .yatra-popup-title { font-family: var(--font-display); font-size: 17px; line-height: 1.25; color: #0b1626; margin-bottom: 4px; }
 .yatra-popup a { font-size: 14px; font-weight: 600; color: #c2410c; text-decoration: underline; text-underline-offset: 2px; }
 .yatra-map .maplibregl-ctrl-attrib { font-size: 10px; }
@@ -476,29 +429,13 @@ body {
   overflow: hidden;
   background: linear-gradient(90deg, var(--india-saffron) 0 33.4%, var(--india-white) 33.4% 66.6%, var(--india-green) 66.6% 100%);
 }
-.tricolour-band::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  width: 30%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
-  animation: tricolour-sweep 6s ease-in-out infinite;
-}
-@keyframes tricolour-sweep {
-  from { transform: translateX(-100%); }
-  60%, to { transform: translateX(400%); }
-}
-
 .city-motif {
   height: 30px;
-  background: linear-gradient(90deg, var(--city-accent), var(--city-accent-2), var(--city-accent));
-  background-size: 200% 100%;
+  background: var(--city-accent);
   -webkit-mask: var(--city-motif-shape) repeat-x left bottom / var(--city-motif-width) 30px;
   mask: var(--city-motif-shape) repeat-x left bottom / var(--city-motif-width) 30px;
   opacity: 0.55;
-  animation: motif-glow 12s linear infinite;
 }
-@keyframes motif-glow { to { background-position: 200% 0; } }
 
 /* Chikankari-style jaali dots for feature strips. */
 .jaali {
@@ -507,15 +444,6 @@ body {
     radial-gradient(circle at 0 0, color-mix(in srgb, var(--city-accent-2) 14%, transparent) 1px, transparent 1.4px);
   background-size: 18px 18px, 18px 18px;
   background-position: 0 0, 9px 9px;
-}
-
-/* Diya-glow focus ring on the city's feature cards. */
-.city-card:hover, .city-card:focus-visible {
-  box-shadow: 0 10px 30px -10px color-mix(in srgb, var(--city-accent) 55%, transparent);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tricolour-band::after, .city-motif { animation: none; }
 }
 
 /* Live navigation arrow (features/transport/directions/LiveNavigation.tsx). */
@@ -527,13 +455,4 @@ html[data-site-lang] body { overflow-wrap: break-word; }
 html[data-site-lang] header nav { column-gap: 0.75rem; }
 :is(html[data-site-lang="hi"], html[data-site-lang="mr"], html[data-site-lang="bn"], html[data-site-lang="pa"], html[data-site-lang="gu"], html[data-site-lang="ta"], html[data-site-lang="te"], html[data-site-lang="kn"], html[data-site-lang="ml"], html[data-site-lang="ur"]) :is(h1, h2, h3, .font-display) {
   line-height: 1.25;
-}
-
-/* Home "Lucknow, at a glance" tiles rise gently into view as you scroll
-   (browsers without scroll timelines simply show them). */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .glance-tile { animation: glance-in linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
-    @keyframes glance-in { from { opacity: 0; transform: translateY(36px) scale(0.97); } to { opacity: 1; transform: none; } }
-  }
 }

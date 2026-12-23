@@ -12,6 +12,7 @@ import { primeSpeech, stopSpeaking, warmSpeech } from "@/features/audio-guide/li
 import { speakLocalized } from "@/features/audio-guide/lib/speak-localized";
 import { voiceLanguage } from "@/lib/i18n/voice-language";
 import { arcBetween, bearingDeg, boundsOf, type LngLat } from "@/lib/geo/flyover";
+import { Icon } from "@/components/ui/Icon";
 
 /**
  * A god's-eye view of a trip: a tilted 3D city (OpenFreeMap vector
@@ -351,27 +352,27 @@ export function GodsEyeMap({ stops, line, autoPlay = false, narration = false, c
   const current = active >= 0 ? stops[active] : null;
 
   return (
-    <div className={`relative overflow-hidden rounded-[2rem] bg-navy-950 shadow-[0_40px_80px_-30px_rgba(8,42,47,0.6)] ring-1 ring-gold-400/40 ${className}`}>
+    <div className={`relative overflow-hidden rounded-2xl bg-navy-950 shadow-soft ${className}`}>
       <div ref={box} className="absolute inset-0 h-full w-full" aria-label="3D map of the route" role="region" />
 
       {status !== "ready" && status !== "failed" && (
         <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(circle_at_50%_70%,#1f6a73,#082a2f)] text-ivory">
-          <p className="ai-thinking text-sm tracking-widest uppercase">Rising above Lucknow…</p>
+          <p className="ai-thinking text-sm">Loading the 3D map…</p>
         </div>
       )}
       {status === "failed" && <FlatSketch stops={stops} />}
 
       {/* Caption card */}
       {current && status === "ready" && (
-        <div className="pointer-events-none absolute bottom-4 left-4 right-4 max-w-md rounded-2xl bg-navy-950/85 p-4 text-ivory shadow-2xl ring-1 ring-gold-400/40 backdrop-blur md:right-auto" aria-live="polite">
-          <p className="text-[0.7rem] font-semibold uppercase tracking-[0.25em] text-gold-400">
+        <div className="pointer-events-none absolute bottom-4 left-4 right-4 max-w-md rounded-2xl bg-navy-950/85 p-4 text-ivory md:right-auto" aria-live="polite">
+          <p className="text-sm font-semibold text-gold-400">
             Stop {active + 1} of {stops.length}
             {current.tag ? ` · ${current.tag}` : ""}
           </p>
           <p className="mt-1 font-display text-2xl leading-tight">{current.name}</p>
           {story && (
             <p className="mt-2 line-clamp-5 text-sm leading-relaxed text-[#f3dfc6]">
-              {story.ai && <span className="mr-1 text-gold-400">✨ AI guide:</span>}
+              {story.ai && <span className="mr-1 text-gold-400">AI guide:</span>}
               {story.text}
             </p>
           )}
@@ -388,9 +389,10 @@ export function GodsEyeMap({ stops, line, autoPlay = false, narration = false, c
               if (guideOnRef.current) primeSpeech();
               void play();
             }}
-            className="rounded-full bg-gradient-to-br from-gold-400 to-saffron-500 px-4 py-2 text-sm font-bold text-navy-950 shadow-lg transition hover:brightness-110"
+            className="flex min-h-11 items-center rounded-xl bg-[#b0431a] px-4 text-sm font-bold text-[#fffaf0] hover:bg-[#8c2f1c]"
           >
-            {playing ? "■ Stop" : "▶ Fly over"}
+            <Icon name={playing ? "stop" : "play"} className="mr-1.5 h-4 w-4 align-[-0.15em]" />
+            {playing ? "Stop" : "Fly over"}
           </button>
           {narration && (
             <button
@@ -406,10 +408,11 @@ export function GodsEyeMap({ stops, line, autoPlay = false, narration = false, c
                   prefetchStories();
                 } else stopSpeaking();
               }}
-              aria-label={guideOn ? "AI guide on. Turn off" : "AI guide off. Turn on"}
-              className={`rounded-full px-4 py-2 text-sm font-semibold backdrop-blur transition ${guideOn ? "bg-ivory text-navy-950 shadow-[0_0_0_3px_rgba(231,181,74,0.6)]" : "bg-navy-950/60 text-ivory/70 ring-1 ring-ivory/30"}`}
+              aria-label={guideOn ? "Narrator on. Turn off" : "Narrator off. Turn on"}
+              className={`flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold ${guideOn ? "bg-ivory text-navy-950" : "bg-navy-950/85 text-ivory ring-1 ring-ivory/30"}`}
             >
-              {guideOn ? "🔊 AI guide on" : "🔇 AI guide off"}
+              <Icon name={guideOn ? "sound" : "mute"} className="mr-1.5 h-4 w-4 align-[-0.15em]" />
+              {guideOn ? "Narrator on" : "Narrator off"}
             </button>
           )}
           {guideError && (

@@ -75,7 +75,7 @@ export function LiveTrack({ id }: { id: string }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="rounded-2xl bg-red-600 p-5 text-white">
-        <p className="text-caption font-bold uppercase tracking-wide">🚨 SOS live location</p>
+        <p className="text-sm font-bold">SOS live location</p>
         <h1 className="mt-1 font-display text-h3">
           {track.sender || "Your traveller"} needs help: {track.situation}
         </h1>

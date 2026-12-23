@@ -9,6 +9,7 @@ import type { PlaceCategory } from "@/types/place";
 import { useProfile } from "@/features/profile/lib/use-profile";
 import { formatCategoryLabel } from "@/lib/utils/format";
 import { cn } from "@/lib/utils/cn";
+import { Icon } from "@/components/ui/Icon";
 
 interface ProfileUIContextValue {
   open: boolean;
@@ -164,7 +165,7 @@ export function ProfilePanel() {
                 aria-label="Close profile"
                 className="rounded-full p-1.5 text-ink-soft transition-colors hover:bg-sandstone-100"
               >
-                ✕
+                <Icon name="close" />
               </button>
             </div>
 
@@ -177,7 +178,7 @@ export function ProfilePanel() {
                 </p>
 
                 <div>
-                  <label htmlFor="profile-name" className="text-caption font-medium uppercase text-ink-soft/70">
+                  <label htmlFor="profile-name" className="text-sm font-medium text-ink-soft/70">
                     Name (optional)
                   </label>
                   <input
@@ -191,7 +192,7 @@ export function ProfilePanel() {
                 </div>
 
                 <div>
-                  <p id="profile-group-label" className="text-caption font-medium uppercase text-ink-soft/70">
+                  <p id="profile-group-label" className="text-sm font-medium text-ink-soft/70">
                     Usually travelling as
                   </p>
                   <div role="group" aria-labelledby="profile-group-label" className="mt-2 flex flex-wrap gap-2">
@@ -210,7 +211,7 @@ export function ProfilePanel() {
                 </div>
 
                 <div>
-                  <p id="profile-pace-label" className="text-caption font-medium uppercase text-ink-soft/70">
+                  <p id="profile-pace-label" className="text-sm font-medium text-ink-soft/70">
                     Preferred pace
                   </p>
                   <div role="group" aria-labelledby="profile-pace-label" className="mt-2 flex flex-wrap gap-2">
@@ -229,7 +230,7 @@ export function ProfilePanel() {
                 </div>
 
                 <div>
-                  <p id="profile-interests-label" className="text-caption font-medium uppercase text-ink-soft/70">
+                  <p id="profile-interests-label" className="text-sm font-medium text-ink-soft/70">
                     Usual interests
                   </p>
                   <div role="group" aria-labelledby="profile-interests-label" className="mt-2 flex flex-wrap gap-2">
@@ -248,7 +249,7 @@ export function ProfilePanel() {
                 </div>
 
                 <div>
-                  <p id="profile-walking-label" className="text-caption font-medium uppercase text-ink-soft/70">
+                  <p id="profile-walking-label" className="text-sm font-medium text-ink-soft/70">
                     Walking tolerance
                   </p>
                   <div role="group" aria-labelledby="profile-walking-label" className="mt-2 flex flex-wrap gap-2">
@@ -267,7 +268,7 @@ export function ProfilePanel() {
                 </div>
 
                 <div>
-                  <p id="profile-diet-label" className="text-caption font-medium uppercase text-ink-soft/70">
+                  <p id="profile-diet-label" className="text-sm font-medium text-ink-soft/70">
                     Dietary preference
                   </p>
                   <div role="group" aria-labelledby="profile-diet-label" className="mt-2 flex flex-wrap gap-2">
@@ -291,7 +292,7 @@ export function ProfilePanel() {
                 </div>
 
                 <div>
-                  <p id="profile-spice-label" className="text-caption font-medium uppercase text-ink-soft/70">
+                  <p id="profile-spice-label" className="text-sm font-medium text-ink-soft/70">
                     Spice tolerance
                   </p>
                   <div role="group" aria-labelledby="profile-spice-label" className="mt-2 flex flex-wrap gap-2">
@@ -316,7 +317,7 @@ export function ProfilePanel() {
 
                 <div className="mt-auto flex flex-col gap-3 border-t border-sandstone-200/70 pt-5">
                   <p aria-live="polite" className="text-sm font-medium text-leaf-600">
-                    {savedJustNow ? "✓ Saved" : "Changes save automatically"}
+                    {savedJustNow ? "Saved" : "Changes save automatically"}
                   </p>
                   <div className="flex gap-3">
                     <button

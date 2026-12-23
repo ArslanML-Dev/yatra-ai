@@ -30,7 +30,7 @@ export function InstallAppCard({ variant = "sos" }: { variant?: "sos" | "app" })
   if (done && variant === "sos") {
     return (
       <p className="rounded-2xl border border-leaf-600/30 bg-leaf-600/10 p-4 text-sm font-semibold text-leaf-600">
-        ✓ Yatra AI is installed. SOS opens from your home screen even with no internet.
+        Yatra AI is installed. SOS opens from your home screen even with no internet.
       </p>
     );
   }
@@ -47,7 +47,7 @@ export function InstallAppCard({ variant = "sos" }: { variant?: "sos" | "app" })
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         {done ? (
-          <span className="flex min-h-12 items-center rounded-xl bg-leaf-600/10 px-5 font-semibold text-leaf-600">✓ Installed</span>
+          <span className="flex min-h-12 items-center rounded-xl bg-leaf-600/10 px-5 font-semibold text-leaf-600">Installed</span>
         ) : prompt ? (
           <button type="button" onClick={() => void promptInstall()} className="min-h-12 rounded-xl bg-navy-900 px-6 font-semibold text-ivory">
             Install app (free, 1 tap)

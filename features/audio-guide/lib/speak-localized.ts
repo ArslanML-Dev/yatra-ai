@@ -32,20 +32,26 @@ function noteFallback(lang: string) {
 }
 
 /**
- * Speaks `english` in the chosen language: `localized` text when given,
- * else a Gemini translation. The device voice goes first, then Gemini's
- * narrator; when neither can speak it, it reads the English with a note.
+ * Speaks `english` in the chosen language: `localized` text when given, else
+ * a Gemini translation. Yatra's narrator reads it (the device voice for
+ * `quick` prompts); when neither can speak the language, it reads the
+ * English with a note.
  */
-export async function speakLocalized(english: string, lang: string, localized?: string | null): Promise<SpeakResult> {
-  if (lang.startsWith("en")) return speakText(english, "en-IN");
+export async function speakLocalized(
+  english: string,
+  lang: string,
+  localized?: string | null,
+  opts: { quick?: boolean; onStart?: () => void } = {},
+): Promise<SpeakResult> {
+  if (lang.startsWith("en")) return speakText(english, "en-IN", opts);
   stopSpeaking();
   const run = speechRun();
   const text = localized ?? (await translateForVoice(english, lang));
   if (run !== speechRun()) return "stopped";
   if (text) {
-    const result = await speakText(text, lang, { strict: true });
+    const result = await speakText(text, lang, { ...opts, strict: true });
     if (result !== "novoice") return result;
   }
   noteFallback(lang);
-  return speakText(english, "en-IN");
+  return speakText(english, "en-IN", opts);
 }

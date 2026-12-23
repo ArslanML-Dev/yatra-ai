@@ -16,6 +16,8 @@ export interface RouteStep {
   modifier?: string;
   /** Road name, for the Hindi instruction. */
   name?: string;
+  /** Which exit to take, at a roundabout. */
+  exit?: number;
 }
 export interface Route {
   km: number;
@@ -29,57 +31,98 @@ export interface Route {
 interface OsrmStep {
   distance: number;
   name?: string;
-  maneuver: { type: string; modifier?: string; location?: [number, number] };
+  maneuver: { type: string; modifier?: string; exit?: number; location?: [number, number] };
 }
+
+const ORDINAL = ["", "first", "second", "third", "fourth", "fifth", "sixth"];
 
 /** A plain-English line for one OSRM manoeuvre. */
 export function stepText(s: OsrmStep): string {
   const road = s.name ? ` onto ${s.name}` : "";
+  const on = s.name ? ` on ${s.name}` : "";
   const turn = s.maneuver.modifier ?? "";
+  if (turn === "uturn") return `Make a U-turn${on}`;
   switch (s.maneuver.type) {
     case "depart":
-      return `Start${s.name ? ` on ${s.name}` : ""}`;
+      return `Start${on}`;
     case "arrive":
       return "Arrive at your destination";
     case "roundabout":
     case "rotary":
-      return `At the roundabout, take the exit${road}`;
+    case "roundabout turn": {
+      const exit = ORDINAL[s.maneuver.exit ?? 0];
+      return `At the roundabout, take the ${exit ? `${exit} ` : ""}exit${road}`;
+    }
     case "merge":
     case "on ramp":
     case "off ramp":
     case "fork":
-      return `Keep ${turn || "straight"}${road}`;
+      return `Keep ${turn.replace(/^(slight|sharp) /, "") || "straight"}${road}`;
     default:
-      return turn === "straight" || !turn ? `Continue${road}` : `Turn ${turn}${road}`;
+      if (turn === "straight" || !turn) return `Continue straight${on}`;
+      return turn.startsWith("slight") ? `Bear ${turn.slice(7)}${road}` : turn.startsWith("sharp") ? `Take a sharp ${turn.slice(6)}${road}` : `Turn ${turn}${road}`;
   }
+}
+
+/**
+ * Manoeuvres that aren't decisions: the road only changes its name, or OSRM
+ * marks where a roundabout ends. They are folded into the step before.
+ */
+function isNoise(s: OsrmStep): boolean {
+  const { type, modifier } = s.maneuver;
+  return type === "exit roundabout" || type === "exit rotary" || type === "notification" || (type === "new name" && (!modifier || modifier.includes("straight") || modifier.includes("slight")));
 }
 
 /** OSRM response -> Route, or null if it isn't a usable route. */
 export function parseRoute(body: unknown): Route | null {
   const r = (body as { code?: string; routes?: { distance: number; duration: number; geometry?: { coordinates?: [number, number][] }; legs?: { steps?: OsrmStep[] }[] }[] })?.routes?.[0];
   if ((body as { code?: string })?.code !== "Ok" || !r?.geometry?.coordinates?.length) return null;
-  const steps = (r.legs?.[0]?.steps ?? []).map((s) => ({
+  const kept: OsrmStep[] = [];
+  for (const s of r.legs?.[0]?.steps ?? []) {
+    const before = kept[kept.length - 1];
+    if (before && isNoise(s)) kept[kept.length - 1] = { ...before, distance: before.distance + s.distance };
+    else kept.push(s);
+  }
+  const steps = kept.map((s) => ({
     text: stepText(s),
     km: Math.round(s.distance / 10) / 100,
     at: s.maneuver.location,
     type: s.maneuver.type,
     modifier: s.maneuver.modifier,
     name: s.name || undefined,
+    exit: s.maneuver.exit,
   }));
   return { km: Math.round(r.distance / 10) / 100, minutes: Math.max(1, Math.round(r.duration / 60)), line: r.geometry.coordinates, steps, estimated: false };
 }
 
 const SPEED_KMH: Record<TravelMode, number> = { walk: 4.5, drive: 18 };
 
-/** Road route between two points; a straight-line estimate if the router fails. */
-export async function fetchRoute(from: Coordinates, to: Coordinates, mode: TravelMode): Promise<Route> {
+/** Tried in order. The OSRM demo server only knows cars, so it backs up driving alone. */
+const ROUTERS: Record<TravelMode, string[]> = {
+  walk: [ENDPOINT.walk],
+  drive: [ENDPOINT.drive, "https://router.project-osrm.org/route/v1/driving"],
+};
+
+/**
+ * Road route between two points; a straight-line estimate if every router fails.
+ * With `heading` (re-planning on the move) the route starts the way you're facing,
+ * instead of opening with a turn back.
+ */
+export async function fetchRoute(from: Coordinates, to: Coordinates, mode: TravelMode, heading?: number | null): Promise<Route> {
   const coords = `${from.lng.toFixed(6)},${from.lat.toFixed(6)};${to.lng.toFixed(6)},${to.lat.toFixed(6)}`;
-  try {
-    const res = await fetch(`${ENDPOINT[mode]}/${coords}?overview=full&geometries=geojson&steps=true`, { signal: AbortSignal.timeout(10000) });
-    const route = res.ok ? parseRoute(await res.json()) : null;
-    if (route) return route;
-  } catch {
-    // Fall through to the estimate.
+  const facing = mode === "drive" && typeof heading === "number" ? `&bearings=${Math.round(heading) % 360},60;` : "";
+  const query = `/${coords}?overview=full&geometries=geojson&steps=true`;
+  const urls = ROUTERS[mode].map((base) => base + query);
+  // If no road runs the way you're facing, the plain request comes next.
+  if (facing) urls.unshift(urls[0] + facing);
+  for (const url of urls) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+      const route = res.ok ? parseRoute(await res.json()) : null;
+      if (route) return route;
+    } catch {
+      // Try the next router.
+    }
   }
   const km = Math.round(roadKm(from, to) * 100) / 100;
   return { km, minutes: Math.max(1, Math.round((km / SPEED_KMH[mode]) * 60)), line: [[from.lng, from.lat], [to.lng, to.lat]], steps: [], estimated: true };

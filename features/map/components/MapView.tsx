@@ -8,6 +8,8 @@ import type { Coordinates, Place, PlaceCategory } from "@/types/place";
 import type { EssentialCategory, EssentialPOI } from "@/types/essentials";
 import { formatCategoryLabel, formatEssentialCategoryLabel } from "@/lib/utils/format";
 import { buildDirectionsHref } from "@/lib/geo/directions-url";
+import type { IconName } from "@/components/ui/icon-paths";
+import { ICON_PATHS } from "@/components/ui/icon-paths";
 
 /**
  * The app's 2D map: MapLibre with OpenFreeMap's free vector styles (crisp
@@ -21,29 +23,29 @@ const STYLE = {
   dark: "https://tiles.openfreemap.org/styles/dark",
 };
 
-const PLACE_BADGE: Record<PlaceCategory, { color: string; icon: string }> = {
-  heritage: { color: "#b5651d", icon: "🏛️" },
-  food: { color: "#c2410c", icon: "🍛" },
-  shopping: { color: "#9d3b8a", icon: "🛍️" },
-  parks: { color: "#2f7a4f", icon: "🌳" },
-  riverfront_evening: { color: "#24407a", icon: "🌅" },
-  culture: { color: "#3b4f8f", icon: "🎭" },
-  transport: { color: "#3e4c59", icon: "🚉" },
+const PLACE_BADGE: Record<PlaceCategory, { color: string; icon: IconName }> = {
+  heritage: { color: "#b5651d", icon: "monument" },
+  food: { color: "#c2410c", icon: "food" },
+  shopping: { color: "#9d3b8a", icon: "bag" },
+  parks: { color: "#2f7a4f", icon: "tree" },
+  riverfront_evening: { color: "#24407a", icon: "sunset" },
+  culture: { color: "#3b4f8f", icon: "masks" },
+  transport: { color: "#3e4c59", icon: "metro" },
 };
 
-const ESSENTIAL_BADGE: Record<EssentialCategory, { color: string; icon: string }> = {
-  hospital: { color: "#dc2626", icon: "🏥" },
-  pharmacy: { color: "#059669", icon: "💊" },
-  grocery: { color: "#ca8a04", icon: "🛒" },
-  food: { color: "#c2410c", icon: "🍽️" },
-  atm: { color: "#2563eb", icon: "🏧" },
-  toilet: { color: "#64748b", icon: "🚻" },
-  police: { color: "#1e3a8a", icon: "👮" },
-  mall: { color: "#9d3b8a", icon: "🏬" },
-  shop: { color: "#db2777", icon: "🏪" },
-  gym: { color: "#7c3aed", icon: "🏋️" },
-  hotel: { color: "#0f766e", icon: "🏨" },
-  kids: { color: "#0891b2", icon: "🎡" },
+const ESSENTIAL_BADGE: Record<EssentialCategory, { color: string; icon: IconName }> = {
+  hospital: { color: "#dc2626", icon: "hospital" },
+  pharmacy: { color: "#059669", icon: "pill" },
+  grocery: { color: "#ca8a04", icon: "cart" },
+  food: { color: "#c2410c", icon: "food" },
+  atm: { color: "#2563eb", icon: "card" },
+  toilet: { color: "#64748b", icon: "toilet" },
+  police: { color: "#1e3a8a", icon: "shield" },
+  mall: { color: "#9d3b8a", icon: "mall" },
+  shop: { color: "#db2777", icon: "shop" },
+  gym: { color: "#7c3aed", icon: "gym" },
+  hotel: { color: "#0f766e", icon: "bed" },
+  kids: { color: "#0891b2", icon: "wheel" },
 };
 
 export interface MapPin {
@@ -62,8 +64,12 @@ interface MapViewProps {
   radiusKm?: number;
   /** A road route to draw, as [lng, lat] points; the map fits to it. */
   route?: [number, number][];
-  /** Live navigation: a heading arrow at this point, and the map follows it. */
-  follow?: { coordinates: Coordinates; heading: number | null };
+  /**
+   * Live navigation: an arrow at this point, and the map follows it. The map
+   * turns to `heading` (the way you travel); the arrow to `facing` (the way
+   * the phone points) when that is known.
+   */
+  follow?: { coordinates: Coordinates; heading: number | null; facing?: number | null };
 }
 
 /** The moving "you are here" arrow used during live navigation. */
@@ -84,14 +90,15 @@ const subscribeTheme = (cb: () => void) => {
 };
 const getTheme = (): Theme => (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
 
-function badge(color: string, icon: string, size: number, title: string): HTMLButtonElement {
+function badge(color: string, icon: IconName, size: number, title: string): HTMLButtonElement {
   const el = document.createElement("button");
   el.type = "button";
   el.className = "yatra-badge";
   el.title = title;
   el.setAttribute("aria-label", title);
-  el.style.cssText = `width:${size}px;height:${size}px;background:${color};font-size:${Math.round(size * 0.5)}px`;
-  el.textContent = icon;
+  el.style.cssText = `width:${size}px;height:${size}px;background:${color}`;
+  const px = Math.round(size * 0.55);
+  el.innerHTML = `<svg viewBox="0 0 24 24" width="${px}" height="${px}" fill="none" stroke="#fffaf0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON_PATHS[icon]}"/></svg>`;
   return el;
 }
 
@@ -144,10 +151,13 @@ export function MapView({ places, center, highlightPlaceId, essentials, pin, rad
   const arrow = useRef<Marker | null>(null);
   const following = useRef(false);
   const isFollowing = Boolean(follow);
-  // Kept in a ref so the route effect can skip fitting without re-running.
+  // Kept in a ref so the marker effect can leave the camera alone without re-running.
   useEffect(() => {
     following.current = isFollowing;
   }, [isFollowing]);
+  // Touching the map while navigating lets go of the camera until "Re-centre".
+  const [loose, setLoose] = useState(false);
+  const held = useRef(false);
   const [failed, setFailed] = useState(false);
   const theme = useSyncExternalStore(subscribeTheme, getTheme, () => "light" as Theme);
   const router = useRouter();
@@ -223,7 +233,7 @@ export function MapView({ places, center, highlightPlaceId, essentials, pin, rad
         p.coordinates,
         popup().setDOMContent(
           popupBody(formatCategoryLabel(p.category), p.name, [
-            { label: "View details →", href: `/place/${p.id}`, internal: true },
+            { label: "View details", href: `/place/${p.id}`, internal: true },
             { label: "Directions", href: directionsUrl(p.coordinates, p.name), internal: true },
           ], go),
         ),
@@ -245,6 +255,7 @@ export function MapView({ places, center, highlightPlaceId, essentials, pin, rad
       add(el, pin.coordinates, popup().setText(pin.label));
     }
 
+    if (following.current) return;
     const highlighted = highlightPlaceId ? byId.current.get(highlightPlaceId) : undefined;
     if (highlighted) {
       map.flyTo({ center: highlighted.getLngLat(), zoom: 15, duration: 900 });
@@ -297,11 +308,11 @@ export function MapView({ places, center, highlightPlaceId, essentials, pin, rad
       west = Math.min(west, lng); east = Math.max(east, lng); south = Math.min(south, lat); north = Math.max(north, lat);
     }
     // While navigating, the camera follows the traveller instead.
-    if (!following.current) map.fitBounds([[west, south], [east, north]], { padding: 48, duration: 600, maxZoom: 16 });
+    if (!isFollowing) map.fitBounds([[west, south], [east, north]], { padding: 48, duration: 600, maxZoom: 16, bearing: 0, pitch: 0 });
     return () => {
       map.off("style.load", draw);
     };
-  }, [ready, route]);
+  }, [ready, route, isFollowing]);
 
   // Live navigation: glide the arrow between GPS fixes and keep the map pointed the way you go.
   // GPS gives a fix about once a second; each frame interpolates from where the arrow is drawn
@@ -309,7 +320,46 @@ export function MapView({ places, center, highlightPlaceId, essentials, pin, rad
   const followLat = follow?.coordinates.lat;
   const followLng = follow?.coordinates.lng;
   const heading = follow?.heading ?? null;
-  const glide = useRef<{ lng: number; lat: number; bearing: number; lastFix: number; frame: number } | null>(null);
+  const facing = follow?.facing ?? null;
+  const facingRef = useRef<number | null>(null);
+  const glide = useRef<{ lng: number; lat: number; bearing: number; lastFix: number; frame: number; settled: boolean } | null>(null);
+  useEffect(() => {
+    facingRef.current = facing;
+    if (facing !== null) arrow.current?.setRotation(facing);
+  }, [facing]);
+
+  // A drag or a pinch means "let me look around"; a plain tap doesn't.
+  useEffect(() => {
+    const el = mapRef.current?.getCanvasContainer();
+    if (!ready || !el || !isFollowing) return;
+    let start: { x: number; y: number } | null = null;
+    const down = (e: PointerEvent) => {
+      held.current = true;
+      start = { x: e.clientX, y: e.clientY };
+    };
+    const move = (e: PointerEvent) => {
+      if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 6) setLoose(true);
+    };
+    const up = () => {
+      held.current = false;
+      start = null;
+    };
+    const wheel = () => setLoose(true);
+    el.addEventListener("pointerdown", down);
+    el.addEventListener("wheel", wheel, { passive: true });
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+    return () => {
+      up();
+      setLoose(false);
+      el.removeEventListener("pointerdown", down);
+      el.removeEventListener("wheel", wheel);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+    };
+  }, [ready, isFollowing]);
   useEffect(() => {
     const map = mapRef.current;
     const lib = libRef.current;
@@ -322,10 +372,12 @@ export function MapView({ places, center, highlightPlaceId, essentials, pin, rad
       return;
     }
     const now = performance.now();
-    const g = (glide.current ??= { lng: followLng, lat: followLat, bearing: heading ?? map.getBearing(), lastFix: now - 900, frame: 0 });
+    const g = (glide.current ??= { lng: followLng, lat: followLat, bearing: heading ?? map.getBearing(), lastFix: now - 900, frame: 0, settled: false });
     arrow.current ??= new lib.Marker({ element: navArrow(), rotationAlignment: "map", pitchAlignment: "map" }).setLngLat([g.lng, g.lat]).addTo(map);
     cancelAnimationFrame(g.frame);
     const from = { lng: g.lng, lat: g.lat, bearing: g.bearing, zoom: map.getZoom(), pitch: map.getPitch() };
+    // Zoom in once; after that, the zoom the traveller picks is kept.
+    const toZoom = g.settled ? from.zoom : 17;
     const toBearing = heading ?? g.bearing;
     // Shortest way round: 350° -> 10° turns 20°, not 340°.
     const turn = ((toBearing - from.bearing + 540) % 360) - 180;
@@ -337,12 +389,15 @@ export function MapView({ places, center, highlightPlaceId, essentials, pin, rad
       g.lng = from.lng + (followLng - from.lng) * t;
       g.lat = from.lat + (followLat - from.lat) * t;
       g.bearing = (from.bearing + turn * ease(t) + 360) % 360;
-      arrow.current?.setLngLat([g.lng, g.lat]).setRotation(g.bearing);
-      map.jumpTo({ center: [g.lng, g.lat], bearing: g.bearing, zoom: from.zoom + (17 - from.zoom) * ease(t), pitch: from.pitch + (50 - from.pitch) * ease(t) });
+      arrow.current?.setLngLat([g.lng, g.lat]).setRotation(facingRef.current ?? g.bearing);
+      if (!loose && !held.current) {
+        map.jumpTo({ center: [g.lng, g.lat], bearing: g.bearing, zoom: from.zoom + (toZoom - from.zoom) * ease(t), pitch: from.pitch + (50 - from.pitch) * ease(t) });
+        if (t === 1) g.settled = true;
+      }
       if (t < 1) g.frame = requestAnimationFrame(step);
     };
     g.frame = requestAnimationFrame(step);
-  }, [ready, followLat, followLng, heading]);
+  }, [ready, followLat, followLng, heading, loose]);
 
   useEffect(
     () => () => {
@@ -356,6 +411,18 @@ export function MapView({ places, center, highlightPlaceId, essentials, pin, rad
   return (
     <div className="relative h-full w-full">
       <div ref={box} className="yatra-map h-full w-full" />
+      {isFollowing && loose && (
+        <button
+          type="button"
+          onClick={() => {
+            if (glide.current) glide.current.settled = false;
+            setLoose(false);
+          }}
+          className="absolute bottom-4 left-1/2 min-h-11 -translate-x-1/2 rounded-full bg-navy-900 px-5 font-semibold text-white shadow-lift"
+        >
+          Re-centre
+        </button>
+      )}
       {failed && (
         <div className="absolute inset-0 flex items-center justify-center bg-sandstone-100 p-6 text-center text-sm text-ink-soft">
           The map couldn&rsquo;t load. Check your connection and refresh.

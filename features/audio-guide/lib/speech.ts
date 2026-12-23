@@ -5,10 +5,13 @@
 /** Chromium cuts off long utterances, so the guide speaks in chunks. */
 export const MAX_CHUNK = 220;
 
-/** Split text into sentence chunks of at most MAX_CHUNK characters.
+/** The narrator reads longer passages, which keeps its intonation natural. */
+export const NARRATOR_CHUNK = 450;
+
+/** Split text into sentence chunks of at most `max` characters.
  * A sentence ends at . ! ? or the Hindi danda (।) followed by a space, so
  * "3.5 km" stays whole. Pieces with no letters or digits are dropped. */
-export function splitForSpeech(text: string): string[] {
+export function splitForSpeech(text: string, max = MAX_CHUNK): string[] {
   const sentences = text
     .trim()
     .split(/(?<=[.!?।])\s+/)
@@ -22,17 +25,17 @@ export function splitForSpeech(text: string): string[] {
   for (const raw of sentences) {
     const sentence = raw.trim();
     if (!sentence) continue;
-    if (sentence.length > MAX_CHUNK) {
+    if (sentence.length > max) {
       flush();
       // Hard-split at spaces.
       // A single token longer than the limit (e.g. a URL) is sliced.
-      const words = sentence.split(/\s+/).flatMap((w) => w.match(new RegExp(`.{1,${MAX_CHUNK}}`, "gsu")) ?? []);
+      const words = sentence.split(/\s+/).flatMap((w) => w.match(new RegExp(`.{1,${max}}`, "gsu")) ?? []);
       for (const word of words) {
-        if (current && current.length + 1 + word.length > MAX_CHUNK) flush();
+        if (current && current.length + 1 + word.length > max) flush();
         current = current ? `${current} ${word}` : word;
       }
       flush();
-    } else if (current && current.length + 1 + sentence.length > MAX_CHUNK) {
+    } else if (current && current.length + 1 + sentence.length > max) {
       flush();
       current = sentence;
     } else {

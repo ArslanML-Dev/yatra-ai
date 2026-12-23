@@ -11,9 +11,8 @@ const APK_URL = "/downloads/yatra-ai.apk";
 
 export default function AppPage() {
   return (
-    <div className="mx-auto max-w-3xl px-6 py-16">
-      <p className="text-sm font-semibold uppercase tracking-widest text-saffron-600">Get the app</p>
-      <h1 className="mt-3 font-display text-[clamp(2.25rem,7vw,3.25rem)] leading-[1.05] text-navy-900">Yatra AI, on every screen</h1>
+    <div className="mx-auto max-w-3xl px-6 py-8 md:py-14">
+      <h1 className="font-display text-[clamp(2.25rem,7vw,3.25rem)] leading-[1.05] text-navy-900">Yatra AI, on every screen</h1>
       <p className="mt-4 text-lg text-ink-soft">
         Your personalised AI travel companion works in any browser, and installs like an app on phones, tablets and laptops. Sign in and your trip follows you everywhere.
       </p>

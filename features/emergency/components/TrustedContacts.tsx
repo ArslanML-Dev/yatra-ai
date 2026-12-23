@@ -75,7 +75,7 @@ export function TrustedContacts({ contacts, sender }: { contacts: TrustedContact
                   rel="noopener noreferrer"
                   className="self-start text-sm font-semibold text-saffron-600 underline-offset-2 hover:underline"
                 >
-                  Let {c.name} know on WhatsApp →
+                  Let {c.name} know on WhatsApp
                 </a>
               </li>
             );

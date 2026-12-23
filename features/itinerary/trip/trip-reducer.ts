@@ -419,7 +419,7 @@ export function tripReducer(state: TripState, action: TripAction): TripState {
 
     case "SET_ACCOMMODATION_LOCATION":
       if (!state) return state;
-      return { ...state, accommodationLocation: action.location, updatedAt: new Date().toISOString() };
+      return { ...state, accommodationLocation: action.location, noHotel: action.location === null, updatedAt: new Date().toISOString() };
 
     case "SET_START_LOCATION":
       if (!state) return state;

@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { phoneticKey, scoreText } from "@/features/search/fuzzy-match";
 import { searchSite } from "@/features/search/search-index";
-import { distanceToLineM, nextStepIndex, samplePath, turnArrow, inDistance } from "@/features/transport/directions/navigation";
+import { buildTrack, locate, nextStep } from "@/features/transport/directions/track";
+import { turnArrow, inDistance } from "@/features/transport/directions/navigation";
 import { parseRoute } from "@/features/transport/directions/route";
 import { hotelClass } from "@/features/hotels/lib/hotel-class";
 import { compareRide, metroFare } from "@/features/transport/lib/metro-fare";
@@ -42,13 +43,13 @@ const route = parseRoute({
 
 test("navigation follows the route and moves to the next turn", () => {
   assert.deepEqual(route.steps[1].at, [80.942, 26.85]);
-  assert.equal(turnArrow(route.steps[1]), "⬅️");
+  assert.deepEqual(turnArrow(route.steps[1]), { icon: "up", rotate: -90 });
   // Before the turn, the left turn is next; right at it, the arrival is next.
-  assert.equal(nextStepIndex({ lat: 26.85, lng: 80.9405 }, route.steps, 1), 1);
-  assert.equal(nextStepIndex({ lat: 26.85, lng: 80.94199 }, route.steps, 1), 2);
-  assert.ok(distanceToLineM({ lat: 26.85, lng: 80.941 }, route.line) < 5);
-  assert.ok(distanceToLineM({ lat: 26.853, lng: 80.94 }, route.line) > 60);
-  assert.ok(samplePath(route.line, 25).length > 10);
+  const track = buildTrack(route);
+  assert.equal(nextStep(track, locate(track, { lat: 26.85, lng: 80.9405 }, null).along), 1);
+  assert.equal(nextStep(track, locate(track, { lat: 26.85, lng: 80.94199 }, null).along), 2);
+  assert.ok(locate(track, { lat: 26.85, lng: 80.941 }, null).offM < 5);
+  assert.ok(locate(track, { lat: 26.853, lng: 80.94 }, null).offM > 60);
   assert.equal(inDistance(340), "in 340 m");
 });
 

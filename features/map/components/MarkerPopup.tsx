@@ -19,7 +19,7 @@ export function MarkerPopup({ place }: { place: Place }) {
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.16 }}
     >
-      <p className="text-xs font-medium uppercase tracking-wide text-saffron-600">
+      <p className="text-xs font-medium text-saffron-600">
         {formatCategoryLabel(place.category)}
       </p>
       <p className="mt-1 font-display text-base text-navy-900">{place.name}</p>

@@ -6,6 +6,7 @@ import { AudioGuideControls } from "./AudioGuideControls";
 import { AiStatusBadge } from "@/components/ai/AiStatusBadge";
 import { LANGUAGES, languageFor } from "@/lib/i18n/languages";
 import { useVoiceLanguage, voiceLanguage } from "@/lib/i18n/voice-language";
+import { Icon } from "@/components/ui/Icon";
 
 interface Turn {
   question: string;
@@ -87,9 +88,9 @@ export function AskAboutPlace({ placeId, placeName }: { placeId: string; placeNa
           Chat with a local guide. Facts come only from our data; if we don&rsquo;t know, the guide says so.
         </p>
         <label className="flex items-center gap-1 text-xs font-semibold text-ink-soft">
-          <span aria-hidden="true">🌐</span>
+          <Icon name="globe" className="h-4 w-4" />
           <span className="sr-only">Guide language</span>
-          <select value={lang} onChange={(e) => setLang(e.target.value)} className="rounded-full border border-sandstone-200 bg-transparent px-2 py-1">
+          <select value={lang} onChange={(e) => setLang(e.target.value)} className="min-h-11 rounded-xl border border-sandstone-300 bg-transparent px-3">
             {LANGUAGES.map((l) => (
               <option key={l.code} value={l.code}>
                 {l.native}
@@ -115,7 +116,7 @@ export function AskAboutPlace({ placeId, placeName }: { placeId: string; placeNa
       {chips.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-2">
           {chips.map((c) => (
-            <button key={c} type="button" onClick={() => void ask(c)} className="rounded-full border border-saffron-500/40 px-3 py-1.5 text-xs font-semibold text-navy-900 hover:bg-sandstone-100">
+            <button key={c} type="button" onClick={() => void ask(c)} className="min-h-11 rounded-xl border border-sandstone-300 px-3.5 text-sm font-semibold text-navy-900 hover:bg-sandstone-100">
               {c}
             </button>
           ))}
@@ -132,12 +133,12 @@ export function AskAboutPlace({ placeId, placeName }: { placeId: string; placeNa
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           placeholder="Ask anything… कब जाना सबसे अच्छा है?"
-          className="min-w-0 flex-1 rounded-full border border-sandstone-200 px-4 py-2.5 text-sm outline-none focus-visible:border-saffron-500"
+          className="min-w-0 flex-1 min-h-11 rounded-xl border border-sandstone-300 px-4 py-2.5 text-sm outline-none focus-visible:border-saffron-500"
         />
         <button
           type="submit"
           disabled={asking}
-          className="shrink-0 rounded-full bg-navy-900 px-5 py-2.5 text-sm font-medium text-ivory transition-colors hover:bg-navy-800 disabled:cursor-wait disabled:opacity-60"
+          className="min-h-11 shrink-0 rounded-xl bg-navy-900 px-5 text-sm font-medium text-ivory transition-colors hover:bg-navy-800 disabled:cursor-wait disabled:opacity-60"
         >
           {asking ? "Asking…" : "Ask"}
         </button>
@@ -149,9 +150,9 @@ export function AskAboutPlace({ placeId, placeName }: { placeId: string; placeNa
             type="button"
             onClick={handleStory}
             disabled={loadingStory}
-            className="rounded-full border border-navy-900/20 px-4 py-2 text-sm font-medium text-navy-900 transition-colors hover:bg-sandstone-100 disabled:cursor-wait disabled:opacity-60"
+            className="min-h-11 rounded-xl border border-navy-900/20 px-4 py-2 text-sm font-medium text-navy-900 transition-colors hover:bg-sandstone-100 disabled:cursor-wait disabled:opacity-60"
           >
-            {loadingStory ? "Writing its story…" : `Read or listen to its story — English / हिन्दी${lang !== "en-IN" && lang !== "hi-IN" ? ` / ${languageFor(lang).native}` : ""}`}
+            {loadingStory ? "Writing its story…" : `Read or listen to its story${lang !== "en-IN" && lang !== "hi-IN" ? ` / ${languageFor(lang).native}` : ""}`}
           </button>
         ) : null}
         {!story && storyFailed && (
@@ -166,7 +167,7 @@ export function AskAboutPlace({ placeId, placeName }: { placeId: string; placeNa
                   type="button"
                   aria-pressed={storyLang === l}
                   onClick={() => setStoryLang(l)}
-                  className={`rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${
+                  className={`min-h-11 rounded-xl px-4 text-sm font-medium transition-colors ${
                     storyLang === l ? "bg-navy-900 text-ivory" : "bg-sandstone-100 text-ink-soft hover:bg-sandstone-200"
                   }`}
                 >

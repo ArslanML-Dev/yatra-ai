@@ -54,6 +54,8 @@ export interface ImageRef {
   source: string;
   sourceUrl?: string;
   license?: string;
+  /** The dish the place serves, not photographed there; the page says so. */
+  dishOnly?: boolean;
 }
 
 /** Structured hours, populated only where confidently sourceable from

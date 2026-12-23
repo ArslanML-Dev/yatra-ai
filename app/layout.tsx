@@ -7,6 +7,7 @@ import { Manrope, Mukta, Playfair_Display, Yatra_One } from "next/font/google";
 import "./globals.css";
 import { NavBar } from "@/components/layout/NavBar";
 import { Footer } from "@/components/layout/Footer";
+import { SectionTabs } from "@/components/layout/SectionTabs";
 import { NextSteps } from "@/components/layout/NextSteps";
 import { ACTIVE_CITY } from "@/lib/theme/city-themes";
 import { BottomNav } from "@/components/layout/BottomNav";
@@ -76,9 +77,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="paper flex min-h-full flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] antialiased sm:pb-0">
+      <body className="paper flex min-h-full flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] antialiased lg:pb-0">
         <AppProviders>
           <NavBar />
+          <SectionTabs />
           <main id="main" className="flex-1">{children}</main>
           <NextSteps />
           <Footer />

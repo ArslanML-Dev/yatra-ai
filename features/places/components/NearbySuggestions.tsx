@@ -114,7 +114,7 @@ export function NearbySuggestions({ origin, curatedNearby, allPlaces, framing }:
               <button
                 type="button"
                 onClick={() => handleAdd(place)}
-                className="shrink-0 rounded-full bg-navy-900 px-4 py-1.5 text-xs font-medium text-ivory transition-colors hover:bg-navy-800"
+                className="shrink-0 min-h-11 rounded-xl bg-navy-900 px-4 text-sm font-medium text-ivory transition-colors hover:bg-navy-800"
               >
                 Add to my trip
               </button>

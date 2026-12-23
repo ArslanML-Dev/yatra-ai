@@ -57,30 +57,26 @@ export function CookieNotice() {
       role="dialog"
       aria-modal="false"
       aria-labelledby="yatra-privacy-choice"
-      className="animate-rise fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-50 rounded-2xl border border-sandstone-200 bg-white p-5 shadow-2xl sm:inset-x-auto sm:bottom-6 sm:left-6 sm:max-w-md"
+      className="animate-rise fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-50 rounded-2xl border border-sandstone-200 bg-white p-4 shadow-lift sm:inset-x-auto sm:bottom-6 sm:left-6 sm:max-w-md"
     >
-      <p id="yatra-privacy-choice" className="font-display text-lg text-navy-900">
-        🍪 We value your privacy
-      </p>
-      <p className="mt-2 text-base leading-relaxed text-ink">
-        We use cookies and similar storage to remember your trips and preferences and to keep the site working well. No
-        advertising cookies.{" "}
+      <p id="yatra-privacy-choice" className="text-sm text-ink">
+        Yatra saves your trips and choices on this device. No advertising cookies.{" "}
         <Link href="/privacy" className="font-semibold text-saffron-700 underline underline-offset-2">
           Cookie policy
         </Link>
       </p>
-      <div className="mt-4 flex gap-2">
+      <div className="mt-3 flex gap-2">
         <button
           type="button"
           onClick={() => choose("all")}
-          className="min-h-12 flex-1 rounded-full bg-navy-900 px-3 text-base font-semibold text-ivory transition hover:bg-navy-800 active:scale-[0.98]"
+          className="min-h-11 flex-1 rounded-xl bg-navy-900 px-3 whitespace-nowrap text-sm font-semibold text-ivory transition hover:bg-navy-800 active:scale-[0.98]"
         >
           Accept all
         </button>
         <button
           type="button"
           onClick={() => choose("necessary")}
-          className="min-h-12 flex-1 rounded-full border border-navy-900/25 px-3 text-base font-semibold text-navy-900 transition hover:bg-sandstone-100 active:scale-[0.98]"
+          className="min-h-11 flex-1 rounded-xl border border-navy-900/25 px-3 whitespace-nowrap text-sm font-semibold text-navy-900 transition hover:bg-sandstone-100 active:scale-[0.98]"
         >
           Necessary only
         </button>

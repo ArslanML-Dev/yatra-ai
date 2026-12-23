@@ -6,6 +6,7 @@ import type { Coordinates } from "@/types/place";
 import type { UserPreferences } from "@/types/user-preferences";
 import { suggestMetro, type MetroSuggestion } from "./metro";
 import { fareRanges, roadKm } from "./fare";
+import type { IconName } from "@/components/ui/icon-paths";
 
 export type RideChoice = "walk" | "metro" | "auto" | "cab";
 
@@ -79,5 +80,5 @@ export function chooseRide(from: Coordinates, to: Coordinates, t: Traveller, hou
   return { mode: "auto", km, cost: round10(mid(auto) * Math.ceil(t.people / 3)), why: "quick and cheap for this distance" };
 }
 
-export const RIDE_ICON: Record<RideChoice, string> = { walk: "🚶", metro: "🚇", auto: "🛺", cab: "🚕" };
+export const RIDE_ICON: Record<RideChoice, IconName> = { walk: "walk", metro: "metro", auto: "auto", cab: "car" };
 export const RIDE_NAME: Record<RideChoice, string> = { walk: "Walk", metro: "Metro", auto: "Auto", cab: "Cab" };

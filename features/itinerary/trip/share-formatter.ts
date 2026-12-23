@@ -41,7 +41,7 @@ export function formatTripAsText(
     for (const slot of day.slots) {
       const place = placesById.get(slot.placeId);
       if (!place) continue;
-      const lock = slot.locked ? " 🔒" : "";
+      const lock = slot.locked ? " (must-visit)" : "";
       lines.push(`• ${TIME_LABELS[slot.timeOfDay] ?? slot.timeOfDay}: ${place.name}${lock}`);
     }
     lines.push("");

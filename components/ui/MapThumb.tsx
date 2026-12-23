@@ -4,6 +4,7 @@
 
 import type { Coordinates } from "@/types/place";
 import { tileFor } from "@/lib/geo/tile";
+import { Icon } from "@/components/ui/Icon";
 
 const TILE = 256;
 const ZOOM = 17;
@@ -37,7 +38,7 @@ export function MapThumb({ at, size = 88, label }: { at: Coordinates; size?: num
         style={{ left: bx, top: by }}
       />
       <span aria-hidden="true" className="absolute -translate-x-1/2 -translate-y-full text-xl drop-shadow" style={{ left: px + bx, top: py + by }}>
-        📍
+        <Icon name="pin" />
       </span>
     </div>
   );

@@ -13,19 +13,21 @@ import { firstOk } from "@/lib/providers/fallback-essentials-provider";
 import { useGeolocation } from "@/lib/hooks/use-geolocation";
 import { EssentialCard } from "@/features/essentials/components/EssentialCard";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { Icon } from "@/components/ui/Icon";
+import type { IconName } from "@/components/ui/icon-paths";
 
 /** Hazratganj, the city centre, until the visitor shares a location. */
 const CITY_CENTRE: Coordinates = { lat: 26.8505, lng: 80.9462 };
 const CITY_KM = 30;
 
 /** Sections a parent scans for, in order, by OSM type. */
-export const KID_GROUPS: { id: string; title: string; icon: string; kinds: string[] }[] = [
-  { id: "water", title: "Water parks", icon: "🌊", kinds: ["water_park"] },
-  { id: "pools", title: "Swimming pools", icon: "🏊", kinds: ["swimming_pool"] },
-  { id: "amusement", title: "Amusement and theme parks", icon: "🎢", kinds: ["theme_park", "miniature_golf"] },
-  { id: "play", title: "Play zones and arcades", icon: "🕹️", kinds: ["amusement_arcade", "trampoline_park"] },
-  { id: "animals", title: "Zoo, aquarium and planetarium", icon: "🦁", kinds: ["zoo", "aquarium", "planetarium"] },
-  { id: "playgrounds", title: "Playgrounds", icon: "🛝", kinds: ["playground"] },
+export const KID_GROUPS: { id: string; title: string; icon: IconName; kinds: string[] }[] = [
+  { id: "water", title: "Water parks", icon: "waves", kinds: ["water_park"] },
+  { id: "pools", title: "Swimming pools", icon: "waves", kinds: ["swimming_pool"] },
+  { id: "amusement", title: "Amusement and theme parks", icon: "wheel", kinds: ["theme_park", "miniature_golf"] },
+  { id: "play", title: "Play zones and arcades", icon: "game", kinds: ["amusement_arcade", "trampoline_park"] },
+  { id: "animals", title: "Zoo, aquarium and planetarium", icon: "paw", kinds: ["zoo", "aquarium", "planetarium"] },
+  { id: "playgrounds", title: "Playgrounds", icon: "swing", kinds: ["playground"] },
 ];
 
 /** Puts each place in its section; unknown kinds go to play zones. */
@@ -80,7 +82,7 @@ export function KidsNearby() {
         </div>
         {!geo.coordinates && (
           <button type="button" onClick={geo.requestLocation} className="min-h-11 rounded-full bg-navy-900 px-5 text-sm font-semibold text-ivory">
-            {geo.status === "requesting" ? "Locating…" : "📍 Nearest to me"}
+            <Icon name="pin" className="h-4 w-4" /> {geo.status === "requesting" ? "Locating…" : "Nearest to me"}
           </button>
         )}
       </div>
@@ -107,7 +109,7 @@ export function KidsNearby() {
           return (
             <div key={g.id} className="mt-8">
               <h3 className="flex items-center gap-2 font-display text-xl text-navy-900">
-                <span aria-hidden="true">{g.icon}</span> {g.title}
+                <Icon name={g.icon} className="h-6 w-6 text-saffron-600" /> {g.title}
                 <span className="text-sm font-normal text-ink-soft">({items.length})</span>
               </h3>
               <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">

@@ -1,9 +1,11 @@
-import { pickVoice, splitForSpeech } from "./speech";
+import { NARRATOR_CHUNK, pickVoice, splitForSpeech } from "./speech";
 
 /**
- * One-shot narration with the browser's speech synthesis, shared by the
- * place audio guide and the 3D flyover. It works around the Chromium bugs
- * that made the guide silent:
+ * One-shot narration, shared by the place audio guide, the 3D flyover and
+ * navigation. Stories are read by Yatra's narrator, the same human voice in
+ * every language; the device's own voice is the fallback, and goes first only
+ * for `quick` prompts such as "turn left", which can't wait for a download.
+ * The device path works around the Chromium bugs that made the guide silent:
  * - speak() straight after cancel() is sometimes dropped, so it waits a tick;
  * - a paused synth stays paused across cancel(), so it resumes first;
  * - voices load late, so it waits briefly for them before picking one;
@@ -35,15 +37,15 @@ async function loadVoices(ms = 1200): Promise<SpeechSynthesisVoice[]> {
   return s.getVoices();
 }
 
-// The studio narrator (Gemini TTS through /api/ai/tts) plays through one
-// shared <audio>, unlocked by primeSpeech() inside a tap. The browser's own
-// voice goes first because it starts at once; the narrator is used only when
-// the device has no voice for the language (often Hindi), or when its audio
-// for this exact text is already cached from an earlier listen.
-let studioAvailable = true;
-/** The narrator can queue on the free model; give up after this. */
-const STUDIO_WAIT_MS = 25000;
-const studioCache = new Map<string, string>();
+// The narrator (/api/ai/tts) plays through one shared <audio>, unlocked by
+// primeSpeech() inside a tap. After a refusal it rests for a while and is
+// then tried again, so one busy minute doesn't mute it for the whole visit.
+const BUSY_REST_MS = 60_000;
+const NO_KEY_REST_MS = 10 * 60_000;
+let narratorRestsUntil = 0;
+/** Give up on one clip after this; the server tries two models within it. */
+const NARRATOR_WAIT_MS = 35_000;
+const clips = new Map<string, Promise<string | null>>();
 let player: HTMLAudioElement | null = null;
 const SILENT_WAV = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
 
@@ -53,75 +55,70 @@ function audioPlayer(): HTMLAudioElement | null {
   return player;
 }
 
-const studioPending = new Map<string, Promise<string | null>>();
-
-/** The narrator's audio for `text` as an object URL (fetched once, shared); null when unavailable. */
-function studioAudio(text: string, lang: string): Promise<string | null> {
-  const cacheKey = `${lang}|${text}`;
-  const cached = studioCache.get(cacheKey);
-  if (cached) return Promise.resolve(cached);
-  if (!studioAvailable) return Promise.resolve(null);
-  let pending = studioPending.get(cacheKey);
-  if (!pending) {
-    pending = fetch("/api/ai/tts", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text, lang }),
-      signal: AbortSignal.timeout(STUDIO_WAIT_MS),
-    })
+/** The narrator's clip for one chunk as an object URL (fetched once, shared); null when unavailable. */
+function narratorClip(chunk: string, lang: string): Promise<string | null> {
+  const key = `${lang}|${chunk}`;
+  let clip = clips.get(key);
+  if (!clip) {
+    if (Date.now() < narratorRestsUntil) return Promise.resolve(null);
+    clip = fetch(`/api/ai/tts?${new URLSearchParams({ lang, text: chunk })}`, { signal: AbortSignal.timeout(NARRATOR_WAIT_MS) })
       .then(async (res) => {
-        if (res.status === 503 || res.status === 429) studioAvailable = false;
-        if (!res.ok) return null;
-        const url = URL.createObjectURL(await res.blob());
-        studioCache.set(cacheKey, url);
-        return url;
+        if (res.ok) return URL.createObjectURL(await res.blob());
+        narratorRestsUntil = Date.now() + (res.status === 503 ? NO_KEY_REST_MS : BUSY_REST_MS);
+        return null;
       })
-      .catch(() => null)
-      .finally(() => studioPending.delete(cacheKey));
-    studioPending.set(cacheKey, pending);
+      .catch(() => null);
+    clips.set(key, clip);
+    void clip.then((url) => url === null && clips.delete(key));
   }
-  return pending;
+  return clip;
 }
 
-/**
- * Fetches the narrator's audio ahead of time when the device has no voice
- * for `lang`, so the next stop of a tour starts speaking at once.
- */
+/** Fetches the narrator's audio ahead of time, so the next stop of a tour speaks at once. */
 export async function warmSpeech(text: string, lang: string): Promise<void> {
-  if (!text || studioCache.has(`${lang}|${text}`)) return;
-  if (synth() && pickVoice(await loadVoices(), lang)) return;
-  await studioAudio(text, lang);
+  const [first] = splitForSpeech(text, NARRATOR_CHUNK);
+  if (first) await narratorClip(first, lang);
 }
 
-/** Plays `text` with the studio narrator; null means "use the browser voice". */
-async function speakStudio(text: string, lang: string, run: number): Promise<SpeakResult | null> {
-  const audio = audioPlayer();
-  if (!audio) return null;
-  const url = await studioAudio(text, lang);
-  if (!url) return null;
-  if (run !== currentRun) return "stopped";
-  const result = await new Promise<SpeakResult | null>((resolve) => {
+/** Plays one clip; null means it could not be played. */
+function playClip(audio: HTMLAudioElement, url: string): Promise<SpeakResult | null> {
+  return new Promise((resolve) => {
     const done = (r: SpeakResult | null) => {
-      audio.onended = audio.onerror = audio.onpause = null;
+      audio.onended = audio.onerror = null;
+      endClip = null;
       resolve(r);
     };
+    endClip = () => done("stopped");
     audio.onended = () => done("done");
     audio.onerror = () => done(null);
-    audio.onpause = () => {
-      if (!audio.ended) done("stopped");
-    };
     audio.src = url;
     audio.play().catch(() => done(null));
   });
-  return result;
+}
+/** Ends the clip being played, as a stop. */
+let endClip: (() => void) | null = null;
+
+/** Reads the chunks with the narrator. Returns how it ended and which chunks are left to read. */
+async function narrate(chunks: string[], lang: string, run: number, onStart?: () => void): Promise<{ result: SpeakResult | null; left: string[] }> {
+  const audio = audioPlayer();
+  if (!audio) return { result: null, left: chunks };
+  for (let i = 0; i < chunks.length; i++) {
+    const url = await narratorClip(chunks[i], lang);
+    if (run !== currentRun) return { result: "stopped", left: [] };
+    if (!url) return { result: null, left: chunks.slice(i) };
+    // Fetch the next passage while this one plays, so there is no gap.
+    if (chunks[i + 1]) void narratorClip(chunks[i + 1], lang);
+    onStart?.();
+    const result = await playClip(audio, url);
+    if (run !== currentRun) return { result: "stopped", left: [] };
+    if (result !== "done") return { result, left: chunks.slice(i) };
+  }
+  return { result: "done", left: [] };
 }
 
 /** Pauses narration (browser voice or narrator). */
 export function pauseSpeaking(): void {
-  if (player && !player.paused) {
-    player.onpause = null;
-    player.pause();
-  }
+  if (player && !player.paused) player.pause();
   synth()?.pause();
 }
 
@@ -135,6 +132,7 @@ export function resumeSpeaking(): void {
 export function stopSpeaking(): void {
   currentRun++;
   if (player && !player.paused) player.pause();
+  endClip?.();
   const s = synth();
   if (!s) return;
   s.resume();
@@ -168,49 +166,66 @@ export function speechRun(): number {
   return currentRun;
 }
 
+interface SpeakOptions {
+  /** Report "novoice" instead of reading `lang` in some other language's voice. */
+  strict?: boolean;
+  /** Short prompts that must be heard now: the device voice first, then the narrator. */
+  quick?: boolean;
+  /** Called when sound actually begins, so a button can say "Preparing" until then. */
+  onStart?: () => void;
+}
+
 /** Speaks `text` and resolves when it finishes, is stopped, or fails. */
-export async function speakText(text: string, lang = "en-IN", opts: { strict?: boolean } = {}): Promise<SpeakResult> {
+export async function speakText(text: string, lang = "en-IN", opts: SpeakOptions = {}): Promise<SpeakResult> {
   stopSpeaking();
   const run = currentRun;
   const s = synth();
   const [voices] = await Promise.all([loadVoices(), tick(60)]);
   if (run !== currentRun) return "stopped";
   const voice = pickVoice(voices, lang);
-  // Narrator when it's cached, or when the device has no voice for this language.
-  const triedStudio = studioCache.has(`${lang}|${text}`) || studioPending.has(`${lang}|${text}`) || !voice || !s;
-  if (triedStudio) {
-    const studio = await speakStudio(text, lang, run);
-    if (studio) return studio;
-    if (run !== currentRun) return "stopped";
+  const useNarrator = !opts.quick || !voice || !s;
+
+  let left = splitForSpeech(text, NARRATOR_CHUNK);
+  if (useNarrator) {
+    const told = await narrate(left, lang, run, opts.onStart);
+    if (told.result) return told.result;
+    left = told.left;
     if (opts.strict && !voice) return "novoice";
   }
   if (!s) return "unsupported";
 
-  for (const chunk of splitForSpeech(text)) {
-    const result = await new Promise<SpeakResult>((resolve) => {
-      const u = new SpeechSynthesisUtterance(chunk);
-      u.lang = voice?.lang ?? lang;
-      if (voice) u.voice = voice;
-      u.onend = () => {
-        live.delete(u);
-        resolve("done");
-      };
-      u.onerror = (e) => {
-        live.delete(u);
-        resolve(e.error === "interrupted" || e.error === "canceled" ? "stopped" : "failed");
-      };
-      live.add(u);
-      s.resume();
-      s.speak(u);
-    });
+  for (const chunk of splitForSpeech(left.join(" "))) {
+    const result = await speakOnDevice(s, chunk, lang, voice, opts.onStart);
     if (run !== currentRun) return "stopped";
-    if (result === "failed" && !triedStudio) {
+    if (result === "failed" && !useNarrator) {
       // A network voice (e.g. "Google हिन्दी") can fail offline or mid-read: try the narrator.
-      return (await speakStudio(text, lang, run)) ?? "failed";
+      return (await narrate(left, lang, run, opts.onStart)).result ?? "failed";
     }
     if (result !== "done") return result;
   }
   return "done";
+}
+
+/** One sentence in the device's own voice. */
+function speakOnDevice(s: SpeechSynthesis, chunk: string, lang: string, voice: SpeechSynthesisVoice | null, onStart?: () => void): Promise<SpeakResult> {
+  return new Promise((resolve) => {
+    const u = new SpeechSynthesisUtterance(chunk);
+    u.lang = voice?.lang ?? lang;
+    if (voice) u.voice = voice;
+    u.rate = 0.95;
+    u.onstart = () => onStart?.();
+    u.onend = () => {
+      live.delete(u);
+      resolve("done");
+    };
+    u.onerror = (e) => {
+      live.delete(u);
+      resolve(e.error === "interrupted" || e.error === "canceled" ? "stopped" : "failed");
+    };
+    live.add(u);
+    s.resume();
+    s.speak(u);
+  });
 }
 
 /** True once the browser has any voice for `lang` (or its base language). */

@@ -5,33 +5,17 @@
 // Note: Architected and developed solely by ArslanML-Dev.
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { pickVoice } from "./speech";
 import { pauseSpeaking, primeSpeech, resumeSpeaking, speakText, stopSpeaking } from "./speak-text";
 import { speakLocalized } from "./speak-localized";
 
-export type AudioStatus = "idle" | "playing" | "paused";
+export type AudioStatus = "idle" | "preparing" | "playing" | "paused";
 
-const synth = () => (typeof window !== "undefined" && "speechSynthesis" in window ? window.speechSynthesis : null);
+const canSpeak = () => typeof window !== "undefined" && (typeof Audio !== "undefined" || "speechSynthesis" in window);
+const noChange = () => () => {};
 
-// Voices load asynchronously in Chromium; re-read them on "voiceschanged".
-function subscribeVoices(onChange: () => void) {
-  const s = synth();
-  s?.addEventListener("voiceschanged", onChange);
-  return () => s?.removeEventListener("voiceschanged", onChange);
-}
-let voiceCache: SpeechSynthesisVoice[] = [];
-function getVoices() {
-  const next = synth()?.getVoices() ?? [];
-  // Same array identity unless the list changed, as useSyncExternalStore needs.
-  if (next.length !== voiceCache.length) voiceCache = next;
-  return voiceCache;
-}
-const noVoices: SpeechSynthesisVoice[] = [];
-
-/** Reads text aloud with the browser's speech synthesis (no server, works offline). */
+/** Reads text aloud with Yatra's narrator, or the device's own voice when offline. */
 export function useAudioGuide() {
-  const supported = useSyncExternalStore(subscribeVoices, () => synth() !== null, () => false);
-  const voices = useSyncExternalStore(subscribeVoices, getVoices, () => noVoices);
+  const supported = useSyncExternalStore(noChange, canSpeak, () => false);
   const [status, setStatus] = useState<AudioStatus>("idle");
   // True when the last reading stopped on a synthesis error (e.g. a network
   // voice while offline), so the UI can say so instead of going quiet.
@@ -52,8 +36,11 @@ export function useAudioGuide() {
     // Inside the tap: unlock audio so the narrator can play after its fetch.
     primeSpeech();
     setFailed(false);
-    setStatus("playing");
-    const speaking = english && !lang.startsWith("en") ? speakLocalized(english, lang, text) : speakText(text, lang);
+    setStatus("preparing");
+    const onStart = () => {
+      if (run.current === id) setStatus((now) => (now === "preparing" ? "playing" : now));
+    };
+    const speaking = english && !lang.startsWith("en") ? speakLocalized(english, lang, text, { onStart }) : speakText(text, lang, { onStart });
     void speaking.then((result) => {
       if (run.current !== id) return;
       setStatus("idle");
@@ -77,7 +64,5 @@ export function useAudioGuide() {
     stopSpeaking();
   }, []);
 
-  const hasVoice = (lang: string) => pickVoice(voices, lang) !== null;
-
-  return { supported, status, failed, play, pause, resume, stop, hasVoice, voicesLoaded: voices.length > 0 };
+  return { supported, status, failed, play, pause, resume, stop };
 }

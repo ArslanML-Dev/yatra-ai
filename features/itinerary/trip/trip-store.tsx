@@ -9,6 +9,7 @@ import { createContext, useEffect, useReducer, type ReactNode } from "react";
 import type { ReferencePoint, Trip } from "@/types/trip";
 import { tripReducer, type TripAction, type TripState } from "./trip-reducer";
 import { createTripActions, type TripActions } from "./trip-actions";
+import { rememberTrip } from "./trip-catalog";
 import { clearStoredTrip, loadTrip, saveTrip } from "./persist";
 import { loadSavedPlaceIds, saveSavedPlaceIds } from "./saved-places-persist";
 
@@ -72,8 +73,10 @@ export function TripProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!state.hydrated) return;
-    if (state.trip) saveTrip(state.trip);
-    else clearStoredTrip();
+    if (state.trip) {
+      saveTrip(state.trip);
+      rememberTrip(state.trip);
+    } else clearStoredTrip();
   }, [state.trip, state.hydrated]);
 
   useEffect(() => {

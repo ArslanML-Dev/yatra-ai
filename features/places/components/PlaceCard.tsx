@@ -14,7 +14,7 @@ function shortBestTime(text: string): string {
 
 export function PlaceCard({ place, priority }: { place: Place; priority?: boolean }) {
   return (
-    <div className="group relative flex flex-col overflow-hidden rounded-2xl border-2 border-sandstone-300/80 bg-white shadow-soft transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-saffron-400/60 hover:shadow-lift focus-within:-translate-y-1 focus-within:border-saffron-400/60 focus-within:shadow-lift">
+    <div className="group relative flex flex-col overflow-hidden rounded-2xl border-2 border-sandstone-300/80 bg-white shadow-soft transition-[transform,box-shadow,border-color] duration-200 hover:border-saffron-400/60 hover:shadow-lift focus-within:-translate-y-1 focus-within:border-saffron-400/60 focus-within:shadow-lift">
       <div className="absolute right-3 top-3 z-10 rounded-full bg-white/90 backdrop-blur">
         <SavedToggle placeId={place.id} placeName={place.name} />
       </div>
@@ -24,7 +24,7 @@ export function PlaceCard({ place, priority }: { place: Place; priority?: boolea
             place={place}
             sizes="(min-width: 768px) 33vw, 100vw"
             priority={priority}
-            className="object-cover transition-transform duration-500 group-hover:scale-105 group-focus-within:scale-105"
+            className="object-cover transition-transform duration-500 group-focus-within:scale-105"
           />
         </div>
         <div className="flex flex-1 flex-col gap-2.5 border-t-4 border-saffron-500 p-5">
@@ -41,9 +41,9 @@ export function PlaceCard({ place, priority }: { place: Place; priority?: boolea
           <p className="line-clamp-2 text-[0.95rem] leading-6 tracking-[0.005em] text-ink/85">{place.description}</p>
           <div className="mt-auto flex flex-wrap gap-2 pt-2 text-[13px] font-semibold text-navy-900">
             {place.estimatedVisitMinutes > 0 && (
-              <span className="rounded-full border border-sandstone-300 px-3 py-1">⏱ {formatMinutes(place.estimatedVisitMinutes)}</span>
+              <span className="rounded-full border border-sandstone-300 px-3 py-1">{formatMinutes(place.estimatedVisitMinutes)}</span>
             )}
-            {place.bestTime && <span className="rounded-full border border-sandstone-300 px-3 py-1">🕒 {shortBestTime(place.bestTime)}</span>}
+            {place.bestTime && <span className="rounded-full border border-sandstone-300 px-3 py-1">{shortBestTime(place.bestTime)}</span>}
           </div>
         </div>
       </Link>

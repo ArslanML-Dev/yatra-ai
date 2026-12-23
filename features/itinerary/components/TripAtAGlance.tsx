@@ -46,14 +46,14 @@ export function TripAtAGlance({ itinerary, placesById }: { itinerary: Itinerary;
   const notes = beforeYouGo(itinerary, allStops);
 
   return (
-    <section id="trip-glance" aria-labelledby="trip-glance-title" className="mt-8 scroll-mt-32 rounded-3xl border border-sandstone-200/70 bg-white p-5 shadow-soft md:p-6">
+    <section id="trip-glance" aria-labelledby="trip-glance-title" className="rounded-3xl border border-sandstone-200/70 bg-white p-5 shadow-soft md:p-6">
       <h2 id="trip-glance-title" className="font-display text-2xl text-navy-900">
         Trip at a glance
       </h2>
       <ol className="mt-4 flex flex-col divide-y divide-sandstone-200/70">
         {days.map(({ day, stops, areas, minutes, meals }) => (
           <li key={day.dayNumber} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-3">
-            <span className="w-14 shrink-0 text-xs font-bold uppercase tracking-wider text-saffron-600">Day {day.dayNumber}</span>
+            <span className="w-14 shrink-0 text-xs font-bold text-saffron-600">Day {day.dayNumber}</span>
             <span className="min-w-0 flex-1 text-sm text-navy-900">
               <span className="font-semibold">{day.theme ?? (stops[0]?.name ? `From ${stops[0].name}` : "Your day")}</span>
               {areas.length > 0 && <span className="text-ink-soft"> · {areas.join(", ")}</span>}
@@ -65,7 +65,7 @@ export function TripAtAGlance({ itinerary, placesById }: { itinerary: Itinerary;
           </li>
         ))}
       </ol>
-      <h3 className="mt-5 text-xs font-semibold uppercase tracking-[0.2em] text-ink-soft/80">Before you go</h3>
+      <h3 className="mt-5 text-xs font-semibold text-ink-soft/80">Before you go</h3>
       <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-sm text-ink-soft">
         {notes.map((n) => (
           <li key={n}>{n}</li>

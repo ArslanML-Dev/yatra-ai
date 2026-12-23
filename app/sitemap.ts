@@ -20,6 +20,7 @@ const STATIC_ROUTES = [
   "/metro",
   "/essentials",
   "/kids",
+  "/hotels",
   "/plan",
   "/saved",
 ];

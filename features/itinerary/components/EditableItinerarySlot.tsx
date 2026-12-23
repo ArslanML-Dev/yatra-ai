@@ -168,7 +168,7 @@ export function EditableItinerarySlot({
         title={clock.startsWith("~") ? "Approximate time" : undefined}
       >
         <span className="block text-sm font-semibold tabular-nums text-navy-900">{time}</span>
-        {meridiem && <span className="mt-1 block text-[10px] font-medium uppercase tracking-[0.14em] text-ink-soft">{meridiem}</span>}
+        {meridiem && <span className="mt-1 block text-[10px] font-medium text-ink-soft">{meridiem}</span>}
       </p>
 
       {/* Route rail: a numbered dot in the stop's colour, line on to the next. */}
@@ -226,8 +226,8 @@ export function EditableItinerarySlot({
               ⋯
             </summary>
             <div className="absolute right-0 z-20 mt-1 flex w-52 flex-col rounded-xl border border-sandstone-200 bg-white p-1.5 shadow-lift">
-              <a href={directions?.url} className={menuItem}>🧭 Directions</a>
-              <Link href={`/map?highlight=${place.id}`} className={menuItem}>🗺️ View on map</Link>
+              <a href={directions?.url} className={menuItem}>Directions</a>
+              <Link href={`/map?highlight=${place.id}`} className={menuItem}>View on map</Link>
               <button type="button" disabled={isFirst} onClick={() => reorderStop(dayNumber, slot.id, "up")} className={menuItem}>
                 ↑ Earlier in the day
               </button>
@@ -252,11 +252,11 @@ export function EditableItinerarySlot({
                 </label>
               )}
               <button type="button" aria-pressed={Boolean(slot.locked)} onClick={() => toggleLock(slot.id)} className={menuItem}>
-                {slot.locked ? "🔓 Unlock" : "🔒 Lock as must-visit"}
+                {slot.locked ? "Unlock" : "Lock as must-visit"}
               </button>
               {!slot.locked && (
                 <button type="button" onClick={() => removeStop(slot.id)} className={`${menuItem} text-red-700`}>
-                  ✕ Remove
+                  Remove
                 </button>
               )}
             </div>

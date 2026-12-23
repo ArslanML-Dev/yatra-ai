@@ -7,6 +7,8 @@
 import { useId, useState } from "react";
 import { LUCKNOW_METRO_RED_LINE } from "@/lib/data/metro-stations.lucknow";
 import { compareRide, nearestStationIndex } from "../lib/metro-fare";
+import { Icon } from "@/components/ui/Icon";
+import type { IconName } from "@/components/ui/icon-paths";
 
 const byName = (name: string) => Math.max(0, LUCKNOW_METRO_RED_LINE.findIndex((s) => s.name === name));
 
@@ -41,10 +43,10 @@ export function MetroCompare() {
   const cheapest = r ? Math.min(r.metro.fare, r.road.auto[0], r.road.cab[0]) : 0;
   const fastest = r ? Math.min(r.metro.minutes, r.road.minutes) : 0;
 
-  const card = (icon: string, label: string, price: string, minutes: number, low: number, note: string) => (
+  const card = (icon: IconName, label: string, price: string, minutes: number, low: number, note: string) => (
     <div className={`flex flex-col gap-1 rounded-2xl border-2 p-4 ${low === cheapest ? "border-leaf-600 bg-leaf-600/5" : "border-sandstone-200 bg-white"}`}>
       <p className="flex items-center gap-2 font-display text-lg text-navy-900">
-        <span aria-hidden="true" className="text-2xl">{icon}</span> {label}
+        <Icon name={icon} className="h-6 w-6" /> {label}
       </p>
       <p className="font-display text-2xl text-navy-900">{price}</p>
       <p className="text-sm text-ink">
@@ -93,11 +95,11 @@ export function MetroCompare() {
         </label>
       </div>
       <div className="mt-3 flex flex-wrap gap-3 text-sm">
-        <button type="button" onClick={nearMe} className="font-semibold text-saffron-600 underline-offset-2 hover:underline">
-          {locating ? "Finding your nearest station…" : "📍 Start from the station nearest me"}
+        <button type="button" onClick={nearMe} className="min-h-11 font-semibold text-saffron-600 underline-offset-2 hover:underline">
+          {locating ? "Finding your nearest station…" : "Start from the station nearest me"}
         </button>
-        <label className="flex items-center gap-2 text-ink">
-          <input type="checkbox" checked={peak} onChange={(e) => setPeak(e.target.checked)} /> Rush hour traffic
+        <label className="flex min-h-11 items-center gap-2 text-ink">
+          <input type="checkbox" className="h-5 w-5" checked={peak} onChange={(e) => setPeak(e.target.checked)} /> Rush hour traffic
         </label>
       </div>
 
@@ -105,9 +107,9 @@ export function MetroCompare() {
       {r && (
         <>
           <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            {card("🚇", "Metro", `₹${r.metro.fare}`, r.metro.minutes, r.metro.fare, `${r.stops} stop${r.stops === 1 ? "" : "s"}, no traffic`)}
-            {card("🛺", "Auto", `₹${r.road.auto[0]}–${r.road.auto[1]}`, r.road.minutes, r.road.auto[0], `${r.road.km} km by road, agree the fare first`)}
-            {card("🚕", "App cab", `₹${r.road.cab[0]}–${r.road.cab[1]}`, r.road.minutes, r.road.cab[0], "Uber / Ola / Rapido quote, door to door")}
+            {card("metro", "Metro", `₹${r.metro.fare}`, r.metro.minutes, r.metro.fare, `${r.stops} stop${r.stops === 1 ? "" : "s"}, no traffic`)}
+            {card("auto", "Auto", `₹${r.road.auto[0]}–${r.road.auto[1]}`, r.road.minutes, r.road.auto[0], `${r.road.km} km by road, agree the fare first`)}
+            {card("car", "App cab", `₹${r.road.cab[0]}–${r.road.cab[1]}`, r.road.minutes, r.road.cab[0], "Uber / Ola / Rapido quote, door to door")}
           </div>
           <p className="mt-3 text-xs text-ink-soft">
             Estimates. Metro fares are ₹10–₹60 by distance; confirm at the ticket counter. Road times change with traffic; the metro doesn&rsquo;t.

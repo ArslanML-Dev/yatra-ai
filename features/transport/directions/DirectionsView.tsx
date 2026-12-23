@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import type { Coordinates } from "@/types/place";
+import type { Coordinates, Place } from "@/types/place";
 import type { TravelMode } from "@/features/transport/lib/osrm";
 import { fareRanges } from "@/features/transport/lib/fare";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { fetchRoute, type Route } from "./route";
 import { LiveNavigation, type NavFix } from "./LiveNavigation";
+import { DoorToDoorCard } from "./DoorToDoorCard";
 import { haversineDistanceKm } from "@/lib/geo/distance";
 
 /** Beyond this distance from the city centre, a road route and ride quote make no sense. */
@@ -21,6 +22,9 @@ const MapView = dynamic(() => import("@/features/map/components/MapView").then((
   ssr: false,
   loading: () => <Skeleton className="h-full w-full" />,
 });
+
+/** One shared empty list: a new one each render would redraw the map's markers on every GPS fix. */
+const NO_PLACES: Place[] = [];
 
 const fmtKm = (n: number) => `${n < 10 ? n.toFixed(1) : Math.round(n)} km`;
 const fmtMin = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`);
@@ -35,8 +39,15 @@ export function DirectionsView({ to, from: given, name, mode: initialMode }: { t
   const outside = awayKm > OUTSIDE_CITY_KM;
   const key = from && !outside ? `${from.lat},${from.lng}>${to.lat},${to.lng}:${mode}` : "";
   const [navFix, setNavFix] = useState<NavFix | null>(null);
+  const pin = useMemo(() => ({ coordinates: to, label: name }), [to, name]);
+  /** Direction of travel when a new route is planned on the move. */
+  const facing = useRef<number | null>(null);
   const mapBox = useRef<HTMLDivElement>(null);
   const navigating = navFix !== null;
+  const onTheMove = useRef(false);
+  useEffect(() => {
+    onTheMove.current = navigating;
+  }, [navigating]);
   // On a phone the map sits below the steps: bring it into view when navigation starts.
   useEffect(() => {
     if (navigating && window.matchMedia("(max-width: 1023px)").matches) mapBox.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -63,11 +74,19 @@ export function DirectionsView({ to, from: given, name, mode: initialMode }: { t
   useEffect(() => {
     if (!from || outside) return;
     let live = true;
-    void fetchRoute(from, to, mode).then((r) => live && setFound({ key, route: r }));
+    void fetchRoute(from, to, mode, facing.current).then((r) => {
+      // Mid-journey, the old route beats a straight-line guess.
+      if (live && !(r.estimated && onTheMove.current)) setFound({ key, route: r });
+    });
     return () => {
       live = false;
     };
   }, [from, to, mode, key, outside]);
+
+  function replan(at: Coordinates, heading: number | null) {
+    facing.current = heading;
+    setFrom(at);
+  }
 
   const tab = (m: TravelMode, label: string) => (
     <button
@@ -84,13 +103,12 @@ export function DirectionsView({ to, from: given, name, mode: initialMode }: { t
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1.3fr]">
       <div className="flex flex-col gap-5">
         <div>
-          <p className="text-sm font-bold uppercase tracking-widest text-saffron-600">Directions</p>
-          <h1 className="mt-2 font-display text-[clamp(1.9rem,6vw,2.6rem)] leading-tight text-navy-900">{name}</h1>
-          <p className="mt-1 text-ink-soft">{from === CHARBAGH ? "From Charbagh station" : from === AIRPORT ? "From the airport" : given ? "From your previous stop" : from ? "From where you are now" : "Starting point needed"}</p>
+          <h1 className="font-display text-[clamp(1.9rem,6vw,2.6rem)] leading-tight text-navy-900">{name}</h1>
+          <p className="mt-1 text-ink-soft">{from === CHARBAGH ? "From Charbagh station" : from === AIRPORT ? "From the airport" : given && from === given ? "From your previous stop" : from ? "From where you are now" : "Starting point needed"}</p>
         </div>
         <div className="flex gap-2">
-          {tab("drive", "🚗 By road")}
-          {tab("walk", "🚶 On foot")}
+          {tab("drive", "By road")}
+          {tab("walk", "On foot")}
         </div>
 
         {locating && <Skeleton className="h-24 w-full rounded-2xl" />}
@@ -104,7 +122,7 @@ export function DirectionsView({ to, from: given, name, mode: initialMode }: { t
             <p className="font-display text-2xl text-navy-900">You&apos;re outside Lucknow</p>
             <p className="mt-1 text-ink-soft">You are about {Math.round(awayKm)} km from the city, too far for a ride quote. Take a train or a flight in, then start from where you arrive.</p>
             <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-              <Link href="/transport" className="min-h-11 rounded-xl bg-navy-900 px-4 py-2.5 text-center font-semibold text-white hover:bg-navy-800">🚆 Trains and ✈️ flights to Lucknow</Link>
+              <Link href="/transport" className="min-h-11 rounded-xl bg-navy-900 px-4 py-2.5 text-center font-semibold text-white hover:bg-navy-800">Trains and flights to Lucknow</Link>
               <button type="button" onClick={() => setFrom(CHARBAGH)} className="min-h-11 rounded-xl bg-sandstone-100 px-4 font-semibold text-navy-900 hover:bg-sandstone-200">Start from Charbagh station</button>
               <button type="button" onClick={() => setFrom(AIRPORT)} className="min-h-11 rounded-xl bg-sandstone-100 px-4 font-semibold text-navy-900 hover:bg-sandstone-200">Start from the airport</button>
             </div>
@@ -136,12 +154,13 @@ export function DirectionsView({ to, from: given, name, mode: initialMode }: { t
           </div>
         )}
 
-        {route && !route.estimated && <LiveNavigation route={route} destination={to} onFix={setNavFix} onReroute={setFrom} />}
+        {from && route && !navigating && <DoorToDoorCard from={from} to={to} />}
 
+        {route && !route.estimated && <LiveNavigation route={route} by={mode} destination={to} onFix={setNavFix} onReroute={replan} />}
       </div>
 
-      <div ref={mapBox} className="h-[60vh] min-h-80 overflow-hidden rounded-2xl border border-sandstone-200 lg:sticky lg:top-24">
-        <MapView places={[]} center={to} pin={{ coordinates: to, label: name }} route={route?.line} follow={navFix ?? undefined} />
+      <div ref={mapBox} className={`scroll-mb-24 overflow-hidden rounded-2xl border border-sandstone-200 lg:sticky lg:top-24 lg:h-[70vh] ${navigating ? "h-[calc(100dvh-26rem)] min-h-60" : "h-[60vh] min-h-80"}`}>
+        <MapView places={NO_PLACES} center={to} pin={pin} route={route?.line} follow={navFix ?? undefined} />
       </div>
     </div>
   );

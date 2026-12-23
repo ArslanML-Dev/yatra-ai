@@ -376,7 +376,7 @@ export const heritagePlaces: Place[] = [
     images: [
       {
         url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Dilkusha6.jpg/960px-Dilkusha6.jpg",
-        alt: "The ruined towers of Dilkusha Kothi, Lucknow",
+        alt: "Dilkusha Kothi in an old photograph, before it became the ruin seen today",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Dilkusha6.jpg",
       },

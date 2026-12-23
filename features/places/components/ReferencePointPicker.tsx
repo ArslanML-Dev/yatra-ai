@@ -68,14 +68,14 @@ export function ReferencePointPicker({ places }: ReferencePointPickerProps) {
           type="button"
           onClick={requestLocation}
           disabled={status === "requesting"}
-          className="rounded-full bg-navy-900 px-4 py-1.5 text-xs font-medium text-ivory transition-colors hover:bg-navy-800 disabled:opacity-60"
+          className="min-h-11 rounded-xl bg-navy-900 px-4 text-sm font-medium text-ivory transition-colors hover:bg-navy-800 disabled:opacity-60"
         >
           {status === "requesting" ? "Locating…" : "Use my location"}
         </button>
         <button
           type="button"
           onClick={() => setPickerOpen((v) => !v)}
-          className="rounded-full border border-navy-900/20 px-4 py-1.5 text-xs font-medium text-navy-900 transition-colors hover:bg-sandstone-100"
+          className="min-h-11 rounded-xl border border-navy-900/20 px-4 text-sm font-medium text-navy-900 transition-colors hover:bg-sandstone-100"
         >
           Choose starting point
         </button>
@@ -96,7 +96,7 @@ export function ReferencePointPicker({ places }: ReferencePointPickerProps) {
               key={place.id}
               type="button"
               onClick={() => handlePlaceSelect(place)}
-              className="rounded-full bg-sandstone-100 px-4 py-1.5 text-xs font-medium text-ink-soft transition-colors hover:bg-sandstone-200"
+              className="min-h-11 rounded-xl bg-sandstone-100 px-4 text-sm font-medium text-ink-soft transition-colors hover:bg-sandstone-200"
             >
               {place.name}
             </button>

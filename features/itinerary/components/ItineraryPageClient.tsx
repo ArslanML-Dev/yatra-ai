@@ -5,8 +5,7 @@
 // Note: Architected and developed solely by ArslanML-Dev.
 
 
-import { useEffect, useMemo, useRef } from "react";
-import Link from "next/link";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Itinerary } from "@/types/itinerary";
 import type { Place } from "@/types/place";
@@ -25,7 +24,11 @@ import { ExpenseSplitter } from "./ExpenseSplitter";
 import { TripFlyover } from "./TripFlyover";
 import { TripAtAGlance } from "./TripAtAGlance";
 import { SafetyCard } from "@/features/emergency/components/SafetyCard";
-import { TripOrganizer, TripSectionNav } from "./TripOrganizer";
+import { TripOrganizer, TripTabs, type TripTab } from "./TripOrganizer";
+import { StayCard } from "@/features/hotels/components/StayCard";
+import { useHotelPicks } from "@/features/hotels/lib/use-hotel-picks";
+import type { HotelPick } from "@/features/hotels/lib/auto-pick";
+import { stayAsAccommodation, stayStore } from "@/features/hotels/lib/stay";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 
@@ -40,7 +43,7 @@ export function ItineraryPageClient({
   places,
   hasQueryParams,
 }: ItineraryPageClientProps) {
-  const { trip, hydrated, startTrip, clearTrip, setStartDate } = useTrip();
+  const { trip, hydrated, startTrip, setStartDate, setAccommodationLocation } = useTrip();
   // Weather + air quality, fetched once and shared by Trip check and the day cards.
   const conditions = useTripConditions(trip, places);
   const dayDate = (n: number) => (trip?.startDate ? tripDayDate(trip.startDate, n) : undefined);
@@ -52,10 +55,24 @@ export function ItineraryPageClient({
   useEffect(() => {
     if (!hydrated || initializedRef.current) return;
     initializedRef.current = true;
-    if (hasQueryParams) startTrip(wrapItineraryAsTrip(serverItinerary));
+    if (hasQueryParams) {
+      startTrip({ ...wrapItineraryAsTrip(serverItinerary), accommodationLocation: stayAsAccommodation(stayStore.get()) });
+      // The trip is saved now: drop the query, or every reload would make another one.
+      window.history.replaceState(null, "", "/plan/itinerary");
+    }
     // No trip yet: the person picks their choices first, never a ready-made plan.
     else if (!trip) router.replace("/plan");
   }, [hydrated, hasQueryParams, trip, serverItinerary, startTrip, router]);
+
+  const picks = useHotelPicks(trip?.itinerary, placesById);
+  const needsHotel = Boolean(trip && !trip.accommodationLocation && !trip.noHotel);
+  const stayAt = useEffectEvent((pick: HotelPick, source: "auto" | "user-stated") =>
+    setAccommodationLocation({ label: pick.hotel.name, coordinates: pick.hotel.coordinates, source, capturedAt: new Date().toISOString() }),
+  );
+  useEffect(() => {
+    if (needsHotel && picks?.length) stayAt(picks[0], "auto");
+  }, [needsHotel, picks]);
+  const [tab, setTab] = useState<TripTab>("days");
 
   const noTripYet = !hasQueryParams && (!hydrated || !trip);
 
@@ -67,24 +84,17 @@ export function ItineraryPageClient({
   const mustVisitCount = allSlots.filter((s) => s.locked).length;
   const firstStop = allSlots[0] ? placesById.get(allSlots[0].placeId)?.coordinates : undefined;
 
-  function handleStartOver() {
-    clearTrip();
-  }
-
   if (noTripYet) {
     return <p className="mx-auto max-w-3xl px-6 py-16 text-sm text-ink-soft">Opening the planner…</p>;
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-16">
-      <Link href="/plan" className="text-sm font-medium text-saffron-600 hover:underline">
-        ← Adjust preferences
-      </Link>
-      <h1 className="mt-3 font-display text-[clamp(2.25rem,7vw,3rem)] leading-[1.05] text-navy-900">Your Lucknow trip</h1>
+    <div className="mx-auto max-w-3xl px-6 py-10 md:py-14">
+      <h1 className="font-display text-[clamp(2.25rem,7vw,3rem)] leading-[1.05] text-navy-900">Your Lucknow trip</h1>
       {summary && <p className="mt-4 text-ink-soft">{summary}</p>}
 
       <div className="mt-4 flex flex-wrap gap-2">
-        {itinerary.plannedBy === "gemini" && <Badge tone="leaf">✨ AI-planned</Badge>}
+        {itinerary.plannedBy === "gemini" && <Badge tone="leaf">AI-planned</Badge>}
         <Badge tone="navy">
           {itinerary.days.length} day{itinerary.days.length > 1 ? "s" : ""}
         </Badge>
@@ -107,18 +117,18 @@ export function ItineraryPageClient({
         </label>
       )}
 
-      <TripSectionNav />
+      <TripTabs value={tab} onChange={setTab} />
 
-      <TripAtAGlance itinerary={itinerary} placesById={placesById} />
-
-      <TripOrganizer startDate={trip?.startDate} firstStop={firstStop} />
-
-      <section id="trip-days" aria-label="Day plan" className="mt-10 scroll-mt-32">
-        <h2 className="font-display text-2xl text-navy-900">Day by day</h2>
-        <p className="mt-1 text-ink-soft">Each stop shows how to get there, the fair fare and what&rsquo;s nearby. Drag or ask below to change it.</p>
-        <div className="mt-4">
-          <TripFlyover itinerary={itinerary} placesById={placesById} />
-        </div>
+      <section role="tabpanel" id="trip-days" aria-labelledby="tab-days" hidden={tab !== "days"} className="mt-6">
+        {itinerary.days.length > 1 && (
+          <StayCard
+            stay={trip?.accommodationLocation}
+            picks={picks}
+            noHotel={Boolean(trip?.noHotel)}
+            onChoose={(pick) => setAccommodationLocation({ label: pick.hotel.name, coordinates: pick.hotel.coordinates, source: "user-stated", capturedAt: new Date().toISOString() })}
+            onNone={() => setAccommodationLocation(null)}
+          />
+        )}
         <div className="mt-6 flex flex-col gap-6">
           {itinerary.days.map((day) => (
             <EditableItineraryDayCard
@@ -136,40 +146,36 @@ export function ItineraryPageClient({
         <div className="mt-6">
           <TripEditChat allPlaces={places} />
         </div>
+        <div className="mt-6">
+          <TripFlyover itinerary={itinerary} placesById={placesById} />
+        </div>
       </section>
 
-      <section id="trip-checks" aria-label="Weather and checks" className="mt-10 scroll-mt-32">
+      <section role="tabpanel" id="trip-ready" aria-labelledby="tab-ready" hidden={tab !== "ready"} className="mt-6 flex flex-col gap-8">
+        <TripOrganizer trip={trip} firstStop={firstStop} />
         <TripChecksPanel places={places} conditions={conditions} />
+        <TripAtAGlance itinerary={itinerary} placesById={placesById} />
       </section>
 
-      <section id="trip-budget" aria-label="Budget" className="mt-10 scroll-mt-32">
+      <section role="tabpanel" id="trip-budget" aria-labelledby="tab-budget" hidden={tab !== "budget"} className="mt-6 flex flex-col gap-6">
         <BudgetPlanner itinerary={itinerary} placesById={placesById} />
-
-        {trip && (
-          <div className="mt-6">
-            <ExpenseSplitter tripId={trip.id} />
-          </div>
-        )}
+        {trip && <ExpenseSplitter tripId={trip.id} />}
       </section>
 
-      <div id="trip-share" className="mt-10 flex scroll-mt-32 flex-wrap items-center justify-between gap-4">
-        <div className="flex gap-4">
-          <Button href="/map" variant="outline">
-            View on map
-          </Button>
-          <Button href="/plan" variant="ghost" onClick={handleStartOver}>
-            Start over
-          </Button>
-        </div>
+      <section role="tabpanel" id="trip-share" aria-labelledby="tab-share" hidden={tab !== "share"} className="mt-6 flex flex-col gap-8">
         <div className="flex min-w-0 flex-wrap items-center gap-3 [&>*]:min-w-0">
-          <CalendarExportButton itinerary={itinerary} placesById={placesById} startDate={trip?.startDate} />
           <ShareTripButton itinerary={itinerary} placesById={placesById} />
+          <CalendarExportButton itinerary={itinerary} placesById={placesById} startDate={trip?.startDate} />
         </div>
-      </div>
-
-      <div className="mt-10">
+        <p className="text-ink-soft">
+          This trip is kept in My trips on this device. Starting a new one won&rsquo;t remove it.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <Button href="/trips" variant="outline">My trips</Button>
+          <Button href="/plan" variant="ghost">Plan another trip</Button>
+        </div>
         <SafetyCard compact />
-      </div>
+      </section>
     </div>
   );
 }

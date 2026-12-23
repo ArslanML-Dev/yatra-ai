@@ -19,7 +19,7 @@ export function ItinerarySlot({ slot, place }: { slot: ItinerarySlotType; place?
       className="flex gap-4 rounded-xl border border-sandstone-200/70 bg-white p-4 transition-colors hover:border-saffron-400"
     >
       <div className="w-20 shrink-0">
-        <p className="text-xs font-medium uppercase tracking-wide text-saffron-600">
+        <p className="text-xs font-medium text-saffron-600">
           {TIME_LABELS[slot.timeOfDay]}
         </p>
       </div>

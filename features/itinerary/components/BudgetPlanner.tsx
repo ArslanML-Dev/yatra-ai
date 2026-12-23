@@ -27,6 +27,8 @@ import {
   type CostCategory,
   type RideMode,
 } from "@/features/itinerary/trip/budget-plan";
+import { Icon } from "@/components/ui/Icon";
+import type { IconName } from "@/components/ui/icon-paths";
 
 const COLOR: Record<CostCategory, string> = {
   stay: "bg-navy-900",
@@ -35,7 +37,7 @@ const COLOR: Record<CostCategory, string> = {
   tickets: "bg-gold-400",
   extras: "bg-sandstone-300",
 };
-const ICON: Record<CostCategory, string> = { stay: "🛏️", food: "🍛", transport: "🛺", tickets: "🎟️", extras: "🛍️" };
+const ICON: Record<CostCategory, IconName> = { stay: "bed", food: "food", transport: "auto", tickets: "ticket", extras: "bag" };
 
 type View = "trip" | "day" | "person";
 
@@ -137,7 +139,7 @@ export function BudgetPlanner({ itinerary, placesById }: { itinerary: Itinerary;
           />
         </label>
         <div className="flex items-center justify-between gap-2 rounded-xl border border-sandstone-200 px-3 py-2">
-          <span className="text-sm text-ink-soft">👥 Travellers</span>
+          <span className="text-sm text-ink-soft">Travellers</span>
           <Stepper value={settings.people} min={1} max={20} onChange={(people) => update({ people })} label="travellers" />
         </div>
       </div>
@@ -215,7 +217,7 @@ export function BudgetPlanner({ itinerary, placesById }: { itinerary: Itinerary;
             <Stepper value={settings.nights} min={0} max={30} onChange={(nights) => update({ nights })} label="nights" small /> nights
           </span>
           <button type="button" aria-pressed={settings.stayBooked} onClick={() => update({ stayBooked: !settings.stayBooked })} className={pill(settings.stayBooked)}>
-            {settings.stayBooked ? "✓ Already booked" : "Already booked?"}
+            {settings.stayBooked ? "Already booked" : "Already booked?"}
           </button>
         </Row>
         {!settings.stayBooked && settings.nights > 0 && (
@@ -248,7 +250,8 @@ export function BudgetPlanner({ itinerary, placesById }: { itinerary: Itinerary;
             return (
               <li key={c} className="grid grid-cols-[7.5rem_1fr_auto] items-center gap-3 text-sm">
                 <span className="text-ink-soft">
-                  {ICON[c]} {CATEGORY_LABEL[c]}
+                  <Icon name={ICON[c]} className="mr-1.5 h-4 w-4 align-[-0.15em]" />
+                  {CATEGORY_LABEL[c]}
                 </span>
                 <span className="h-2.5 overflow-hidden rounded-full bg-sandstone-100">
                   <span className={`block h-full ${COLOR[c]} transition-[width] duration-300`} style={{ width: `${(plan.byCategory[c] / max) * 100}%` }} />
@@ -285,8 +288,9 @@ export function BudgetPlanner({ itinerary, placesById }: { itinerary: Itinerary;
                     {d.lines.map((l, i) => (
                       <li key={`${l.label}-${i}`} className="flex justify-between gap-3 text-ink-soft">
                         <span className="min-w-0 truncate">
-                          {ICON[l.category]} {l.label}
-                          {l.verified && <span className="ml-1 text-leaf-600" title="Price from verified place data">✓</span>}
+                          <Icon name={ICON[l.category]} className="mr-1.5 h-4 w-4 align-[-0.15em]" />
+                          {l.label}
+                          {l.verified && <span className="ml-1 text-leaf-600" title="Price from verified place data"><Icon name="check" className="h-4 w-4 align-[-0.15em]" /></span>}
                         </span>
                         <span className="shrink-0 font-medium text-navy-900">{formatRupees(l.amount)}</span>
                       </li>
@@ -356,7 +360,7 @@ export function BudgetPlanner({ itinerary, placesById }: { itinerary: Itinerary;
       </div>
 
       <p className="mt-4 text-xs text-ink-soft/70">
-        Built from your {plan.days.flatMap((d) => d.lines).length} plan items; {verifiedLines} use verified place prices (✓), the rest typical rates.
+        Built from your {plan.days.flatMap((d) => d.lines).length} plan items; {verifiedLines} use verified place prices (marked with a tick), the rest typical rates.
         Hotels: check booking sites for your dates.
       </p>
     </div>
@@ -366,7 +370,7 @@ export function BudgetPlanner({ itinerary, placesById }: { itinerary: Itinerary;
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="w-12 shrink-0 text-xs font-semibold uppercase tracking-wide text-ink-soft">{label}</span>
+      <span className="w-12 shrink-0 text-xs font-semibold text-ink-soft">{label}</span>
       {children}
     </div>
   );

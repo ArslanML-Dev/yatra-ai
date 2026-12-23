@@ -5,15 +5,12 @@
 import type { Coordinates } from "@/types/place";
 import { haversineDistanceKm } from "@/lib/geo/distance";
 import type { RouteStep } from "./route";
+import type { IconName } from "@/components/ui/icon-paths";
 
-/** Closer than this to a turn counts as having reached it. */
-export const STEP_REACHED_M = 25;
 /** Further than this from the route line counts as off route. */
-export const OFF_ROUTE_M = 60;
+export const OFF_ROUTE_M = { walk: 40, drive: 60 } as const;
 /** Closer than this to the destination counts as arrived. */
 export const ARRIVED_M = 30;
-
-const toPoint = ([lng, lat]: [number, number]): Coordinates => ({ lat, lng });
 
 /** Metres between two points. */
 export function metres(a: Coordinates, b: Coordinates): number {
@@ -28,77 +25,23 @@ export function bearing(a: Coordinates, b: Coordinates): number {
   return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
 }
 
-/** Shortest distance in metres from p to the segment a-b (flat-earth, fine at city scale). */
-function toSegmentM(p: Coordinates, a: Coordinates, b: Coordinates): number {
-  const k = 111_320 * Math.cos((p.lat * Math.PI) / 180);
-  const ax = (a.lng - p.lng) * k, ay = (a.lat - p.lat) * 110_570;
-  const bx = (b.lng - p.lng) * k, by = (b.lat - p.lat) * 110_570;
-  const dx = bx - ax, dy = by - ay;
-  const len = dx * dx + dy * dy;
-  const t = len === 0 ? 0 : Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len));
-  return Math.hypot(ax + t * dx, ay + t * dy);
-}
-
-/** Metres from p to the nearest point of the route line. */
-export function distanceToLineM(p: Coordinates, line: [number, number][]): number {
-  if (line.length === 0) return Infinity;
-  if (line.length === 1) return metres(p, toPoint(line[0]));
-  let best = Infinity;
-  for (let i = 1; i < line.length; i++) best = Math.min(best, toSegmentM(p, toPoint(line[i - 1]), toPoint(line[i])));
-  return best;
-}
-
-/**
- * Index of the next manoeuvre to announce. Steps already passed (we came
- * within STEP_REACHED_M of them, or a later one is closer) are skipped,
- * so jumping ahead on the route never leaves the banner behind.
- */
-export function nextStepIndex(p: Coordinates, steps: RouteStep[], current: number): number {
-  let i = Math.max(1, current);
-  while (i < steps.length - 1) {
-    const here = steps[i].at;
-    const after = steps[i + 1].at;
-    if (!here || !after) break;
-    const dHere = metres(p, toPoint(here));
-    const dAfter = metres(p, toPoint(after));
-    // Reached the turn, or already past it (closer to the next turn than the turn itself is),
-    // so a sparse GPS fix that skips the turn's radius still moves on.
-    const passed = dHere < 300 && dAfter < metres(toPoint(here), toPoint(after)) - 15;
-    if (dHere <= STEP_REACHED_M || dAfter < dHere || passed) i++;
-    else break;
-  }
-  return Math.min(i, steps.length - 1);
-}
-
 /** A big arrow for a manoeuvre. */
-export function turnArrow(step: RouteStep | undefined): string {
-  if (!step) return "⬆️";
-  if (step.type === "arrive") return "🏁";
-  if (step.type === "roundabout" || step.type === "rotary") return "🔄";
+export function turnArrow(step: RouteStep | undefined): { icon: IconName; rotate: number } {
+  if (!step) return { icon: "up", rotate: 0 };
+  if (step.type === "arrive") return { icon: "flag", rotate: 0 };
+  if (step.type === "roundabout" || step.type === "rotary" || step.type === "roundabout turn") return { icon: "roundabout", rotate: 0 };
   const m = step.modifier ?? "";
-  if (m === "uturn") return "↩️";
-  if (m.includes("left")) return m.includes("slight") ? "↖️" : "⬅️";
-  if (m.includes("right")) return m.includes("slight") ? "↗️" : "➡️";
-  return "⬆️";
+  if (m === "uturn") return { icon: "uturn", rotate: 0 };
+  const angle = m.includes("slight") ? 45 : m.includes("sharp") ? 135 : 90;
+  if (m.includes("left")) return { icon: "up", rotate: -angle };
+  if (m.includes("right")) return { icon: "up", rotate: angle };
+  return { icon: "up", rotate: 0 };
 }
 
 /** "in 350 m" / "in 1.2 km". */
 export function inDistance(m: number): string {
   if (m < 1000) return `in ${Math.max(10, Math.round(m / 10) * 10)} m`;
   return `in ${(m / 1000).toFixed(1)} km`;
-}
-
-/** Points along the route every `stepM` metres, for the "Preview the drive" demo. */
-export function samplePath(line: [number, number][], stepM: number): Coordinates[] {
-  const out: Coordinates[] = [];
-  for (let i = 1; i < line.length; i++) {
-    const a = toPoint(line[i - 1]);
-    const b = toPoint(line[i]);
-    const n = Math.max(1, Math.round(metres(a, b) / stepM));
-    for (let k = 0; k < n; k++) out.push({ lat: a.lat + ((b.lat - a.lat) * k) / n, lng: a.lng + ((b.lng - a.lng) * k) / n });
-  }
-  if (line.length) out.push(toPoint(line[line.length - 1]));
-  return out;
 }
 
 export type NavVoiceLang = "en" | "hi";
@@ -134,7 +77,8 @@ export function stepTextHi(step: RouteStep): string {
       return "आपकी मंज़िल आ जाएगी";
     case "roundabout":
     case "rotary":
-      return `गोल चक्कर से ${step.name ? `${step.name} की ओर ` : ""}निकलें`;
+    case "roundabout turn":
+      return `गोल चक्कर से ${step.exit ? `${step.exit} नंबर के रास्ते से ` : ""}${step.name ? `${step.name} की ओर ` : ""}निकलें`;
     case "merge":
     case "on ramp":
     case "off ramp":
@@ -145,7 +89,11 @@ export function stepTextHi(step: RouteStep): string {
   }
 }
 
-/** The full spoken line for the next turn. */
-export function spokenStep(step: RouteStep, toTurnM: number, lang: NavVoiceLang): string {
+/** Distances at which a turn is called out again. The first is the "now" call. */
+export const REMIND_M = { walk: [25], drive: [90, 400] } as const;
+
+/** The full spoken line for the next turn. `now` is the short reminder just before it. */
+export function spokenStep(step: RouteStep, toTurnM: number, lang: NavVoiceLang, now = false): string {
+  if (now) return lang === "hi" ? `अब ${stepTextHi(step)}` : `Now, ${step.text.charAt(0).toLowerCase()}${step.text.slice(1)}`;
   return lang === "hi" ? `${spokenDistance(toTurnM, "hi")}, ${stepTextHi(step)}` : `${spokenDistance(toTurnM, "en")}, ${step.text}`;
 }

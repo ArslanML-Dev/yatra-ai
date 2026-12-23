@@ -5,6 +5,7 @@
 import type { Metadata } from "next";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { PlannerForm } from "@/features/planner/components/PlannerForm";
+import { TripCatalog } from "@/features/itinerary/components/TripCatalog";
 import type { PlaceCategory } from "@/types/place";
 
 const MOODS: PlaceCategory[] = ["heritage", "food", "shopping", "parks", "riverfront_evening", "culture"];
@@ -28,9 +29,6 @@ export default async function PlanPage({
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 md:py-16">
-      <p className="text-sm font-medium uppercase tracking-widest text-saffron-600">
-        Plan my trip
-      </p>
       <h1 className="mt-3 font-display text-[clamp(2.25rem,7vw,3rem)] leading-[1.05] text-navy-900">
         Say it, type it or tap it
       </h1>
@@ -40,6 +38,9 @@ export default async function PlanPage({
       </p>
       <div className="mt-8">
         <PlannerForm places={places} initialText={initialText} initialMood={initialMood} />
+      </div>
+      <div className="mt-14 empty:hidden">
+        <TripCatalog places={places} limit={3} />
       </div>
     </div>
   );

@@ -47,7 +47,7 @@ export default async function MetroPage() {
         <div className="bg-jaali-light pointer-events-none absolute inset-0 opacity-40" aria-hidden="true" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-2">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.25em] text-gold-400">
+            <p className="text-sm font-semibold text-gold-400">
               <span lang="hi" className="font-display text-lg normal-case tracking-normal text-[#ffd9a0]">लखनऊ मेट्रो</span> · Metro tours
             </p>
             <h1 className="no-ornament mt-3 font-display text-[clamp(2.4rem,8vw,4.5rem)] leading-[0.98]">
@@ -58,9 +58,9 @@ export default async function MetroPage() {
               walk, and fly the walk in 3D before you go.
             </p>
             <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-[#f3dfc6]">
-              <li>✦ Fares about ₹10 to ₹60</li>
-              <li>✦ Usual hours about 6 am to 10 pm</li>
-              <li>✦ Same line from the airport and Charbagh</li>
+              <li>Fares about ₹10 to ₹60</li>
+              <li>Usual hours about 6 am to 10 pm</li>
+              <li>Same line from the airport and Charbagh</li>
             </ul>
           </div>
           <MetroLineDiagram highlight={tours.map((t) => t.station.name)} className="h-auto w-full text-ivory" />
@@ -81,7 +81,7 @@ export default async function MetroPage() {
             <a
               key={g.station.osmNodeId}
               href={`#station-${g.index + 1}`}
-              className="shrink-0 rounded-full border border-sandstone-200 bg-white px-3 py-1.5 text-xs font-medium text-navy-900 hover:border-[#d7263d]"
+              className="flex min-h-11 shrink-0 items-center rounded-xl border border-sandstone-200 bg-white px-3 text-sm font-medium text-navy-900 hover:border-[#d7263d]"
             >
               {g.index + 1}. {g.station.name.replace("Chaudhary Charan Singh International Airport", "Airport")}
             </a>

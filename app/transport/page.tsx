@@ -9,6 +9,8 @@ import { PlaceCard } from "@/features/places/components/PlaceCard";
 import { FareEstimator } from "@/features/transport/components/FareEstimator";
 import { MetroCompare } from "@/features/transport/components/MetroCompare";
 import { wikipediaPages } from "@/lib/ai/discover";
+import { Icon } from "@/components/ui/Icon";
+import type { IconName } from "@/components/ui/icon-paths";
 
 export const metadata: Metadata = {
   title: "Getting Around Lucknow — Yatra AI",
@@ -17,7 +19,7 @@ export const metadata: Metadata = {
 
 const ARRIVE = [
   {
-    icon: "✈️",
+    icon: "plane" as IconName,
     title: "By air",
     body: "Chaudhary Charan Singh International Airport (LKO) is in Amausi, about 14 km south of Hazratganj. Direct flights connect Delhi, Mumbai, Bengaluru, Kolkata and the Gulf.",
     tips: [
@@ -27,7 +29,7 @@ const ARRIVE = [
     ],
   },
   {
-    icon: "🚆",
+    icon: "metro" as IconName,
     title: "By train",
     body: "Most trains stop at Charbagh, where two stations stand side by side: Lucknow Charbagh (LKO) and Lucknow Junction (LJN). Some also stop at Gomti Nagar (GTNR) in the east of the city.",
     tips: [
@@ -37,7 +39,7 @@ const ARRIVE = [
     ],
   },
   {
-    icon: "🚌",
+    icon: "bus" as IconName,
     title: "By bus",
     body: "UPSRTC government buses arrive at Alambagh bus terminal (for Delhi, Agra, Kanpur and the west) and Kaiserbagh bus station (for routes to the north and east).",
     tips: [
@@ -46,7 +48,7 @@ const ARRIVE = [
     ],
   },
   {
-    icon: "🚗",
+    icon: "car" as IconName,
     title: "By road",
     body: "The Agra–Lucknow Expressway links Lucknow with Agra, and through the Yamuna Expressway with Delhi (roughly 6–7 hours). NH-27 brings you from Kanpur (about 90 km), and the Purvanchal Expressway from the east.",
     tips: [
@@ -57,11 +59,11 @@ const ARRIVE = [
 ];
 
 const AROUND = [
-  { icon: "🚇", title: "Metro", wiki: "Lucknow Metro", body: "One line (Red Line) from the airport through Charbagh, Hazratganj and up to Munshi Pulia. Fares about ₹10–60, clean and air-conditioned. Best for long north–south trips." },
-  { icon: "🛺", title: "Auto-rickshaw", wiki: "Auto rickshaw", body: "Everywhere, for short and medium hops. Meters are rarely used: agree the price first. Shared autos on main roads cost far less." },
-  { icon: "🔋", title: "E-rickshaw", wiki: "Electric rickshaw", body: "Cheap shared rides on fixed routes, perfect for the old city (Chowk, Aminabad, Imambaras). Pay per seat." },
-  { icon: "🚕", title: "App cabs and bike taxis", wiki: "Taxicabs of India", body: "Uber, Ola and Rapido work across the city. The app price is a good honest reference even if you then take an auto." },
-  { icon: "🚶", title: "On foot", wiki: "Husainabad Clock Tower", body: "Old Lucknow is best walked: Bara Imambara, Rumi Darwaza, Chota Imambara and the clock tower are a short stroll apart." },
+  { icon: "metro" as IconName, title: "Metro", wiki: "Lucknow Metro", body: "One line (Red Line) from the airport through Charbagh, Hazratganj and up to Munshi Pulia. Fares about ₹10–60, clean and air-conditioned. Best for long north–south trips." },
+  { icon: "auto" as IconName, title: "Auto-rickshaw", wiki: "Auto rickshaw", body: "Everywhere, for short and medium hops. Meters are rarely used: agree the price first. Shared autos on main roads cost far less." },
+  { icon: "auto" as IconName, title: "E-rickshaw", wiki: "Electric rickshaw", body: "Cheap shared rides on fixed routes, perfect for the old city (Chowk, Aminabad, Imambaras). Pay per seat." },
+  { icon: "car" as IconName, title: "App cabs and bike taxis", wiki: "Taxicabs of India", body: "Uber, Ola and Rapido work across the city. The app price is a good honest reference even if you then take an auto." },
+  { icon: "walk" as IconName, title: "On foot", wiki: "Husainabad Clock Tower", body: "Old Lucknow is best walked: Bara Imambara, Rumi Darwaza, Chota Imambara and the clock tower are a short stroll apart." },
 ];
 
 const SCAM_TIPS = [
@@ -80,9 +82,8 @@ export default async function TransportPage() {
   const spots = [...hubs, ...all.filter((p) => p.category !== "transport")].map((p) => ({ id: p.id, name: p.name, coordinates: p.coordinates }));
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-16">
-      <p className="text-sm font-semibold uppercase tracking-widest text-saffron-600">Getting around</p>
-      <h1 className="mt-3 font-display text-[clamp(2.25rem,7vw,3.25rem)] leading-[1.05] text-navy-900">Arrive easy, ride fair</h1>
+    <div className="mx-auto max-w-5xl px-6 py-8 md:py-14">
+      <h1 className="font-display text-[clamp(2.25rem,7vw,3.25rem)] leading-[1.05] text-navy-900">Arrive easy, ride fair</h1>
       <p className="mt-4 max-w-2xl text-lg text-ink-soft">
         How to reach Lucknow, the best way to move around once you&rsquo;re here, and what a ride should really cost, so nobody overcharges you.
       </p>
@@ -97,7 +98,7 @@ export default async function TransportPage() {
           {ARRIVE.map((a) => (
             <article key={a.title} className="rounded-2xl border border-sandstone-200 bg-white p-5">
               <p className="flex items-center gap-3 font-display text-h4 text-navy-900">
-                <span aria-hidden="true" className="text-3xl">{a.icon}</span>
+                <Icon name={a.icon} className="h-7 w-7 text-saffron-600" />
                 {a.title}
               </p>
               <p className="mt-3 text-ink">{a.body}</p>
@@ -129,7 +130,7 @@ export default async function TransportPage() {
           <ul className="mt-3 grid grid-cols-1 gap-2 text-ivory/90 sm:grid-cols-2">
             {SCAM_TIPS.map((t) => (
               <li key={t} className="flex gap-2">
-                <span aria-hidden="true" className="text-saffron-400">✓</span>
+                <Icon name="check" className="mt-1 h-4 w-4 text-saffron-400" />
                 {t}
               </li>
             ))}
@@ -149,7 +150,7 @@ export default async function TransportPage() {
               )}
               <div className="p-5">
               <p className="flex items-center gap-2 font-display text-lg text-navy-900">
-                <span aria-hidden="true" className="text-2xl">{m.icon}</span>
+                <Icon name={m.icon} className="h-6 w-6 text-saffron-600" />
                 {m.title}
               </p>
               <p className="mt-2 text-sm text-ink-soft">{m.body}</p>

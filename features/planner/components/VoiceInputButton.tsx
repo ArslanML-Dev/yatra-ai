@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { useSpeechRecognition } from "@/lib/hooks/use-speech-recognition";
 import { useVoiceLanguage } from "@/lib/i18n/voice-language";
 import { languageFor } from "@/lib/i18n/languages";
+import { Icon } from "@/components/ui/Icon";
 
 interface VoiceInputButtonProps {
   onTranscript: (text: string) => void;
@@ -20,7 +21,7 @@ export function VoiceInputButton({ onTranscript }: VoiceInputButtonProps) {
     return (
       <span className="inline-flex items-center gap-1.5 text-xs text-ink-soft/50">
         <span aria-hidden="true" className="text-base opacity-40">
-          🎙️
+          <Icon name="mic" />
         </span>
         Voice input isn&rsquo;t supported in this browser.
       </span>
@@ -35,7 +36,7 @@ export function VoiceInputButton({ onTranscript }: VoiceInputButtonProps) {
   if (status === "received") {
     return (
       <div className="mt-3 rounded-xl bg-sandstone-100 p-4">
-        <p className="text-xs font-medium uppercase tracking-wide text-ink-soft/70">I heard:</p>
+        <p className="text-xs font-medium text-ink-soft/70">I heard:</p>
         {/* Uncontrolled + keyed on transcript so each new capture seeds a
             fresh editable draft without needing an effect to sync state. */}
         <textarea
@@ -68,7 +69,7 @@ export function VoiceInputButton({ onTranscript }: VoiceInputButtonProps) {
   if (status === "denied" || status === "error") {
     return (
       <div className="mt-2 flex items-center gap-2 text-xs text-ink-soft">
-        <span aria-hidden="true">⚠️</span>
+        <Icon name="warning" className="h-4 w-4" />
         <span>{errorMessage ?? "Voice input failed — try again."}</span>
         <button
           type="button"
@@ -97,7 +98,7 @@ export function VoiceInputButton({ onTranscript }: VoiceInputButtonProps) {
           listening ? "animate-pulse bg-saffron-600 text-ivory" : "bg-sandstone-100 text-ink-soft hover:bg-sandstone-200"
         }`}
       >
-        {listening ? "⏹️" : "🎙️"}
+        <Icon name={listening ? "stop" : "mic"} />
       </button>
     </div>
   );

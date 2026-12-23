@@ -10,6 +10,7 @@ import { selectRepresentativePlace } from "@/lib/data/select-representative-plac
 import { CategoryCard } from "@/features/places/discovery/CategoryCard";
 import { CityIntro } from "@/features/explore/CityIntro";
 import { LUCKNOW_REEL } from "@/features/explore/lucknow-reel";
+import { Icon } from "@/components/ui/Icon";
 
 export const metadata: Metadata = {
   title: "Explore Lucknow — Yatra AI",
@@ -30,7 +31,7 @@ const FACTS = [
   { value: "1775", label: "the year it became the Nawabs' capital" },
   { value: "21", label: "metro stations" },
   { value: "Awadhi", label: "cuisine, slow-cooked dum style" },
-  { value: "Chikankari", label: "hand embroidery, famous worldwide" },
+  { value: "Chikan", label: "chikankari hand embroidery, famous worldwide" },
 ];
 
 export default async function ExplorePage() {
@@ -39,10 +40,9 @@ export default async function ExplorePage() {
   return (
     <>
       <CityIntro scenes={LUCKNOW_REEL} city="Lucknow" tagline="The City of Nawabs: grand monuments, legendary food and a famous old-world courtesy." />
-    <div className="mx-auto max-w-6xl px-6 py-16">
+    <div className="mx-auto max-w-6xl px-6 py-8 md:py-14">
       <section aria-labelledby="about-city" className="grid grid-cols-1 gap-10 lg:grid-cols-[1.4fr_1fr]">
         <div>
-          <p className="text-sm font-bold uppercase tracking-widest text-saffron-600">About the city</p>
           <h2 id="about-city" className="mt-3 font-display text-[clamp(2rem,6vw,3.25rem)] leading-[1.08] text-navy-900">
             &ldquo;Muskuraiye, aap Lucknow mein hain.&rdquo;
           </h2>
@@ -74,9 +74,6 @@ export default async function ExplorePage() {
         </dl>
       </section>
 
-      <p className="mt-20 text-sm font-bold uppercase tracking-widest text-saffron-600">
-        Explore
-      </p>
       <h2 className="mt-3 max-w-2xl font-display text-[clamp(2rem,6vw,2.75rem)] leading-[1.05] text-navy-900">
         Pick what you love
       </h2>
@@ -89,12 +86,12 @@ export default async function ExplorePage() {
         ))}
         <Link
           href="/kids"
-          className="group relative flex h-72 flex-col justify-end overflow-hidden rounded-2xl border-2 border-sandstone-300/80 bg-gradient-to-br from-gulabi-500 to-brick-700 p-6 shadow-soft transition-[box-shadow,border-color] hover:border-saffron-500 hover:shadow-lift"
+          className="group relative flex h-72 flex-col justify-end overflow-hidden rounded-2xl border-2 border-sandstone-300/80 bg-brick-700 p-6 shadow-soft transition-[box-shadow,border-color] hover:border-saffron-500 hover:shadow-lift"
         >
-          <span aria-hidden="true" className="absolute right-6 top-6 text-6xl">🎡</span>
+          <Icon name="wheel" className="absolute right-6 top-6 h-14 w-14" />
           <h3 className="font-display text-2xl leading-tight text-[#fff8ec]">Kids &amp; family</h3>
           <p className="mt-2 text-[0.95rem] font-medium leading-6 text-[#fff8ec]">Water parks, pools, amusement parks, play zones and the zoo.</p>
-          <span className="mt-3 inline-flex items-center text-sm font-medium text-gold-400 transition-transform group-hover:translate-x-1">Explore →</span>
+          <span className="mt-3 inline-flex items-center text-sm font-medium text-gold-400">Explore</span>
         </Link>
       </div>
     </div>
