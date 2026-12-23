@@ -130,7 +130,7 @@ export function OnBoardPanel({ stops, onPlace }: { stops: RouteStop[]; onPlace: 
                   setGetOff(Number(e.target.value));
                   if (alarm === "ringing") setAlarm("off");
                 }}
-                className="mt-1 block min-h-12 w-full max-w-sm rounded-lg bg-white px-3 text-ink"
+                className="mt-1 block min-h-12 w-full max-w-sm rounded-lg bg-[#ffffff] px-3 text-[#14171a]"
               >
                 {stops.map((s, i) => (s.halt && (i >= fix.next || i === getOff) ? <option key={i} value={i}>{s.station.name}</option> : null))}
               </select>
