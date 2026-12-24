@@ -17,7 +17,7 @@
 [data-world="kids"], [data-tint="kids"], :root:has([data-world="kids"]) { --h: 232; --c: 1.2; --ground: #226d9a; --lamp: #f7c948; }
 [data-world="stay"], [data-tint="stay"], :root:has([data-world="stay"]) { --h: 62; --c: 0.75; --ground: #52301f; --lamp: #f2b765; }
 [data-world="nearby"], [data-tint="nearby"], :root:has([data-world="nearby"]) { --h: 190; --c: 0.85; --ground: #0f4d51; --lamp: #edbb58; }
-/* Planning pages keep the site's own dusk indigo and muslin. */
+/* Planning pages keep the site's own colours. */
 [data-world="trip"] { --ground: #e9e8e1; --lamp: #f2a541; }
 [data-world="sos"] { --ground: #b3141f; --lamp: #ffffff; }
 
@@ -59,111 +59,47 @@
   --panel: oklch(0.29 calc(0.04 * var(--c)) var(--h));
 }
 
-/* ---------- The top of a page ---------- */
+/* ---------- The top of a page: one large photo, its name in white over the dark side of it ---------- */
 
-.world-head { position: relative; isolation: isolate; overflow: hidden; display: grid; background: var(--wall, var(--ground)); color: #fff; }
+.world-head { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; min-height: 21rem; background: #0c0d14; color: #fff; }
 .world-head h1 { color: inherit; }
-.world-title { position: relative; padding: 1.5rem 1rem 1.25rem; grid-row: 1; }
-.world-verse { margin-top: 0.75rem; max-width: 30rem; font-family: var(--font-display); font-size: clamp(1.2rem, 2.2vw, 1.55rem); line-height: 1.25; text-wrap: balance; }
+.world-scene { position: absolute; inset: 0; z-index: -1; }
+.world-scene::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(8 9 16 / 0.2), rgb(8 9 16 / 0.62) 45%, rgb(8 9 16 / 0.78)); }
+.world-title { width: 100%; max-width: 80rem; margin-inline: auto; padding: 5rem 1rem 1rem; }
+.world-title > * { max-width: 36rem; }
+.world-verse { margin-top: 0.75rem; font-family: var(--font-display); font-size: clamp(1.2rem, 2.2vw, 1.55rem); line-height: 1.25; text-wrap: balance; }
+.world-place { width: 100%; max-width: 80rem; margin-inline: auto; padding: 0 1rem 1rem; font-size: 1rem; color: rgb(255 255 255 / 0.85); }
 /* Pages with a tool to use keep the space for the tool on a phone. */
-@media (max-width: 639px) { :is([data-world="trip"], [data-world="stay"], [data-world="kids"]) .world-verse { display: none; } }
-.world-scene, .scene { position: relative; }
-.world-scene { grid-row: 2; height: 12.5rem; }
-/* On pages with a tool to use, the scene stays small on a phone. */
-:is([data-world="travel"], [data-world="stay"], [data-world="nearby"], [data-world="kids"]) .world-scene { height: 7.5rem; }
-.scene, .scene > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-@media (min-width: 640px) { .world-title { padding-inline: 1.5rem; } }
+@media (max-width: 639px) {
+  :is([data-world="travel"], [data-world="stay"], [data-world="kids"]).world-head { min-height: 0; }
+  :is([data-world="travel"], [data-world="stay"], [data-world="kids"]) .world-title { padding-top: 2.5rem; }
+  :is([data-world="stay"], [data-world="kids"], [data-world="trip"]) .world-verse { display: none; }
+}
+@media (min-width: 640px) { .world-title, .world-place { padding-inline: 1.5rem; } }
 @media (min-width: 1024px) {
-  .world-head { min-height: 25rem; }
-  .world-title { grid-area: 1 / 1; align-self: center; width: 100%; max-width: 80rem; margin-inline: auto; padding-block: 3rem; }
-  .world-title > * { max-width: 32rem; }
-  .world-head .world-scene { grid-area: 1 / 1; height: auto; }
+  .world-head { min-height: 29rem; }
+  .world-title { padding-bottom: 2.5rem; }
+  .world-place { position: absolute; inset: auto 0 0; padding-bottom: 2.6rem; text-align: right; pointer-events: none; }
+  .world-scene::after { background: linear-gradient(90deg, rgb(8 9 16 / 0.82), rgb(8 9 16 / 0.5) 45%, transparent 75%), linear-gradient(transparent 60%, rgb(8 9 16 / 0.7)); }
 }
 
-/* The scene settles as the page opens, like a camera coming to rest. */
+/* The photo settles as the page opens, like a camera coming to rest. */
 @media (prefers-reduced-motion: no-preference) {
-  /* Each world has its own tempo: a bazaar is brisk, the river takes its time. */
-  :is([data-world="parks"], [data-world="river"]) { --tempo: 3s; }
-  :is([data-world="heritage"], [data-world="culture"], [data-world="stay"]) { --tempo: 2.4s; }
-  .scene { animation: scene-settle var(--tempo, 1.4s) cubic-bezier(0.16, 1, 0.3, 1) both; transform-origin: 70% 60%; }
-  @keyframes scene-settle { from { transform: scale(1.07); } }
+  .world-scene > img { animation: scene-settle 2.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  @keyframes scene-settle { from { transform: scale(1.06); } }
 }
 ::view-transition-group(.world-morph) { animation-duration: 460ms; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
 ::view-transition-old(.world-morph), ::view-transition-new(.world-morph) { height: 100%; object-fit: cover; }
 @media (prefers-reduced-motion: reduce) { ::view-transition-group(.world-morph) { animation: none; } }
 
-/* Photos in the scene */
-.scene-windows { position: absolute; inset: 0; display: flex; justify-content: center; align-items: flex-end; gap: 0.75rem; padding-inline: 1rem; }
-.window { position: relative; flex: 0 1 13rem; }
-.window-photo { position: absolute; overflow: hidden; background: #0004; }
-@media (min-width: 1024px) { .scene-windows { left: auto; width: min(48vw, 42rem); right: max(1.5rem, calc((100vw - 80rem) / 2 + 1.5rem)); gap: 1.25rem; padding: 0; } }
+/* Shopping: real chikankari, the embroidery sold there. */
+[data-world="shopping"] .world-scene { background: url("/lucknow/chikan-indigo.webp") 50% 40% / cover; }
 
-/* Heritage: thin lakhauri bricks in lime mortar, and plastered arches. */
-[data-world="heritage"], .tile[data-tint="heritage"] {
-  background:
-    radial-gradient(120% 130% at 82% 0%, rgb(255 205 140 / 0.3), transparent 60%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='116' height='48'%3E%3Cg fill='none' stroke='%23e8c9a4' stroke-opacity='.2' stroke-width='1.6'%3E%3Cpath d='M0 .8h116M0 12.8h116M0 24.8h116M0 36.8h116M14 1v12M72 1v12M43 13v12M101 13v12M22 25v12M80 25v12M51 37v12M109 37v12'/%3E%3C/g%3E%3Cg fill='%23000' fill-opacity='.09'%3E%3Cpath d='M15 2h56v10H15zM44 38h6v10h-6zM81 26h34v10H81zM0 14h42v10H0z'/%3E%3C/g%3E%3C/svg%3E"),
-    var(--ground);
-}
-.window-arch { height: 94%; background: #ecd9b8; clip-path: url(#scalloped-arch); }
-.window-arch .window-photo { inset: 6px 6px 0; clip-path: url(#scalloped-arch); }
-.window-arch:nth-child(2) { height: 100%; flex-basis: 15rem; }
-@media (min-width: 1024px) { .window-arch { height: 74%; } .window-arch:nth-child(2) { height: 90%; } }
-
-/* --wall is the colour behind a page's title when it differs from the tile's --ground. */
-
-/* Food: a turmeric dastarkhwan printed in madder red, with copper thalis. */
-[data-world="food"], .tile[data-tint="food"] { color: #3d1206; }
-[data-world="food"]::before {
-  content: ""; position: absolute; inset: auto 0 0; height: 1.75rem; z-index: 1; background-color: #8e2a17;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='28'%3E%3Cg fill='%23f3c765'%3E%3Cpath d='M22 5c6 3 9 7 6 12-2 4-8 4-10 0-1-3 1-6 4-6-1 3 1 4 3 3 2-3 0-6-3-9z'/%3E%3Ccircle cx='0' cy='14' r='2.6'/%3E%3Ccircle cx='44' cy='14' r='2.6'/%3E%3Cpath d='M0 1.5h44v1.6H0zM0 25h44v1.6H0z'/%3E%3C/g%3E%3C/svg%3E");
-}
-[data-theme="dark"] [data-world="food"] { --wall: #54240f; color: #fff3da; }
-.scene-food .scene-windows { align-items: center; padding-bottom: 2rem; }
-.window-plate { aspect-ratio: 1; border-radius: 50%; box-shadow: 0 18px 28px -12px rgb(60 20 0 / 0.55); }
-.window-plate, .plate { background: conic-gradient(from 210deg, #7d3f1d, #f0b88a 12%, #a85a2e 26%, #e9a877 40%, #8a451f 55%, #ffd6b0 68%, #a2562b 82%, #7d3f1d); }
-.window-plate .window-photo { inset: 7%; border-radius: 50%; box-shadow: inset 0 0 0 2px #6b3216; }
-.window-plate:nth-child(2) { flex-basis: 19rem; z-index: 1; margin-inline: -0.5rem; }
-@media (min-width: 1024px) { .scene-food .scene-windows { width: min(50vw, 46rem); gap: 0; } }
-
-/* Shopping: real chikankari, dyed and hung out to dry. */
-[data-world="shopping"] { --wall: #f3dcd8; color: #571a31; }
-[data-theme="dark"] [data-world="shopping"] { --wall: #3a1426; color: #ffe9ee; }
-.cloth-line { position: absolute; inset: 0; }
-.cloth-line::before { content: ""; position: absolute; inset: 0.75rem 0 auto; height: 3px; background: #7c5a3c; }
-.cloth {
-  position: absolute; top: 0.6rem; left: var(--at); width: 15.5%; height: 88%;
-  background: linear-gradient(90deg, rgb(0 0 0 / 0.14), transparent 14% 24%, rgb(0 0 0 / 0.1) 33%, transparent 45% 58%, rgb(0 0 0 / 0.13) 70%, transparent 82%, rgb(0 0 0 / 0.1)),
-    url("/lucknow/chikan-muslin.webp") calc(var(--at) * 1.1) 40% / 700px auto, var(--dye);
-  background-blend-mode: multiply;
-  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 10px) no-repeat, radial-gradient(circle at 50% 0, #000 10px, transparent 10.5px) bottom left / 20px 10px repeat-x;
-  mask: linear-gradient(#000 0 0) top / 100% calc(100% - 10px) no-repeat, radial-gradient(circle at 50% 0, #000 10px, transparent 10.5px) bottom left / 20px 10px repeat-x;
-}
-.cloth:nth-child(even) { height: 72%; }
-[data-theme="dark"] .cloth { filter: brightness(0.72) saturate(1.25); }
-@media (min-width: 1024px) { .cloth-line { left: auto; width: 50vw; } .cloth-line::before { top: 1.6rem; left: 0; } .cloth { top: 1.5rem; } }
-
-/* Parks: photos grow like leaves, under a neem branch. */
-[data-world="parks"], .tile[data-tint="parks"] { background: radial-gradient(90% 120% at 74% 20%, #2b6a45, var(--ground) 70%); }
-.neem { filter: drop-shadow(0 8px 10px rgb(0 20 10 / 0.35)); }
-.neem-front { z-index: 1; }
-.scene-parks .scene-windows { align-items: center; }
-.window-leaf { height: 82%; }
-.window-leaf .window-photo { inset: 0; }
-.window-leaf .window-photo, .leaf { border-radius: 72% 10% 72% 10% / 52% 10% 52% 10%; }
-.window-leaf:nth-child(2) { margin-top: 2.5rem; }
-.window-leaf:nth-child(even) .window-photo { border-radius: 10% 72% 10% 72% / 10% 52% 10% 52%; }
-@media (min-width: 1024px) { .window-leaf { height: 62%; margin-top: 6rem; } .window-leaf:nth-child(2) { margin-top: 1rem; } .scene-parks .window:nth-child(3) { margin-top: 8rem; } }
-
-/* Riverfront: the drawing fills the whole top, so the title sits in the sky. */
-@media (min-width: 1024px) {
-  :is([data-world="river"], [data-world="travel"]) { min-height: 29rem; }
-  :is([data-world="river"], [data-world="travel"]) .world-title { align-self: start; padding-top: 2.25rem; }
-  :is([data-world="river"], [data-world="travel"]) .world-title > * { max-width: 46rem; }
-}
-
-.night-fish { display: none; fill: none; stroke: #f6cf98; stroke-width: 2; stroke-linecap: round; opacity: 0.55; }
-[data-theme="dark"] .night-fish { display: block; }
+/* Nearby, your trips and SOS: the name, and nothing in the way. */
+:is([data-world="nearby"], [data-world="trip"], [data-world="sos"]).world-head { min-height: 0; background: none; color: var(--color-navy-900); }
+:is([data-world="nearby"], [data-world="trip"], [data-world="sos"]) .world-scene { display: none; }
+:is([data-world="nearby"], [data-world="trip"], [data-world="sos"]) .world-title { padding-block: 2.25rem 1.25rem; }
+[data-world="sos"].world-head { background: var(--ground); color: #fff; }
 
 /* A place nobody has shared a free photo of: jali screen work over its category's colour. */
 .no-photo::before {
@@ -172,99 +108,25 @@
   -webkit-mask: radial-gradient(60% 60% at 50% 45%, transparent 35%, #000); mask: radial-gradient(60% 60% at 50% 45%, transparent 35%, #000);
 }
 
-/* Culture: gilt frames on a gallery wall, each under its own lamp. */
-[data-world="culture"] { background: linear-gradient(#0000 88%, #0003 88% 89%, #2a1220 89%), var(--ground); }
-.scene-culture .scene-windows { align-items: center; padding-bottom: 1.5rem; }
-.window-frame { height: 74%; }
-.window-frame, .frame { background: #f4ecdc; border: 7px solid; border-image: linear-gradient(135deg, #f1d490, #8f6325 30%, #e2bb6c 52%, #7a5220 76%, #d9b064) 1; box-shadow: 0 14px 22px -8px rgb(0 0 0 / 0.6); }
-.window-frame .window-photo { inset: 8px; }
-.window-frame::before { content: ""; position: absolute; z-index: -1; inset: -4.5rem -2.5rem -2rem; background: radial-gradient(50% 46% at 50% 46%, rgb(255 214 150 / 0.38), transparent); }
-.window-frame:nth-child(2) { height: 92%; }
-@media (min-width: 1024px) { .window-frame { height: 46%; } .window-frame:nth-child(2) { height: 62%; } }
-
-/* Travel: Charbagh, further and paler with every row of domes. */
-[data-world="travel"] { background: linear-gradient(#cfd9df, #e7dfd2); color: #1b2b3a; }
-.fog-sun { fill: #fbe3b4; } .fog-far { fill: #bccad3; } .fog-mid { fill: #94a8b6; } .fog-near { fill: #8c4a40; } .fog-band { fill: #eadfce; } .fog-lamp { fill: #f6dcae; }
-[data-theme="dark"] [data-world="travel"] { background: linear-gradient(#17212d, #35404b); color: #eef3f6; }
-[data-theme="dark"] .fog-sun { fill: #e9ecdf; } [data-theme="dark"] .fog-far { fill: #2c3946; } [data-theme="dark"] .fog-mid { fill: #212c38; } [data-theme="dark"] .fog-near { fill: #131a22; } [data-theme="dark"] .fog-band { fill: #2f3a45; } [data-theme="dark"] .fog-lamp { fill: #f2b765; }
-
-/* Kids: an open sky, for kites. */
-[data-world="kids"] { background: linear-gradient(#17567f, #2f7ba6); }
-[data-theme="dark"] [data-world="kids"] { background: linear-gradient(#0f2b4a, #274d74); }
-
-[data-world="stay"] { background: linear-gradient(#3b2116, #5d3824); }
-
-[data-world="nearby"] { --wall: #f1e6cc; color: #15393b; }
-[data-theme="dark"] [data-world="nearby"] { --wall: #12282b; color: #f3ead2; }
-@media (min-width: 1024px) {
-  [data-world="nearby"] .world-title { align-self: start; padding-top: 2.5rem; }
-  [data-world="nearby"] .world-title > * { max-width: 44rem; }
-  [data-world="nearby"] .scene { top: auto; height: 11rem; }
-}
-
-/* Trip: the page's name on real chikankari: white by day, indigo by night. */
-[data-world="trip"] { background: linear-gradient(90deg, #eef0ef 30%, #eef0efe0 48%, #eef0ef00 74%), url("/lucknow/chikan-muslin.webp") 40% 40% / cover; color: #17213f; }
-[data-theme="dark"] [data-world="trip"] { background: linear-gradient(90deg, #0f1730 30%, #0f1730d9 48%, #0f173000 74%), url("/lucknow/chikan-indigo.webp") 40% 40% / cover; color: #fff; }
-[data-world="trip"] .world-scene { display: none; }
-@media (max-width: 639px) {
-  [data-world="trip"] { background: linear-gradient(#eef0ef00, #eef0ef 5.5rem), url("/lucknow/chikan-muslin.webp") 40% 0 / 640px auto; }
-  [data-theme="dark"] [data-world="trip"] { background: linear-gradient(#0f173000, #0f1730 5.5rem), url("/lucknow/chikan-indigo.webp") 40% 0 / 640px auto; }
-  [data-world="trip"] .world-title { padding-top: 5rem; }
-}
-@media (min-width: 1024px) { [data-world="trip"] { min-height: 17rem; } }
-
-/* SOS: red, and nothing in the way. */
-[data-world="sos"] { min-height: 0; }
-[data-world="sos"] .world-scene { display: none; }
-
 /* ---------- Cards ---------- */
 
-/* A category's tile on Explore: its ground, and one photo in its own shape. */
-.tile { position: relative; overflow: hidden; border-radius: var(--radius-2xl); background: var(--ground); color: #fff; }
+/* A category's tile on Explore: one photo, with its name on it. */
+.tile { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: flex-end; min-height: 20rem; background: #0c0d14; color: #fff; }
 .tile h3 { color: inherit; }
-.tile[data-tint="shopping"] { background: linear-gradient(#a83a5b, #8c2c4b); }
+.tile-words { position: relative; z-index: 1; width: 100%; padding: 6rem 1.5rem 1.5rem; background: linear-gradient(transparent, rgb(8 9 16 / 0.62) 38%, rgb(8 9 16 / 0.88)); }
+@media (min-width: 1024px) { .tile { min-height: 25rem; } }
 
-/* The photo on a place card, cut the way its kind of place looks. */
-.cut { position: relative; overflow: hidden; background: var(--color-sandstone-100); }
-[data-tint="heritage"] > .cut { clip-path: url(#scalloped-arch); aspect-ratio: 1 / 1.02; }
-[data-tint="food"] > .cut { aspect-ratio: 1; border-radius: 50%; overflow: visible; background: none; }
-.place-card[data-tint="food"] > .cut { width: 76%; margin-inline: auto; }
-[data-tint="food"] > .cut::before { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 14px 22px -10px rgb(60 20 0 / 0.5); background: conic-gradient(from 210deg, #7d3f1d, #f0b88a 12%, #a85a2e 26%, #e9a877 40%, #8a451f 55%, #ffd6b0 68%, #a2562b 82%, #7d3f1d); }
-[data-tint="food"] > .cut > .cut-photo { inset: 5%; border-radius: 50%; }
-[data-tint="food"] > .cut > .cut-photo > span { left: 50%; bottom: 9%; translate: -50%; white-space: nowrap; }
-[data-tint="shopping"] > .cut {
-  aspect-ratio: 1 / 1.02;
-  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 11px) no-repeat, radial-gradient(circle at 50% 0, #000 12px, transparent 12.5px) bottom left / 24px 12px repeat-x;
-  mask: linear-gradient(#000 0 0) top / 100% calc(100% - 11px) no-repeat, radial-gradient(circle at 50% 0, #000 12px, transparent 12.5px) bottom left / 24px 12px repeat-x;
-}
-[data-tint="parks"] > .cut { aspect-ratio: 1 / 1.02; border-radius: 72% 10% 72% 10% / 52% 10% 52% 10%; }
-[data-tint="river"] > .cut {
-  aspect-ratio: 3 / 2;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 200' preserveAspectRatio='none'%3E%3Cpath d='M0 0H300V184Q281 200 262 184T225 184 188 184 150 184 112 184 75 184 38 184 0 184Z'/%3E%3C/svg%3E") 0 0 / 100% 100%;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 200' preserveAspectRatio='none'%3E%3Cpath d='M0 0H300V184Q281 200 262 184T225 184 188 184 150 184 112 184 75 184 38 184 0 184Z'/%3E%3C/svg%3E") 0 0 / 100% 100%;
-}
-[data-tint="culture"] > .cut { aspect-ratio: 3 / 2; border: 7px solid; border-image: linear-gradient(135deg, #f1d490, #8f6325 30%, #e2bb6c 52%, #7a5220 76%, #d9b064) 1; box-shadow: 0 12px 20px -10px rgb(0 0 0 / 0.5); }
-[data-tint="culture"] > .cut > .cut-photo { inset: 9px; }
-[data-tint="culture"] > .cut { background: #f7f1e4; }
-[data-tint="travel"] > .cut { aspect-ratio: 3 / 2; border-radius: var(--radius-xl); }
+/* The photo on a place card. */
+.cut { position: relative; overflow: hidden; aspect-ratio: 4 / 3; background: var(--color-sandstone-100); }
 .cut-photo { position: absolute; inset: 0; overflow: hidden; }
 
-/* Parks and monuments are laid out as a walk, not a grid of boxes. */
-@media (min-width: 1024px) {
-  .place-list[data-list="parks"] > :nth-child(even) { translate: 0 3rem; }
-  .place-list[data-list="parks"] { padding-bottom: 3rem; }
-  .place-list[data-list="heritage"] > :nth-child(3n + 2) { translate: 0 2rem; }
-  .place-list[data-list="heritage"] { padding-bottom: 2rem; }
-  .place-list:is([data-list="river"], [data-list="parks"], [data-list="travel"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* A photo comes a little closer under the pointer. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .slow-zoom { transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1); }
+  .group:hover .slow-zoom { transform: scale(1.035); }
 }
 
-/* A place's page: the photo's lower edge belongs to its world. */
-.place-edge { position: absolute; inset: auto 0 -1px; height: 26px; background: var(--color-ivory); }
-[data-edge="heritage"] .place-edge, [data-edge="shopping"] .place-edge, [data-edge="food"] .place-edge {
-  -webkit-mask: radial-gradient(circle at 50% 0, transparent 17px, #000 17.5px) bottom / 36px 26px repeat-x; mask: radial-gradient(circle at 50% 0, transparent 17px, #000 17.5px) bottom / 36px 26px repeat-x;
-}
-[data-edge="parks"] .place-edge, [data-edge="river"] .place-edge {
-  height: 40px;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 40' preserveAspectRatio='none'%3E%3Cpath d='M0 20C100 44 200-6 300 14S500 38 600 20V40H0Z'/%3E%3C/svg%3E") 0 0 / 600px 40px repeat-x;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 40' preserveAspectRatio='none'%3E%3Cpath d='M0 20C100 44 200-6 300 14S500 38 600 20V40H0Z'/%3E%3C/svg%3E") 0 0 / 600px 40px repeat-x;
+/* The riverfront, parks and stations have few places, so their photos are larger. */
+@media (min-width: 1024px) {
+  .place-list:is([data-list="river"], [data-list="parks"], [data-list="travel"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

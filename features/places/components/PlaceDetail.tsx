@@ -22,11 +22,10 @@ export function PlaceDetail({ place, allPlaces }: { place: Place; allPlaces: Pla
   const directions = useDirectionsLink(place.coordinates, referencePoint?.coordinates, place.name);
 
   return (
-    <article data-edge={world}>
+    <article>
       <span hidden data-world={world} />
       <div className="relative h-[52vh] min-h-72 w-full overflow-hidden bg-navy-950">
         <PlaceImage place={place} sizes="100vw" priority tone="dark" className="object-cover" />
-        <div className="place-edge" aria-hidden="true" />
       </div>
       <div className="mx-auto max-w-4xl px-4 sm:px-6">
         <div className="mt-6">

@@ -4,9 +4,20 @@
 
 import { ViewTransition, type ReactNode } from "react";
 import type { World } from "@/lib/theme/worlds";
-import type { Place } from "@/types/place";
 import { WORLD_VERSE } from "@/lib/data/lucknow-verses";
-import { WorldScene } from "./WorldScene";
+import { WIDE_PHOTOS, type WidePhotoName } from "@/lib/data/wide-photos";
+import { WidePhoto } from "@/components/ui/WidePhoto";
+
+/** The photo at the top of each world. Pages opened in a hurry, and your own trips, have none. */
+const HEAD_PHOTO: Partial<Record<World, WidePhotoName>> = {
+  heritage: "la-martiniere",
+  parks: "ambedkar",
+  river: "gomti",
+  culture: "museum",
+  travel: "charbagh",
+  kids: "lohia",
+  stay: "clock-tower",
+};
 
 interface WorldHeadProps {
   world: World;
@@ -15,20 +26,19 @@ interface WorldHeadProps {
   hi: string;
   /** One or two lines about the page. */
   children?: ReactNode;
-  /** Real photos for the scene's windows, plates or frames. */
-  places?: Place[];
 }
 
 /**
- * The top of a page: its name, inside its own corner of Lucknow.
+ * The top of a page: its name over one large photo of its own corner of Lucknow.
  * `data-world` also colours the rest of the page, header included.
  */
-export function WorldHead({ world, title, hi, children, places = [] }: WorldHeadProps) {
+export function WorldHead({ world, title, hi, children }: WorldHeadProps) {
+  const photo = HEAD_PHOTO[world];
   return (
     <section data-world={world} className="world-head">
       <ViewTransition name={`world-${world}`} share="world-morph" default="none">
         <div className="world-scene">
-          <WorldScene world={world} places={places} />
+          {photo && <WidePhoto name={photo} priority />}
         </div>
       </ViewTransition>
       <div className="world-title">
@@ -37,6 +47,7 @@ export function WorldHead({ world, title, hi, children, places = [] }: WorldHead
         {WORLD_VERSE[world] && <p className="world-verse">{WORLD_VERSE[world]}</p>}
         {children && <div className="mt-3 max-w-xl text-lg leading-snug">{children}</div>}
       </div>
+      {photo && <p className="world-place">{WIDE_PHOTOS[photo].place}</p>}
     </section>
   );
 }

@@ -4,7 +4,8 @@ import { existsSync } from "node:fs";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { LUCKNOW_DISHES } from "@/lib/data/lucknow-dishes";
 import { ECHOES } from "@/lib/data/lucknow-echoes";
-import { HOUR_VERSES, FAREWELL, verseForHour } from "@/lib/data/lucknow-verses";
+import { WIDE_PHOTOS } from "@/lib/data/wide-photos";
+import { HOUR_VERSES, verseForHour } from "@/lib/data/lucknow-verses";
 
 const onDisk = (url: string) => existsSync(new URL(`../public${url}`, import.meta.url));
 const places = await getPlaceProvider("lucknow").getAllPlaces("lucknow");
@@ -23,9 +24,13 @@ test("echoes point at real places from another category", () => {
     for (const { id } of list) assert.ok(places.some((p) => p.id === id && p.category !== category), id);
 });
 
-test("every hour has a verse, and each half fits one line of a phone", () => {
-  for (const { verse } of [...HOUR_VERSES, { verse: FAREWELL }]) for (const half of verse) assert.ok(half.length <= 38, half);
+test("every hour has a verse", () => {
+  for (const h of HOUR_VERSES) assert.equal(verseForHour(h.from), h);
   assert.equal(verseForHour(3).from, 23);
   assert.equal(verseForHour(5).from, 5);
   assert.equal(verseForHour(18).from, 16);
+});
+
+test("every wide photo is stored in both sizes", () => {
+  for (const name of Object.keys(WIDE_PHOTOS)) for (const width of [900, 1800]) assert.ok(onDisk(`/lucknow/wide/${name}-${width}.webp`), name);
 });

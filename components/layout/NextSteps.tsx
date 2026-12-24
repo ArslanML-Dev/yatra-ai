@@ -68,16 +68,16 @@ export function NextSteps() {
             </span>
           </button>
         ) : null}
-        <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <ul className="mt-4 grid grid-cols-1 gap-x-10 sm:grid-cols-2">
           {steps.map((s) => (
             <li key={s.href} data-reveal>
               <Link
                 href={s.href}
-                className="flex h-full items-start gap-4 rounded-xl border-l-[10px] border-board bg-white p-5 transition hover:bg-board hover:text-board-ink [&:hover_*]:text-board-ink"
+                className="group flex h-full items-start gap-4 border-t border-sandstone-300 py-5"
               >
                 <Icon name={s.icon} className="h-6 w-6 text-saffron-600" />
                 <span>
-                  <span className="block text-lg font-semibold text-navy-900">{s.title}</span>
+                  <span className="block text-lg font-semibold text-navy-900 underline-offset-4 group-hover:underline">{s.title}</span>
                   <span className="block text-base leading-snug text-ink-soft">{s.text}</span>
                 </span>
               </Link>

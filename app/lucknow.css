@@ -2,11 +2,43 @@
  *
  * Planner  morning: pale pista paper, betel-leaf green, the red of a paan.
  *          night:   the plum of the sky after Shaam-e-Awadh, lamplight, the same red.
+ * Home     morning: the lime plaster of the Imambaras, ink, old brass.
+ *          night:   the hour after dusk, with the same brass lit.
  * Food     morning: saffron milk and sheermal, kebab brown, chilli red.
  *          night:   the tawa: iron black, live coal, saffron.
  *
  * Light is set for easy reading (near-black text, solid buttons); dark carries more of the mood.
  */
+
+:root:has(.home) {
+  --color-ivory: #f6f4ed; --color-ivory-dim: #eeebe1; --color-white: #fcfbf7;
+  --color-sandstone-100: #ece8dc; --color-sandstone-200: #ddd7c7; --color-sandstone-300: #b9b09a;
+  --color-ink: #1c1b18; --color-ink-soft: #4d4a42;
+  --color-navy-950: #0d0e14; --color-navy-900: #14151c; --color-navy-800: #2b2c35; --color-navy-700: #45464f;
+  --color-saffron-700: #5c3a0a; --color-saffron-600: #75490d; --color-saffron-500: #dcb271; --color-saffron-400: #e8c68f;
+  --color-board: #dcb271; --color-board-ink: #14110a;
+  --radius-lg: 2px; --radius-xl: 2px; --radius-2xl: 3px;
+}
+:root[data-theme="dark"]:has(.home) {
+  --color-ivory: #0d0e14; --color-ivory-dim: #13141c; --color-white: #14161f;
+  --color-sandstone-100: #1d1f2a; --color-sandstone-200: #2b2d39; --color-sandstone-300: #555767;
+  --color-ink: #efeade; --color-ink-soft: #bdb8ab;
+  --color-navy-950: #08090d; --color-navy-900: #f6f1e4; --color-navy-800: #e0dac9; --color-navy-700: #c9c2b0;
+  --color-saffron-700: #f0d3a3; --color-saffron-600: #e2ba7b;
+}
+
+/* ---------- Home: large photos, straight lines, few words ---------- */
+
+.home .home-title { font-size: clamp(2.35rem, 5vw, 4rem); line-height: 1.06; }
+.solid-button { display: inline-flex; align-items: center; justify-content: center; min-height: 3.5rem; padding-inline: 2.25rem; border-radius: 2px; background: var(--color-navy-900); color: var(--color-ivory); font-size: 1.125rem; font-weight: 700; }
+.solid-button:hover { background: var(--color-navy-700); }
+.line-link { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: 1.125rem; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.45em; }
+.line-link:hover { text-decoration-thickness: 2px; }
+.city-now { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: flex-end; min-height: min(88svh, 54rem); background: #0c0d14; color: #fff; }
+.city-now::after { content: ""; position: absolute; inset: 0; z-index: 0; background: linear-gradient(transparent 25%, rgb(8 9 16 / 0.82) 88%); }
+.city-now-words { position: relative; z-index: 1; width: 100%; max-width: 80rem; margin-inline: auto; padding: 8rem 1rem 2.5rem; }
+.city-now-words > p { max-width: 22ch; }
+@media (min-width: 640px) { .city-now-words { padding: 8rem 1.5rem 3.5rem; } }
 
 :root:has(.planner) {
   --color-ivory: #f0f3e4; --color-ivory-dim: #e3e9d2; --color-white: #fbfcf5;
@@ -138,7 +170,7 @@
 .menu-photo { position: relative; width: clamp(5.25rem, 20vw, 7rem); aspect-ratio: 1; align-self: flex-start; flex: none; overflow: hidden; border-radius: 0.375rem; }
 .dish-rail { display: flex; gap: 0.75rem; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 0.75rem; }
 .dish-rail > li { flex: 0 0 15.5rem; scroll-snap-align: start; }
-/* The footer's cloth belongs to the shops, and its lamp stays lit whatever the page's red is. */
+/* The footer's lamp stays lit whatever the page's red is. */
 :root:has(.planner, .menu-page) footer { --color-saffron-500: #f2b04c; --color-saffron-600: #f2b04c; }
 
 /* ---------- Nearby: one question, eleven answers ---------- */

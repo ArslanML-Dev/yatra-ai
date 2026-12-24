@@ -31,11 +31,7 @@ const OWN_WHEEL = ".maplibregl-map, .leaflet-container, dialog, [role=dialog], t
  * All scroll movement on the site, in one place. Pages only mark elements:
  *   data-reveal   rises in with its neighbours, once
  *   data-parallax a photo that drifts inside its frame
- *   data-drift    big lettering that slides a little
  *   data-gate     the homepage gate: the lettering sinks behind it as you leave
- *   data-verse    a couplet that is drawn in along its curve, once, word after word
- *   data-motif    a small line drawing that draws itself, once
- *   data-thread   a thread that is pulled through its stitches
  *   data-train    a train that rides down the day's route
  * GSAP loads after the page is usable, moves only transforms and opacity, and
  * isn't loaded at all when the visitor asked for reduced motion.
@@ -56,18 +52,11 @@ export function SiteMotion() {
         for (const el of gsap.utils.toArray<HTMLElement>("[data-parallax]")) {
           gsap.fromTo(el, { yPercent: -6, scale: 1.14 }, { yPercent: 6, scale: 1.14, ease: "none", scrollTrigger: { trigger: el.parentElement, start: "top bottom", end: "bottom top", scrub: true } });
         }
-        for (const el of gsap.utils.toArray<HTMLElement>("[data-drift]")) {
-          gsap.fromTo(el, { xPercent: 6 }, { xPercent: 0, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "top 35%", scrub: 0.6 } });
-        }
         const gate = document.querySelector("[data-gate]");
         if (gate) {
           gsap.to("[data-gate-word]", { yPercent: 45, ease: "none", scrollTrigger: { trigger: gate, start: "top top", end: "bottom top", scrub: true } });
         }
-        for (const thread of gsap.utils.toArray<SVGElement>("[data-thread]")) {
-          gsap.fromTo(thread.querySelector("[data-thread-pull]"), { strokeDashoffset: 1 }, { strokeDashoffset: 0, ease: "none", scrollTrigger: { trigger: thread, start: "top 75%", end: "bottom 60%", scrub: 0.4 } });
-        }
         reveal(gsap, ScrollTrigger);
-        drawIn(gsap);
       });
       const trains = rideRoutes(gsap, ScrollTrigger);
       // Photos and map results change the page's height after it opens.
@@ -113,21 +102,6 @@ function reveal(gsap: Gsap, ScrollTrigger: Trigger) {
       gsap.to(row, { y: 0, duration, ease: GLIDE, stagger, clearProps: "transform,opacity,visibility" });
     },
   });
-}
-
-/** Couplets and small drawings below the fold draw themselves when they are reached, once. */
-function drawIn(gsap: Gsap) {
-  const below = (el: Element) => el.getBoundingClientRect().top > innerHeight * 0.9;
-  for (const verse of gsap.utils.toArray<HTMLElement>("[data-verse]").filter(below)) {
-    const song = gsap.timeline({ scrollTrigger: { trigger: verse, start: "top 82%", once: true } });
-    for (const svg of verse.querySelectorAll("svg")) {
-      song.fromTo(svg.querySelectorAll("[data-verse-pull]"), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.5, ease: "sine.inOut", stagger: 1.1 }, 0);
-      song.fromTo(svg.querySelector("[data-verse-thread]"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.9, ease: "sine.out" }, 2.2);
-    }
-  }
-  for (const motif of gsap.utils.toArray<SVGElement>("[data-motif]").filter(below)) {
-    gsap.fromTo(motif, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 2.4, ease: "sine.inOut", clearProps: "strokeDasharray,strokeDashoffset", scrollTrigger: { trigger: motif, start: "top 85%", once: true } });
-  }
 }
 
 /** A small train that rides each day's route as you scroll. Trips load late and change, so it watches for them. */
