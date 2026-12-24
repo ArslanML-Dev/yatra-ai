@@ -3,6 +3,8 @@
 import { useEffect } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { useAudioGuide } from "@/features/audio-guide/lib/use-audio-guide";
+import { warmRecording } from "@/features/audio-guide/lib/speak-text";
+import { useVoiceKind } from "@/lib/i18n/voice-language";
 import { LANGUAGES } from "@/lib/i18n/languages";
 
 /** "hi" -> "hi-IN": the speech code for a short language tag. */
@@ -15,6 +17,9 @@ const btn =
 /** Listen / Pause / Resume / Stop for a story, read by Yatra's narrator. */
 export function AudioGuideControls({ text, lang, english }: { text: string; lang: string; english?: string }) {
   const { supported, status, failed, play, pause, resume, stop } = useAudioGuide();
+
+  const kind = useVoiceKind();
+  useEffect(() => warmRecording(text, speechCode(lang)), [text, lang, kind]);
 
   // Switching language (or story text) stops the current reading.
   useEffect(() => stop, [text, lang, stop]);

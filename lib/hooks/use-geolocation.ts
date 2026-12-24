@@ -38,7 +38,11 @@ export function useGeolocation(): UseGeolocationResult {
       },
       (err) => {
         setStatus("denied");
-        setError(err.message || "Location permission was denied.");
+        setError(
+          err.code === err.PERMISSION_DENIED
+            ? "Location is blocked for this site. Tap the icon beside the web address, allow location, then try again."
+            : "Your device didn't give its location. Check that location is turned on, then try again.",
+        );
       },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 },
     );

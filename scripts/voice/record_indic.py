@@ -45,7 +45,8 @@ def main() -> None:
     for lang in sys.argv[3:] or texts:
         model = load(Path(sys.argv[2]) / lang)
         known = set(model.tts_model.tokenizer.characters.vocab)
-        for speaker in ("female", "male"):
+        # The Telugu "male" speaker has a woman's pitch (about 200 Hz), so it isn't offered.
+        for speaker in ("female",) if lang == "te" else ("female", "male"):
             pack_file = OUT / f"nav-{lang}-{speaker[0]}.json"
             pack = json.loads(pack_file.read_text()) if pack_file.exists() else {}
             for phrase, text in texts[lang].items():
@@ -61,6 +62,7 @@ def main() -> None:
                 clip = wav[max(0, loud[0] - EDGE) : loud[-1] + EDGE * 2]
                 pack[phrase] = base64.b64encode(mp3(clip, RATE, 24)).decode()
             pack_file.write_text(json.dumps({p: pack[p] for p in texts[lang]}))
+            (OUT / f"hello-{lang}-{speaker[0]}.mp3").write_bytes(base64.b64decode(pack["hello"]))
         print(lang, "done", flush=True)
 
 

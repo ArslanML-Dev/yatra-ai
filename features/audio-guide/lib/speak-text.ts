@@ -1,5 +1,6 @@
 import { recordingUrl } from "./recorded";
-import { NARRATOR_CHUNK, pickVoice, splitForSpeech } from "./speech";
+import { voiceKindFor } from "@/lib/i18n/voice-language";
+import { narratorChunks, pickVoice, splitForSpeech } from "./speech";
 
 /**
  * One-shot narration, shared by the place audio guide, the 3D flyover and
@@ -61,11 +62,12 @@ function audioPlayer(): HTMLAudioElement | null {
 
 /** The narrator's clip for one chunk as an object URL (fetched once, shared); null when unavailable. */
 function narratorClip(chunk: string, lang: string): Promise<string | null> {
-  const key = `${lang}|${chunk}`;
+  const kind = voiceKindFor(lang);
+  const key = `${kind}|${lang}|${chunk}`;
   let clip = clips.get(key);
   if (!clip) {
     if (Date.now() < narratorRestsUntil) return Promise.resolve(null);
-    clip = fetch(`/api/ai/tts?${new URLSearchParams({ lang, text: chunk })}`, { signal: AbortSignal.timeout(NARRATOR_WAIT_MS) })
+    clip = fetch(`/api/ai/tts?${new URLSearchParams({ lang, text: chunk, ...(kind === "man" && { voice: kind }) })}`, { signal: AbortSignal.timeout(NARRATOR_WAIT_MS) })
       .then(async (res) => {
         if (res.ok) return URL.createObjectURL(await res.blob());
         narratorRestsUntil = Date.now() + (res.status === 503 ? NO_KEY_REST_MS : BUSY_REST_MS);
@@ -79,7 +81,7 @@ function narratorClip(chunk: string, lang: string): Promise<string | null> {
 }
 
 /** A recording that ships with the app, as an object URL (fetched once, shared). */
-function recordedClip(url: string): Promise<string | null> {
+export function recordedClip(url: string): Promise<string | null> {
   let clip = clips.get(url);
   if (!clip) {
     clip = fetch(url, { signal: AbortSignal.timeout(PATIENCE_MS) })
@@ -92,27 +94,32 @@ function recordedClip(url: string): Promise<string | null> {
 }
 
 /**
- * Plays one recording, stopping whatever is being said. True unless there was
- * nothing to play or it couldn't be played.
+ * Plays one recording by its object URL, stopping whatever is being said. True unless there was
+ * nothing to play or it couldn't be played. `once` frees the URL afterwards.
  */
-export async function playRecording(get: () => Promise<Blob | null>): Promise<boolean> {
+export async function playRecording(get: () => Promise<string | null>, once = false): Promise<boolean> {
   stopSpeaking();
   const run = currentRun;
   const audio = audioPlayer();
-  const blob = audio && (await get());
+  const url = audio && (await get());
   if (run !== currentRun) return true;
-  if (!blob) return false;
-  const url = URL.createObjectURL(blob);
+  if (!url) return false;
   const result = await playClip(audio, url);
-  URL.revokeObjectURL(url);
+  if (once) URL.revokeObjectURL(url);
   return result !== null || run !== currentRun;
+}
+
+/** Fetches a text's recording ahead of time, if it has one, so Listen starts at once. */
+export function warmRecording(text: string, lang: string): void {
+  const url = recordingUrl(text, lang);
+  if (url) void recordedClip(url);
 }
 
 /** Fetches the audio ahead of time, so the next stop of a tour speaks at once. */
 export async function warmSpeech(text: string, lang: string): Promise<void> {
   const ready = recordingUrl(text, lang);
   if (ready && (await recordedClip(ready))) return;
-  const [first] = splitForSpeech(text, NARRATOR_CHUNK);
+  const [first] = narratorChunks(text);
   if (first) await narratorClip(first, lang);
 }
 
@@ -227,13 +234,15 @@ export async function speakText(text: string, lang = "en-IN", opts: SpeakOptions
       if (result) return result;
     }
   }
+  let left = narratorChunks(text);
+  // Ask for the narrator now, not after the wait for the device's voices.
+  if (!opts.quick && left[0]) void narratorClip(left[0], lang);
   const s = synth();
   const [voices] = await Promise.all([loadVoices(), tick(60)]);
   if (run !== currentRun) return "stopped";
-  const voice = pickVoice(voices, lang);
+  const voice = pickVoice(voices, lang, voiceKindFor(lang));
   const useNarrator = !opts.quick || !voice || !s;
 
-  let left = splitForSpeech(text, NARRATOR_CHUNK);
   if (useNarrator) {
     const told = await narrate(left, lang, run, opts.onStart, voice ? PATIENCE_MS : undefined);
     if (told.result) return told.result;

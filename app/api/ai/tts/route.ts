@@ -9,8 +9,8 @@ import { guardApiRequest } from "@/lib/security/api-guard";
 import { LANGUAGE_CODES, languageFor } from "@/lib/i18n/languages";
 
 /**
- * GET ?lang=hi-IN&text=... -> audio/wav: Yatra's narrator, one human-sounding
- * voice for every language, from Gemini's text-to-speech models on the same
+ * GET ?lang=hi-IN&text=...[&voice=man] -> audio/wav: Yatra's narrator, a woman
+ * unless a man is asked for, from Gemini's text-to-speech models on the same
  * key as the other AI features. GET, so Vercel's CDN keeps each clip and a
  * story is generated once, not once per listener. 503 when no key is set, so
  * the client falls back to the device's own voice.
@@ -42,7 +42,8 @@ export async function GET(request: Request): Promise<Response> {
   const lang = query.get("lang") ?? "en-IN";
   if (!text || text.length > MAX_CHARS || !LANGUAGE_CODES.has(lang)) return fail(400, "Bad text or language");
 
-  const key = createHash("sha256").update(`${lang}|${text}`).digest("hex");
+  const kind = query.get("voice") === "man" ? "man" : "woman";
+  const key = createHash("sha256").update(`${kind}|${lang}|${text}`).digest("hex");
   const hit = cache.get(key);
   if (hit) return wav(hit);
 
@@ -51,8 +52,8 @@ export async function GET(request: Request): Promise<Response> {
   let last = 502;
   for (const model of models) {
     try {
-      let out = await synthesize(model, ttsBody(text, name), apiKey);
-      if (out === 400) out = await synthesize(model, ttsBody(text, name, true), apiKey);
+      let out = await synthesize(model, ttsBody(text, name, false, kind), apiKey);
+      if (out === 400) out = await synthesize(model, ttsBody(text, name, true, kind), apiKey);
       if (typeof out !== "number") {
         if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value!);
         cache.set(key, out);

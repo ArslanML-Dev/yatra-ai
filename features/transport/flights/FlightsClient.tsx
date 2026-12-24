@@ -5,12 +5,13 @@
 // Note: Architected and developed solely by ArslanML-Dev.
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { SuggestBox } from "@/features/transport/components/SuggestBox";
 import { suggest } from "@/features/transport/trains/journey";
 import { haversineDistanceKm } from "@/lib/geo/distance";
+import { AIRPORT_BOARD, LucknowFlights } from "./LucknowFlights";
 import { airlineOf, currentLeg, parseFlightNo, phase, ticketNo, type Airport, type FlightNo, type Plane } from "./flight";
 
 const MapView = dynamic(() => import("@/features/map/components/MapView").then((m) => m.MapView), { ssr: false });
@@ -131,6 +132,7 @@ function Flight({ flight, airports }: { flight: FlightNo; airports: Airport[] })
 
       <p className="mt-4 text-ink-soft">
         Terminal, gate, delay and cancellation aren&rsquo;t in the open data.{" "}
+        {route.some((a) => a.iata === "LKO") && <><a href={AIRPORT_BOARD} target="_blank" rel="noopener noreferrer" className="font-semibold text-saffron-600 underline underline-offset-4">See Lucknow airport&rsquo;s own board ↗</a>. </>}
         <a href={site} target="_blank" rel="noopener noreferrer" className="font-semibold text-saffron-600 underline underline-offset-4">Look up today&rsquo;s status ↗</a> or check the airline&rsquo;s app.
       </p>
     </article>
@@ -178,13 +180,14 @@ function Nearby({ airport, onOpen }: { airport: Airport; onOpen: (f: FlightNo) =
   );
 }
 
-export function FlightsClient() {
+export function FlightsClient({ landing }: { landing: ReactNode }) {
   const [airports, setAirports] = useState<Airport[]>([]);
   const [text, setText] = useState("");
   const [flight, setFlight] = useState<FlightNo | null>(null);
   const [note, setNote] = useState("");
   const [place, setPlace] = useState("Lucknow");
   const [airport, setAirport] = useState<Airport | null>(null);
+  const track = useRef<HTMLElement>(null);
   const indian = airports.filter((a) => a.country === "IN");
 
   useEffect(() => {
@@ -201,12 +204,27 @@ export function FlightsClient() {
     setFlight(f);
     setText(`${f.iata} ${f.number}`);
     setNote("");
+    track.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   return (
-    <div className="mt-8">
+    <div>
+      <nav aria-label="On this page" className="flex flex-wrap gap-x-6 text-lg font-semibold">
+        {[["direct", "Direct flights"], ["track", "Follow a flight"], ["landing", "When you land"], ["near", "Planes around an airport"]].map(([id, label]) => (
+          <a key={id} href={`#${id}`} className="flex min-h-11 items-center text-navy-900 underline decoration-saffron-600 underline-offset-8">{label}</a>
+        ))}
+      </nav>
+
+      <section id="direct" aria-labelledby="direct-h" className="mt-8 scroll-mt-24">
+        <h2 id="direct-h" className="text-h3 text-navy-900">Direct flights</h2>
+        {!note && <LucknowFlights airports={airports} onOpen={open} />}
+      </section>
+
+      <section id="track" ref={track} aria-labelledby="track-h" className="mt-14 scroll-mt-24">
+      <h2 id="track-h" className="text-h3 text-navy-900">Follow a flight</h2>
+      <p className="mt-1 max-w-2xl text-ink-soft">See the plane on the map, its height and speed, and how far it has to go.</p>
       <form
-        className="flex flex-wrap items-end gap-3 rounded-xl bg-white p-5"
+        className="mt-3 flex flex-wrap items-end gap-3 rounded-xl bg-white p-5"
         onSubmit={(e) => {
           e.preventDefault();
           const f = parseFlightNo(text);
@@ -223,9 +241,15 @@ export function FlightsClient() {
       </form>
 
       {flight && airports.length > 0 && <Flight key={flight.icao + flight.number} flight={flight} airports={airports} />}
+      </section>
 
-      <section aria-labelledby="near" className="mt-12">
-        <h2 id="near" className="text-h3 text-navy-900">Planes around an airport now</h2>
+      <section id="landing" aria-labelledby="landing-h" className="mt-14 scroll-mt-24">
+        <h2 id="landing-h" className="text-h3 text-navy-900">When you land in Lucknow</h2>
+        {landing}
+      </section>
+
+      <section id="near" aria-labelledby="near-h" className="mt-14 scroll-mt-24">
+        <h2 id="near-h" className="text-h3 text-navy-900">Planes around an airport now</h2>
         <p className="mt-1 max-w-2xl text-ink-soft">Meeting someone? See what is coming down towards the runway.</p>
         <div className="mt-3 max-w-sm">
           <SuggestBox

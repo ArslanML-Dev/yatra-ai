@@ -54,6 +54,12 @@ export function ReferencePointPicker({ places }: ReferencePointPickerProps) {
           Measuring distance from{" "}
           <strong className="text-navy-900">{referencePoint.label}</strong>
         </span>
+        {referencePoint.kind !== "geolocation" && (
+          <button type="button" onClick={requestLocation} disabled={status === "requesting"} className="min-h-11 rounded-xl border border-navy-900/20 px-4 font-medium text-navy-900 hover:bg-sandstone-100 disabled:opacity-60">
+            {status === "requesting" ? "Locating…" : "Use current location"}
+          </button>
+        )}
+        {status === "denied" && <span className="text-xs text-ink-soft">{error}</span>}
         <button type="button" onClick={handleClear} className="text-saffron-600 underline">
           Clear
         </button>
@@ -70,7 +76,7 @@ export function ReferencePointPicker({ places }: ReferencePointPickerProps) {
           disabled={status === "requesting"}
           className="min-h-11 rounded-xl bg-navy-900 px-4 text-sm font-medium text-ivory transition-colors hover:bg-navy-800 disabled:opacity-60"
         >
-          {status === "requesting" ? "Locating…" : "Use my location"}
+          {status === "requesting" ? "Locating…" : "Use current location"}
         </button>
         <button
           type="button"
@@ -81,7 +87,7 @@ export function ReferencePointPicker({ places }: ReferencePointPickerProps) {
         </button>
         {status === "denied" && (
           <span className="text-xs text-ink-soft">
-            {error ?? "Location permission denied"}. Choose a starting point instead.
+            {error} Or choose a starting point.
           </span>
         )}
         {status === "unsupported" && (
