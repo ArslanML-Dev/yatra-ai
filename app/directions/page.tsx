@@ -11,7 +11,7 @@ import type { Spot } from "@/features/transport/directions/SpotField";
 
 export const metadata: Metadata = {
   title: "Route map — Yatra AI",
-  description: "Compare the ways across Lucknow by road, on foot and by metro, with time, distance and fair fares, then navigate live.",
+  description: "Find the way between any two places in India and navigate live. In Lucknow, compare road, metro and walking with fair fares.",
   robots: { index: false },
 };
 

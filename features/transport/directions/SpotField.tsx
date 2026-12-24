@@ -8,10 +8,12 @@ import { useEffect, useId, useMemo, useState } from "react";
 import type { Coordinates } from "@/types/place";
 import type { CityResult } from "@/lib/providers/city-search";
 import { scoreText } from "@/features/search/fuzzy-match";
+import { haversineDistanceKm } from "@/lib/geo/distance";
 import { topK } from "@/lib/algo/top-k";
 import { sanitizeSearchQuery } from "@/lib/security/input";
 import { Icon } from "@/components/ui/Icon";
 import type { IconName } from "@/components/ui/icon-paths";
+import { sortFound } from "./suggest";
 
 /** A start or a destination. */
 export interface Spot {
@@ -19,10 +21,14 @@ export interface Spot {
   coordinates: Coordinates;
   /** The traveller's own position, which stays out of the page's link. */
   mine?: boolean;
+  /** Which city it is in, or how far away: the second line of a suggestion. */
+  detail?: string;
 }
 
 /** Wait for a pause in typing before asking the server. */
 const CITY_SEARCH_DELAY_MS = 450;
+/** Outside Lucknow, results this close come before the Lucknow places we know. */
+const LOCAL_KM = 100;
 
 interface Option {
   key: string;
@@ -37,7 +43,9 @@ export function SpotField({
   label,
   placeholder,
   value,
+  first,
   spots,
+  near,
   onPick,
   onLocate,
   onPoint,
@@ -45,10 +53,15 @@ export function SpotField({
   label: string;
   placeholder: string;
   value: Spot | null;
-  /** Places to suggest; the first few show before anything is typed. */
+  /** Shown before anything is typed. */
+  first: Spot[];
+  /** Places we know, matched while typing. */
   spots: Spot[];
+  /** Set for a traveller outside Lucknow: places near here come first. */
+  near: Coordinates | null;
   onPick: (spot: Spot) => void;
-  onLocate: () => void;
+  /** Missing when the other end is already the traveller's own position. */
+  onLocate?: () => void;
   onPoint: () => void;
 }) {
   const id = useId();
@@ -58,7 +71,7 @@ export function SpotField({
   const [city, setCity] = useState<{ query: string; results: CityResult[] } | null>(null);
   const query = (text ?? "").trim();
 
-  const known = useMemo(() => (query ? topK(spots.filter((s) => scoreText(query, s.name) > 0), 5, (s) => scoreText(query, s.name)) : spots.slice(0, 4)), [query, spots]);
+  const known = useMemo(() => (query ? topK(spots.filter((s) => scoreText(query, s.name) > 0), 5, (s) => scoreText(query, s.name)) : first), [query, spots, first]);
 
   useEffect(() => {
     if (query.length < 3) return;
@@ -80,16 +93,19 @@ export function SpotField({
 
   const cityReady = city?.query === query;
   const names = new Set(known.map((s) => s.name.toLowerCase()));
-  const more = cityReady ? city.results.filter((c) => !names.has(c.name.toLowerCase())).slice(0, 5) : [];
+  const more = cityReady ? sortFound(city.results.filter((c) => !names.has(c.name.toLowerCase())), near).slice(0, 5) : [];
+  const local = near ? more.filter((c) => haversineDistanceKm(near, c) <= LOCAL_KM) : [];
+  const fromMap = (c: CityResult): Option => ({ key: `${c.lat},${c.lng}`, icon: "flag", title: c.name, detail: c.detail, run: () => onPick({ name: c.name, coordinates: { lat: c.lat, lng: c.lng } }) });
   const options: Option[] = [
     ...(query
       ? []
       : [
-          { key: "me", icon: "compass" as const, title: "Use my location", run: onLocate },
+          ...(onLocate ? [{ key: "me", icon: "compass" as const, title: "Use my location", run: onLocate }] : []),
           { key: "map", icon: "pin" as const, title: "Choose on the map", run: onPoint },
         ]),
-    ...known.map((s) => ({ key: s.name, icon: "flag" as const, title: s.name, run: () => onPick(s) })),
-    ...more.map((c) => ({ key: `${c.lat},${c.lng}`, icon: "flag" as const, title: c.name, detail: c.detail, run: () => onPick({ name: c.name, coordinates: { lat: c.lat, lng: c.lng } }) })),
+    ...local.map(fromMap),
+    ...known.map((s) => ({ key: s.name, icon: "flag" as const, title: s.name, detail: s.detail, run: () => onPick(s) })),
+    ...more.filter((c) => !local.includes(c)).map(fromMap),
   ];
   const open = text !== null;
 
@@ -144,6 +160,7 @@ export function SpotField({
       </div>
       {open && (
         <div className="absolute inset-x-0 top-full z-30 mt-1 max-h-80 overflow-y-auto rounded-lg border border-sandstone-300 bg-white p-1 shadow-lift">
+          {!query && <p className="px-3 py-2 text-sm text-ink-soft">Or type any place in India.</p>}
           <ul id={`${id}-list`} role="listbox" aria-label={label}>
             {options.map((o, i) => (
               <li

@@ -23,6 +23,8 @@ import { HIGHWAY_KM, awayChoices, labelPoint, legEnds, metroChoice, metroTrip, p
 import { LiveNavigation, type NavFix } from "./LiveNavigation";
 import { RouteChoices, fmtMin } from "./RouteChoices";
 import { SpotField, type Spot } from "./SpotField";
+import { loadHubs } from "./hubs";
+import { firstSpots } from "./suggest";
 
 /** Beyond this distance from the city centre, Lucknow's fares and metro don't apply. */
 const OUTSIDE_CITY_KM = 50;
@@ -59,6 +61,12 @@ export function DirectionsView({ to: givenTo, from: givenFrom, mode, spots }: { 
   const [from, setFrom] = useState<Spot | null>(givenFrom);
   const [to, setTo] = useState<Spot | null>(givenTo);
   const [locating, setLocating] = useState(false);
+  /** Where the traveller is, once known: suggestions start from here. */
+  const [me, setMe] = useState<Coordinates | null>(null);
+  /** Stations and airport around a traveller outside Lucknow. */
+  const [hubs, setHubs] = useState<{ at: Coordinates; spots: Spot[] } | null>(null);
+  /** Raised by every choice, so a slow location lookup never replaces a newer one. */
+  const chosenAt = useRef({ from: 0, to: 0 });
   const [note, setNote] = useState<string | null>(null);
   /** The end that the next tap on the map sets. */
   const [pointing, setPointing] = useState<End | null>(null);
@@ -71,7 +79,7 @@ export function DirectionsView({ to: givenTo, from: givenFrom, mode, spots }: { 
   const mapBox = useRef<HTMLDivElement>(null);
   const navigating = navFix !== null;
 
-  const suggestions = useMemo(() => [CHARBAGH, AIRPORT, ...spots], [spots]);
+  const suggestions = useMemo(() => [CHARBAGH, AIRPORT, ...spots].map((s) => ({ ...s, detail: "Lucknow" })), [spots]);
   const nearby = useMemo(() => new KdTree(suggestions, (s) => s.coordinates), [suggestions]);
 
   const away = from !== null && to !== null && (isOutside(from.coordinates) || isOutside(to.coordinates));
@@ -80,11 +88,27 @@ export function DirectionsView({ to: givenTo, from: givenFrom, mode, spots }: { 
   const ranked = useMemo(() => (choices ? rankChoices(choices) : []), [choices]);
   const chosen: RouteChoice | undefined = ranked.find((c) => c.id === picked) ?? ranked[0];
 
+  const near = me ?? from?.coordinates ?? null;
+  const nearAway = near && isOutside(near) ? near : null;
+  const nearHubs = hubs && hubs.at === nearAway ? hubs.spots : [];
+
+  useEffect(() => {
+    if (!nearAway) return;
+    let live = true;
+    loadHubs(nearAway).then((found) => live && setHubs({ at: nearAway, spots: found }), () => {});
+    return () => {
+      live = false;
+    };
+  }, [nearAway]);
+
   function put(end: End, spot: Spot) {
+    chosenAt.current[end]++;
     (end === "from" ? setFrom : setTo)(spot);
     setPicked(firstPick);
     setPointing(null);
     setNote(null);
+    // A trip needs a start: use where the traveller is, unless they choose another.
+    if (end === "to" && !from && !spot.mine && !locating) locate("from");
   }
 
   function pointAt(end: End, at: Coordinates) {
@@ -93,26 +117,42 @@ export function DirectionsView({ to: givenTo, from: givenFrom, mode, spots }: { 
     put(end, near ?? { name: "Pinned point", coordinates: at });
   }
 
-  function locate(end: End) {
+  function locate(end: End, quiet = false) {
+    const turn = ++chosenAt.current[end];
+    const stale = () => chosenAt.current[end] !== turn;
     setLocating(true);
+    setNote(null);
     currentPosition()
-      .then((coordinates) => put(end, { name: "My location", coordinates, mine: true }))
-      .catch((e: Error) =>
+      .then((coordinates) => {
+        if (!inIndia(coordinates)) throw new Error("abroad");
+        setMe(coordinates);
+        if (stale()) return;
+        (end === "from" ? setFrom : setTo)({ name: "My location", coordinates, mine: true });
+        setPicked(firstPick);
+      })
+      .catch((e: Error) => {
+        if (quiet || stale()) return;
         setNote(
-          e.message === "denied"
+          e.message === "abroad"
+            ? "You seem to be outside India. Yatra finds routes inside India, so type a start or tap the map."
+            : e.message === "denied"
             ? "Location is blocked for this site. Allow it in your browser settings, type a start, or tap the map."
             : "Your device couldn't find its location. Turn on location (GPS), type a start, or tap the map.",
-        ),
-      )
+        );
+      })
       .finally(() => setLocating(false));
   }
 
-  // Opened from a "Directions" link: start from where the traveller is, as that link promises.
-  const locateStart = useEffectEvent(() => {
-    if (givenTo && !givenFrom) locate("from");
+  // Start from where the traveller is. A "Directions" link promises that, so it asks for the location;
+  // the plain page only uses it if the visitor has allowed it before, and asks once they choose where to go.
+  const locateStart = useEffectEvent(async () => {
+    if (givenFrom) return;
+    if (givenTo) return locate("from");
+    const allowed = await navigator.permissions?.query({ name: "geolocation" }).then((p) => p.state === "granted", () => false);
+    if (allowed && chosenAt.current.from === 0) locate("from", true);
   });
   useEffect(() => {
-    const t = setTimeout(locateStart, 0);
+    const t = setTimeout(() => void locateStart(), 0);
     return () => clearTimeout(t);
   }, []);
 
@@ -207,10 +247,13 @@ export function DirectionsView({ to: givenTo, from: givenFrom, mode, spots }: { 
 
   const field = (end: End) => ({
     value: end === "from" ? from : to,
-    spots: suggestions,
+    first: firstSpots(end, near, suggestions, nearAway && nearHubs, [from?.coordinates, to?.coordinates]),
+    spots: [...nearHubs, ...suggestions],
+    near: nearAway,
     onPick: (spot: Spot) => put(end, spot),
-    onLocate: () => locate(end),
+    onLocate: (end === "from" ? to : from)?.mine ? undefined : () => locate(end),
     onPoint: () => {
+      chosenAt.current[end]++;
       setPointing(end);
       mapBox.current?.scrollIntoView({ behavior: "smooth", block: "center" });
     },
@@ -220,7 +263,7 @@ export function DirectionsView({ to: givenTo, from: givenFrom, mode, spots }: { 
     <div className="flex flex-col gap-6">
       <div className={navigating ? "hidden lg:block" : undefined}>
         <PageHead title="Find your way" hi="रास्ता">
-          <span className="hidden md:inline">Pick two points and compare the ways between them: by road, on foot or by metro.</span>
+          <span className="hidden md:inline">Pick any two points in India and compare the ways between them: by road, on foot or by metro.</span>
         </PageHead>
       </div>
 
@@ -229,13 +272,15 @@ export function DirectionsView({ to: givenTo, from: givenFrom, mode, spots }: { 
         <div className={navigating ? "hidden" : "flex flex-col gap-3"}>
           <div className="flex items-center gap-2">
             <div className="flex min-w-0 flex-1 flex-col gap-2">
-              <SpotField label="From" placeholder={locating ? "Finding you…" : "Where are you starting?"} {...field("from")} />
-              <SpotField label="To" placeholder="Where are you going?" {...field("to")} />
+              <SpotField label="From" placeholder={locating ? "Finding you…" : "Any place in India"} {...field("from")} />
+              <SpotField label="To" placeholder="Any place in India" {...field("to")} />
             </div>
             <button
               type="button"
               aria-label="Swap start and destination"
               onClick={() => {
+                chosenAt.current.from++;
+                chosenAt.current.to++;
                 setFrom(to);
                 setTo(from);
                 setPicked(firstPick);
