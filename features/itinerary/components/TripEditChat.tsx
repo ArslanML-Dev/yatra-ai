@@ -23,15 +23,16 @@ const RECENT_TURNS_SHOWN = 10;
 export function TripEditChat({ allPlaces }: { allPlaces: Place[] }) {
   const { turns, submit } = useTravelAgent(allPlaces);
   const [text, setText] = useState("");
-  const [pending, setPending] = useState(false);
+  /** The request being worked on, shown at once. */
+  const [pending, setPending] = useState<string | null>(null);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (pending || !text.trim()) return;
-    setPending(true);
+    setPending(text.trim());
     setText("");
     await submit(text);
-    setPending(false);
+    setPending(null);
   }
 
   const recentTurns = turns.slice(-RECENT_TURNS_SHOWN);
@@ -53,6 +54,7 @@ export function TripEditChat({ allPlaces }: { allPlaces: Place[] }) {
         <input
           id="trip-edit-input"
           type="text"
+          autoComplete="off"
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder="Remove shopping, keep Tunday Kababi..."
@@ -61,15 +63,15 @@ export function TripEditChat({ allPlaces }: { allPlaces: Place[] }) {
         <MicButton label="Say what to change" onText={setText} />
         <button
           type="submit"
-          disabled={pending}
+          disabled={pending !== null}
           className="rounded-lg bg-navy-900 px-5 py-2.5 text-sm font-medium text-ivory transition-colors hover:bg-navy-800 disabled:cursor-wait disabled:opacity-60"
         >
           {pending ? "Working…" : "Apply"}
         </button>
       </form>
 
-      {recentTurns.length > 0 && (
-        <ul className="mt-4 flex flex-col gap-2 text-sm">
+      {(recentTurns.length > 0 || pending) && (
+        <ul className="mt-4 flex flex-col gap-2 text-sm" aria-live="polite">
           {recentTurns.map((turn, i) => (
             <li
               key={i}
@@ -82,6 +84,12 @@ export function TripEditChat({ allPlaces }: { allPlaces: Place[] }) {
               {turn.role === "user" ? `“${turn.text}”` : turn.text}
             </li>
           ))}
+          {pending && (
+            <>
+              <li className="rounded-xl bg-sandstone-100 px-4 py-2.5 text-ink-soft">{`“${pending}”`}</li>
+              <li className="rounded-xl bg-sandstone-100 px-4 py-2.5 text-navy-900">Changing your trip…</li>
+            </>
+          )}
         </ul>
       )}
     </div>

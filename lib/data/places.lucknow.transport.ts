@@ -17,7 +17,7 @@ export const transportPlaces: Place[] = [
     coordinates: { lat: 26.76056, lng: 80.89028 },
     images: [
       {
-        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Terminal-2%2C_Lucknow_International_airport.jpg/960px-Terminal-2%2C_Lucknow_International_airport.jpg",
+        url: "/places/ccs-international-airport.webp",
         alt: "Terminal 2 at Chaudhary Charan Singh International Airport, Lucknow",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Terminal-2,_Lucknow_International_airport.jpg",
@@ -51,7 +51,7 @@ export const transportPlaces: Place[] = [
     coordinates: { lat: 26.832, lng: 80.919 },
     images: [
       {
-        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Charbagh_Railway_Station%2C_Lucknow.jpg/960px-Charbagh_Railway_Station%2C_Lucknow.jpg",
+        url: "/places/charbagh-railway-station.webp",
         alt: "Charbagh Railway Station's Indo-Saracenic facade in Lucknow",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Charbagh_Railway_Station,_Lucknow.jpg",

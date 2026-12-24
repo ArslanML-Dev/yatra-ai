@@ -12,6 +12,9 @@ import { CategoryPlaces } from "@/features/places/components/CategoryPlaces";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { CATEGORY_HINDI } from "@/lib/data/category-hindi";
 import { WorldHead } from "@/components/world/WorldHead";
+import { TableAtThisHour } from "@/features/places/components/TableAtThisHour";
+import { Echoes } from "@/features/places/components/Echoes";
+import { CultureNotes } from "@/components/culture/CultureNotes";
 import { CATEGORY_WORLD } from "@/lib/theme/worlds";
 import { CATEGORY_LINE } from "@/features/places/discovery/CategoryCard";
 
@@ -49,6 +52,20 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
 
   const provider = getPlaceProvider("lucknow");
   const places = await provider.getPlacesByCategory("lucknow", category);
+  const allPlaces = await provider.getAllPlaces("lucknow");
+
+  if (category === "food") {
+    return (
+      <div className="menu-page">
+        <TableAtThisHour places={places} title={formatCategoryLabel(category)} hi={CATEGORY_HINDI[category]} />
+        <div className="mx-auto max-w-[90rem] px-4 py-10 sm:px-6 md:py-14">
+          <CategoryPlaces category={category} places={places} />
+        </div>
+        <Echoes category={category} places={allPlaces} />
+        <CultureNotes world="food" />
+      </div>
+    );
+  }
 
   return (
     <>
@@ -72,6 +89,8 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           <CategoryPlaces category={category} places={places} />
         )}
       </div>
+      <Echoes category={category} places={allPlaces} />
+      <CultureNotes world={CATEGORY_WORLD[category]} />
     </>
   );
 }

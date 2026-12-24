@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { Place, PlaceCategory } from "@/types/place";
 import { kidsAgesFrom, type BudgetTier, type KidBand, type OutingFocus, type OutingLength, type ProfilePreferences } from "@/types/profile";
@@ -13,11 +13,13 @@ import type { Trip } from "@/types/trip";
 import { planOuting } from "@/features/itinerary/engine/plan-outing";
 import { generateItinerary } from "@/features/itinerary/engine/generate-itinerary";
 import { FreeTextInput } from "./FreeTextInput";
+import { OutingSky, skyAt } from "./OutingSky";
+import { useLucknowHour } from "@/lib/hooks/use-lucknow-hour";
 import { parseTapHints, type TapHints } from "@/features/planner/nlu/parse-taps";
 import { postAi } from "@/lib/ai/client";
 import { Icon } from "@/components/ui/Icon";
-import type { IconName } from "@/components/ui/icon-paths";
 
+type StartId = "now" | "9" | "14" | "17";
 const LENGTHS: { id: OutingLength; label: string; minutes: number }[] = [
   { id: "2h", label: "2 hours", minutes: 120 },
   { id: "3h", label: "3 hours", minutes: 180 },
@@ -25,30 +27,29 @@ const LENGTHS: { id: OutingLength; label: string; minutes: number }[] = [
   { id: "full-day", label: "Full day", minutes: 600 },
   { id: "multi-day", label: "2+ days", minutes: 0 },
 ];
-const STARTS = [
+const STARTS: { id: StartId; label: string; time?: string }[] = [
   { id: "now", label: "Now" },
-  { id: "9", label: "Morning · 9 AM" },
-  { id: "14", label: "Afternoon · 2 PM" },
-  { id: "17", label: "Evening · 5 PM" },
-] as const;
-type StartId = (typeof STARTS)[number]["id"];
+  { id: "9", label: "Morning", time: "9 AM" },
+  { id: "14", label: "Afternoon", time: "2 PM" },
+  { id: "17", label: "Evening", time: "5 PM" },
+];
 const FOCUS: { id: OutingFocus; label: string }[] = [
   { id: "both", label: "Places + food" },
   { id: "places", label: "Just places" },
   { id: "food", label: "Just food" },
 ];
-const MOODS: { id: PlaceCategory; label: string; icon: IconName }[] = [
-  { id: "heritage", label: "History & monuments", icon: "monument" },
-  { id: "shopping", label: "Markets & malls", icon: "bag" },
-  { id: "parks", label: "Parks & green", icon: "tree" },
-  { id: "riverfront_evening", label: "Riverfront evening", icon: "sunset" },
-  { id: "culture", label: "Culture & leisure", icon: "masks" },
+const MOODS: { id: PlaceCategory; label: string; photo: string }[] = [
+  { id: "heritage", label: "History & monuments", photo: "/places/bara-imambara.webp" },
+  { id: "shopping", label: "Markets & malls", photo: "/places/hazratganj-market.webp" },
+  { id: "parks", label: "Parks & green", photo: "/places/lohia-park.webp" },
+  { id: "riverfront_evening", label: "Riverfront evening", photo: "/places/janeshwar-mishra-park.webp" },
+  { id: "culture", label: "Culture & leisure", photo: "/places/state-museum-lucknow.webp" },
 ];
-const DIETS: { id: Dietary; label: string }[] = [
+const DIETS: { id: Dietary; label: string; note?: string }[] = [
   { id: "veg", label: "Veg" },
   { id: "non-veg", label: "Non-veg" },
   { id: "vegan", label: "Vegan" },
-  { id: "jain", label: "Jain" },
+  { id: "jain", label: "Jain", note: "No onion or garlic" },
   { id: "no-preference", label: "Anything" },
 ];
 const BUDGETS: { id: BudgetTier; label: string }[] = [
@@ -117,18 +118,19 @@ function fromProfile(p: ProfilePreferences | undefined, mood: PlaceCategory | un
   };
 }
 
-function summary(c: Choices): string[] {
-  const length = c.length === "multi-day" ? `${c.days} days` : LENGTHS.find((l) => l.id === c.length)!.label;
-  return [
-    length,
-    FOCUS.find((f) => f.id === c.focus)!.label,
-    ...(c.focus === "food" ? [] : c.moods.map((m) => MOODS.find((x) => x.id === m)!.label)),
-    ...(c.focus === "places" ? [] : [DIETS.find((d) => d.id === c.dietary)!.label]),
-    c.budget,
-    GROUPS.find((g) => g.id === c.group)?.label ?? "",
-    c.kidsCount > 0 ? `${c.kidsCount} kid${c.kidsCount > 1 ? "s" : ""}` : "",
-    c.luggage === "heavy" ? "Heavy luggage" : "",
-  ].filter(Boolean);
+const COMPANY: Record<string, string> = { solo: "on your own", couple: "as a couple", family: "with family", friends: "with friends" };
+const BUDGET_WORDS: Record<BudgetTier, string> = { "₹": "on a small budget", "₹₹": "on a mid-range budget", "₹₹₹": "with room to splurge" };
+
+/** The choices read back as one sentence, so a wrong tap is easy to spot. */
+function sentence(c: Choices, start: StartId): string {
+  const long = c.length === "multi-day" ? `${c.days} days` : LENGTHS.find((l) => l.id === c.length)!.label;
+  const when = c.length === "multi-day" ? "" : start === "now" ? ", starting now" : `, from ${STARTS.find((s) => s.id === start)!.time}`;
+  const sights = c.moods.map((m) => MOODS.find((x) => x.id === m)!.label.toLowerCase().replace("&", "and"));
+  const diet = c.dietary === "no-preference" ? "food" : `${DIETS.find((d) => d.id === c.dietary)!.label.toLowerCase()} food`;
+  const wants = [...(c.focus === "food" ? [] : sights), ...(c.focus === "places" ? [] : [diet])];
+  const kids = c.kidsCount > 0 ? ` and ${c.kidsCount} ${c.kidsCount > 1 ? "children" : "child"}` : "";
+  const bags = c.luggage === "heavy" ? ", carrying heavy luggage" : "";
+  return `${long}${when}, ${COMPANY[c.group] ?? "together"}${kids}${bags}. ${wants.length > 0 ? `For ${new Intl.ListFormat("en").format(wants)}, ${BUDGET_WORDS[c.budget]}.` : ""}`;
 }
 
 export function PlannerForm({
@@ -148,7 +150,7 @@ export function PlannerForm({
   const startTrip = (trip: Trip) => beginTrip(stay ? { ...trip, accommodationLocation: stayAsAccommodation(stay) } : trip);
   const [choices, setChoices] = useState<Choices>(() => fromProfile(undefined, initialMood));
   const [start, setStart] = useState<StartId>("now");
-  const [editing, setEditing] = useState(true);
+  const nowHour = useLucknowHour();
   const [applied, setApplied] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [rawText, setRawText] = useState(initialText ?? "");
@@ -277,7 +279,6 @@ export function PlannerForm({
     itinerary.preferences = { ...itinerary.preferences, ...traveller };
     if (itinerary.days[0].slots.length === 0) {
       setError("Nothing fits that time and mood right now. Try a later start, more time, or another mood.");
-      setEditing(true);
       return;
     }
     startTrip(wrapItineraryAsTrip(itinerary));
@@ -292,143 +293,100 @@ export function PlannerForm({
     document.getElementById("planner-taps")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-
-
-
-  if (!editing) {
-    return (
-      <div className="flex flex-col gap-6">
-        <div className="rounded-3xl bg-navy-950 p-6 text-ivory shadow-lift md:p-8">
-          <p className="text-xs font-semibold text-gold-400">Your saved preferences</p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {summary(choices).map((s) => (
-              <span key={s} className="rounded-lg bg-white/10 px-3 py-1.5 text-sm">
-                {s}
-              </span>
-            ))}
-          </div>
-          {choices.length !== "multi-day" && <StartPicker start={start} onChange={setStart} dark />}
-          <div className="mt-6 flex flex-wrap gap-3">
-            <button type="button" onClick={build} className={primaryBtn}>
-              Plan it now
-            </button>
-            <button
-              type="button"
-              onClick={() => setEditing(true)}
-              className="rounded-lg border border-white/30 px-5 py-3 text-sm font-semibold text-ivory hover:bg-white/10"
-            >
-              Change preferences
-            </button>
-          </div>
-        </div>
-        {error && <p className="text-sm text-red-700">{error}</p>}
-      </div>
-    );
-  }
+  const manyDays = choices.length === "multi-day";
+  const hour = manyDays ? 9 : start === "now" ? nowHour : Number(start);
 
   return (
-    <div className="flex flex-col gap-5">
-      <FreeTextInput value={rawText} onChange={setRawText} onParse={fillFromText} pending={aiText !== null} />
-      <p className="-mt-2 text-center text-xs font-semibold text-ink-soft">or tap your choices</p>
-      <div id="planner-taps" className="scroll-mt-24" />
-      {readFrom && (
-        <div role="status" className="rounded-2xl border border-saffron-400/40 bg-saffron-500/10 px-4 py-3 text-sm text-navy-900">
-          <p>
-            From <q className="italic">{readFrom}</q>
-            {aiText !== null ? " we're reading the rest…" : understood.length > 0 ? " we understood:" : " we couldn't pick out any choices. Tap them below."}
-          </p>
-          {understood.length > 0 && (
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {understood.map((u) => (
-                <span key={u} className="rounded-lg bg-white px-2.5 py-1 text-xs font-medium text-navy-900 shadow-soft">{u}</span>
-              ))}
-            </div>
-          )}
-          <p className="mt-2 text-xs text-ink-soft">Everything else comes from your saved choices. Change any tap, then build.</p>
+    <div className="planner">
+      <div className="planner-side">
+        <OutingSky hour={hour} minutes={LENGTHS.find((l) => l.id === choices.length)!.minutes} days={manyDays ? choices.days : 0} />
+        <div className="planner-send">
+          <p aria-live="polite" className="font-display text-2xl leading-snug xl:text-[1.75rem]">{sentence(choices, start)}</p>
+          {error && <p role="alert" className="mt-3 text-base font-semibold text-red-700">{error}</p>}
+          <button type="button" onClick={build} className="planner-build">Build my plan</button>
+          <p className="mt-3 text-base text-ink-soft">We remember your answers for next time.</p>
         </div>
-      )}
-      <Step n={1} title="How much time do you have?">
-        <Chips options={LENGTHS} value={choices.length} onChange={(v) => set("length", v)} />
-        {choices.length === "multi-day" && (
-          <div className="mt-3 flex items-center gap-3">
-            <span className="text-sm text-ink-soft">Days</span>
-            {[2, 3, 4, 5].map((d) => (
-              <button key={d} type="button" aria-pressed={choices.days === d} onClick={() => set("days", d)} className={chip(choices.days === d)}>
-                {d}
-              </button>
-            ))}
+      </div>
+
+      <div className="planner-ask">
+        <p lang="hi" className="text-xl text-saffron-600 sm:text-2xl">योजना</p>
+        <h1 className="mt-1 text-[clamp(2.2rem,5vw,3.6rem)] leading-[1.04] text-navy-900">Say it, type it or tap it</h1>
+        <FreeTextInput value={rawText} onChange={setRawText} onParse={fillFromText} pending={aiText !== null} />
+        <div id="planner-taps" className="scroll-mt-24" />
+        {readFrom && (
+          <div role="status" className="border-l-4 border-saffron-600 py-1 pl-4 text-base text-navy-900">
+            <p>
+              {aiText !== null ? "Reading the rest of what you wrote…" : understood.length > 0 ? `We understood: ${understood.join(", ")}.` : "We couldn't pick out any choices. Tap them below."}
+            </p>
+            <p className="mt-1 text-ink-soft">Everything else comes from your saved choices. Change anything below.</p>
           </div>
         )}
-        {choices.length !== "multi-day" && <StartPicker start={start} onChange={setStart} />}
-      </Step>
 
-      <Step n={2} title="What do you want?">
-        <Chips options={FOCUS} value={choices.focus} onChange={(v) => set("focus", v)} />
-      </Step>
+        <Ask title="How much time do you have?">
+          <Cells options={LENGTHS} value={choices.length} onChange={(v) => set("length", v)} label="How much time" />
+          {manyDays ? (
+            <Cells options={["2", "3", "4", "5"].map((d) => ({ id: d, label: `${d} days` }))} value={String(choices.days)} onChange={(v) => set("days", Number(v))} label="How many days" />
+          ) : (
+            <Cells
+              options={STARTS.map((s) => ({ ...s, sky: skyAt(s.id === "now" ? nowHour : Number(s.id)) }))}
+              value={start}
+              onChange={setStart}
+              label="When you start"
+            />
+          )}
+        </Ask>
 
-      {choices.focus !== "food" && (
-        <Step n={3} title="What's your mood?" hint="Pick one or more">
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {MOODS.map((m) => {
-              const on = choices.moods.includes(m.id);
-              return (
-                <button
-                  key={m.id}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => set("moods", on ? choices.moods.filter((x) => x !== m.id) : [...choices.moods, m.id])}
-                  className={`flex min-w-0 items-center gap-2 rounded-xl border px-2.5 py-3 text-left text-sm [overflow-wrap:anywhere] font-medium transition ${
-                    on ? "border-board-ink bg-board text-board-ink" : "border-sandstone-200 bg-white text-ink-soft hover:border-saffron-400"
-                  }`}
-                >
-                  <Icon name={m.icon} />
-                  {m.label}
-                </button>
-              );
-            })}
-          </div>
-        </Step>
-      )}
-
-      {choices.focus !== "places" && (
-        <Step n={choices.focus === "food" ? 3 : 4} title="How do you eat?">
-          <Chips options={DIETS} value={choices.dietary} onChange={(v) => set("dietary", v)} />
-        </Step>
-      )}
-
-      <Step n={choices.focus === "both" ? 5 : 4} title="Budget and company" last>
-        <Chips options={BUDGETS} value={choices.budget} onChange={(v) => set("budget", v)} />
-        <div className="mt-3">
-          <Chips options={GROUPS} value={choices.group} onChange={(v) => set("group", v)} />
-        </div>
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          <span className="text-sm font-medium text-navy-900">Kids</span>
-          <div className="flex items-center rounded-full border border-sandstone-200 bg-white">
-            <button type="button" aria-label="Fewer kids" onClick={() => set("kidsCount", Math.max(0, choices.kidsCount - 1))} className="px-3 py-1.5 text-ink-soft">−</button>
-            <span className="w-6 text-center text-sm font-semibold text-navy-900" aria-live="polite">{choices.kidsCount}</span>
-            <button type="button" aria-label="More kids" onClick={() => set("kidsCount", Math.min(6, choices.kidsCount + 1))} className="px-3 py-1.5 text-ink-soft">+</button>
-          </div>
-          {choices.kidsCount > 0 && (
+        <Ask title="What do you want?">
+          <Cells options={FOCUS} value={choices.focus} onChange={(v) => set("focus", v)} label="Places or food" />
+          {choices.focus !== "food" && (
             <>
-              <span className="text-xs text-ink-soft">Youngest</span>
-              <Chips options={KID_BANDS} value={choices.youngestKid} onChange={(v) => set("youngestKid", v)} />
+              <p className="text-base text-ink-soft">Pick one kind of place or more.</p>
+              <div className="moods" role="group" aria-label="Kinds of place">
+                {MOODS.map((m) => {
+                  const on = choices.moods.includes(m.id);
+                  return (
+                    <button key={m.id} type="button" aria-pressed={on} className="mood" onClick={() => set("moods", on ? choices.moods.filter((x) => x !== m.id) : [...choices.moods, m.id])}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={m.photo} alt="" loading="lazy" />
+                      <span className="mood-name">
+                        {on && <Icon name="check" />}
+                        {m.label}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </>
           )}
-        </div>
-        <div className="mt-3">
-          <Chips options={LUGGAGE} value={choices.luggage} onChange={(v) => set("luggage", v)} />
-        </div>
-        {choices.kidsCount > 0 && choices.youngestKid === "under6" && (
-          <p className="mt-2 text-xs text-ink-soft">With small kids: a relaxed pace, short walks, a nap break and cabs on long rides.</p>
+        </Ask>
+
+        {choices.focus !== "places" && (
+          <Ask title="How do you eat?">
+            <Cells options={DIETS} value={choices.dietary} onChange={(v) => set("dietary", v)} label="Food" />
+          </Ask>
         )}
-      </Step>
 
-      <p className="text-sm text-ink-soft">Your choices save automatically for next time.</p>
-      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-      <button type="button" onClick={build} className={`${primaryBtn} self-stretch sm:self-start`}>
-        Build my plan
-      </button>
+        <Ask title="Who is coming?">
+          <Cells options={GROUPS} value={choices.group} onChange={(v) => set("group", v)} label="Company" />
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+            <span className="text-lg text-navy-900">Children</span>
+            <div className="cells w-auto">
+              <button type="button" aria-label="Fewer kids" onClick={() => set("kidsCount", Math.max(0, choices.kidsCount - 1))} className="cell text-2xl">−</button>
+              <span className="grid min-w-14 place-items-center text-xl font-semibold text-navy-900" aria-live="polite">{choices.kidsCount}</span>
+              <button type="button" aria-label="More kids" onClick={() => set("kidsCount", Math.min(6, choices.kidsCount + 1))} className="cell text-2xl">+</button>
+            </div>
+          </div>
+          {choices.kidsCount > 0 && <Cells options={KID_BANDS} value={choices.youngestKid} onChange={(v) => set("youngestKid", v)} label="Age of the youngest" />}
+          {choices.kidsCount > 0 && choices.youngestKid === "under6" && (
+            <p className="text-base text-ink-soft">With small kids: a relaxed pace, short walks, a nap break and cabs on long rides.</p>
+          )}
+        </Ask>
 
+        <Ask title="Budget and bags">
+          <Cells options={BUDGETS} value={choices.budget} onChange={(v) => set("budget", v)} label="Budget" />
+          <Cells options={LUGGAGE} value={choices.luggage} onChange={(v) => set("luggage", v)} label="Luggage" />
+        </Ask>
+      </div>
     </div>
   );
 }
@@ -437,7 +395,7 @@ export function PlannerForm({
 function hintLabels(h: TapHints): string[] {
   return [
     h.length === "multi-day" ? `${h.days ?? 2} days` : h.length ? LENGTHS.find((l) => l.id === h.length)?.label : undefined,
-    h.start ? STARTS.find((s) => s.id === h.start)?.label.replace(/ · .*/, "") : undefined,
+    h.start ? STARTS.find((s) => s.id === h.start)?.label : undefined,
     h.focus ? FOCUS.find((f) => f.id === h.focus)?.label : undefined,
     ...(h.moods ?? []).map((m) => MOODS.find((x) => x.id === m)?.label),
     h.dietary ? DIETS.find((d) => d.id === h.dietary)?.label : undefined,
@@ -448,87 +406,37 @@ function hintLabels(h: TapHints): string[] {
   ].filter((x): x is string => !!x);
 }
 
-const primaryBtn =
-  "rounded-lg bg-saffron-500 px-6 py-3 text-sm font-semibold text-board-ink shadow-soft transition hover:bg-saffron-400 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400";
-
-function chip(on: boolean): string {
-  return `rounded-lg border px-4 py-2 text-sm font-medium transition ${
-    on ? "border-board-ink bg-board text-board-ink" : "border-sandstone-200 bg-white text-ink-soft hover:border-navy-700"
-  }`;
+/** One question and its answers, ruled off like a line in a ledger. */
+function Ask({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="ask">
+      <h2 className="text-[1.65rem] leading-tight text-navy-900">{title}</h2>
+      <div className="mt-4 grid gap-4">{children}</div>
+    </section>
+  );
 }
 
-function Chips<T extends string>({
-  options,
-  value,
-  onChange,
-}: {
-  options: { id: T; label: string }[];
-  value: T;
-  onChange: (v: T) => void;
-}) {
+interface Option<T extends string> {
+  id: T;
+  label: string;
+  time?: string;
+  /** A few words for someone new to India. */
+  note?: string;
+  /** The sky at that hour, shown above the word. */
+  sky?: string;
+}
+
+/** Answers that share one frame. Exactly one is chosen, and it is the filled one. */
+function Cells<T extends string>({ options, value, onChange, label }: { options: Option<T>[]; value: T; onChange: (v: T) => void; label: string }) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="cells" data-count={options.length} role="group" aria-label={label}>
       {options.map((o) => (
-        <button key={o.id} type="button" aria-pressed={value === o.id} onClick={() => onChange(o.id)} className={chip(value === o.id)}>
+        <button key={o.id} type="button" aria-pressed={value === o.id} onClick={() => onChange(o.id)} className={o.sky ? "cell has-sky" : "cell"}>
+          {o.sky && <span aria-hidden="true" className={`cell-sky sky-${o.sky}`} />}
           {o.label}
+          {(o.time ?? o.note) && <span className="cell-time">{o.time ?? o.note}</span>}
         </button>
       ))}
     </div>
-  );
-}
-
-function StartPicker({ start, onChange, dark = false }: { start: StartId; onChange: (s: StartId) => void; dark?: boolean }) {
-  return (
-    <div className="mt-4">
-      <p className={`text-xs font-semibold ${dark ? "text-ivory/70" : "text-ink-soft"}`}>Starting</p>
-      <div className="mt-2 flex flex-wrap gap-2">
-        {STARTS.map((s) => (
-          <button
-            key={s.id}
-            type="button"
-            aria-pressed={start === s.id}
-            onClick={() => onChange(s.id)}
-            className={
-              dark
-                ? `rounded-lg px-3 py-1.5 text-sm ${start === s.id ? "bg-gold-400 text-navy-950" : "bg-white/10 text-ivory hover:bg-white/20"}`
-                : chip(start === s.id)
-            }
-          >
-            {s.label}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/** One colour per step, each dark enough for its white number. */
-const STEP_COLOR = ["#8d4a2f", "#a83a5b", "#8a5a0c", "#2c6b45", "#1f6f73"];
-
-function Step({ n, title, hint, last, children }: { n: number; title: string; hint?: string; last?: boolean; children: React.ReactNode }) {
-  const color = STEP_COLOR[(n - 1) % STEP_COLOR.length];
-  const next = STEP_COLOR[n % STEP_COLOR.length];
-  return (
-    <section className="relative rounded-3xl border border-sandstone-200/70 bg-white p-5 shadow-soft md:p-6">
-      {/* A short route line joins this step's dot to the next, like stops. */}
-      {!last && (
-        <span
-          aria-hidden="true"
-          className="absolute -bottom-5 left-[2.1rem] h-5 w-[3px] rounded-full md:left-[2.35rem]"
-          style={{ backgroundImage: `linear-gradient(${color}, ${next})` }}
-        />
-      )}
-      <div className="mb-4 flex items-baseline gap-3">
-        <span
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold text-[#ffffff]"
-          style={{ backgroundColor: color, boxShadow: `0 0 0 4px ${color}22` }}
-        >
-          {n}
-        </span>
-        <h2 className="font-display text-lg text-navy-900 md:text-xl">{title}</h2>
-        {hint && <span className="text-xs text-ink-soft">{hint}</span>}
-      </div>
-      {children}
-    </section>
   );
 }

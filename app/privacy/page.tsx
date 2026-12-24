@@ -82,8 +82,8 @@ export default function PrivacyPage() {
 
         <Section title="Microphone">
           <p>
-            The microphone is on only after you tap it, and stops when you pause. The recording is sent to Google Gemini to
-            be written down as text. We do not keep it.
+            The microphone is on only after you tap it, and stops when you pause. While it is on, your voice goes to Google
+            Gemini, which turns it into text as you speak. Google may use it to improve its services. We do not keep it.
           </p>
         </Section>
 

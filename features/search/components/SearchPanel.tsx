@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useMemo, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
+import { MicButton } from "@/components/ui/MicButton";
 import { cn } from "@/lib/utils/cn";
 import { sanitizeSearchQuery } from "@/lib/security/input";
 import { postAi } from "@/lib/ai/client";
@@ -139,7 +140,7 @@ export function SearchPanel({ autoFocus = false, onNavigate, initialQuery = "" }
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-2 rounded-2xl border border-sandstone-200 bg-white px-4 focus-within:border-saffron-500">
+      <div className="flex items-center gap-2 rounded-2xl border border-sandstone-200 bg-white pl-4 pr-1 focus-within:border-saffron-500">
         <SearchIcon className="h-5 w-5 shrink-0 text-ink-soft" />
         <label htmlFor={`${listId}-input`} className="sr-only">
           Search Yatra AI
@@ -161,6 +162,7 @@ export function SearchPanel({ autoFocus = false, onNavigate, initialQuery = "" }
           placeholder="Places, food, hospital, metro…"
           className="min-h-14 w-full bg-transparent text-lg text-ink outline-none placeholder:text-ink-soft"
         />
+        <MicButton label="Search by voice" onText={applyQuery} />
       </div>
 
       {suggestion && query.trim() && (

@@ -24,6 +24,7 @@ export function MoodGrid({ places }: { places: Place[] }) {
   return (
     <section className="mx-auto max-w-7xl px-4 pt-20 sm:px-6 md:pt-28">
       <h2 className="home-title">What kind of day?</h2>
+      <p className="mt-3 text-lg text-ink-soft">One city, six tempers. Pick the one that suits yours.</p>
       <ul className="mt-6 grid gap-x-12 md:mt-10 lg:grid-cols-2">
         {MOODS.map((mood) => {
           const count = places.filter((p) => p.category === mood.category).length;

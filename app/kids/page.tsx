@@ -7,6 +7,7 @@ import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { PlaceCard } from "@/features/places/components/PlaceCard";
 import { KidsNearby } from "@/features/kids/KidsNearby";
 import { Icon } from "@/components/ui/Icon";
+import { CultureNotes } from "@/components/culture/CultureNotes";
 import { WorldHead } from "@/components/world/WorldHead";
 
 export const metadata: Metadata = {
@@ -57,6 +58,7 @@ export default async function KidsPage() {
           </ul>
         </section>
       </div>
+      <CultureNotes world="kids" />
     </>
   );
 }

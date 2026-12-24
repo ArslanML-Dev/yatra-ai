@@ -4,6 +4,7 @@
 // Project: Yatra AI
 // Note: Architected and developed solely by ArslanML-Dev.
 
+import { useEffect, useRef } from "react";
 import { stopSpeaking } from "@/features/audio-guide/lib/speak-text";
 import { useVoiceInput } from "@/lib/hooks/use-voice-input";
 import { languageFor } from "@/lib/i18n/languages";
@@ -13,6 +14,7 @@ import { Icon } from "./Icon";
 interface MicButtonProps {
   /** What speaking does here, e.g. "Ask by voice". */
   label: string;
+  /** Called with the whole sentence so far, each time it grows. */
   onText: (text: string) => void;
   className?: string;
 }
@@ -24,11 +26,36 @@ interface MicButtonProps {
  */
 export function MicButton({ label, onText, className = "text-navy-900" }: MicButtonProps) {
   const lang = useVoiceLanguage();
-  const { status, message, level, start, stop } = useVoiceInput(lang, onText);
+  const { status, message, level, hasWords, start, stop, dismiss } = useVoiceInput(lang, onText);
   const on = status === "asking" || status === "listening";
   const language = languageFor(lang);
+  const root = useRef<HTMLSpanElement>(null);
+  const busy = on || status === "transcribing";
+  // Once words show in the box, they say it better than a note over the page.
   const note =
-    status === "asking" ? "Allow the microphone to speak" : status === "listening" ? `Listening in ${language.native}. Pause or tap to finish.` : status === "transcribing" ? "Writing down what you said…" : message;
+    status === "asking"
+      ? "Allow the microphone to speak"
+      : hasWords && busy
+        ? null
+        : status === "listening"
+          ? `Listening in ${language.native}. Google turns your voice into text.`
+          : status === "transcribing"
+            ? "Writing down what you said…"
+            : message;
+
+  // Typing, sending or pressing another button ends the listening, so late
+  // words never overwrite what the visitor did.
+  useEffect(() => {
+    if (!busy) return;
+    const elsewhere = (e: Event) => {
+      const target = e.target as Element;
+      if (root.current?.contains(target)) return;
+      if (e.type !== "click" || target.closest("button, a")) dismiss();
+    };
+    const kinds = ["input", "submit", "click"];
+    kinds.forEach((k) => document.addEventListener(k, elsewhere, true));
+    return () => kinds.forEach((k) => document.removeEventListener(k, elsewhere, true));
+  }, [busy, dismiss]);
 
   function listen() {
     // Don't record our own narrator.
@@ -37,7 +64,7 @@ export function MicButton({ label, onText, className = "text-navy-900" }: MicBut
   }
 
   return (
-    <span className="relative inline-flex shrink-0">
+    <span ref={root} className="relative inline-flex shrink-0">
       <button
         type="button"
         onClick={on ? stop : listen}

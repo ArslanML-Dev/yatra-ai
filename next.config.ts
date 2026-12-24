@@ -38,7 +38,8 @@ const CSP = [
   // api.open-meteo.com / air-quality-api.open-meteo.com: trip weather and
   // AQI (no key). routing.openstreetmap.de: FOSSGIS OSRM walk/drive routes,
   // with router.project-osrm.org as the backup for driving.
-  "connect-src 'self' https://yhrkfzpwckzkiwybkmxf.supabase.co https://tiles.openfreemap.org https://*.tile.openstreetmap.org https://overpass.kumi.systems https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de https://router.project-osrm.org",
+  // wss://generativelanguage.googleapis.com: live words while speaking.
+  "connect-src 'self' https://yhrkfzpwckzkiwybkmxf.supabase.co https://tiles.openfreemap.org https://*.tile.openstreetmap.org https://overpass.kumi.systems https://api.open-meteo.com https://air-quality-api.open-meteo.com https://routing.openstreetmap.de https://router.project-osrm.org wss://generativelanguage.googleapis.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -78,11 +79,13 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
           // geolocation: Nearby Essentials / "Use my location". microphone:
-          // voice input (Web Speech API). Both are real, used features —
+          // voice input. Both are real, used features —
           // everything else stays denied.
           { key: "Permissions-Policy", value: "geolocation=(self), microphone=(self), camera=()" },
         ],
       },
+      // Place and dish photos: a month in the browser, so a second visit costs nothing.
+      { source: "/:dir(places|dishes)/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=2592000" }] },
       // Service worker (Next PWA guide): never cached by the browser, so
       // updates reach users; strict CSP for the worker script itself.
       {

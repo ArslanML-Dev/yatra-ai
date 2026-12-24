@@ -64,6 +64,9 @@
 .world-head { position: relative; isolation: isolate; overflow: hidden; display: grid; background: var(--wall, var(--ground)); color: #fff; }
 .world-head h1 { color: inherit; }
 .world-title { position: relative; padding: 1.5rem 1rem 1.25rem; grid-row: 1; }
+.world-verse { margin-top: 0.75rem; max-width: 30rem; font-family: var(--font-display); font-size: clamp(1.2rem, 2.2vw, 1.55rem); line-height: 1.25; text-wrap: balance; }
+/* Pages with a tool to use keep the space for the tool on a phone. */
+@media (max-width: 639px) { :is([data-world="trip"], [data-world="stay"], [data-world="kids"]) .world-verse { display: none; } }
 .world-scene, .scene { position: relative; }
 .world-scene { grid-row: 2; height: 12.5rem; }
 /* On pages with a tool to use, the scene stays small on a phone. */
@@ -79,7 +82,10 @@
 
 /* The scene settles as the page opens, like a camera coming to rest. */
 @media (prefers-reduced-motion: no-preference) {
-  .scene { animation: scene-settle 1.4s cubic-bezier(0.16, 1, 0.3, 1) both; transform-origin: 70% 60%; }
+  /* Each world has its own tempo: a bazaar is brisk, the river takes its time. */
+  :is([data-world="parks"], [data-world="river"]) { --tempo: 3s; }
+  :is([data-world="heritage"], [data-world="culture"], [data-world="stay"]) { --tempo: 2.4s; }
+  .scene { animation: scene-settle var(--tempo, 1.4s) cubic-bezier(0.16, 1, 0.3, 1) both; transform-origin: 70% 60%; }
   @keyframes scene-settle { from { transform: scale(1.07); } }
 }
 ::view-transition-group(.world-morph) { animation-duration: 460ms; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
@@ -154,6 +160,16 @@
   :is([data-world="river"], [data-world="travel"]) { min-height: 29rem; }
   :is([data-world="river"], [data-world="travel"]) .world-title { align-self: start; padding-top: 2.25rem; }
   :is([data-world="river"], [data-world="travel"]) .world-title > * { max-width: 46rem; }
+}
+
+.night-fish { display: none; fill: none; stroke: #f6cf98; stroke-width: 2; stroke-linecap: round; opacity: 0.55; }
+[data-theme="dark"] .night-fish { display: block; }
+
+/* A place nobody has shared a free photo of: jali screen work over its category's colour. */
+.no-photo::before {
+  content: ""; position: absolute; inset: 0; opacity: 0.2;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' fill='none' stroke='%23fff' stroke-width='1.6'%3E%3Cpath d='M20 0L25 15 40 20 25 25 20 40 15 25 0 20 15 15zM0 0l8 8M40 0l-8 8M0 40l8-8M40 40l-8-8'/%3E%3C/svg%3E");
+  -webkit-mask: radial-gradient(60% 60% at 50% 45%, transparent 35%, #000); mask: radial-gradient(60% 60% at 50% 45%, transparent 35%, #000);
 }
 
 /* Culture: gilt frames on a gallery wall, each under its own lamp. */

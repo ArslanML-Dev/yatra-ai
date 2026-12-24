@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { micFailure } from "@/lib/hooks/use-voice-input";
 import { NOTHING_HEARD_MS, PAUSE_MS, VoiceActivity } from "@/lib/voice/voice-activity";
+import { Transcript } from "@/lib/voice/transcript";
 import { encodeWav } from "@/lib/voice/wav";
 
 /** Feeds loudness samples 100 ms apart and returns the last verdict and when it came. */
@@ -45,4 +46,18 @@ test("20 seconds of WAV fits the server's limit", async () => {
   const bytes = new Uint8Array(await wav.arrayBuffer());
   assert.equal(new TextDecoder().decode(bytes.slice(0, 4)), "RIFF");
   assert.ok((bytes.length * 4) / 3 < 1024 * 1024);
+});
+
+test("live words grow, are corrected, then settle, across two sentences", () => {
+  const t = new Transcript();
+  const interim = (text: string) => t.add({ serverContent: { interimInputTranscription: { text } } });
+  assert.equal(interim("do din"), true);
+  assert.equal(t.isSettled, false);
+  interim("2 din kebab");
+  assert.equal(t.text, "2 din kebab");
+  t.add({ serverContent: { inputTranscription: { text: "2 din, kebabs." } } });
+  assert.deepEqual([t.text, t.isSettled], ["2 din, kebabs.", true]);
+  interim("with family");
+  assert.deepEqual([t.text, t.isSettled], ["2 din, kebabs. with family", false]);
+  assert.equal(t.add({ setupComplete: {} }), false);
 });

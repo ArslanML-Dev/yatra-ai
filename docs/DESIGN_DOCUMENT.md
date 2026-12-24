@@ -22,6 +22,24 @@ real and show the exact place; the scenes are drawn, and never pass for a photo.
 One moment per page: on the homepage the lettering sinks behind the gate, on a trip a train follows the
 day's route. A category's photo on Explore grows into the top of its page (React ViewTransition). It loads after the page is usable, moves only transforms and opacity, and is not loaded for `prefers-reduced-motion`.
 
+**Pace.** The site moves the way a slow song is sung, without playing or naming one: things glide on a bent path,
+a page starts unhurried and quickens further down, and every fifth beat is left empty. Couplets on the homepage are set
+on a curve (`components/verse/Verse.tsx`) and change with the hour in Lucknow (`lib/data/lucknow-verses.ts`). Pages opened
+in a hurry (SOS, travel, nearby) have no verse.
+
+**Culture** sits after the useful part of the page it belongs to, each fact with its source (`lib/data/lucknow-culture.ts`).
+
+**Photos** of places and dishes are stored in `public/places` and `public/dishes`: Wikimedia refuses pages that load many
+originals at once. `tests/photos.test.ts` keeps it that way.
+
+**Palettes by hand.** The planner and the food page have their own colours, written out for light and for dark in
+`app/lucknow.css` instead of worked out from one hue: pista paper, betel green and paan red by day, the plum of dusk and
+lamplight by night; saffron milk and sheermal by day, iron black and live coal by night. The planner's sky and the food
+page's opening list follow the hour in Lucknow. Other pages still use `app/worlds.css`.
+
+**Nothing is picked for the visitor.** Nearby opens with no kind of place chosen, then lists ten at a time, numbered to match
+the pins. Words a first-time visitor to India may not know are explained where they appear.
+
 ## Screens
 
 **Homepage** (`/`) — Cinematic hero (rotating sourced photography), one-line product

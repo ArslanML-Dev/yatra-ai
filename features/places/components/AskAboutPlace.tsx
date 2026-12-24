@@ -131,6 +131,7 @@ export function AskAboutPlace({ placeId, placeName }: { placeId: string; placeNa
         <input
           id="place-question"
           type="text"
+          autoComplete="off"
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           placeholder="Ask anything… कब जाना सबसे अच्छा है?"

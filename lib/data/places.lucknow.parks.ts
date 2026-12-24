@@ -20,7 +20,7 @@ export const parkPlaces: Place[] = [
     coordinates: { lat: 26.834899, lng: 80.988686 },
     images: [
       {
-        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Janeshwar_Mishra_Park.jpg/960px-Janeshwar_Mishra_Park.jpg",
+        url: "/places/janeshwar-mishra-park.webp",
         alt: "A lake and walking path in Janeshwar Mishra Park, Lucknow",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Janeshwar_Mishra_Park.jpg",
@@ -58,7 +58,7 @@ export const parkPlaces: Place[] = [
     coordinates: { lat: 26.848882, lng: 80.977893 },
     images: [
       {
-        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Night_View_of_the_Ambedkar_Memorial_at_Lucknow.jpg/960px-Night_View_of_the_Ambedkar_Memorial_at_Lucknow.jpg",
+        url: "/places/ambedkar-memorial-park.webp",
         alt: "Ambedkar Memorial Park illuminated at night, Lucknow",
         source: "Wikimedia Commons",
         sourceUrl:
@@ -97,7 +97,7 @@ export const parkPlaces: Place[] = [
     address: "Qaiserbagh, Lucknow 226001",
     images: [
       {
-        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Begum_Hazrat_Mahal_Park_Lucknow.jpg/960px-Begum_Hazrat_Mahal_Park_Lucknow.jpg",
+        url: "/places/begum-hazrat-mahal-park.webp",
         alt: "Begum Hazrat Mahal Park memorial, Lucknow",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Begum_Hazrat_Mahal_Park_Lucknow.jpg",
@@ -130,7 +130,7 @@ export const parkPlaces: Place[] = [
     coordinates: { lat: 26.83935, lng: 80.99396667 },
     images: [
       {
-        url: "https://upload.wikimedia.org/wikipedia/commons/2/25/Lohia-park-joggers-track.jpg",
+        url: "/places/lohia-park.webp",
         alt: "The joggers' track in Lohia Park, Lucknow",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Lohia-park-joggers-track.jpg",

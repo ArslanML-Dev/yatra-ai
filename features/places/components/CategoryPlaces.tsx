@@ -4,27 +4,15 @@
 // Project: Yatra AI
 // Note: Architected and developed solely by ArslanML-Dev.
 
-import { useEffect, useState } from "react";
+import Link from "next/link";
 import type { Place, PlaceCategory } from "@/types/place";
 import { isVegLike } from "@/types/user-preferences";
-import { useWikiImages } from "@/lib/images/use-wiki-images";
 import { useProfile } from "@/features/profile/lib/use-profile";
-import { postAi } from "@/lib/ai/client";
-import { LUCKNOW_DISHES } from "@/lib/data/lucknow-dishes";
+import { LUCKNOW_DISHES, type LucknowDish } from "@/lib/data/lucknow-dishes";
 import { CATEGORY_WORLD } from "@/lib/theme/worlds";
 import { PlaceCard } from "./PlaceCard";
-
-interface Discovery {
-  name: string;
-  kind: "dish" | "place";
-  veg: boolean;
-  sweet?: boolean;
-  area: string;
-  why: string;
-  sourceUrl?: string;
-  image?: string;
-  wiki?: string;
-}
+import { PlaceImage } from "./PlaceImage";
+import { SavedToggle } from "./SavedToggle";
 
 type FoodGroup = "veg" | "non-veg" | "mixed" | "sweets";
 
@@ -59,111 +47,67 @@ export function looksNonVeg(name: string): boolean {
   return MEAT.test(name) && !VEG_WORD.test(name);
 }
 
-function dishGroup(d: Discovery): FoodGroup {
-  if (d.sweet) return "sweets";
-  if (d.kind === "dish") return d.veg && !looksNonVeg(d.name) ? "veg" : "non-veg";
-  // An eatery from Gemini: only verified-veg names go under Pure veg.
-  return d.veg && !looksNonVeg(`${d.name} ${d.why}`) ? "veg" : looksNonVeg(`${d.name} ${d.why}`) ? "non-veg" : "mixed";
+function dishGroup(d: LucknowDish): FoodGroup {
+  if (d.kind === "sweet") return "sweets";
+  return d.veg ? "veg" : "non-veg";
 }
 
-const FALLBACK_DISHES: Discovery[] = LUCKNOW_DISHES.map((d) => ({
-  name: d.name,
-  kind: "dish",
-  veg: d.veg,
-  sweet: d.kind === "sweet",
-  area: "",
-  why: d.note,
-  wiki: d.wiki,
-}));
+/** The square mark on every Indian food packet: green is veg, brown is not. */
+export function VegMark({ veg }: { veg: boolean }) {
+  return <span role="img" aria-label={veg ? "Vegetarian" : "Not vegetarian"} className="veg-mark" style={{ color: veg ? "var(--veg)" : "var(--nonveg)" }} />;
+}
 
-/** One AI or built-in suggestion card, with a map search link. */
-function DiscoveryCard({ d }: { d: Discovery }) {
+/** The dishes to ask for by name, laid side by side like plates on a long table. */
+function Dishes({ dishes }: { dishes: LucknowDish[] }) {
   return (
-    <li className="overflow-hidden rounded-2xl border border-navy-900/10">
-      {d.image && (
-        // Wikipedia's own free-licensed lead photo; the Wikipedia link below credits it.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={d.image} alt={d.name} loading="lazy" className="h-36 w-full object-cover" />
-      )}
-      <div className="p-4">
-      <div className="flex items-start justify-between gap-2">
-        <h4 className="font-display text-lg text-navy-900">{d.name}</h4>
-        {d.kind === "dish" && (
-          <span className={`shrink-0 rounded-lg px-2 py-0.5 text-xs font-medium ${d.veg ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}>
-            {d.veg ? "Veg" : "Non-veg"}
-          </span>
-        )}
-      </div>
-      {d.area && <p className="text-xs text-navy-700">{d.area}</p>}
-      <p className="mt-1 text-sm text-navy-800">{d.why}</p>
-      <div className="mt-2 flex gap-4 text-sm font-medium text-saffron-600">
-        <a href={mapsLink(d.name)} target="_blank" rel="noopener noreferrer" className="hover:underline">
-          Find on map
-        </a>
-        {d.sourceUrl && (
-          <a href={d.sourceUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">
-            Source: Wikipedia
+    <ul className="dish-rail mt-4" tabIndex={0} aria-label="Dishes to ask for, scroll sideways for more">
+      {dishes.map((d) => (
+        <li key={d.name}>
+          <a href={mapsLink(d.name)} target="_blank" rel="noopener noreferrer" aria-label={`Find ${d.name} on the map`} className="group block">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={d.photo} alt="" loading="lazy" className="aspect-[4/3] w-full rounded-md object-cover" />
+            <span className="mt-3 flex items-center gap-2 font-display text-[1.4rem] leading-tight text-navy-900 underline-offset-4 group-hover:underline">
+              {d.name} <VegMark veg={d.veg} />
+            </span>
+            <span className="mt-1 block text-base leading-snug text-ink-soft">{d.note}</span>
           </a>
-        )}
-      </div>
-      </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** One line of the menu: what it is, what it is known for, and its photo. */
+function MenuRow({ place }: { place: Place }) {
+  return (
+    <li className="flex gap-1 border-b border-sandstone-300 py-5 sm:gap-4">
+      <Link href={`/place/${place.id}`} className="group flex min-w-0 flex-1 gap-4">
+        <span className="menu-photo">
+          <PlaceImage place={place} sizes="7rem" iconSize="sm" />
+        </span>
+        <span className="min-w-0">
+          <span className="block font-display text-[1.4rem] leading-tight text-navy-900 underline-offset-4 group-hover:underline sm:text-2xl">{place.name}</span>
+          <span className="mt-1.5 line-clamp-3 text-base leading-snug text-ink">{place.whyVisit ?? place.description}</span>
+        </span>
+      </Link>
+      <SavedToggle placeId={place.id} placeName={place.name} />
     </li>
   );
 }
 
-function SourceNote({ ai }: { ai: Discovery[] | null | "loading" }) {
-  return (
-    <p className="mt-1 text-sm text-navy-700">
-      {ai === "loading"
-        ? "Asking Gemini for more…"
-        : ai
-          ? "Extra picks found by Gemini (generative AI). Each one is checked against Wikipedia and anything we can't confirm is dropped."
-          : "Dishes from our built-in list."}
-    </p>
-  );
-}
-
-/** Curated cards plus Gemini extras. Food is grouped into Veg, Non-veg and
+/** A category's hand-picked places. Food is grouped into Veg, Non-veg and
  * Sweets, with the section matching the saved diet first; nothing is hidden. */
 export function CategoryPlaces({ category, places }: { category: PlaceCategory; places: Place[] }) {
   const { profile } = useProfile();
   const dietary = profile?.preferences.foodPreferences?.dietary;
-  const [result, setResult] = useState<{ key: string; items: Discovery[] | null } | null>(null);
-  const ai: Discovery[] | null | "loading" = result?.key === category ? result.items : "loading";
-  const dishPhotos = useWikiImages(category === "food" ? [...new Set(FALLBACK_DISHES.map((d) => d.wiki ?? ""))] : []);
-
-  useEffect(() => {
-    if (category === "transport") return;
-    let live = true;
-    postAi<{ items: Discovery[] }>("/api/ai/discover", { category, vegOnly: false }).then((res) => {
-      if (live) setResult({ key: category, items: res?.items ?? null });
-    });
-    return () => {
-      live = false;
-    };
-  }, [category]);
 
   if (category !== "food") {
-    const extras = ai === "loading" || !ai ? [] : ai;
     return (
-      <>
-        <div data-list={CATEGORY_WORLD[category]} className="place-list grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-7">
-          {places.map((place) => (
-            <PlaceCard key={place.id} place={place} />
-          ))}
-        </div>
-        {category !== "transport" && ai !== null && (
-          <section className="mt-14" aria-live="polite">
-            <h2 className="font-display text-2xl text-navy-900">More famous spots</h2>
-            <SourceNote ai={ai} />
-            <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {extras.map((d) => (
-                <DiscoveryCard key={d.name} d={d} />
-              ))}
-            </ul>
-          </section>
-        )}
-      </>
+      <div data-list={CATEGORY_WORLD[category]} className="place-list grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-7">
+        {places.map((place) => (
+          <PlaceCard key={place.id} place={place} />
+        ))}
+      </div>
     );
   }
 
@@ -172,51 +116,36 @@ export function CategoryPlaces({ category, places }: { category: PlaceCategory; 
     : dietary === "non-veg"
       ? ["non-veg", "mixed", "sweets", "veg"]
       : ["veg", "non-veg", "mixed", "sweets"];
-  // Verified AI dishes first, then our built-in list fills any gaps.
-  const aiNames = new Set((Array.isArray(ai) ? ai : []).map((d) => d.name.toLowerCase()));
-  const dishes = ai === "loading" ? [] : [...(ai ?? []), ...FALLBACK_DISHES.filter((d) => !aiNames.has(d.name.toLowerCase()))];
 
   return (
     <>
-      <nav className="flex flex-wrap gap-2" aria-label="Food sections">
+      <nav className="flex flex-wrap gap-x-7" aria-label="Food sections">
         {order.map((g) => (
-          <a key={g} href={`#food-${g}`} className="flex min-h-11 items-center rounded-xl border border-navy-900/15 px-3.5 text-sm font-medium text-navy-800 hover:border-saffron-500">
+          <a key={g} href={`#food-${g}`} className="flex min-h-11 items-center text-lg font-semibold text-saffron-600 underline underline-offset-4">
             {GROUP_TITLE[g]}
-            {g === order[0] && dietary && dietary !== "no-preference" ? " · your preference" : ""}
+            {g === order[0] && dietary && dietary !== "no-preference" ? " (your choice)" : ""}
           </a>
         ))}
       </nav>
-      <SourceNote ai={ai} />
+      <p className="mt-2 text-base text-ink-soft">Most photos show the dish a place is known for, not the shop itself. Under a dish, a green mark means vegetarian and a red one means meat.</p>
       {order.map((g) => {
         const curated = places.filter((p) => placeGroup(p) === g);
-        const extras = dishes.filter((d) => dishGroup(d) === g);
+        const dishes = LUCKNOW_DISHES.filter((d) => dishGroup(d) === g);
         return (
-          <section key={g} id={`food-${g}`} className="mt-12 scroll-mt-24" aria-live="polite">
-            <h2 className="font-display text-3xl text-navy-900">{GROUP_TITLE[g]}</h2>
+          <section key={g} id={`food-${g}`} className="mt-12 scroll-mt-24 md:mt-16">
+            <h2 className="border-b-4 border-navy-900 pb-3 text-[clamp(2.1rem,5vw,3.2rem)] leading-none text-navy-900">{GROUP_TITLE[g]}</h2>
             {curated.length > 0 && (
-              <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="menu-list">
                 {curated.map((place) => (
-                  <PlaceCard key={place.id} place={place} />
+                  <MenuRow key={place.id} place={place} />
                 ))}
-              </div>
+              </ul>
             )}
-            {ai === "loading" ? (
-              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {[0, 1, 2].map((i) => (
-                  <div key={i} className="h-28 animate-pulse rounded-2xl bg-navy-900/5" />
-                ))}
-              </div>
-            ) : (
-              extras.length > 0 && (
-                <>
-                  <h3 className="mt-6 text-sm font-semibold text-navy-700">Dishes and spots to try</h3>
-                  <ul className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    {extras.map((d) => (
-                      <DiscoveryCard key={d.name} d={d.image || !d.wiki ? d : { ...d, image: dishPhotos[d.wiki] }} />
-                    ))}
-                  </ul>
-                </>
-              )
+            {dishes.length > 0 && (
+              <>
+                <h3 className="mt-10 text-[1.65rem] text-navy-900">Ask for these by name</h3>
+                <Dishes dishes={dishes} />
+              </>
             )}
           </section>
         );

@@ -20,7 +20,7 @@ export const shoppingPlaces: Place[] = [
     coordinates: { lat: 26.8677148, lng: 80.9042142 },
     images: [
       {
-        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Chikan_embroidery%2C_Lucknow.jpg/960px-Chikan_embroidery%2C_Lucknow.jpg",
+        url: "/places/chowk-chikankari-market.webp",
         alt: "Chikankari hand embroidery from Lucknow",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Chikan_embroidery,_Lucknow.jpg",
@@ -56,7 +56,7 @@ export const shoppingPlaces: Place[] = [
     coordinates: { lat: 26.8465111, lng: 80.9466833 },
     images: [
       {
-        url: "https://upload.wikimedia.org/wikipedia/commons/1/17/Aminabad_market.jpg",
+        url: "/places/aminabad-market.webp",
         alt: "Aminabad Market in Lucknow",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Aminabad_market.jpg",
@@ -90,7 +90,7 @@ export const shoppingPlaces: Place[] = [
     coordinates: { lat: 26.855551, lng: 80.94298 },
     images: [
       {
-        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Harzratganj_Market%2C_Lucknow.jpg/960px-Harzratganj_Market%2C_Lucknow.jpg",
+        url: "/places/hazratganj-market.webp",
         alt: "Hazratganj Market, Lucknow's central shopping and leisure street",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Harzratganj_Market,_Lucknow.jpg",
@@ -125,7 +125,7 @@ export const shoppingPlaces: Place[] = [
     address: "Amar Shaheed Path, Sushant Golf City, Sector B, Ansal API, Lucknow 226030",
     images: [
       {
-        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Lulu_Mall_-_Lucknow_20220717_172748.jpg/960px-Lulu_Mall_-_Lucknow_20220717_172748.jpg",
+        url: "/places/lulu-mall-lucknow.webp",
         alt: "Exterior of Lulu Mall, Lucknow",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Lulu_Mall_-_Lucknow_20220717_172748.jpg",
@@ -166,7 +166,7 @@ export const shoppingPlaces: Place[] = [
     // a real, properly-licensed photo is available.
     images: [
       {
-        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Phoenix_Palassio_Mall_grand_entrance_at_dusk%2C_Lucknow.jpg/960px-Phoenix_Palassio_Mall_grand_entrance_at_dusk%2C_Lucknow.jpg",
+        url: "/places/phoenix-palassio.webp",
         alt: "The grand entrance of Phoenix Palassio at dusk",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Phoenix_Palassio_Mall_grand_entrance_at_dusk,_Lucknow.jpg",
@@ -200,7 +200,7 @@ export const shoppingPlaces: Place[] = [
     coordinates: { lat: 26.8552305, lng: 80.9462825 },
     images: [
       {
-        url: "https://upload.wikimedia.org/wikipedia/commons/6/68/Saharaganj_Mall%2C_Lucknow.jpg",
+        url: "/places/sahara-ganj-mall.webp",
         alt: "Sahara Ganj Mall lit up at night, Lucknow",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Saharaganj_Mall,_Lucknow.jpg",

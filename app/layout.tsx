@@ -6,6 +6,7 @@ import type { Metadata, Viewport } from "next";
 import { Anek_Devanagari, Anek_Latin, Marcellus, Tiro_Devanagari_Hindi } from "next/font/google";
 import "./globals.css";
 import "./worlds.css";
+import "./lucknow.css";
 import { NavBar } from "@/components/layout/NavBar";
 import { Footer } from "@/components/layout/Footer";
 import { SectionTabs } from "@/components/layout/SectionTabs";
