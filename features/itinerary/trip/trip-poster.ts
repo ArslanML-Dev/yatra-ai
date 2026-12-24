@@ -8,17 +8,15 @@ import type { ShareSummary } from "@/features/itinerary/trip/share-formatter";
 
 /**
  * A 1080x1920 story-size travel poster of the plan, drawn on a canvas in
- * the browser: a station name board on top, one ticket per day below.
+ * the browser: Rumi Darwaza at dusk on top, one ticket per day below.
  * When Gemini wrote a share summary, its intro becomes the tagline;
  * otherwise the poster uses a plain line. Nothing is uploaded.
  */
 
 export const POSTER_W = 1080;
 export const POSTER_H = 1920;
-const COLOURS = { paper: "#f2f3f1", ink: "#14171a", board: "#ffc800", coach: "#1552b0", dot: "#d9a900" };
-/** Same shape as --painters-stroke in globals.css. */
-const PAINTERS_STROKE =
-  "M3 17.5C1.6 14.6 4 12.6 8 12.3c13-.9 27-1.6 40-4.2 9.500-1.900 19-4.300 28.500-7.200-5.700 3.900-12.200 6.800-19 9.200 5.200-.9 10.300-2.200 15.300-3.700-6.600 4-14.200 6.500-21.800 8.300-14.500 3.400-29.300 4.900-44 5.300-1.800 0-3.200-.9-4-2.500z";
+const PICTURE_H = 760;
+const COLOURS = { paper: "#eff1f2", ink: "#0f1730", stub: "#26335c" };
 
 export interface PosterDay {
   dayNumber: number;
@@ -67,6 +65,16 @@ export function wrapText(measure: (s: string) => number, text: string, width: nu
   return lines;
 }
 
+/** The picture, or null so the poster still draws without it. */
+function loadImage(src: string): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
 /** Draws the poster and resolves to a PNG blob. */
 export async function renderPoster(
   itinerary: Itinerary,
@@ -81,53 +89,33 @@ export async function renderPoster(
   const ctx = canvas.getContext("2d")!;
   await document.fonts?.ready;
 
-  // Sky black behind the board, platform grey below
+  // Rumi Darwaza at dusk, fading into the muslin below
   ctx.fillStyle = COLOURS.paper;
   ctx.fillRect(0, 0, POSTER_W, POSTER_H);
   ctx.fillStyle = COLOURS.ink;
-  ctx.fillRect(0, 0, POSTER_W, 740);
-
-  // The station name board on its two posts
-  const bx = 110;
-  const by = 120;
-  const bw = POSTER_W - bx * 2;
-  const bh = 500;
-  ctx.fillStyle = "#8b9196";
-  ctx.fillRect(bx + 150, by + bh, 30, 120);
-  ctx.fillRect(bx + bw - 180, by + bh, 30, 120);
-  ctx.fillStyle = COLOURS.board;
-  ctx.fillRect(bx, by, bw, bh);
-  ctx.strokeStyle = COLOURS.ink;
-  ctx.lineWidth = 7;
-  ctx.strokeRect(bx + 18, by + 18, bw - 36, bh - 36);
-  ctx.fillStyle = COLOURS.ink;
-  ctx.textAlign = "center";
-  ctx.font = `700 130px ${fonts.display}`;
-  ctx.fillText("लखनऊ", POSTER_W / 2, by + 175);
-  ctx.font = `700 170px ${fonts.display}`;
-  ctx.fillText("LUCKNOW", POSTER_W / 2, by + 330, bw - 120);
-  ctx.font = `600 58px ${fonts.body}`;
-  ctx.fillText(content.title, POSTER_W / 2, by + 430);
-
-  // The painter's stroke that runs over the line on every board of the site
-  ctx.save();
-  ctx.translate(bx + bw - 205, by + bh - 58);
-  ctx.scale(2.4, 2.4);
-  ctx.fillStyle = COLOURS.coach;
-  ctx.fill(new Path2D(PAINTERS_STROKE));
-  ctx.restore();
-
-  // Tactile platform edge
-  ctx.fillStyle = COLOURS.board;
-  ctx.fillRect(0, 740, POSTER_W, 44);
-  ctx.fillStyle = COLOURS.dot;
-  for (let x = 14; x < POSTER_W; x += 28) {
-    for (const y of [752, 772]) {
-      ctx.beginPath();
-      ctx.arc(x, y, 6, 0, Math.PI * 2);
-      ctx.fill();
-    }
+  ctx.fillRect(0, 0, POSTER_W, PICTURE_H);
+  const gate = await loadImage("/lucknow/gate-dusk-1920.webp");
+  if (gate) {
+    const scale = Math.max(POSTER_W / gate.width, PICTURE_H / gate.height);
+    const w = gate.width * scale;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, POSTER_W, PICTURE_H);
+    ctx.clip();
+    ctx.drawImage(gate, (POSTER_W - w) * 0.62, 0, w, gate.height * scale);
+    ctx.restore();
   }
+  const shade = ctx.createLinearGradient(0, 0, 0, PICTURE_H);
+  shade.addColorStop(0, "rgba(15,23,48,0.35)");
+  shade.addColorStop(0.4, "rgba(15,23,48,0)");
+  shade.addColorStop(1, "rgba(15,23,48,0.94)");
+  ctx.fillStyle = shade;
+  ctx.fillRect(0, 0, POSTER_W, PICTURE_H);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.textAlign = "center";
+  ctx.font = `120px ${fonts.display}`;
+  ctx.fillText(content.title, POSTER_W / 2, PICTURE_H - 70, POSTER_W - 140);
 
   // Tagline
   ctx.fillStyle = COLOURS.ink;
@@ -145,21 +133,15 @@ export async function renderPoster(
     ctx.beginPath();
     ctx.roundRect(90, y, POSTER_W - 180, h, 8);
     ctx.fill();
-    ctx.fillStyle = COLOURS.coach;
+    ctx.fillStyle = COLOURS.stub;
     ctx.beginPath();
     ctx.roundRect(90, y, 150, h, [8, 0, 0, 8]);
-    ctx.fill();
-    // punched holes on the stub line
-    ctx.fillStyle = COLOURS.paper;
-    ctx.beginPath();
-    ctx.arc(240, y, 14, 0, Math.PI * 2);
-    ctx.arc(240, y + h, 14, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = COLOURS.paper;
     ctx.textAlign = "center";
     ctx.font = `30px ${fonts.body}`;
-    ctx.fillText("DAY", 165, y + h / 2 - 10);
+    ctx.fillText("Day", 165, y + h / 2 - 10);
     ctx.font = `700 64px ${fonts.display}`;
     ctx.fillText(String(d.dayNumber), 165, y + h / 2 + 50);
 

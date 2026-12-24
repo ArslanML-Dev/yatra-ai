@@ -10,7 +10,6 @@ import type { Place } from "@/types/place";
 import { formatMinutes } from "@/lib/utils/format";
 import { PlaceImage } from "@/features/places/components/PlaceImage";
 import { SavedToggle } from "@/features/places/components/SavedToggle";
-import { SCALLOPED_ARCH } from "../lucknow-shapes";
 
 const arrow = "flex h-12 w-12 items-center justify-center rounded-full border border-sandstone-300 text-navy-900 hover:bg-sandstone-100";
 
@@ -26,11 +25,6 @@ export function ArchWindows({ places }: { places: Place[] }) {
 
   return (
     <section aria-labelledby="arches-title" className="overflow-hidden pt-16 md:pt-24">
-      <svg width="0" height="0" className="absolute" aria-hidden="true">
-        <clipPath id="scalloped-arch" clipPathUnits="objectBoundingBox">
-          <path d={SCALLOPED_ARCH} />
-        </clipPath>
-      </svg>
       <div className="mx-auto flex max-w-7xl items-end justify-between gap-4 px-4 sm:px-6">
         <div>
           <h2 id="arches-title" className="home-title">See these first</h2>

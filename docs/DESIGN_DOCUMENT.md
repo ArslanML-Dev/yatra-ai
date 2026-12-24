@@ -1,19 +1,26 @@
 # Yatra AI — Design Document (Level 1)
 
-Visual language: an Indian railway station. Every page opens with its yellow name board (Hindi above
-English, black lettering, a painted line inside the edge) on two posts. Around it: signal black chrome,
-coach blue for links, platform grey pages, the tactile yellow strip at platform edges, a split-flap
-departure board and a blue coach whose windows hold the photos. Type is Anek (Ek Type), one family for
-Latin and Devanagari. Photos are real and show the exact place.
+Visual language: Lucknow itself. The homepage is Rumi Darwaza at dusk, and every other page belongs to one
+of the city's **worlds** (`lib/theme/worlds.ts`): heritage is lakhauri brick and scalloped arches, food is a
+dastarkhwan with copper thalis, shopping is dyed chikankari drying on a line, parks are neem leaves, the
+riverfront is the old bridge over the Gomti at dusk, culture is a gallery wall, travel is Charbagh in fog,
+kids are kites, hotels are lamplit haveli windows, nearby is a bazaar lane, trips are white chikankari, and
+SOS is plain red.
 
-**The signature.** The sign painter always lets the last stroke of blue run over the line in the bottom
-corner of a board. It is deliberate, it is on every yellow board and on the trip poster, and it is left
-off the red SOS board, where nothing should distract. The footer says so in one line.
+**How it works.** `WorldHead` puts `data-world` on the page once. `app/worlds.css` turns that world's hue into
+every colour on the page, light and dark, at fixed lightness steps so contrast never depends on the hue.
+`WorldScene` draws the top. Cards take their shape from the place's category (`data-tint`). The trade-off:
+one `:has()` rule recolours the whole page with no JavaScript, and browsers older than 2023 show the default
+indigo and muslin instead.
+
+**Type** is Marcellus with Tiro Devanagari for titles, and Anek (Ek Type) for everything else. Photos are
+real and show the exact place; the scenes are drawn, and never pass for a photo.
+
+**The signature.** A line of running stitch whose last thread is left loose, under the Yatra name.
 
 **Movement** lives in `components/motion/SiteMotion.tsx` (GSAP ScrollTrigger, Lenis for mouse wheels).
-One moment per page: on the homepage scrolling drives the coach, on a trip a train follows the day's
-route. It loads after the page is usable, moves only transforms and opacity (and the coach's own
-scroll position), and is not loaded for `prefers-reduced-motion`.
+One moment per page: on the homepage the lettering sinks behind the gate, on a trip a train follows the
+day's route. A category's photo on Explore grows into the top of its page (React ViewTransition). It loads after the page is usable, moves only transforms and opacity, and is not loaded for `prefers-reduced-motion`.
 
 ## Screens
 

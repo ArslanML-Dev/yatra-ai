@@ -6,19 +6,18 @@ import type { ReactNode } from "react";
 
 interface PageHeadProps {
   title: string;
-  /** The title in Hindi, painted above it as on a real station board. */
+  /** The title in Hindi, above the English. */
   hi?: string;
-  /** One or two lines about the page, beside the board. */
+  /** One or two lines about the page, beside the title. */
   children?: ReactNode;
-  tone?: "yellow" | "red";
 }
 
-/** Every page opens the way every Indian station does: with its name board. */
-export function PageHead({ title, hi, children, tone = "yellow" }: PageHeadProps) {
+/** The title of a plain page: its name over a line of loose stitching. Pages with a world use WorldHead. */
+export function PageHead({ title, hi, children }: PageHeadProps) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-[auto_1fr]">
       <div className="board-stand min-w-0">
-        <div className="name-board" data-tone={tone}>
+        <div className="name-board">
           {hi && (
             <p lang="hi" className="text-xl sm:text-2xl">
               {hi}
@@ -28,7 +27,7 @@ export function PageHead({ title, hi, children, tone = "yellow" }: PageHeadProps
         </div>
       </div>
       {children && (
-        <div className="flex flex-col justify-end pt-4 text-lg leading-snug text-ink-soft md:border-b-[3px] md:border-navy-900 md:pb-5 md:pl-10 md:pt-0">
+        <div className="flex flex-col justify-end pt-4 text-lg leading-snug text-ink-soft md:pb-5 md:pl-10 md:pt-0">
           <div className="max-w-xl">{children}</div>
         </div>
       )}

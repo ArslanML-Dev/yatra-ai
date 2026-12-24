@@ -11,6 +11,7 @@ import { useWikiImages } from "@/lib/images/use-wiki-images";
 import { useProfile } from "@/features/profile/lib/use-profile";
 import { postAi } from "@/lib/ai/client";
 import { LUCKNOW_DISHES } from "@/lib/data/lucknow-dishes";
+import { CATEGORY_WORLD } from "@/lib/theme/worlds";
 import { PlaceCard } from "./PlaceCard";
 
 interface Discovery {
@@ -146,7 +147,7 @@ export function CategoryPlaces({ category, places }: { category: PlaceCategory; 
     const extras = ai === "loading" || !ai ? [] : ai;
     return (
       <>
-        <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div data-list={CATEGORY_WORLD[category]} className="place-list grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-7">
           {places.map((place) => (
             <PlaceCard key={place.id} place={place} />
           ))}
@@ -177,7 +178,7 @@ export function CategoryPlaces({ category, places }: { category: PlaceCategory; 
 
   return (
     <>
-      <nav className="mt-6 flex flex-wrap gap-2" aria-label="Food sections">
+      <nav className="flex flex-wrap gap-2" aria-label="Food sections">
         {order.map((g) => (
           <a key={g} href={`#food-${g}`} className="flex min-h-11 items-center rounded-xl border border-navy-900/15 px-3.5 text-sm font-medium text-navy-800 hover:border-saffron-500">
             {GROUP_TITLE[g]}

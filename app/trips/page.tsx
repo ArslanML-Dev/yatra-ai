@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { TripCatalog } from "@/features/itinerary/components/TripCatalog";
 import { Button } from "@/components/ui/Button";
-import { PageHead } from "@/components/brand/PageHead";
+import { WorldHead } from "@/components/world/WorldHead";
 
 export const metadata: Metadata = {
   title: "My Trips — Yatra AI",
@@ -16,14 +16,14 @@ export const metadata: Metadata = {
 export default async function TripsPage() {
   const places = await getPlaceProvider("lucknow").getAllPlaces("lucknow");
   return (
-    <div className="mx-auto max-w-6xl px-6 py-10 md:py-14">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <PageHead title="My trips" hi="मेरी यात्राएँ" />
+    <>
+      <WorldHead world="trip" title="My trips" hi="मेरी यात्राएँ" />
+      <div className="mx-auto max-w-6xl px-6 py-10 md:py-14">
         <Button href="/plan">New trip</Button>
+        <div className="mt-8">
+          <TripCatalog places={places} />
+        </div>
       </div>
-      <div className="mt-8">
-        <TripCatalog places={places} />
-      </div>
-    </div>
+    </>
   );
 }

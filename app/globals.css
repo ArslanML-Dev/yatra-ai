@@ -248,7 +248,7 @@ table, dl, time, .tabular-nums {
 }
 
 /* Dark panels step up from the page so their edges still show. */
-[data-theme="dark"] :is(section, div).bg-navy-900[class*="text-ivory"] { background-color: #1d294a; }
+[data-theme="dark"] :is(section, div).bg-navy-900[class*="text-ivory"] { background-color: var(--panel, #1d294a); }
 
 /* White lettering stays white, and danger red stays readable, in the dark. */
 [data-theme="dark"] :is([class^="text-white"], [class*=" text-white"]) { --color-white: #ffffff; }

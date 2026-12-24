@@ -11,8 +11,8 @@ usability, `hallmark` for a redesign, the `gsap-*` skills for scroll movement, `
 1. **Photos**: the photo shows that exact place. If not, leave `images: []` (the coloured tile appears). A photo of the
    dish needs `dishOnly: true`. Never a photo of another city. Source and licence are filled in for `/credits`.
 2. **Icons**: from `components/ui/Icon.tsx` only. No emoji in the interface.
-3. **Look**: the railway station (`docs/DESIGN_DOCUMENT.md`). Titles use `PageHead`, whose blue brush stroke over the line is
-   on purpose. No gradient text, glow, moving background, card lift on hover, or small capitals above titles.
+3. **Look**: Lucknow's worlds (`docs/DESIGN_DOCUMENT.md`). Pages open with `WorldHead`; plain pages use `PageHead`, whose loose
+   thread is on purpose. No gradient text, glow, moving background, card lift on hover, or small capitals above titles.
    Scroll movement goes through `components/motion/SiteMotion.tsx`, and the page must work without it.
 4. **Copy**: plain words, one idea per sentence, buttons say what happens.
 5. **Voice**: stories use `speakLocalized` (the narrator). Only prompts that can't wait pass `{ quick: true }`.

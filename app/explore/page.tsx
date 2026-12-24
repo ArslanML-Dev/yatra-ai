@@ -10,7 +10,7 @@ import { selectRepresentativePlace } from "@/lib/data/select-representative-plac
 import { CategoryCard } from "@/features/places/discovery/CategoryCard";
 import { CityIntro } from "@/features/explore/CityIntro";
 import { LUCKNOW_REEL } from "@/features/explore/lucknow-reel";
-import { Icon } from "@/components/ui/Icon";
+import { WorldScene } from "@/components/world/WorldScene";
 
 export const metadata: Metadata = {
   title: "Explore Lucknow — Yatra AI",
@@ -65,7 +65,7 @@ export default async function ExplorePage() {
         </div>
         <dl className="grid grid-cols-2 gap-3 self-start">
           {FACTS.map((f) => (
-            <div key={f.label} className="border-t-[6px] border-board bg-white p-5">
+            <div key={f.label} className="rounded-xl bg-white p-5">
               <dt className="sr-only">{f.label}</dt>
               <dd className="font-display text-3xl text-navy-900">{f.value}</dd>
               <dd className="mt-1 text-sm text-ink-soft">{f.label}</dd>
@@ -80,19 +80,19 @@ export default async function ExplorePage() {
       <p className="mt-4 max-w-xl text-lg text-ink-soft">
         Monuments, food, markets, parks, riverfront evenings and culture, grouped the way you&rsquo;d actually plan a day.
       </p>
-      <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
         {CATEGORIES.map((category) => (
           <CategoryCard key={category} category={category} place={selectRepresentativePlace(places, category)} />
         ))}
-        <Link href="/kids" className="group block">
-          <div className="grid aspect-[3/2] place-items-center rounded-xl bg-coach pb-8 text-white">
-            <Icon name="wheel" className="h-24 w-24" />
+        <Link href="/kids" data-tint="kids" className="tile group flex min-h-48 items-center gap-5 p-5">
+          <div className="relative aspect-square w-[42%] shrink-0">
+            <WorldScene world="kids" places={[]} />
           </div>
-          <div className="name-board -mt-12 ml-4 px-5 py-3">
+          <div className="min-w-0">
             <p lang="hi" className="text-lg leading-tight">बच्चे</p>
-            <h3 className="text-2xl leading-none">Kids &amp; family</h3>
+            <h3 className="mt-1 text-[1.65rem] leading-[1.08] underline-offset-4 group-hover:underline">Kids &amp; family</h3>
+            <p className="mt-2 text-base leading-snug">Water parks, pools, amusement parks, play zones and the zoo.</p>
           </div>
-          <p className="mt-3 pl-4 text-base leading-snug text-ink-soft underline-offset-4 group-hover:underline">Water parks, pools, amusement parks, play zones and the zoo.</p>
         </Link>
       </div>
     </div>

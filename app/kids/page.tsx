@@ -7,7 +7,7 @@ import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { PlaceCard } from "@/features/places/components/PlaceCard";
 import { KidsNearby } from "@/features/kids/KidsNearby";
 import { Icon } from "@/components/ui/Icon";
-import { PageHead } from "@/components/brand/PageHead";
+import { WorldHead } from "@/components/world/WorldHead";
 
 export const metadata: Metadata = {
   title: "Lucknow with kids — Yatra AI",
@@ -28,33 +28,35 @@ export default async function KidsPage() {
   const family = all.filter((p) => p.tags.includes("kids") || p.tags.includes("family-friendly"));
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-8 md:py-14">
-      <PageHead title="Lucknow with kids" hi="बच्चों के साथ">
+    <>
+      <WorldHead world="kids" title="Lucknow with kids" hi="बच्चों के साथ">
         Places children enjoy and parents can relax in: the zoo, big parks and malls, plus every water park, swimming pool and play zone on the map.
-      </PageHead>
+      </WorldHead>
+      <div className="mx-auto max-w-6xl px-6 py-8 md:py-14">
 
-      <section aria-labelledby="family-sights" className="mt-12">
-        <h2 id="family-sights" className="font-display text-h3 text-navy-900">Family-friendly sights</h2>
-        <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {family.map((p) => (
-            <PlaceCard key={p.id} place={p} />
-          ))}
-        </div>
-      </section>
+        <section aria-labelledby="family-sights">
+          <h2 id="family-sights" className="font-display text-h3 text-navy-900">Family-friendly sights</h2>
+          <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {family.map((p) => (
+              <PlaceCard key={p.id} place={p} />
+            ))}
+          </div>
+        </section>
 
-      <KidsNearby />
+        <KidsNearby />
 
-      <section aria-labelledby="kids-tips" className="mt-14 rounded-2xl bg-navy-900 p-6 text-ivory">
-        <h2 id="kids-tips" className="font-display text-h4">Tips for parents</h2>
-        <ul className="mt-3 grid grid-cols-1 gap-2 text-ivory/90 sm:grid-cols-2">
-          {TIPS.map((t) => (
-            <li key={t} className="flex gap-2">
-              <Icon name="check" className="mt-1 h-4 w-4 text-saffron-400" />
-              {t}
-            </li>
-          ))}
-        </ul>
-      </section>
-    </div>
+        <section aria-labelledby="kids-tips" className="mt-14 rounded-2xl bg-navy-900 p-6 text-ivory">
+          <h2 id="kids-tips" className="font-display text-h4">Tips for parents</h2>
+          <ul className="mt-3 grid grid-cols-1 gap-2 text-ivory/90 sm:grid-cols-2">
+            {TIPS.map((t) => (
+              <li key={t} className="flex gap-2">
+                <Icon name="check" className="mt-1 h-4 w-4 text-saffron-400" />
+                {t}
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </>
   );
 }

@@ -5,6 +5,7 @@
 import type { Metadata, Viewport } from "next";
 import { Anek_Devanagari, Anek_Latin, Marcellus, Tiro_Devanagari_Hindi } from "next/font/google";
 import "./globals.css";
+import "./worlds.css";
 import { NavBar } from "@/components/layout/NavBar";
 import { Footer } from "@/components/layout/Footer";
 import { SectionTabs } from "@/components/layout/SectionTabs";
@@ -14,6 +15,7 @@ import { ACTIVE_CITY } from "@/lib/theme/city-themes";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { CookieNotice } from "@/components/layout/CookieNotice";
 import { SignInModal } from "@/features/account/components/SignInModal";
+import { SCALLOPED_ARCH } from "@/features/home/lucknow-shapes";
 import { AppProviders } from "@/components/providers/AppProviders";
 import { ServiceWorkerRegistrar } from "@/components/pwa/ServiceWorkerRegistrar";
 
@@ -69,6 +71,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="flex min-h-full flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] antialiased lg:pb-0">
+        <svg width="0" height="0" className="absolute" aria-hidden="true">
+          <clipPath id="scalloped-arch" clipPathUnits="objectBoundingBox">
+            <path d={SCALLOPED_ARCH} />
+          </clipPath>
+        </svg>
         <AppProviders>
           <NavBar />
           <SectionTabs />

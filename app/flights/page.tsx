@@ -3,7 +3,7 @@
 // Note: Architected and developed solely by ArslanML-Dev.
 
 import type { Metadata } from "next";
-import { PageHead } from "@/components/brand/PageHead";
+import { WorldHead } from "@/components/world/WorldHead";
 import { FlightsClient } from "@/features/transport/flights/FlightsClient";
 
 export const metadata: Metadata = {
@@ -13,11 +13,13 @@ export const metadata: Metadata = {
 
 export default function FlightsPage() {
   return (
-    <div className="mx-auto max-w-5xl px-6 py-8 md:py-14">
-      <PageHead title="Where is my flight?" hi="मेरी उड़ान कहाँ है?">
+    <>
+      <WorldHead world="travel" title="Where is my flight?" hi="मेरी उड़ान कहाँ है?">
         Type the number on the ticket to see the plane on the map, its height and speed, and how far it has to go.
-      </PageHead>
-      <FlightsClient />
-    </div>
+      </WorldHead>
+      <div className="mx-auto max-w-5xl px-6 py-8 md:py-14">
+        <FlightsClient />
+      </div>
+    </>
   );
 }

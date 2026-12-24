@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Place, PlaceCategory } from "@/types/place";
+import { CATEGORY_WORLD } from "@/lib/theme/worlds";
 import { PlaceImage } from "@/features/places/components/PlaceImage";
 import { selectRepresentativePlace } from "@/lib/data/select-representative-place";
 
@@ -28,9 +29,9 @@ export function MoodGrid({ places }: { places: Place[] }) {
           const count = places.filter((p) => p.category === mood.category).length;
           const cover = selectRepresentativePlace(places, mood.category);
           return (
-            <li key={mood.category} data-reveal className="group relative flex items-center gap-4 border-b border-sandstone-300 py-4 sm:gap-6">
-              <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-dusk sm:h-32 sm:w-44">
-                {cover && <PlaceImage place={cover} sizes="176px" iconSize="sm" />}
+            <li key={mood.category} data-reveal data-tint={CATEGORY_WORLD[mood.category]} className="group relative flex items-center gap-4 border-b border-sandstone-300 py-4 sm:gap-6">
+              <div className="cut w-28 shrink-0 sm:w-40">
+                <div className="cut-photo">{cover && <PlaceImage place={cover} sizes="176px" iconSize="sm" />}</div>
               </div>
               <div className="min-w-0 flex-1">
                 <h3 className="text-xl leading-tight text-navy-900 underline-offset-4 group-hover:underline sm:text-2xl">

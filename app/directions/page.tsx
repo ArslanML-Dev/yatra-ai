@@ -35,6 +35,7 @@ export default async function DirectionsPage({ searchParams }: Props) {
   ];
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 md:py-10">
+      <span hidden data-world="travel" />
       <DirectionsView key={JSON.stringify([to, from, mode])} to={to} from={from} mode={mode} spots={spots} />
     </div>
   );

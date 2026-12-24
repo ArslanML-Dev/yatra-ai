@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { EmergencyPanel } from "@/features/emergency/components/EmergencyPanel";
-import { PageHead } from "@/components/brand/PageHead";
+import { WorldHead } from "@/components/world/WorldHead";
 
 export const metadata: Metadata = {
   title: "Emergency SOS — Yatra AI",
@@ -9,13 +9,15 @@ export const metadata: Metadata = {
 
 export default function SosPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
-      <PageHead title="Get help now" hi="आपातकाल" tone="red">
+    <>
+      <WorldHead world="sos" title="Get help now" hi="आपातकाल">
         Stay calm. Tap what&rsquo;s happening and we&rsquo;ll help you alert your people and the right service.
-      </PageHead>
-      <div className="mt-8">
-        <EmergencyPanel />
+      </WorldHead>
+      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+        <div>
+          <EmergencyPanel />
+        </div>
       </div>
-    </div>
+    </>
   );
 }

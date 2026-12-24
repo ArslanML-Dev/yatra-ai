@@ -43,6 +43,7 @@ export default async function MetroPage() {
 
   return (
     <div>
+      <span hidden data-world="travel" />
       <section className="relative overflow-hidden bg-navy-950 px-6 py-14 text-ivory md:py-20">
         <div className="relative mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-2">
           <div>

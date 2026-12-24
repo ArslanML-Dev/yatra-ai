@@ -33,3 +33,11 @@ export function selectRepresentativePlace(places: Place[], category: PlaceCatego
     inCategory[0]
   );
 }
+
+/** Up to three places with photos for a category's scene. The cover goes in the
+ * middle, where the scene is biggest. */
+export function scenePhotos(places: Place[], category: PlaceCategory): Place[] {
+  const cover = selectRepresentativePlace(places, category);
+  const others = places.filter((p) => p.category === category && p.id !== cover?.id && p.images.length > 0);
+  return [others[0], cover, others[1]].filter((p) => p !== undefined);
+}
