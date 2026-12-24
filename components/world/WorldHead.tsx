@@ -5,6 +5,7 @@
 import { ViewTransition, type ReactNode } from "react";
 import type { World } from "@/lib/theme/worlds";
 import type { Place } from "@/types/place";
+import { WORLD_VERSE } from "@/lib/data/lucknow-verses";
 import { WorldScene } from "./WorldScene";
 
 interface WorldHeadProps {
@@ -33,6 +34,7 @@ export function WorldHead({ world, title, hi, children, places = [] }: WorldHead
       <div className="world-title">
         <p lang="hi" className="text-xl sm:text-2xl">{hi}</p>
         <h1 className="mt-1 text-[clamp(2.2rem,6vw,4rem)] leading-[1.02]">{title}</h1>
+        {WORLD_VERSE[world] && <p className="world-verse">{WORLD_VERSE[world]}</p>}
         {children && <div className="mt-3 max-w-xl text-lg leading-snug">{children}</div>}
       </div>
     </section>

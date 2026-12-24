@@ -30,7 +30,7 @@ const CATEGORIES: PlaceCategory[] = [
 const FACTS = [
   { value: "1775", label: "the year it became the Nawabs' capital" },
   { value: "21", label: "metro stations" },
-  { value: "Awadhi", label: "cuisine, slow-cooked dum style" },
+  { value: "UNESCO", label: "Creative City of Gastronomy since 2025" },
   { value: "Chikan", label: "chikankari hand embroidery, famous worldwide" },
 ];
 

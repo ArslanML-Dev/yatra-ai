@@ -4,7 +4,7 @@
 
 import type { IntroScene } from "./CityIntro";
 
-const thumb = (path: string, file: string) => `https://upload.wikimedia.org/wikipedia/commons/thumb/${path}/${file}/1280px-${file}`;
+const thumb = (path: string, file: string, width = 1280) => `https://thumb.wikimedia.org/wikipedia/commons/thumb/${path}/${file}/${width}px-${file}`;
 
 /**
  * The Lucknow reel on the homepage and the Explore intro: the city's most
@@ -41,14 +41,14 @@ export const LUCKNOW_REEL: IntroScene[] = [
     credit: "Wikimedia Commons, CC BY-SA 4.0",
   },
   {
-    image: "https://upload.wikimedia.org/wikipedia/commons/d/d9/Galouti_Kabab_from_Tunday_Kababi_Lucknow_2009-01-06.jpg",
+    image: thumb("d/d9", "Galouti_Kabab_from_Tunday_Kababi_Lucknow_2009-01-06.jpg", 960),
     alt: "Galouti kebabs with roomali roti at Tunday Kababi",
     kicker: "Melt-in-the-mouth",
     title: "Galouti kebabs",
     credit: "Wikimedia Commons, CC BY-SA 3.0",
   },
   {
-    image: "https://upload.wikimedia.org/wikipedia/commons/9/99/Basket_chaat.png",
+    image: thumb("9/99", "Basket_chaat.png", 960),
     alt: "Basket chaat, Lucknow's famous street-food bowl",
     kicker: "Hazratganj favourite",
     title: "Basket chaat",

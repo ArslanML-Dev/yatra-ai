@@ -18,7 +18,7 @@ export const riverfrontEveningPlaces: Place[] = [
     coordinates: { lat: 26.8451102, lng: 80.9708927 },
     images: [
       {
-        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Gomti_Riverfront%2C_Lucknow%2C_India.jpg/960px-Gomti_Riverfront%2C_Lucknow%2C_India.jpg",
+        url: "/places/gomti-riverfront-park.webp",
         alt: "The Gomti Riverfront promenade in Lucknow at dusk",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Gomti_Riverfront,_Lucknow,_India.jpg",
@@ -50,7 +50,7 @@ export const riverfrontEveningPlaces: Place[] = [
     coordinates: { lat: 26.8528473, lng: 80.9721517 },
     images: [
       {
-        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Gomtinagarmohit1.jpg/960px-Gomtinagarmohit1.jpg",
+        url: "/places/marine-drive-lucknow.webp",
         alt: "The Gomti and its riverside in Lucknow",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Gomtinagarmohit1.jpg",

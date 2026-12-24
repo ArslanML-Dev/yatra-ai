@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useProfileUI } from "@/features/profile/components/ProfilePanel";
 import { reopenConsent } from "./CookieNotice";
+import { LooseThread } from "./LooseThread";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { SECTIONS } from "@/lib/nav/sections";
 import { activeCityTheme } from "@/lib/theme/city-themes";
@@ -30,9 +31,7 @@ export function Footer() {
           <p className="mt-4 font-display text-lg text-saffron-400">
             <span lang="hi">{city.nameHi}</span> · {city.greeting}
           </p>
-          <p className="mt-2 text-sm text-ivory/75">
-            The loose thread under our name is on purpose. It is how you know a hand made it.
-          </p>
+          <LooseThread />
         </div>
 
         <nav aria-label="All pages" className="grid grid-cols-2 gap-8 sm:grid-cols-4">
@@ -67,7 +66,7 @@ export function Footer() {
         <div className="mx-auto flex max-w-7xl flex-col gap-1 px-6 py-6 text-caption text-ivory/60 sm:flex-row sm:items-center sm:justify-between">
           <ul className="flex flex-wrap gap-x-5">
             <li><button type="button" onClick={toggleProfilePanel} className="min-h-10 hover:text-ivory">My account</button></li>
-            <li><button type="button" onClick={reopenConsent} className="min-h-10 hover:text-ivory">Privacy choices</button></li>
+            <li><button type="button" onClick={reopenConsent} className="min-h-10 hover:text-ivory">What we keep</button></li>
             {[["/privacy", "Privacy"], ["/terms", "Terms"], ["/credits", "Photo credits"]].map(([href, label]) => (
               <li key={href}><Link href={href} className="inline-flex min-h-10 items-center hover:text-ivory">{label}</Link></li>
             ))}
