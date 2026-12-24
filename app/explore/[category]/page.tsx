@@ -6,11 +6,14 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import type { PlaceCategory } from "@/types/place";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
+import { scenePhotos } from "@/lib/data/select-representative-place";
 import { formatCategoryLabel } from "@/lib/utils/format";
 import { CategoryPlaces } from "@/features/places/components/CategoryPlaces";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { CATEGORY_HINDI } from "@/lib/data/category-hindi";
-import { PageHead } from "@/components/brand/PageHead";
+import { WorldHead } from "@/components/world/WorldHead";
+import { CATEGORY_WORLD } from "@/lib/theme/worlds";
+import { CATEGORY_LINE } from "@/features/places/discovery/CategoryCard";
 
 const VALID_CATEGORIES: PlaceCategory[] = [
   "heritage",
@@ -48,19 +51,27 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   const places = await provider.getPlacesByCategory("lucknow", category);
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-8 md:py-14">
-      <PageHead title={formatCategoryLabel(category)} hi={CATEGORY_HINDI[category]} />
-
-      {places.length === 0 ? (
-        <div className="mt-10">
-          <EmptyState
-            title="Still curating this category"
-            description="We're actively researching and verifying places here — check back soon."
-          />
-        </div>
-      ) : (
-        <CategoryPlaces category={category} places={places} />
-      )}
-    </div>
+    <>
+      <WorldHead
+        world={CATEGORY_WORLD[category]}
+        title={formatCategoryLabel(category)}
+        hi={CATEGORY_HINDI[category]}
+        places={scenePhotos(places, category)}
+      >
+        {CATEGORY_LINE[category]}
+      </WorldHead>
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-12">
+        {places.length === 0 ? (
+          <div className="mt-10">
+            <EmptyState
+              title="Still curating this category"
+              description="We're actively researching and verifying places here — check back soon."
+            />
+          </div>
+        ) : (
+          <CategoryPlaces category={category} places={places} />
+        )}
+      </div>
+    </>
   );
 }

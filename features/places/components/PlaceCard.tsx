@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { Place } from "@/types/place";
 import { formatMinutes } from "@/lib/utils/format";
+import { CATEGORY_WORLD } from "@/lib/theme/worlds";
 import { PlaceImage } from "./PlaceImage";
 import { SavedToggle } from "./SavedToggle";
 
@@ -14,20 +15,17 @@ function shortBestTime(text: string): string {
 
 export function PlaceCard({ place, priority }: { place: Place; priority?: boolean }) {
   return (
-    <div data-reveal className="group relative flex flex-col overflow-hidden rounded-xl bg-white shadow-soft transition-shadow duration-200 hover:shadow-lift focus-within:shadow-lift">
+    <div data-reveal className="group relative flex flex-col rounded-2xl bg-white p-3 shadow-soft transition-shadow duration-200 hover:shadow-lift focus-within:shadow-lift">
       <div className="absolute right-3 top-3 z-10 rounded-full bg-white/90 backdrop-blur">
         <SavedToggle placeId={place.id} placeName={place.name} />
       </div>
-      <Link href={`/place/${place.id}`} className="flex flex-1 flex-col">
-        <div className="relative aspect-[3/2] w-full overflow-hidden bg-sandstone-100">
-          <PlaceImage
-            place={place}
-            sizes="(min-width: 768px) 33vw, 100vw"
-            priority={priority}
-            className="object-cover"
-          />
+      <Link href={`/place/${place.id}`} data-tint={CATEGORY_WORLD[place.category]} className="place-card flex flex-1 flex-col">
+        <div className="cut w-full">
+          <div className="cut-photo">
+            <PlaceImage place={place} sizes="(min-width: 768px) 33vw, 100vw" priority={priority} />
+          </div>
         </div>
-        <div className="flex flex-1 flex-col gap-2 border-t-[6px] border-board p-4">
+        <div className="flex flex-1 flex-col gap-2 px-1 pb-1 pt-4">
           <h3 className="font-display text-2xl leading-none text-navy-900 underline-offset-4 group-hover:underline">{place.name}</h3>
           {place.category === "food" && place.subcategory !== "dessert" && place.subcategory !== "sweets" && (
             <span

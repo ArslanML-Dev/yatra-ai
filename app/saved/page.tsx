@@ -5,7 +5,7 @@
 import type { Metadata } from "next";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { SavedPlacesList } from "@/features/places/components/SavedPlacesList";
-import { PageHead } from "@/components/brand/PageHead";
+import { WorldHead } from "@/components/world/WorldHead";
 
 export const metadata: Metadata = {
   title: "Saved places — Yatra AI",
@@ -17,13 +17,15 @@ export default async function SavedPlacesPage() {
   const allPlaces = await provider.getAllPlaces("lucknow");
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-8 md:py-14">
-      <PageHead title="Your saved places" hi="सहेजी जगहें">
+    <>
+      <WorldHead world="trip" title="Your saved places" hi="सहेजी जगहें">
         Stored on this device, the same way your travel preferences are. No account needed.
-      </PageHead>
-      <div className="mt-10">
-        <SavedPlacesList allPlaces={allPlaces} />
+      </WorldHead>
+      <div className="mx-auto max-w-6xl px-6 py-8 md:py-14">
+        <div>
+          <SavedPlacesList allPlaces={allPlaces} />
+        </div>
       </div>
-    </div>
+    </>
   );
 }

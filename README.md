@@ -33,10 +33,10 @@ This is the homepage explainer, and none of it is mocked. The chips are what the
 <h2><img src="docs/assets/h/fly-over.svg" height="64" alt="Fly over the city"></h2>
 
 <p align="center">
-  <img src="docs/assets/hero.png" width="860" alt="Homepage: the Lucknow station board in front of Rumi Darwaza, and a box to type or say your trip">
+  <img src="docs/assets/hero.png" width="860" alt="Homepage: Rumi Darwaza at dusk with Lucknow written in Urdu behind it, and a box to type or say your trip">
 </p>
 
-The homepage opens on Lucknow at dusk. The skyline is three layers drawn in SVG (Bara Imambara, Rumi Darwaza, the Husainabad clock tower) that part as you scroll, and the box under the title takes your sentence straight to the planner.
+The homepage opens on Rumi Darwaza at dusk. The photo is laid in two layers so the Urdu lettering stands behind the gate and sinks as you scroll, and the box under the title takes your sentence straight to the planner.
 
 Every plan, and the homepage demo, then gets a **god's-eye view**: a tilted 3D Lucknow from OpenStreetMap buildings ([MapLibre GL](https://github.com/maplibre/maplibre-gl-js) with [OpenFreeMap](https://openfreemap.org) tiles, no API key). The camera flies stop to stop while the route draws itself. Turn on the **AI guide** and Gemini tells each place's story from our own data, read aloud by the browser. Without WebGL or a connection it falls back to a flat sketch of the same route.
 
@@ -52,18 +52,16 @@ Every plan, and the homepage demo, then gets a **god's-eye view**: a tilted 3D L
 
 <table>
 <tr>
-<td width="34%" valign="top"><img src="docs/assets/home-phone.png" alt="Homepage on a phone: a yellow Lucknow station board in front of Rumi Darwaza"></td>
+<td width="34%" valign="top"><img src="docs/assets/home-phone.png" alt="Homepage on a phone: Rumi Darwaza at dusk"></td>
 <td valign="top">
 
 The look comes from the city, not a template:
 
-- **A station name board** in Hindi, English and Urdu opens the homepage, and every page has its own.
+- **Every kind of place has its own world:** monuments in brick arches, food on copper thalis, shopping under dyed chikankari, parks among neem leaves, the Gomti at dusk, culture on a gallery wall. SOS stays plain red.
+- **One hue recolours a whole page**, light and dark, through a single CSS rule with no JavaScript.
 - **Pehle aap** (after you), Lucknow's famous courtesy line, invites you to type or say your trip.
-- **A split-flap departure board** lists every part of the app.
-- **A blue railway coach** holds photos of the monuments in its windows; scrolling drives it along the platform.
-- **The painter's stroke:** the last brush of blue always runs over the line on a board. On purpose.
-- **Colours:** board yellow, signal black, coach blue and platform grey.
-- **Type:** [Anek](https://fonts.google.com/specimen/Anek+Latin) by Ek Type, one family for Latin and Devanagari.
+- **The loose thread:** the stitched line under the name always has one thread left loose. On purpose.
+- **Type:** [Marcellus](https://fonts.google.com/specimen/Marcellus) for titles, [Anek](https://fonts.google.com/specimen/Anek+Latin) by Ek Type for the rest.
 
 </td>
 </tr>
@@ -161,7 +159,7 @@ Planning is the first hour. These are for the next three days, and none of them 
 <tr>
 <td width="50%" valign="top"><img src="docs/assets/kharcha-split.png" alt="Split the kharcha: three friends log ₹4,050 and the app says Kabir pays Me ₹1,200 and Riya pays Me ₹450, each with a Pay with UPI button"></td>
 <td width="25%" valign="top"><img src="docs/assets/safety-card.png" alt="Safety card on a phone: tap-to-call 112, 1363 tourist helpline and 1091 women's helpline, and a Send my location on WhatsApp button"></td>
-<td width="25%" valign="top"><img src="docs/assets/trip-poster.png" alt="A story-size trip poster: a yellow Lucknow station board, then one ticket per day"></td>
+<td width="25%" valign="top"><img src="docs/assets/trip-poster.png" alt="A story-size trip poster: Rumi Darwaza at dusk, then one ticket per day"></td>
 </tr>
 <tr>
 <td valign="top"><b>Split the kharcha.</b> Log who paid for the kebabs and the auto. It works out the fewest payments to settle up, and on Android opens GPay, PhonePe or Paytm with the amount filled in (<code>upi://pay</code>). Money is counted in paise, so ₹100 split three ways still adds up. <a href="features/itinerary/trip/expense-split.ts"><code>expense-split.ts</code></a></td>

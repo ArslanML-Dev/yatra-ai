@@ -56,7 +56,7 @@ export function ShareTripButton({ itinerary, placesById }: ShareTripButtonProps)
     try {
       const css = getComputedStyle(document.documentElement);
       const anek = [css.getPropertyValue("--font-anek"), css.getPropertyValue("--font-anek-hi"), "sans-serif"].map((f) => f.trim()).filter(Boolean).join(", ");
-      const fonts = { display: anek, body: anek };
+      const fonts = { display: `${css.getPropertyValue("--font-marcellus")}, ${anek}`, body: anek };
       const blob = await renderPoster(itinerary, placesById, summary?.key === planKey ? summary.value : null, fonts);
       const file = new File([blob], "lucknow-trip-poster.png", { type: "image/png" });
       if (navigator.canShare?.({ files: [file] })) {

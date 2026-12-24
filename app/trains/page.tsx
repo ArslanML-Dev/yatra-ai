@@ -3,7 +3,7 @@
 // Note: Architected and developed solely by ArslanML-Dev.
 
 import type { Metadata } from "next";
-import { PageHead } from "@/components/brand/PageHead";
+import { WorldHead } from "@/components/world/WorldHead";
 import { TrainsClient } from "@/features/transport/trains/TrainsClient";
 
 export const metadata: Metadata = {
@@ -13,11 +13,13 @@ export const metadata: Metadata = {
 
 export default function TrainsPage() {
   return (
-    <div className="mx-auto max-w-5xl px-6 py-8 md:py-14">
-      <PageHead title="Where is my train?" hi="मेरी रेल कहाँ है?">
+    <>
+      <WorldHead world="travel" title="Where is my train?" hi="मेरी रेल कहाँ है?">
         Find a train and see every stop. On board, your phone shows the next station and wakes you before yours, even without internet.
-      </PageHead>
-      <TrainsClient />
-    </div>
+      </WorldHead>
+      <div className="mx-auto max-w-5xl px-6 py-8 md:py-14">
+        <TrainsClient />
+      </div>
+    </>
   );
 }
