@@ -139,5 +139,5 @@ It only guides you around Lucknow. Gemini can misread you, which is why the answ
 
 ---
 
-<sub>Designed and built by <a href="https://github.com/ArslanML-Dev">Arslan Khan</a> · <a href="LICENSE">License</a> · <a href="CONTRIBUTING.md">Contributing</a><br>
-Rumi Darwaza photo: <a href="https://commons.wikimedia.org/wiki/File:Rumi_Darwaza_at_Night.JPG">Kthankbye, CC BY-SA 4.0</a>, sky replaced. All photos: <a href="https://yatra-ai-xi.vercel.app/credits">credits</a>.</sub>
+Designed and built by <a href="https://github.com/ArslanML-Dev">Arslan Khan</a> · <a href="LICENSE">License</a> · <a href="CONTRIBUTING.md">Contributing</a><br>
+Rumi Darwaza photo: <a href="https://commons.wikimedia.org/wiki/File:Rumi_Darwaza_at_Night.JPG">Kthankbye, CC BY-SA 4.0</a>, sky replaced. All photos: <a href="https://yatra-ai-xi.vercel.app/credits">credits</a>.
