@@ -7,11 +7,13 @@ import { Anek_Devanagari, Anek_Latin, Marcellus, Tiro_Devanagari_Hindi } from "n
 import "./globals.css";
 import "./worlds.css";
 import "./lucknow.css";
+import "./passages.css";
 import { NavBar } from "@/components/layout/NavBar";
 import { Footer } from "@/components/layout/Footer";
 import { SectionTabs } from "@/components/layout/SectionTabs";
 import { NextSteps } from "@/components/layout/NextSteps";
 import { SiteMotion } from "@/components/motion/SiteMotion";
+import { Passage } from "@/components/motion/Passage";
 import { ACTIVE_CITY } from "@/lib/theme/city-themes";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { CookieNotice } from "@/components/layout/CookieNotice";
@@ -65,6 +67,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       data-city={ACTIVE_CITY}
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={`${anek.variable} ${anekHindi.variable} ${marcellus.variable} ${tiroHindi.variable} h-full`}
     >
@@ -81,6 +84,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <NavBar />
           <SectionTabs />
           <SiteMotion />
+          <Passage />
           <main id="main" className="flex-1">{children}</main>
           <NextSteps />
           <Footer />
