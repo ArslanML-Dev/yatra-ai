@@ -5,16 +5,16 @@
 // Note: Architected and developed solely by ArslanML-Dev.
 
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import type { Coordinates } from "@/types/place";
-import { DEFAULT_ESSENTIALS, type EssentialCategory, type EssentialPOI } from "@/types/essentials";
+import type { EssentialCategory, EssentialPOI } from "@/types/essentials";
 import { useTrip } from "@/features/itinerary/trip/use-trip";
 import { useGeolocation } from "@/lib/hooks/use-geolocation";
 import { getEssentialsProvider } from "@/lib/providers/provider-registry";
 import { loadSnapshot } from "@/lib/providers/snapshot-essentials-provider";
-import { getMapProvider } from "@/lib/providers/provider-registry";
-import { EssentialsFilter } from "./EssentialsFilter";
+import { formatEssentialCategoryLabel } from "@/lib/utils/format";
+import { EssentialsPicker } from "./EssentialsPicker";
 import { EssentialCard } from "./EssentialCard";
 import { MapErrorBoundary } from "@/features/map/components/MapErrorBoundary";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -26,13 +26,17 @@ const MapView = dynamic(() => import("@/features/map/components/MapView").then((
 });
 
 const SEARCH_RADIUS_KM = 5;
+/** How many places are listed and pinned at a time: enough to choose from, few enough to read on the map. */
+const PAGE = 10;
+const NO_PLACES: [] = [];
 
 type QueryStatus = "idle" | "loading" | "ok" | "unreachable";
 
-export function EssentialsExplorer({ initialCategories }: { initialCategories?: EssentialCategory[] }) {
+export function EssentialsExplorer({ initialCategory }: { initialCategory?: EssentialCategory }) {
   const { referencePoint, setReferencePoint, trip } = useTrip();
   const geolocation = useGeolocation();
-  const [activeCategories, setActiveCategories] = useState<EssentialCategory[]>(initialCategories ?? DEFAULT_ESSENTIALS);
+  const [category, setCategory] = useState<EssentialCategory | null>(initialCategory ?? null);
+  const [count, setCount] = useState(PAGE);
   const [results, setResults] = useState<EssentialPOI[]>([]);
   const [status, setStatus] = useState<QueryStatus>("idle");
   const [retryToken, setRetryToken] = useState(0);
@@ -66,10 +70,10 @@ export function EssentialsExplorer({ initialCategories }: { initialCategories?: 
     // render below (no-anchor screen / "pick a category" empty state)
     // rather than via setState here, so this effect never needs to
     // synchronously update state just to represent "there's no query".
-    if (!anchor || activeCategories.length === 0) return;
+    if (!anchor || !category) return;
 
     let cancelled = false;
-    // Small debounce so rapidly toggling several filter chips doesn't
+    // Small debounce so tapping through several kinds doesn't
     // fire a live network request per click. setStatus("loading") is
     // deliberately inside this callback, not synchronously in the effect
     // body, so the loading flag only flips once a query is actually
@@ -79,7 +83,7 @@ export function EssentialsExplorer({ initialCategories }: { initialCategories?: 
       setStatus("loading");
       setSlowLoad(false);
       setRadiusUsedKm(undefined);
-      const result = await getEssentialsProvider().findNearby(anchor, activeCategories, SEARCH_RADIUS_KM);
+      const result = await getEssentialsProvider().findNearby(anchor, [category], SEARCH_RADIUS_KM);
       if (cancelled) return;
       setResults(result.results);
       setStatus(result.status);
@@ -89,7 +93,7 @@ export function EssentialsExplorer({ initialCategories }: { initialCategories?: 
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [anchor, activeCategories, retryToken]);
+  }, [anchor, category, retryToken]);
 
   // Inside Lucknow answers come from the city snapshot at once; elsewhere
   // the live sources are capped at 3 seconds (fallback-essentials-provider).
@@ -100,102 +104,104 @@ export function EssentialsExplorer({ initialCategories }: { initialCategories?: 
     return () => clearTimeout(timer);
   }, [status]);
 
-  const mapCenter = anchor ?? getMapProvider().getDefaultCenter("lucknow");
+  const shown = useMemo(() => (status === "ok" ? results.slice(0, count) : []), [status, results, count]);
+  const here = useMemo(() => (anchor ? { coordinates: anchor, label: anchorLabel ?? "You" } : undefined), [anchor, anchorLabel]);
 
-  if (!anchor) {
-    return (
-      <div className="rounded-card border border-sandstone-200/70 bg-white p-8 text-center">
-        <p className="font-display text-lg text-navy-900">Where should we look nearby?</p>
-        <p className="mt-2 text-sm text-ink-soft">
-          Share your location, or pick where you&rsquo;re staying.
-        </p>
-        <button
-          type="button"
-          onClick={geolocation.requestLocation}
-          disabled={geolocation.status === "requesting"}
-          className="mt-4 rounded-lg bg-navy-900 px-5 py-2 text-sm font-medium text-ivory transition-colors hover:bg-navy-800 disabled:opacity-60"
-        >
-          {geolocation.status === "requesting" ? "Locating…" : "Use my location"}
-        </button>
-        {geolocation.status === "denied" && (
-          <p className="mt-2 text-xs text-ink-soft">
-            {geolocation.error ?? "Location permission denied"} — set where you&rsquo;re staying from a
-            place page instead.
-          </p>
-        )}
-      </div>
-    );
+  function pick(next: EssentialCategory) {
+    if (next === category) return;
+    setCategory(next);
+    setCount(PAGE);
+    setResults([]);
+    setStatus("loading");
   }
 
+  // On a phone the answers start below the picker, so bring them into view.
+  const answers = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (category) answers.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [category, anchor]);
+
+  const reach = radiusUsedKm ?? SEARCH_RADIUS_KM;
+
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-sandstone-200/70 bg-white p-2.5 shadow-soft">
-        <EssentialsFilter active={activeCategories} onChange={setActiveCategories} />
-        {anchorLabel && (
-          <span className="px-2 text-xs text-ink-soft">Near {anchorLabel}</span>
+    <div>
+      <EssentialsPicker value={category} onPick={pick} />
+      <div ref={answers} className="scroll-mt-20 scroll-mb-24">
+        {category && !anchor && (
+          <div className="mt-8 max-w-xl">
+            <h2 className="text-[1.65rem] leading-tight text-navy-900">Where are you?</h2>
+            <p className="mt-2 text-lg text-ink-soft">Share your location and we list the nearest ones first.</p>
+            <button
+              type="button"
+              onClick={geolocation.requestLocation}
+              disabled={geolocation.status === "requesting"}
+              className="mt-4 min-h-14 rounded-md bg-board px-7 text-lg font-bold text-board-ink hover:bg-saffron-400 disabled:opacity-60"
+            >
+              {geolocation.status === "requesting" ? "Finding you…" : "Use my location"}
+            </button>
+            {geolocation.status === "denied" && (
+              <p role="alert" className="mt-3 text-base text-ink">
+                {geolocation.error ?? "Location is turned off for this site"}. You can pick your hotel instead, from any place page.
+              </p>
+            )}
+          </div>
         )}
-      </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1.2fr]">
-        <div className="flex max-h-[65vh] flex-col gap-3 overflow-y-auto">
-          {activeCategories.length === 0 && (
-            <EmptyState title="Pick a category" description="Choose at least one type above to see what's nearby." />
-          )}
-          {activeCategories.length > 0 && status === "loading" && (
-            <>
-              {slowLoad && (
-                <p className="text-xs text-ink-soft">
-                  Checking live map data for this area. This takes a few seconds at most.
-                </p>
+        {category && anchor && (
+          <div className="mt-8 grid gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+            <div className="order-2 lg:order-1">
+              <h2 aria-live="polite" className="text-[1.65rem] leading-tight text-navy-900">
+                {formatEssentialCategoryLabel(category)} near {anchorLabel ?? "you"}
+              </h2>
+              {status === "loading" && (
+                <div className="mt-4 grid gap-3">
+                  {slowLoad && <p className="text-base text-ink-soft">Checking live map data for this area. This takes a few seconds at most.</p>}
+                  <Skeleton className="h-20 w-full rounded-md" />
+                  <Skeleton className="h-20 w-full rounded-md" />
+                  <Skeleton className="h-20 w-full rounded-md" />
+                </div>
               )}
-              <Skeleton className="h-20 w-full rounded-xl" />
-              <Skeleton className="h-20 w-full rounded-xl" />
-              <Skeleton className="h-20 w-full rounded-xl" />
-            </>
-          )}
-          {activeCategories.length > 0 && status === "unreachable" && (
-            <EmptyState
-              title="Couldn't reach live data"
-              description="Nearby Essentials needs a live connection to OpenStreetMap's data service, and that request didn't go through. This is a free, best-effort public service with no uptime guarantee — try again in a moment."
-              action={
-                <button
-                  type="button"
-                  onClick={() => setRetryToken((n) => n + 1)}
-                  className="rounded-lg bg-navy-900 px-5 py-2 text-sm font-medium text-ivory transition-colors hover:bg-navy-800"
-                >
-                  Try again
-                </button>
-              }
-            />
-          )}
-          {activeCategories.length > 0 && status === "ok" && results.length === 0 && (
-            <EmptyState
-              title="Nothing found nearby"
-              description={`No matches within ${radiusUsedKm ?? SEARCH_RADIUS_KM}km for the selected categories. Try a different category, or a different starting point.`}
-            />
-          )}
-          {activeCategories.length > 0 && status === "ok" && results.length > 0 && radiusUsedKm !== undefined && radiusUsedKm !== SEARCH_RADIUS_KM && (
-            <p className="text-xs text-ink-soft">
-              {radiusUsedKm > SEARCH_RADIUS_KM
-                ? `Nothing within ${SEARCH_RADIUS_KM} km, so these are the nearest within ${radiusUsedKm} km.`
-                : `High demand on the live data service right now, so this search was narrowed to ${radiusUsedKm} km.`}
-            </p>
-          )}
-          {activeCategories.length > 0 &&
-            status === "ok" &&
-            results.map((poi, i) => <EssentialCard key={poi.id} poi={poi} origin={anchor} thumbnail={i < 12} />)}
-        </div>
+              {status === "unreachable" && (
+                <EmptyState
+                  title="Couldn't reach live data"
+                  description="This search needs OpenStreetMap's free service, and it didn't answer. Try again in a moment."
+                  action={
+                    <button type="button" onClick={() => setRetryToken((n) => n + 1)} className="min-h-12 rounded-md bg-navy-900 px-5 text-base font-semibold text-ivory">
+                      Try again
+                    </button>
+                  }
+                />
+              )}
+              {status === "ok" && results.length === 0 && (
+                <EmptyState title="Nothing found nearby" description={`No matches within ${reach} km. Try another kind of place.`} />
+              )}
+              {shown.length > 0 && (
+                <>
+                  <p className="mt-1 text-base text-ink-soft">
+                    {reach > SEARCH_RADIUS_KM && `Nothing within ${SEARCH_RADIUS_KM} km, so these are from further out. `}
+                    {results.length > shown.length ? `The nearest ${shown.length} of ${results.length} within ${reach} km.` : `${results.length} within ${reach} km.`}
+                  </p>
+                  <ol className="mt-2">
+                    {shown.map((poi, i) => (
+                      <EssentialCard key={poi.id} poi={poi} origin={anchor} number={i + 1} />
+                    ))}
+                  </ol>
+                  {results.length > shown.length && (
+                    <button type="button" onClick={() => setCount((n) => n + PAGE)} className="mt-4 min-h-12 rounded-md border-2 border-navy-900 px-5 text-lg font-semibold text-navy-900 hover:bg-sandstone-200">
+                      Show {Math.min(PAGE, results.length - shown.length)} more
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
 
-        <div className="relative h-[65vh] min-h-105 w-full overflow-hidden rounded-card border border-sandstone-200/70 shadow-soft">
-          <MapErrorBoundary>
-            <MapView
-              places={[]}
-              center={mapCenter}
-              essentials={activeCategories.length > 0 && status === "ok" ? results : []}
-              radiusKm={radiusUsedKm ?? SEARCH_RADIUS_KM}
-            />
-          </MapErrorBoundary>
-        </div>
+            <div className="order-1 h-[44vh] overflow-hidden rounded-md lg:sticky lg:top-24 lg:order-2 lg:h-[calc(100dvh-8rem)]">
+              <MapErrorBoundary>
+                <MapView places={NO_PLACES} center={anchor} essentials={shown} numbered pin={here} />
+              </MapErrorBoundary>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

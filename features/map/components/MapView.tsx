@@ -72,6 +72,8 @@ interface MapViewProps {
   center: Coordinates;
   highlightPlaceId?: string;
   essentials?: EssentialPOI[];
+  /** Numbers the essentials 1, 2, 3 to match a list beside the map, instead of an icon on each. */
+  numbered?: boolean;
   /** A single live point (you, or a traveller's SOS position). */
   pin?: MapPin;
   /** Draws a search circle of this many km around `center`. */
@@ -162,7 +164,7 @@ function circle(center: Coordinates, km: number): GeoJSON.Feature<GeoJSON.Polygo
   return { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [points] } };
 }
 
-export function MapView({ places, center, highlightPlaceId, essentials, pin, radiusKm, routes, chosen, onChoose, ends, onMoveEnd, onTap, follow }: MapViewProps) {
+export function MapView({ places, center, highlightPlaceId, essentials, numbered, pin, radiusKm, routes, chosen, onChoose, ends, onMoveEnd, onTap, follow }: MapViewProps) {
   const box = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MlMap | null>(null);
   const libRef = useRef<typeof import("maplibre-gl") | null>(null);
@@ -261,10 +263,16 @@ export function MapView({ places, center, highlightPlaceId, essentials, pin, rad
       );
       byId.current.set(p.id, m);
     }
-    for (const e of essentials ?? []) {
+    for (const [i, e] of (essentials ?? []).entries()) {
       const b = ESSENTIAL_BADGE[e.category];
+      const el = badge(b.color, b.icon, 30, e.name);
+      if (numbered) {
+        el.textContent = String(i + 1);
+        // Where pins meet, the nearer place stays on top.
+        el.style.zIndex = String(100 - i);
+      }
       add(
-        badge(b.color, b.icon, 30, e.name),
+        el,
         e.coordinates,
         popup().setDOMContent(popupBody(formatEssentialCategoryLabel(e.category), e.name, [{ label: "Directions", href: directionsUrl(e.coordinates, e.name), internal: true }], go)),
       );
@@ -289,7 +297,7 @@ export function MapView({ places, center, highlightPlaceId, essentials, pin, rad
     } else {
       map.easeTo({ center: [center.lng, center.lat], zoom: radiusKm ? 13 : 12, duration: 500 });
     }
-  }, [ready, places, essentials, pin, highlightPlaceId, center, radiusKm, router]);
+  }, [ready, places, essentials, numbered, pin, highlightPlaceId, center, radiusKm, router]);
 
   // The search radius, redrawn after style changes.
   useEffect(() => {

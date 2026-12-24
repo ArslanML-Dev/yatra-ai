@@ -1,0 +1,148 @@
+/* Pages coloured from Lucknow itself, one palette each, picked by hand for light and for dark.
+ *
+ * Planner  morning: pale pista paper, betel-leaf green, the red of a paan.
+ *          night:   the plum of the sky after Shaam-e-Awadh, lamplight, the same red.
+ * Food     morning: saffron milk and sheermal, kebab brown, chilli red.
+ *          night:   the tawa: iron black, live coal, saffron.
+ *
+ * Light is set for easy reading (near-black text, solid buttons); dark carries more of the mood.
+ */
+
+:root:has(.planner) {
+  --color-ivory: #f0f3e4; --color-ivory-dim: #e3e9d2; --color-white: #fbfcf5;
+  --color-sandstone-100: #e3e9d2; --color-sandstone-200: #cbd5b4; --color-sandstone-300: #8d9d78;
+  --color-ink: #17251a; --color-ink-soft: #40513f;
+  --color-navy-950: #0f2417; --color-navy-900: #173f29; --color-navy-800: #22502f; --color-navy-700: #345f3f;
+  --color-saffron-700: #701522; --color-saffron-600: #8f1d2c; --color-saffron-500: #a3202f; --color-saffron-400: #b92f3e;
+  --color-board: #a3202f; --color-board-ink: #ffffff;
+}
+:root[data-theme="dark"]:has(.planner) {
+  --color-ivory: #1c0e19; --color-ivory-dim: #251322; --color-white: #2c1828;
+  --color-sandstone-100: #35203099; --color-sandstone-200: #4d3044; --color-sandstone-300: #8a6479;
+  --color-ink: #f6e9dc; --color-ink-soft: #d3b8bb;
+  --color-navy-950: #12080f; --color-navy-900: #f7dfb0; --color-navy-800: #ecd2a4; --color-navy-700: #d8b98c;
+  --color-saffron-700: #ffc7b0; --color-saffron-600: #f7a98f; --color-saffron-500: #c93a4b; --color-saffron-400: #d64a5a;
+  --color-board: #c93a4b; --color-board-ink: #ffffff;
+}
+
+/* ---------- The sky over Rumi Darwaza ---------- */
+
+.sky-dawn { background: linear-gradient(#8fa9c4, #e7b9ae 58%, #f8d9a8); }
+.sky-day { background: linear-gradient(#6fa6cf, #b9d6e2 62%, #e9ecdc); }
+.sky-evening { background: linear-gradient(#43315f, #b0506a 48%, #f29a55 82%, #ffd08a); }
+.sky-night { background: linear-gradient(#150d2a, #38204a 60%, #6d3352); }
+
+.outing-sky { position: relative; isolation: isolate; overflow: hidden; height: 13.5rem; }
+.sky-layer { position: absolute; inset: 0; opacity: 0; transition: opacity 1.1s ease; }
+.sky-layer[data-on="true"] { opacity: 1; }
+.sky-orb { position: absolute; width: 2.6rem; aspect-ratio: 1; border-radius: 50%; background: #fff3cf; transition: left 1.1s cubic-bezier(0.22, 1, 0.36, 1), top 1.1s cubic-bezier(0.22, 1, 0.36, 1), background-color 1.1s; }
+[data-sky="evening"] .sky-orb { background: #ffdf9c; }
+.sky-gate { position: absolute; bottom: 0.7rem; right: -12%; width: 112%; max-width: none; transition: filter 1.1s ease; }
+[data-sky="day"] .sky-gate { filter: brightness(1.35) saturate(0.7); }
+[data-sky="dawn"] .sky-gate { filter: brightness(1.12) saturate(0.85); }
+[data-theme="dark"] :is(.sky-day, .sky-dawn) { filter: brightness(0.72) saturate(1.1); }
+[data-theme="dark"] :is([data-sky="day"], [data-sky="dawn"]) .sky-gate { filter: brightness(0.95) saturate(0.8); }
+/* The day, 6 in the morning to midnight. The lit part is yours. */
+.sky-hours { position: absolute; inset: auto 0 0; height: 0.75rem; background: #24140f; }
+.sky-lit { position: absolute; inset-block: 0.2rem; border-radius: 1rem; background: #ffc65c; transition: left 0.7s cubic-bezier(0.22, 1, 0.36, 1), width 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* ---------- The planner: the sky and your trip on one side, the questions on the other ---------- */
+
+.planner { display: flex; flex-direction: column; }
+.planner-side { display: contents; }
+.outing-sky { order: 1; }
+.planner-ask { order: 2; padding: 1.75rem 1rem 2.5rem; }
+.planner-send { order: 3; padding: 1.75rem 1rem 2rem; background: var(--color-white); border-block: 1px solid var(--color-sandstone-200); color: var(--color-navy-900); }
+.planner-build { margin-top: 1.25rem; width: 100%; min-height: 3.75rem; border-radius: 0.375rem; background: var(--color-board); color: var(--color-board-ink); font-size: 1.3rem; font-weight: 700; }
+.planner-build:hover { background: var(--color-saffron-400); }
+@media (min-width: 640px) { .planner-ask, .planner-send { padding-inline: 1.5rem; } }
+@media (min-width: 1024px) {
+  .planner { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .planner-side { position: sticky; top: var(--bar, 4.5rem); display: flex; flex-direction: column; align-self: start; height: calc(100dvh - var(--bar, 4.5rem)); }
+  .outing-sky { flex: 1; height: auto; min-height: 9rem; }
+  .planner-send { flex: none; border-block: 0; padding: 1.75rem 2.5rem 2rem max(1.5rem, calc((100vw - 90rem) / 2 + 1.5rem)); }
+  .planner-ask { padding: 3rem max(1.5rem, calc((100vw - 90rem) / 2 + 1.5rem)) 4rem 3.5rem; }
+}
+
+/* Writing to us: a ruled line, not a box. */
+.letter { position: relative; margin-top: 0.75rem; display: flex; align-items: flex-end; gap: 0.75rem; border-bottom: 2px solid var(--color-navy-900); padding-bottom: 0.6rem; }
+.letter textarea { flex: 1; min-width: 0; resize: vertical; background: none; font-family: var(--font-display); font-size: 1.4rem; line-height: 1.4; color: var(--color-ink); outline: none; }
+.letter textarea::placeholder { color: var(--color-ink-soft); opacity: 1; }
+.letter:focus-within { border-bottom-color: var(--color-saffron-600); box-shadow: 0 2px 0 var(--color-saffron-600); }
+
+.ask { margin-top: 2.25rem; border-top: 1px solid var(--color-sandstone-300); padding-top: 1.5rem; }
+.cells { display: flex; flex-wrap: wrap; gap: 1px; overflow: hidden; border: 1px solid var(--color-sandstone-300); border-radius: 0.375rem; background: var(--color-sandstone-300); }
+.cells > span { background: var(--color-white); }
+.cell { position: relative; flex: 1 0 auto; min-width: 5.5rem; min-height: 3.5rem; padding: 0.7rem 0.9rem; background: var(--color-white); color: var(--color-ink); font-size: 1.125rem; font-weight: 500; transition: background-color 0.18s, color 0.18s; }
+.cell.text-2xl { min-width: 3.5rem; font-size: 1.5rem; padding-block: 0; }
+.cell:hover { background: var(--color-sandstone-200); }
+.cell[aria-pressed="true"] { background: var(--color-navy-900); color: var(--color-ivory); font-weight: 700; }
+.cell:focus-visible, .mood:focus-visible { outline: 3px solid var(--color-saffron-600); outline-offset: -3px; }
+.has-sky { padding-top: 2.1rem; }
+.cell-sky { position: absolute; inset: 0 0 auto; height: 1.6rem; }
+@media (max-width: 639px) {
+  .cell { flex: 1 1 28%; padding-inline: 0.5rem; }
+  [data-count="2"] > .cell, [data-count="4"] > .cell { flex-basis: 45%; }
+}
+.cell-time { display: block; font-size: 1rem; font-weight: 400; }
+
+/* Kinds of place: photos that wake up when picked. */
+.moods { display: flex; flex-direction: column; gap: 3px; overflow: hidden; border-radius: 0.375rem; }
+.mood { position: relative; overflow: hidden; height: 4.25rem; text-align: left; color: #fff; transition: flex-grow 0.5s cubic-bezier(0.22, 1, 0.36, 1), height 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+.mood img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(0.7) brightness(0.72); transition: filter 0.4s; }
+.mood::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent, rgb(12 8 10 / 0.8)); }
+.mood-name { position: absolute; z-index: 1; inset: auto 1rem 0.8rem; display: flex; align-items: center; gap: 0.5rem; font-size: 1.2rem; font-weight: 700; line-height: 1.15; }
+.mood[aria-pressed="true"] { height: 7rem; }
+.mood[aria-pressed="true"] img, .mood:hover img { filter: none; }
+@media (min-width: 640px) {
+  .moods { flex-direction: row; height: 15rem; }
+  .mood, .mood[aria-pressed="true"] { height: 100%; flex: 1 1 0; min-width: 0; }
+  .mood[aria-pressed="true"] { flex-grow: 1.7; }
+  .mood-name { inset-inline: 0.6rem; font-size: 1.0625rem; }
+}
+@media (prefers-reduced-motion: reduce) { .sky-layer, .sky-orb, .sky-gate, .sky-lit, .mood, .mood img { transition: none; } }
+
+/* ---------- Food: what the city is eating at this hour, then the whole menu ---------- */
+
+:root:has(.menu-page) {
+  --color-ivory: #fdf1d3; --color-ivory-dim: #f8e4b4; --color-white: #fffaeb;
+  --color-sandstone-100: #f8e4b4; --color-sandstone-200: #ecd094; --color-sandstone-300: #b98f4e;
+  --color-ink: #2a140a; --color-ink-soft: #5b3a24;
+  --color-navy-950: #2a140a; --color-navy-900: #451a0b; --color-navy-800: #5a2712; --color-navy-700: #70391f;
+  --color-saffron-700: #7a1f0c; --color-saffron-600: #982a10; --color-saffron-500: #b23413; --color-saffron-400: #c5441f;
+  --color-board: #b23413; --color-board-ink: #ffffff;
+  --cloth: #eda534; --cloth-ink: #2f1206; --veg: #1f6b35; --nonveg: #96240f;
+}
+:root[data-theme="dark"]:has(.menu-page) {
+  --color-ivory: #14100d; --color-ivory-dim: #1c1612; --color-white: #241b15;
+  --color-sandstone-100: #2c211a; --color-sandstone-200: #443226; --color-sandstone-300: #7d5f49;
+  --color-ink: #fbeedb; --color-ink-soft: #d4bca3;
+  --color-navy-950: #0b0806; --color-navy-900: #ffe2ad; --color-navy-800: #f2cf95; --color-navy-700: #dcb57c;
+  --color-saffron-700: #ffcf8a; --color-saffron-600: #ff9d57; --color-saffron-500: #f26a2e; --color-saffron-400: #ff8148;
+  --color-board: #f26a2e; --color-board-ink: #1c0a02;
+  --cloth: #1f1410; --cloth-ink: #ffe2ad; --veg: #86d39a; --nonveg: #ff9a80;
+}
+.hour-table { background: var(--cloth); color: var(--cloth-ink); }
+.hour-table h1, .hour-table h2, .hour-table h3 { color: inherit; }
+.hour-tabs { display: flex; gap: clamp(0.8rem, 3vw, 1.75rem); overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid color-mix(in srgb, currentColor 45%, transparent); }
+.hour-tab { flex: none; min-height: 3.25rem; border-bottom: 5px solid transparent; font-size: clamp(1.03rem, 4.2vw, 1.2rem); font-weight: 500; }
+.hour-tab[aria-pressed="true"] { border-color: currentColor; font-weight: 700; }
+[data-theme="dark"] .hour-tab[aria-pressed="true"] { border-color: var(--color-saffron-500); }
+.hour-photo { position: relative; overflow: hidden; min-height: 15rem; background: #2a140a; }
+.hour-row { display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; justify-content: space-between; column-gap: 1rem; width: 100%; min-height: 4.25rem; padding-block: 0.8rem; border-bottom: 1px solid color-mix(in srgb, currentColor 35%, transparent); text-align: left; }
+.hour-row:hover .hour-name, .hour-row[data-on="true"] .hour-name { text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 2px; }
+.veg-mark { display: inline-grid; place-items: center; width: 1.15rem; height: 1.15rem; flex: none; border: 2px solid currentColor; }
+.veg-mark::after { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; }
+.menu-list { display: grid; column-gap: 4rem; }
+@media (min-width: 1024px) { .menu-list { grid-template-columns: 1fr 1fr; } }
+.menu-photo { position: relative; width: clamp(5.25rem, 20vw, 7rem); aspect-ratio: 1; align-self: flex-start; flex: none; overflow: hidden; border-radius: 0.375rem; }
+.dish-rail { display: flex; gap: 0.75rem; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 0.75rem; }
+.dish-rail > li { flex: 0 0 15.5rem; scroll-snap-align: start; }
+/* The footer's cloth belongs to the shops, and its lamp stays lit whatever the page's red is. */
+:root:has(.planner, .menu-page) footer { --color-saffron-500: #f2b04c; --color-saffron-600: #f2b04c; }
+
+/* ---------- Nearby: one question, eleven answers ---------- */
+
+.picker > .cell { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1 0 28%; padding-inline: 0.4rem; }
+@media (min-width: 640px) { .picker > .cell { flex-basis: 15%; } }
+@media (min-width: 1200px) { .picker > .cell { flex-basis: 8%; } }

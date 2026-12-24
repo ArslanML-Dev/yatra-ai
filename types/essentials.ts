@@ -10,11 +10,8 @@ import type { Coordinates } from "./place";
  */
 export type EssentialCategory = "hospital" | "pharmacy" | "atm" | "police" | "grocery" | "food" | "mall" | "shop" | "gym" | "toilet" | "hotel" | "kids";
 
-/** Display order for filter chips and the default selection. */
-export const ESSENTIAL_CATEGORIES: EssentialCategory[] = ["kids", "mall", "shop", "grocery", "pharmacy", "hospital", "gym", "food", "atm", "toilet", "police"];
-
-/** Selected when Nearby opens: everyday shopping, health and fitness. */
-export const DEFAULT_ESSENTIALS: EssentialCategory[] = ["mall", "shop", "grocery", "pharmacy", "hospital", "gym"];
+/** The kinds of place on Nearby, most needed first. The visitor picks one; none is picked for them. */
+export const ESSENTIAL_CATEGORIES: EssentialCategory[] = ["food", "atm", "pharmacy", "hospital", "grocery", "toilet", "shop", "mall", "kids", "gym", "police"];
 
 export interface EssentialPOI {
   id: string;

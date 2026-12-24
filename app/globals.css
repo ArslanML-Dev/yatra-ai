@@ -385,9 +385,8 @@ input[role="combobox"]:focus-visible {
 /* 2D map (features/map/components/MapView.tsx) */
 .yatra-badge {
   display: flex; align-items: center; justify-content: center; border-radius: 999px; border: 3px solid #ffffff;
-  box-shadow: 0 6px 16px rgba(8, 20, 40, 0.35); cursor: pointer; line-height: 1; transition: transform 0.18s ease;
+  box-shadow: 0 6px 16px rgba(8, 20, 40, 0.35); cursor: pointer; line-height: 1; color: #ffffff; font-size: 0.875rem; font-weight: 700;
 }
-.yatra-badge:hover, .yatra-badge:focus-visible { transform: scale(1.18); }
 .yatra-pulse {
   width: 20px; height: 20px; border-radius: 999px; background: #dc2626; border: 3px solid #fff;
   box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); animation: yatra-pulse 1.6s ease-out infinite;
