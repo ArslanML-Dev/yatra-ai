@@ -209,6 +209,9 @@ export function PlannerForm({
   };
 
   function build() {
+    // Words typed but not read yet: put them on the taps first, so they are
+    // never ignored and the person still sees the choices before the plan.
+    if (rawText.trim() && rawText.trim() !== readFrom) return fillFromText();
     if (choices.focus !== "food" && choices.moods.length === 0) {
       setError("Pick at least one mood, or choose Just food.");
       return;

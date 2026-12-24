@@ -16,7 +16,7 @@ const CACHE = { "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-wh
  * GET ?in=india&q=... also looks across the country, for the route map.
  */
 export async function GET(request: Request): Promise<Response> {
-  const blocked = guardApiRequest(request);
+  const blocked = await guardApiRequest(request);
   if (blocked) return blocked;
   const params = new URL(request.url).searchParams;
   const query = meaningfulWords(sanitizeSearchQuery(params.get("q") ?? "")).join(" ");

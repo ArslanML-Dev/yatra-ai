@@ -96,7 +96,8 @@ Response: `{ "results": EssentialPOI[] }`. `400` on invalid input, `502` if Loca
 |---|---|---|
 | `POST /api/account` | `{ action: "signup" or "login", username, password }` | `{ key }`, the account's sync key |
 | `GET`, `PUT /api/preferences` | `device` (and `profile` to save) | `{ profile }` or `204` |
-| `GET`, `PUT /api/progress` | `device` (and the progress to save) | `{ progress }` or `204` |
+| `GET`, `PUT /api/progress` | header `x-yatra-device` to read; `device` and the progress to save | `{ progress }` or `204` |
+| `POST /api/count` | `{ events: [{ kind, label }] }`, labels from `lib/usage/allowed.ts` | `204`, after adding to the anonymous daily totals |
 
 ---
 

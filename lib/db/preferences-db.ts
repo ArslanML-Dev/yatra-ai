@@ -19,14 +19,15 @@ export function isDeviceId(value: unknown): value is string {
   return typeof value === "string" && UUID.test(value);
 }
 
-async function rpc(fn: string, args: Record<string, unknown>): Promise<Response> {
+/** Calls one of the functions in supabase/migrations. */
+export async function rpc(fn: string, args: Record<string, unknown>, timeoutMs = 8000): Promise<Response> {
   const base = process.env.SUPABASE_URL || URL_DEFAULT;
   const key = process.env.SUPABASE_PUBLISHABLE_KEY || KEY_DEFAULT;
   return fetch(`${base}/rest/v1/rpc/${fn}`, {
     method: "POST",
     headers: { "Content-Type": "application/json", apikey: key },
     body: JSON.stringify(args),
-    signal: AbortSignal.timeout(8000),
+    signal: AbortSignal.timeout(timeoutMs),
     cache: "no-store",
   });
 }

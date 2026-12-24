@@ -10,7 +10,7 @@ import { guardApiRequest } from "@/lib/security/api-guard";
 
 /** POST { itinerary } -> { intro, days }. 503 = use the plain formatter. */
 export async function POST(request: Request): Promise<Response> {
-  const blocked = guardApiRequest(request);
+  const blocked = await guardApiRequest(request);
   if (blocked) return blocked;
   const body = (await request.json().catch(() => null)) as { itinerary?: unknown } | null;
   if (!isBoundedItinerary(body?.itinerary)) return Response.json({ error: "Missing itinerary" }, { status: 400 });

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { emailFromToken, finishSignIn } from "../lib/supabase-auth";
+import { emailFromToken, finishAdminSignIn, finishSignIn } from "../lib/supabase-auth";
 
 /** Where Google sign-in and email confirmation links land. */
 export function AuthCallback() {
@@ -17,6 +17,7 @@ export function AuthCallback() {
       return;
     }
     history.replaceState(null, "", window.location.pathname);
+    if (finishAdminSignIn(token)) return;
     void finishSignIn(token, emailFromToken(token)).then((e) => e && setError(e));
   }, []);
 

@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description: "What Yatra AI stores, why, who it is shared with and how to delete it.",
 };
 
-const UPDATED = "19 December 2026";
+const UPDATED = "24 December 2026";
 const CONTACT = "https://github.com/ArslanML-Dev/yatra-ai/issues";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -35,7 +35,22 @@ export default function PrivacyPage() {
         <Section title="Without an account">
           <p>
             Your trip, saved places, preferences, recent searches and emergency contacts are kept in your browser&rsquo;s
-            storage on your device. Clearing this site&rsquo;s data removes them.
+            storage on your device. Clearing this site&rsquo;s data removes them. Your travel preferences are also saved in our
+            database under a random ID made by your browser, without your name or contact details.
+          </p>
+        </Section>
+
+        <Section title="Counting visits">
+          <p>
+            We keep daily totals to see whether Yatra is useful and what breaks: how many browsers opened it, which sections
+            and Yatra places were opened, which Yatra places were chosen from search, how often the AI was used, and how many
+            errors happened. They are only numbers. We do not record who you are, your IP address, your device or what you
+            typed, and we can&rsquo;t follow one person from page to page. Your browser remembers the date it was last counted. If
+            it asks sites not to track you, you are not counted.
+          </p>
+          <p>
+            To stop misuse, we count requests against a scrambled code made from your IP address. The code changes daily and
+            is deleted within an hour. The address itself is not saved.
           </p>
         </Section>
 

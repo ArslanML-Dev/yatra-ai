@@ -32,7 +32,7 @@ export async function fetchCloudProfile(): Promise<Profile | null> {
   const id = deviceId();
   if (!id) return null;
   try {
-    const res = await fetch(`/api/preferences?device=${id}`, { cache: "no-store" });
+    const res = await fetch("/api/preferences", { cache: "no-store", headers: { "x-yatra-device": id } });
     if (!res.ok) return null;
     const { profile } = (await res.json()) as { profile?: unknown };
     return isProfile(profile) ? profile : null;

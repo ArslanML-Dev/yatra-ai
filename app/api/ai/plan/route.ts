@@ -16,7 +16,7 @@ const MAX_TEXT_LENGTH = 1000;
  * engine does — this route always returns a usable plan.
  */
 export async function POST(request: Request): Promise<Response> {
-  const blocked = guardApiRequest(request);
+  const blocked = await guardApiRequest(request);
   if (blocked) return blocked;
   const body: unknown = await request.json().catch(() => null);
   const text = typeof (body as { text?: unknown })?.text === "string" ? (body as { text: string }).text.trim() : "";

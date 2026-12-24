@@ -5,10 +5,13 @@
 import { guardApiRequest } from "@/lib/security/api-guard";
 import { isDeviceId, readSosTrack, writeSosTrack } from "@/lib/db/preferences-db";
 
+/** Live SOS has its own allowance: a busy network must not cut off someone in trouble. */
+const OWN = { scope: "sos-track", max: 90 };
+
 /** GET ?id=<uuid> -> { track } for the /track page; POST updates the live position. */
 
 export async function GET(request: Request): Promise<Response> {
-  const blocked = guardApiRequest(request);
+  const blocked = await guardApiRequest(request, { own: OWN });
   if (blocked) return blocked;
   const id = new URL(request.url).searchParams.get("id");
   if (!isDeviceId(id)) return Response.json({ error: "Bad id" }, { status: 400 });
@@ -20,7 +23,7 @@ export async function GET(request: Request): Promise<Response> {
 }
 
 export async function POST(request: Request): Promise<Response> {
-  const blocked = guardApiRequest(request, { maxBodyBytes: 1024 });
+  const blocked = await guardApiRequest(request, { maxBodyBytes: 1024, own: OWN });
   if (blocked) return blocked;
   const b = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   const lat = Number(b?.lat);

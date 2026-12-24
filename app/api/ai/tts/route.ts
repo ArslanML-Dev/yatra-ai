@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 import { env } from "@/config/env";
 import { synthesize, ttsBody } from "@/lib/ai/tts";
 import { guardApiRequest } from "@/lib/security/api-guard";
+import { takeSharedSlot } from "@/lib/security/shared-limit";
 import { LANGUAGE_CODES, languageFor } from "@/lib/i18n/languages";
 
 /**
@@ -20,6 +21,8 @@ import { LANGUAGE_CODES, languageFor } from "@/lib/i18n/languages";
 const TTS_MODELS = ["gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts"];
 const MAX_CHARS = 600;
 const CACHE_MAX = 60;
+/** Recordings a minute for everyone together, so one caller can't use up the AI allowance. */
+const MAX_PER_MINUTE = 100;
 const cache = new Map<string, Buffer>();
 
 export const maxDuration = 60;
@@ -31,7 +34,7 @@ function wav(body: Buffer): Response {
 }
 
 export async function GET(request: Request): Promise<Response> {
-  const blocked = guardApiRequest(request);
+  const blocked = await guardApiRequest(request);
   if (blocked) return blocked;
   const fail = (status: number, error: string) => Response.json({ error }, { status, headers: { "Cache-Control": "no-store" } });
   const apiKey = env.GEMINI_API_KEY;
@@ -46,6 +49,8 @@ export async function GET(request: Request): Promise<Response> {
   const key = createHash("sha256").update(`${kind}|${lang}|${text}`).digest("hex");
   const hit = cache.get(key);
   if (hit) return wav(hit);
+
+  if ((await takeSharedSlot("tts-all", "*", MAX_PER_MINUTE)) > 0) return fail(429, "Narrator is busy");
 
   const name = languageFor(lang).name;
   const models = process.env.GEMINI_TTS_MODEL ? [process.env.GEMINI_TTS_MODEL, ...TTS_MODELS] : TTS_MODELS;

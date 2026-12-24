@@ -40,9 +40,9 @@ No instance keeps user state in memory, so any instance can answer any request. 
    - refuses cross-site calls (`Sec-Fetch-Site: cross-site` or a foreign `Origin`), so no other site can use us as a free Gemini proxy;
    - refuses script clients (curl, python-requests, Go, Scrapy, empty user agent);
    - caps POST bodies at 64 KB by `Content-Length` before parsing, and insists on JSON;
-   - allows 30 calls a minute per IP, then answers `429` with `Retry-After`.
+   - allows 30 calls a minute per IP across all servers, then answers `429` with `Retry-After`. Live SOS tracking has its own allowance of 90.
 2. **Route validation**: each route reads only the fields it needs, clips text (1,000 characters for a plan), and rejects oversized trips (`isBoundedItinerary`: at most 15 days, 12 stops a day).
-3. **`lib/ai/gemini.ts`**: 20 Gemini calls a minute per user and 200 in total per instance, a one-hour response cache (200 entries), a 15 s timeout, and a JSON schema check on every answer. Place IDs the model invents are dropped.
+3. **`lib/ai/gemini.ts`**: 20 Gemini calls a minute per user and 200 in total, across all servers, a one-hour response cache (200 entries), a 15 s timeout, and a JSON schema check on every answer. Place IDs the model invents are dropped.
 4. **Fallback**: if any of that says no, the rule engine answers. A user never sees an error because of quota.
 5. **Headers** (`next.config.ts`): strict CSP with an explicit `connect-src` allow-list, `frame-ancestors 'none'`, HSTS, `nosniff`, and a Permissions-Policy that allows only location and microphone.
 6. **Secrets**: `GEMINI_API_KEY` and `LOCATIONIQ_API_KEY` are read on the server only (`config/env.ts`). The browser never sees them; `/api/ai/status` reports only whether a key exists.
@@ -58,7 +58,8 @@ No instance keeps user state in memory, so any instance can answer any request. 
 
 ## Honest limits, and the next step for each
 
-- **Limits are per instance.** On Vercel, a busy hour can start several instances, and each keeps its own counters. That is fine for a pilot. The upgrade is a shared store: swap the `Map` in `api-guard.ts` and `gemini.ts` for Upstash Redis (free tier, needs a key) or add a Vercel Firewall rate-limit rule on `/api/ai/*`. Neither needs code changes elsewhere.
+- **Limits fail open.** Every server counts in its own memory first, then in one Postgres counter they all share (`lib/security/shared-limit.ts`, `take_api_slot`). If the database is slow or down, calls go ahead on the in-memory limit for 30 seconds. The limits are per IP address, and many phones on one mobile network can share an address, so raise them if real people start seeing 429s on `/admin`.
+- **The usage totals can be inflated.** Counting is anonymous, so someone determined could send fake visits. Labels come from fixed lists (`lib/usage/allowed.ts`), so they can't store anything else. Treat the numbers as a good estimate.
 - **The user-agent check is a speed bump, not a wall.** A determined bot can fake a browser. The real protection is that the expensive path (Gemini) is capped globally and always has a free fallback.
 - **One city, 57 places, and nine around it.** Data is bundled with the app, which is fast and free. Many cities would move place data behind `provider-registry.ts` into a JSON file per city on the CDN, loaded on demand. [`adding-a-city.md`](../guides/adding-a-city.md) has the steps.
 - **Public APIs have no uptime promise.** Overpass and OSRM mirrors do go down. Nearby essentials already falls back to LocationIQ; routes fall back to straight-line distance.
