@@ -90,7 +90,7 @@ export function ItineraryPageClient({
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-10 md:py-14">
+    <div className="trip-page mx-auto max-w-3xl px-4 py-10 sm:px-6 md:py-14">
       <PageHead title="Your Lucknow trip" hi="आपकी लखनऊ यात्रा" />
       {summary && <p className="mt-4 text-ink-soft">{summary}</p>}
 
@@ -130,7 +130,16 @@ export function ItineraryPageClient({
             onNone={() => setAccommodationLocation(null)}
           />
         )}
-        <div className="mt-6 flex flex-col gap-6">
+        {itinerary.days.length > 3 && (
+          <nav aria-label="Jump to a day" className="day-strip">
+            {itinerary.days.map((d) => (
+              <a key={d.dayNumber} href={`#day-${d.dayNumber}`} aria-label={`Day ${d.dayNumber}: ${d.theme ?? "your day"}`}>
+                {d.dayNumber}
+              </a>
+            ))}
+          </nav>
+        )}
+        <div className="mt-6 flex flex-col">
           {itinerary.days.map((day) => (
             <EditableItineraryDayCard
               key={day.dayNumber}

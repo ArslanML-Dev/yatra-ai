@@ -25,7 +25,7 @@ const HOME_PHOTOS = [
 
 /** Lists every place photo with its source and licence (CC BY-SA needs this). */
 export default async function CreditsPage() {
-  const places = await getPlaceProvider("lucknow").getAllPlaces("lucknow");
+  const places = await getPlaceProvider("lucknow").getTripPlaces("lucknow");
   const rows = places.flatMap((p) => p.images.map((img) => ({ place: p, img })));
   return (
     <article className="mx-auto max-w-3xl px-4 py-12 sm:px-6">

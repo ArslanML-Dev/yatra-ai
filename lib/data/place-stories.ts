@@ -238,4 +238,40 @@ export const PLACE_STORIES: Record<string, { en: string; hi: string }> = {
     en: "Marine Drive is a road along the Gomti in Civil Lines. People come here in the evening for a drive, a walk and the view across the river.",
     hi: "मरीन ड्राइव सिविल लाइंस में गोमती के किनारे की सड़क है। लोग यहाँ शाम को घूमने, टहलने और नदी का नज़ारा देखने आते हैं।",
   },
+  "ram-mandir-ayodhya": {
+    en: "This is Ram Mandir in Ayodhya, the temple of Ram Lalla. It was consecrated on 22 January 2024. The building is carved stone in the Nagara style, stands on 366 columns, and has no iron or steel in its structure.",
+    hi: "यह अयोध्या का राम मंदिर है, रामलला का मंदिर। इसकी प्राण प्रतिष्ठा 22 जनवरी 2024 को हुई थी। नक्काशीदार पत्थर की यह इमारत नागर शैली में बनी है। इसमें 366 स्तंभ हैं, और ढाँचे में लोहा या स्टील नहीं है।",
+  },
+  "hanuman-garhi-ayodhya": {
+    en: "Hanuman Garhi stands on a small hill in the old part of Ayodhya. There are 76 steps to the main temple. In 1855 the Nawab of Awadh granted land revenue towards building it.",
+    hi: "हनुमान गढ़ी अयोध्या के पुराने हिस्से में एक छोटी पहाड़ी पर है। मुख्य मंदिर तक 76 सीढ़ियाँ हैं। 1855 में अवध के नवाब ने इसे बनाने के लिए ज़मीन का लगान दिया था।",
+  },
+  "bahu-begum-maqbara": {
+    en: "This is the tomb of Bahu Begum, chief consort of Nawab Shuja-ud-Daula. She died in 1816, and the work went on for decades after her. The dome rises about 42 metres. Faizabad was the capital of Awadh before Lucknow.",
+    hi: "यह बहू बेगम का मक़बरा है। वे नवाब शुजाउद्दौला की मुख्य बेगम थीं। उनका निधन 1816 में हुआ, और इमारत का काम उसके बाद भी कई दशक चला। गुंबद लगभग 42 मीटर ऊँचा है। लखनऊ से पहले फ़ैज़ाबाद ही अवध की राजधानी था।",
+  },
+  "bithoor-brahmavart-ghat": {
+    en: "Brahmavart Ghat is the holiest ghat of Bithoor, an old town on the Ganga, 25 kilometres north of Kanpur. Nana Sahib, a leader of 1857, had his headquarters here. Tradition says Lav and Kush were born in Valmiki's ashram nearby.",
+    hi: "ब्रह्मावर्त घाट बिठूर का सबसे पवित्र घाट है। बिठूर गंगा के किनारे एक पुराना क़स्बा है, कानपुर से 25 किलोमीटर उत्तर में। 1857 के नेता नाना साहब का मुख्यालय यहीं था। मान्यता है कि लव और कुश का जन्म पास ही वाल्मीकि आश्रम में हुआ था।",
+  },
+  "kanpur-memorial-church": {
+    en: "Kanpur Memorial Church was built in the 1870s to remember the British soldiers who died in the siege of 1857. Walter Granville designed it in bright red brick, in the Lombardic Gothic style. The garden has a marble angel by Carlo Marochetti.",
+    hi: "कानपुर मेमोरियल चर्च 1870 के दशक में उन ब्रिटिश सैनिकों की याद में बना, जो 1857 की घेराबंदी में मारे गए थे। वॉल्टर ग्रैनविल ने इसे चटख लाल ईंट में, लोम्बार्डिक गोथिक शैली में बनाया। बगीचे में संगमरमर का एक फ़रिश्ता है।",
+  },
+  "naimisharanya": {
+    en: "Naimisharanya, or Neemsar, is a pilgrim town on the Gomti in Sitapur district. It is held to be the forest where the Puranas were first told to the sages. See the round Chakratirth tank and the Lalita Devi temple.",
+    hi: "नैमिषारण्य, यानी नीमसार, सीतापुर ज़िले में गोमती के किनारे एक तीर्थ है। माना जाता है कि पुराण पहली बार इसी वन में ऋषियों को सुनाए गए थे। यहाँ गोल चक्रतीर्थ कुंड और ललिता देवी मंदिर देखिए।",
+  },
+  "nawabganj-bird-sanctuary": {
+    en: "Nawabganj Bird Sanctuary is a lake and wetland on the road from Lucknow to Kanpur. More than 250 kinds of bird have been reported here. It became a sanctuary in 1984 and a Ramsar wetland in 2019. Winter mornings are the best time.",
+    hi: "नवाबगंज पक्षी विहार लखनऊ से कानपुर के रास्ते पर एक झील है। यहाँ 250 से ज़्यादा तरह के पक्षी देखे गए हैं। यह 1984 में अभयारण्य बना, और 2019 में रामसर स्थल। सर्दियों की सुबह यहाँ आने का सबसे अच्छा समय है।",
+  },
+  "dewa-sharif": {
+    en: "Dewa Sharif is the shrine of the Sufi saint Haji Waris Ali Shah. It is in the small town of Dewa, about 26 kilometres from Lucknow. Cover your head and take your shoes off before you go in.",
+    hi: "देवा शरीफ़ सूफ़ी संत हाजी वारिस अली शाह की दरगाह है। यह लखनऊ से लगभग 26 किलोमीटर दूर, देवा क़स्बे में है। अंदर जाने से पहले सिर ढक लीजिए और जूते उतार दीजिए।",
+  },
+  "chandrika-devi-temple": {
+    en: "Chandrika Devi Temple stands on the bank of the Gomti at Bakshi Ka Talab. It is dedicated to Durga and has nine idols of the goddess. She is said to have appeared in the hollow of an old neem tree.",
+    hi: "चंद्रिका देवी मंदिर बख्शी का तालाब में गोमती के किनारे है। यह दुर्गा का मंदिर है, और यहाँ देवी की नौ प्रतिमाएँ हैं। कहा जाता है कि देवी एक पुराने नीम के पेड़ के खोखल में प्रकट हुई थीं।",
+  },
 };

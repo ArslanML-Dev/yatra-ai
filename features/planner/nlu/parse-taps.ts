@@ -1,6 +1,6 @@
 import type { PlaceCategory } from "@/types/place";
 import type { BudgetTier, OutingFocus, OutingLength } from "@/types/profile";
-import type { Dietary, GroupType } from "@/types/user-preferences";
+import { MAX_TRIP_DAYS, type Dietary, type GroupType } from "@/types/user-preferences";
 import { parsePreferences } from "./parse-preferences";
 
 /** What a typed sentence says about the planner's taps. Only fields the
@@ -49,7 +49,7 @@ export function parseTapHints(text: string): TapHints {
     hints.days = 2;
   } else if (dayCount && countOf(dayCount[1]) >= 2) {
     hints.length = "multi-day";
-    hints.days = Math.min(5, countOf(dayCount[1]));
+    hints.days = Math.min(MAX_TRIP_DAYS, countOf(dayCount[1]));
   } else if (/full\s*day|whole\s*day|one\s*day|1\s*day/.test(t)) hints.length = "full-day";
   else if (/half\s*(?:a\s*)?day/.test(t)) hints.length = "half-day";
   else if (hours) {

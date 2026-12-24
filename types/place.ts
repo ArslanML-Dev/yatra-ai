@@ -94,6 +94,8 @@ export interface Place {
   mealSlot?: MealSlot;
   area?: LucknowArea;
   coordinates: Coordinates;
+  /** Road distance from Lucknow in km, only for places outside the city. */
+  dayTripKm?: number;
   address?: string;
   images: ImageRef[];
   priceRange?: PriceRange;

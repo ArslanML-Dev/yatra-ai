@@ -98,6 +98,7 @@ function catalogLine(p: Place): string {
     name: p.name,
     category: p.category,
     area: p.area ?? "not verified",
+    dayTripKm: p.dayTripKm,
     price: p.priceRange ?? "unknown",
     meal: p.mealSlot,
     dietary: p.dietary,
@@ -117,6 +118,8 @@ function buildPrompt(text: string, places: Place[], lockedIds: string[]): string
     "- days array length must equal preferences.days. Each place at most once in the whole trip.",
     "- Order each day's slots by time. Respect each place's 'times' and 'hours'.",
     "- Stops per day: relaxed 3-4, moderate 4-5, packed 5-7. Include lunch and dinner from food places when available.",
+    "- Give each day a different character and a theme name that says what is special about it. Never more than one stop with the same feel in a row.",
+    "- A place with dayTripKm is outside the city: only for trips of 4 days or more, one destination a day, never two such days in a row.",
     "- veg travellers: only pick food places with dietary 'vegetarian' or 'both'. Low budget: prefer price 'free' or '₹'.",
     "- Elderly parents or small kids: relaxed pace, minimal walking, fewer stops.",
     "- reason: one short line on why this place suits THIS traveller, using only catalog facts.",
@@ -229,7 +232,8 @@ export async function planTripWithGemini(text: string, places: Place[], userKey:
   const preferences = toPreferences(result.data.preferences, text);
   const understoodAs = result.data.understoodAs.trim().slice(0, 300) || undefined;
   const days = validateDays(result.data.days, preferences, places, lockedIds);
-  if (!days) {
+  // A long plan that runs dry half way is worse than the rule engine's.
+  if (!days || (days.length > 1 && days.some((d) => d.slots.length < 2 && !d.slots.some((s) => places.find((p) => p.id === s.placeId)?.dayTripKm)))) {
     console.warn("[plan-trip] Gemini itinerary failed validation; using rule engine with its preferences");
     return { preferences, understoodAs, itinerary: planWithRules(preferences, places, lockedIds) };
   }

@@ -4,6 +4,7 @@
 
 import "server-only";
 import { generateJson, type JsonSchema } from "./gemini";
+import { MAX_TRIP_DAYS } from "@/types/user-preferences";
 import type { TapHints } from "@/features/planner/nlu/parse-taps";
 
 const LENGTHS = ["2h", "3h", "half-day", "full-day", "multi-day"];
@@ -18,7 +19,7 @@ const schema: JsonSchema = {
   type: "object",
   properties: {
     length: { type: "string", enum: LENGTHS, description: "Time available. multi-day for 2 or more days." },
-    days: { type: "integer", description: "Number of days, 2 to 5, only for multi-day." },
+    days: { type: "integer", description: `Number of days, 2 to ${MAX_TRIP_DAYS}, only for multi-day.` },
     start: { type: "string", enum: STARTS, description: "Start: now, 9 (morning), 14 (afternoon), 17 (evening)." },
     focus: { type: "string", enum: FOCUS, description: "places + food (both), just places, or just food." },
     moods: { type: "array", items: { type: "string", enum: MOODS }, description: "Kinds of places they want." },
@@ -36,7 +37,7 @@ export function cleanHints(raw: Record<string, unknown>): TapHints {
   const hints: TapHints = {};
   const length = pick<NonNullable<TapHints["length"]>>(raw.length, LENGTHS);
   if (length) hints.length = length;
-  if (length === "multi-day" && typeof raw.days === "number") hints.days = Math.min(5, Math.max(2, Math.round(raw.days)));
+  if (length === "multi-day" && typeof raw.days === "number") hints.days = Math.min(MAX_TRIP_DAYS, Math.max(2, Math.round(raw.days)));
   const start = pick<NonNullable<TapHints["start"]>>(raw.start, STARTS);
   if (start) hints.start = start;
   const focus = pick<NonNullable<TapHints["focus"]>>(raw.focus, FOCUS);

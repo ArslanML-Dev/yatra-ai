@@ -101,9 +101,8 @@ When there is no AI, understanding your sentence and building the plan are plain
 flowchart LR
     S["💬 your sentence"] --> P["parse-preferences.ts<br/>days · group · interests · pace · budget"]
     P --> SC["scoring.ts<br/>score every place"]
-    SC --> CL["cluster-places.ts<br/>group within 4 km"]
-    CL --> SL["slot-rules.ts<br/>breakfast → night"]
-    SL --> G["generate-itinerary.ts<br/>one cluster per day"]
+    SC --> CL["day-themes.ts<br/>a different theme for each day"]
+    CL --> G["generate-itinerary.ts<br/>sights by pace, meals nearby"]
     G --> PLAN["🗺️ day-wise plan"]
 
     classDef nlu fill:#fbe3cf,stroke:#c8742c,color:#14213d
@@ -111,7 +110,7 @@ flowchart LR
     classDef end1 fill:#14213d,stroke:#14213d,color:#f7f1e6
     class S,PLAN end1
     class P nlu
-    class SC,CL,SL,G eng
+    class SC,CL,G eng
 ```
 
 Once the plan exists, every chat message takes a second route:

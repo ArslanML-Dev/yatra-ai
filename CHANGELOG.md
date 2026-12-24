@@ -9,6 +9,16 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 - [0.2.0 - 2026-12-18](#020---2026-12-18)
 - [0.1.0 - 2026-12-17](#010---2026-12-17)
 
+## [0.14.0] - 2026-12-24
+
+### Added
+- Trips of up to 15 days. Each day has its own theme and no place repeats: the Nawabs' old city, 1857, chikankari, the zoo, a slow day, and days out to Ayodhya, Bithoor and Kanpur, Naimisharanya, Dewa Sharif, Nawabganj bird sanctuary and Chandrika Devi.
+- Nine places outside the city, with stories in English and Hindi. They appear in trips and search, not in the city lists or the map.
+
+### Changed
+- Your interests now rank the days instead of removing places, and meals sit near each day's sights. Before, stops were grouped by distance only, so later days ran out.
+- The planner and the trip page are leaf green, paan red and cream, with one arch photo a day in place of cards.
+
 ## [0.13.0] - 2026-12-24
 
 ### Added

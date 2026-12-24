@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default async function SavedPlacesPage() {
   const provider = getPlaceProvider("lucknow");
-  const allPlaces = await provider.getAllPlaces("lucknow");
+  const allPlaces = await provider.getTripPlaces("lucknow");
 
   return (
     <>

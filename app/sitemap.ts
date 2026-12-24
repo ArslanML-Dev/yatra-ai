@@ -28,7 +28,7 @@ const STATIC_ROUTES = [
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const places = await getPlaceProvider("lucknow").getAllPlaces("lucknow");
+  const places = await getPlaceProvider("lucknow").getTripPlaces("lucknow");
 
   const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.map((path) => ({
     url: `${SITE_URL}${path}`,

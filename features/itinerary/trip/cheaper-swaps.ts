@@ -34,6 +34,8 @@ export function isValidSwap(swap: Swap, itinerary: Itinerary, placesById: Map<st
   if (!fromSlot || fromSlot.locked || !from || !to) return false;
   if (slots.some((s) => s.placeId === to.id)) return false;
   if (!fitsDietary(to, itinerary.preferences.foodPreferences?.dietary)) return false;
+  // A day out and a place in the city are not alternatives to each other.
+  if (Boolean(to.dayTripKm) !== Boolean(from.dayTripKm)) return false;
   return to.category === from.category && isUnverifiedPrice(from) && isVerifiedCheap(to);
 }
 

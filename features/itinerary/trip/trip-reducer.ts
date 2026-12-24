@@ -319,8 +319,22 @@ export function tripReducer(state: TripState, action: TripAction): TripState {
           days: 1,
           pace: action.paceOverride ?? state.itinerary.preferences.pace,
         },
-        { lockedPlaceIds: lockedHereIds },
+        { lockedPlaceIds: lockedHereIds, avoidThemeId: action.paceOverride ? undefined : targetDay.clusterId, tripDays: state.itinerary.days.length },
       );
+
+      // On a long trip every theme is taken. Two days trade places instead, so no title shows twice.
+      const newTheme = regenerated.days[0].clusterId;
+      const others = state.itinerary.days.filter((d) => d !== targetDay);
+      const twin =
+        newTheme === targetDay.clusterId
+          ? (others.find((d) => d.dayNumber > targetDay.dayNumber) ?? others[0])
+          : others.find((d) => d.clusterId === newTheme);
+      if (twin && !action.paceOverride) {
+        const days = state.itinerary.days.map((d) =>
+          d === targetDay ? { ...twin, dayNumber: d.dayNumber } : d === twin ? { ...targetDay, dayNumber: d.dayNumber } : d,
+        );
+        return touch(state, { ...state.itinerary, days });
+      }
 
       const newDay: ItineraryDay = {
         ...regenerated.days[0],

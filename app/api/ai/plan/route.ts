@@ -23,7 +23,7 @@ export async function POST(request: Request): Promise<Response> {
   if (!text) return Response.json({ error: "Missing text" }, { status: 400 });
 
   const clipped = text.slice(0, MAX_TEXT_LENGTH);
-  const places = await getPlaceProvider("lucknow").getAllPlaces("lucknow");
+  const places = await getPlaceProvider("lucknow").getTripPlaces("lucknow");
 
   const plan =
     (await planTripWithGemini(clipped, places, userKeyFrom(request))) ??

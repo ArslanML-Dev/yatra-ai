@@ -44,9 +44,12 @@ export function wantedClass(prefs: Pick<UserPreferences, "budgetTier" | "budget"
   return perDay < 2500 ? 2 : perDay < 8000 ? 3 : perDay < 15000 ? 4 : 5;
 }
 
-/** Coordinates of every stop still in the plan. */
+/** Coordinates of every stop still in the plan. The hotel is in Lucknow, so days out don't pull it away. */
 export function stopCoordinates(itinerary: Itinerary, placesById: Map<string, Place>): Coordinates[] {
-  return itinerary.days.flatMap((d) => d.slots.filter((s) => !s.skipped).flatMap((s) => placesById.get(s.placeId)?.coordinates ?? []));
+  return itinerary.days.flatMap((d) => d.slots.filter((s) => !s.skipped).flatMap((s) => {
+    const place = placesById.get(s.placeId);
+    return place && !place.dayTripKm ? [place.coordinates] : [];
+  }));
 }
 
 /**

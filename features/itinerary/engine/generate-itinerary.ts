@@ -2,19 +2,38 @@
 // Project: Yatra AI
 // Note: Architected and developed solely by ArslanML-Dev.
 
-import type { Place } from "@/types/place";
+import type { Coordinates, Place, PlaceCategory } from "@/types/place";
 import type { Itinerary, ItineraryDay, ItinerarySlot } from "@/types/itinerary";
 import { fitsDietary, type Pace, type UserPreferences } from "@/types/user-preferences";
 import { haversineDistanceKm } from "@/lib/geo/distance";
-import { selectCandidates, sortByScoreDesc } from "./scoring";
-import { clusterPlaces, type PlaceCluster } from "./cluster-places";
-import { assignSlots } from "./slot-rules";
-import { isSnack, MEAL_PHASES, PHASE_REPRESENTATIVE_HOUR, PHASE_TO_TIME_OF_DAY, RHYTHM_BY_PACE, type RhythmPhase } from "./day-rhythm";
+import { scorePlace } from "./scoring";
+import { DAY_THEMES, type DayTheme } from "./day-themes";
+import { isSnack, MEAL_PHASES, PHASE_REPRESENTATIVE_HOUR, PHASE_TO_TIME_OF_DAY, type RhythmPhase } from "./day-rhythm";
 
-const LEISURE_DAY_THEME = "Leisure day — revisit a favourite area at your own pace";
+/** How many sights a day holds. Quick ones (30 minutes or less) come on top. */
+const SIGHTS_BY_PACE: Record<Pace, number> = { relaxed: 2, moderate: 3, packed: 4 };
+const QUICK_VISIT_MIN = 30;
+const SIGHT_PHASES: RhythmPhase[] = ["morning", "afternoon", "leisure", "evening"];
+/** Past this road distance the whole day is spent away: no meal is planned back in Lucknow. */
+const FAR_TRIP_KM = 60;
+/** Nobody crosses the city for a meal, and less so for a snack. */
+const MEAL_RADIUS_KM = 9;
+const SNACK_RADIUS_KM = 4;
+/** With "just food", a day needs this many kitchens to stand without a sight. */
+const KITCHENS_A_DAY = 4;
+const CITY_CENTRE: Coordinates = { lat: 26.8505, lng: 80.9425 };
 
 interface GenerateItineraryOptions {
   lockedPlaceIds?: string[];
+  /** Regenerating a day: the theme it has now, so it comes back as something else. */
+  avoidThemeId?: string;
+  /** Regenerating a day: the length of the whole trip, which decides if a day out is fair. */
+  tripDays?: number;
+}
+
+interface PlannedDay {
+  theme: DayTheme | null;
+  slots: ItinerarySlot[];
 }
 
 function createSlotId(): string {
@@ -23,330 +42,219 @@ function createSlotId(): string {
     : `slot-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-function buildDay(
-  dayNumber: number,
-  cluster: PlaceCluster,
-  usedPlaceIds: Set<string>,
-  preferences: UserPreferences,
-  lockedPlaceIds: string[],
-): ItineraryDay {
-  const fresh = cluster.places.filter((p) => !usedPlaceIds.has(p.id));
-  const slots = assignSlots(fresh, preferences.pace, lockedPlaceIds);
-  slots.forEach((slot) => usedPlaceIds.add(slot.placeId));
-
+function makeSlot(place: Place, phase: RhythmPhase | undefined, locked: boolean): ItinerarySlot {
   return {
-    dayNumber,
-    theme: cluster.label,
-    clusterId: cluster.id,
-    slots,
+    id: createSlotId(),
+    timeOfDay: phase ? PHASE_TO_TIME_OF_DAY[phase] : place.suitableTimesOfDay[0] ?? "morning",
+    ...(phase ? { phase } : {}),
+    placeId: place.id,
+    note: place.bestTime ?? "Approximate timing — allow extra time to enjoy each stop",
+    locked,
   };
 }
 
-function buildLeisureDay(dayNumber: number): ItineraryDay {
-  return {
-    dayNumber,
-    theme: LEISURE_DAY_THEME,
-    clusterId: "leisure",
-    slots: [],
-  };
+/** How well a theme suits this traveller. A locked place always wins. */
+function scoreTheme(theme: DayTheme, sights: Map<string, Place>, prefs: UserPreferences, tripDays: number, locked: Set<string>): number {
+  const stops = theme.stops.flatMap((s) => sights.get(s.id) ?? []);
+  const wanted: PlaceCategory[] = prefs.interests.filter((i) => i !== "food" && i !== "transport");
+  let score = theme.weight;
+  if (stops.some((p) => locked.has(p.id))) score += 1000;
+  if (wanted.length > 0) score += (8 * stops.filter((p) => wanted.includes(p.category)).length) / stops.length;
+  score += stops.reduce((sum, p) => sum + scorePlace(p, prefs), 0) / stops.length / 4;
+  // A theme that lost stops (used on another day, or filtered out) makes a thinner day.
+  score -= 6 * (1 - stops.length / theme.stops.length);
+  if (tripDays < (theme.minDays ?? 1)) score -= 30;
+  const withKids = (prefs.kidsAges?.length ?? 0) > 0;
+  if (withKids && theme.kids === "good") score += 4;
+  if (withKids && theme.kids === "hard") score -= 8;
+  if (prefs.group === "business" && theme.tripKm) score -= 3;
+  return score;
 }
 
-/**
- * After the main day-building loop, guarantees every locked place made it
- * into the trip — even if its natural cluster fell outside the requested
- * trip length. Finds the geographically nearest day (by distance to that
- * day's existing stops) and inserts the place there, bumping that day's
- * lowest-priority unlocked stop if it's already at capacity. A user's
- * explicit choice is never silently dropped for being "too far" or "too
- * late" — see constraint in the itinerary plan.
- */
-function guaranteeLockedPlacement(
-  days: ItineraryDay[],
-  allPlaces: Place[],
-  lockedPlaceIds: string[],
-  usedPlaceIds: Set<string>,
-): void {
-  const placesById = new Map(allPlaces.map((p) => [p.id, p]));
-  const daysWithSlots = days.filter((d) => d.slots.length > 0);
-  if (daysWithSlots.length === 0) return;
+/** Keeps two days out of the city from landing back to back. */
+function spreadTrips(themes: DayTheme[]): DayTheme[] {
+  const out = themes.filter((t) => !t.tripKm);
+  const trips = themes.filter((t) => t.tripKm);
+  const gap = out.length / (trips.length + 1);
+  // From the last trip to the first, so an insert never moves the ones still to place.
+  for (let i = trips.length - 1; i >= 0; i--) out.splice(Math.floor((i + 1) * gap), 0, trips[i]);
+  return out;
+}
 
-  for (const placeId of lockedPlaceIds) {
-    if (usedPlaceIds.has(placeId)) continue;
-    const place = placesById.get(placeId);
-    if (!place) continue;
+function chooseThemes(sights: Map<string, Place>, prefs: UserPreferences, tripDays: number, locked: Set<string>, cityOnly: boolean, avoid?: string): DayTheme[] {
+  const ranked = DAY_THEMES
+    .filter((t) => t.stops.some((s) => sights.has(s.id)) && !(cityOnly && t.tripKm))
+    .map((theme) => ({ theme, score: scoreTheme(theme, sights, prefs, tripDays, locked) - (theme.id === avoid ? 40 : 0) }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, prefs.days)
+    .map((r) => r.theme);
+  return spreadTrips(DAY_THEMES.filter((t) => ranked.includes(t)));
+}
 
-    let nearestDay = daysWithSlots[0];
-    let nearestDistance = Infinity;
-    for (const day of daysWithSlots) {
-      for (const slot of day.slots) {
-        const slotPlace = placesById.get(slot.placeId);
-        if (!slotPlace) continue;
-        const distance = haversineDistanceKm(place.coordinates, slotPlace.coordinates);
-        if (distance < nearestDistance) {
-          nearestDistance = distance;
-          nearestDay = day;
-        }
+const isFoodOnly = (prefs: UserPreferences) => prefs.interests.length > 0 && prefs.interests.every((i) => i === "food");
+
+/** The theme's sights for this pace, one to a part of the day. */
+function placeSights(theme: DayTheme, sights: Map<string, Place>, cap: number, locked: Set<string>): ItinerarySlot[] {
+  const stops = theme.stops.flatMap((s) => {
+    const place = sights.get(s.id);
+    return place ? [{ place, phase: s.phase }] : [];
+  });
+  let full = 0;
+  return stops
+    .filter(({ place }) => {
+      if (locked.has(place.id) || full < cap) {
+        full++;
+        return true;
       }
-    }
-
-    const newSlot: ItinerarySlot = {
-      id: createSlotId(),
-      timeOfDay: place.suitableTimesOfDay[0] ?? "morning",
-      placeId: place.id,
-      note: place.bestTime ?? "Approximate timing — allow extra time to enjoy each stop",
-      locked: true,
-    };
-
-    const victimIndex = nearestDay.slots.findIndex((s) => !s.locked);
-    if (victimIndex >= 0) {
-      nearestDay.slots[victimIndex] = newSlot;
-    } else {
-      nearestDay.slots.push(newSlot);
-    }
-    usedPlaceIds.add(place.id);
-  }
-}
-
-/** Which of a day's required meal phases (per its pace's rhythm) don't
- * yet have a real food-category stop filling them — checked via each
- * slot's `phase` field (set by assignSlots), not `timeOfDay`, since two
- * phases can share a timeOfDay (e.g. breakfast and morning both map to
- * "morning"). */
-function computeMissingMealPhases(
-  day: ItineraryDay,
-  placesById: Map<string, Place>,
-  pace: Pace,
-): RhythmPhase[] {
-  const required = RHYTHM_BY_PACE[pace].filter((phase) => MEAL_PHASES.includes(phase));
-  const covered = new Set(
-    day.slots
-      .filter(
-        (slot) =>
-          slot.phase &&
-          MEAL_PHASES.includes(slot.phase) &&
-          placesById.get(slot.placeId)?.category === "food",
-      )
-      .map((slot) => slot.phase as RhythmPhase),
-  );
-  return required.filter((phase) => !covered.has(phase));
-}
-
-/** Nearest-to-the-day's-existing-stops pick from a candidate list —
- * shared by every tier in pickBestFoodMatch below. Falls back to the
- * tier's first entry only if none of the day's stops resolve to a real
- * place (defensive; shouldn't happen for a day with any slots). */
-function nearestByDistance(
-  candidates: Place[],
-  day: ItineraryDay,
-  placesById: Map<string, Place>,
-): Place | undefined {
-  let best: Place | undefined;
-  let bestDistance = Infinity;
-  for (const place of candidates) {
-    for (const slot of day.slots) {
-      const slotPlace = placesById.get(slot.placeId);
-      if (!slotPlace) continue;
-      const distance = haversineDistanceKm(place.coordinates, slotPlace.coordinates);
-      if (distance < bestDistance) {
-        bestDistance = distance;
-        best = place;
-      }
-    }
-  }
-  return best ?? candidates[0];
-}
-
-/** Picks the best unused food place for one specific missing meal phase:
- * an exact `mealSlot` match first, then a place with no `mealSlot` at
- * all, then any remaining (mismatched) food place — only falling
- * through a tier when it's genuinely empty, and breaking ties within a
- * tier by distance to the day's existing stops. */
-function pickBestFoodMatch(
-  phase: RhythmPhase,
-  day: ItineraryDay,
-  pool: Place[],
-  placesById: Map<string, Place>,
-): Place | undefined {
-  const meals = pool.filter((p) => !isSnack(p));
-  const tiers = [meals.filter((p) => p.mealSlot === phase), meals.filter((p) => !p.mealSlot), meals];
-  for (const tier of tiers) {
-    if (tier.length === 0) continue;
-    const match = nearestByDistance(tier, day, placesById);
-    if (match) return match;
-  }
-  return undefined;
-}
-
-/**
- * After the main day-building loop, guarantees every day that has any
- * stops at all gets sensible meal coverage — not just "one food place
- * somewhere", but a real backfill of whichever breakfast/lunch/dinner
- * phases its pace's rhythm calls for and its own cluster didn't
- * naturally supply. Clustering is purely geographic (see
- * cluster-places.ts), so a day's cluster can end up with zero, one, or
- * several food candidates purely by chance of geography. Eating isn't
- * an optional "interest" the way shopping or parks are, so this runs
- * regardless of the user's selected interests — unless they explicitly
- * deselected food, which is treated the same as the heritage-anchor
- * safety net in scoring.ts: an explicit exclusion is always honored,
- * never silently overridden.
- *
- * Assigns in breadth-first rounds across days (every day's first missing
- * phase, then every day's second, …) from one shared pool of unused food
- * places, rather than looping day-by-day — a single day's backfill can
- * no longer exhaust the dataset before other days get a turn. Each
- * day's victim slots (which existing unlocked stops get bumped) are
- * chosen once, up front, from the day's original slots — never a
- * freshly-inserted meal slot from an earlier round in this same pass, so
- * adding lunch can never silently overwrite the breakfast just added.
- * Leaves a phase unfilled — an honest gap — if the shared pool runs out.
- */
-function guaranteeMealCoverage(
-  days: ItineraryDay[],
-  allPlaces: Place[],
-  preferences: UserPreferences,
-  usedPlaceIds: Set<string>,
-): void {
-  const hasExplicitInterests = preferences.interests.length > 0;
-  const excludedFood = hasExplicitInterests && !preferences.interests.includes("food");
-  if (excludedFood) return;
-
-  const placesById = new Map(allPlaces.map((p) => [p.id, p]));
-
-  const tasks = days
-    .filter((day) => day.slots.length > 0)
-    .map((day) => {
-      const missing = computeMissingMealPhases(day, placesById, preferences.pace);
-      // Each missing phase's victim is the slot already labeled with that
-      // exact phase (it's occupying the meal's rightful position with a
-      // non-food place) — never a different, already-correct phase's slot
-      // grabbed just because it's near the end of the array. When the day
-      // has no slot for that phase at all (e.g. a short day with no
-      // dinner slot), push a new one instead of stealing another phase's.
-      const victimIndices: (number | undefined)[] = missing.map((phase) => {
-        const idx = day.slots.findIndex((s) => s.phase === phase && !s.locked);
-        return idx >= 0 ? idx : undefined;
-      });
-      return { day, missing, victimIndices };
+      return cap > 0 && place.estimatedVisitMinutes <= QUICK_VISIT_MIN;
     })
-    .filter((task) => task.missing.length > 0);
+    .map(({ place, phase }) => makeSlot(place, phase, locked.has(place.id)));
+}
 
-  if (tasks.length === 0) return;
+const phaseFree = (day: PlannedDay, phase: RhythmPhase) => !day.slots.some((s) => s.phase === phase);
 
-  let pool = allPlaces.filter((p) => p.category === "food" && !usedPlaceIds.has(p.id));
-  const maxMissing = Math.max(...tasks.map((task) => task.missing.length));
+/** The middle of a day's sights: where its meals should be. */
+function centreOf(day: PlannedDay, byId: Map<string, Place>): Coordinates {
+  const at = day.slots.flatMap((s) => {
+    const p = byId.get(s.placeId);
+    return p && !p.dayTripKm ? [p.coordinates] : [];
+  });
+  if (at.length > 0) {
+    return { lat: at.reduce((n, c) => n + c.lat, 0) / at.length, lng: at.reduce((n, c) => n + c.lng, 0) / at.length };
+  }
+  return CITY_CENTRE;
+}
 
-  for (let round = 0; round < maxMissing; round++) {
-    for (const task of tasks) {
-      const phase = task.missing[round];
-      if (!phase || pool.length === 0) continue;
+/** Puts every place the traveller asked for, and no theme carried, on the nearest day with room. */
+function placeLocked(days: PlannedDay[], places: Place[], byId: Map<string, Place>): void {
+  for (const place of places) {
+    const phases: RhythmPhase[] = place.category === "food" && !isSnack(place) ? (place.mealSlot ? [place.mealSlot] : MEAL_PHASES) : SIGHT_PHASES;
+    const fitting = (day: PlannedDay) =>
+      phases.find((ph) => phaseFree(day, ph) && place.suitableTimesOfDay.includes(PHASE_TO_TIME_OF_DAY[ph])) ?? phases.find((ph) => phaseFree(day, ph));
+    const near = [...days].sort(
+      (a, b) =>
+        Number(!fitting(a)) - Number(!fitting(b)) ||
+        Number((a.theme?.tripKm ?? 0) > FAR_TRIP_KM) - Number((b.theme?.tripKm ?? 0) > FAR_TRIP_KM) ||
+        haversineDistanceKm(centreOf(a, byId), place.coordinates) - haversineDistanceKm(centreOf(b, byId), place.coordinates),
+    )[0];
+    near.slots.push(makeSlot(place, fitting(near), true));
+  }
+}
 
-      const picked = pickBestFoodMatch(phase, task.day, pool, placesById);
-      if (!picked) continue;
+/**
+ * Shares the food places out in rounds, one per day per round, so an early
+ * day can't eat a later day's dinner. A meal goes only to a kitchen that
+ * serves that meal and is near the day's sights. A meal nobody can fill
+ * stays open, and the day card suggests a dish to look for.
+ */
+function shareMeals(days: PlannedDay[], food: Place[], byId: Map<string, Place>, foodOnly: boolean): void {
+  let pool = food;
+  const nearest = (day: PlannedDay, phase: RhythmPhase, fits: (p: Place) => boolean, maxKm: number) => {
+    const centre = centreOf(day, byId);
+    return pool
+      .filter(fits)
+      .map((place) => ({ place, phase, km: haversineDistanceKm(centre, place.coordinates) }))
+      .filter((m) => m.km <= maxKm)
+      .sort((a, b) => a.km - b.km)[0];
+  };
+  const take = (day: PlannedDay, pick: { place: Place; phase: RhythmPhase } | undefined) => {
+    if (!pick) return;
+    day.slots.push(makeSlot(pick.place, pick.phase, false));
+    pool = pool.filter((p) => p.id !== pick.place.id);
+  };
 
-      const newSlot: ItinerarySlot = {
-        id: createSlotId(),
-        timeOfDay: PHASE_TO_TIME_OF_DAY[phase],
-        phase,
-        placeId: picked.id,
-        note: picked.bestTime ?? "Approximate timing — allow extra time to enjoy each stop",
-        locked: false,
-      };
+  for (let round = 0; round < MEAL_PHASES.length; round++) {
+    for (const day of days) {
+      const km = day.theme?.tripKm ?? 0;
+      if (km > FAR_TRIP_KM) continue;
+      const open = MEAL_PHASES.filter((ph) => phaseFree(day, ph) && (!km || ph === "dinner"));
+      take(day, open.flatMap((ph) => nearest(day, ph, (p) => p.mealSlot === ph, MEAL_RADIUS_KM) ?? []).sort((a, b) => a.km - b.km)[0]);
+    }
+  }
 
-      const victimIndex = task.victimIndices[round];
-      if (victimIndex !== undefined) {
-        usedPlaceIds.delete(task.day.slots[victimIndex].placeId);
-        task.day.slots[victimIndex] = newSlot;
-      } else {
-        task.day.slots.push(newSlot);
-      }
-
-      usedPlaceIds.add(picked.id);
-      pool = pool.filter((p) => p.id !== picked.id);
+  const snackPhases: RhythmPhase[] = foodOnly ? ["leisure", "evening", "afternoon", "morning"] : ["leisure", "evening"];
+  for (let round = 0; round < (foodOnly ? 2 : 1); round++) {
+    for (const day of days) {
+      if (day.theme?.tripKm) continue;
+      const phase = snackPhases.find((ph) => phaseFree(day, ph));
+      if (!phase) continue;
+      const fits = (p: Place) => !p.mealSlot && p.suitableTimesOfDay.includes(PHASE_TO_TIME_OF_DAY[phase]);
+      take(day, nearest(day, phase, fits, foodOnly ? MEAL_RADIUS_KM : SNACK_RADIUS_KM));
     }
   }
 }
 
 const TIME_OF_DAY_HOUR: Record<ItinerarySlot["timeOfDay"], number> = { morning: 10.5, afternoon: 15.5, evening: 18.5, night: 20 };
 
-/** Puts a day's stops back in clock order (breakfast → … → dinner), since
- * backfilled meals and locked places are appended at the end. */
-function sortByClock(day: ItineraryDay): void {
+function byClock(slots: ItinerarySlot[]): ItinerarySlot[] {
   const hour = (s: ItinerarySlot) => (s.phase ? PHASE_REPRESENTATIVE_HOUR[s.phase] : TIME_OF_DAY_HOUR[s.timeOfDay]);
-  day.slots = day.slots.map((s, i) => ({ s, i })).sort((a, b) => hour(a.s) - hour(b.s) || a.i - b.i).map((x) => x.s);
+  return [...slots].sort((a, b) => hour(a) - hour(b));
 }
 
-export function generateItinerary(
-  allPlaces: Place[],
-  requested: UserPreferences,
-  options: GenerateItineraryOptions = {},
-): Itinerary {
+/** Name and story of a day. A day of only food is named after its first and last kitchen. */
+function describe(day: PlannedDay, slots: ItinerarySlot[], byId: Map<string, Place>, foodOnly: boolean): Pick<ItineraryDay, "theme" | "about"> {
+  const names = slots.flatMap((s) => byId.get(s.placeId)?.name ?? []);
+  if (foodOnly && names.length > 1 && slots.every((s) => byId.get(s.placeId)?.category === "food")) {
+    return { theme: `${names[0]} to ${names[names.length - 1]}`, about: `${names.length} places to eat and nothing else on the list. Order small and share.` };
+  }
+  if (day.theme) return { theme: day.theme.title, about: day.theme.about };
+  return { theme: "A free day", about: "Nothing new is planned. Go back to the place you liked most." };
+}
+
+/**
+ * Plans a trip of 1 to 15 days. Each day takes one theme (day-themes.ts),
+ * chosen for this traveller and never used twice; then its sights by pace;
+ * then meals near those sights.
+ *
+ * Interests rank the themes, they do not remove them: someone who picks only
+ * markets gets market days first, and other kinds of day once those run out.
+ */
+export function generateItinerary(allPlaces: Place[], requested: UserPreferences, options: GenerateItineraryOptions = {}): Itinerary {
   // Small kids get a relaxed day whatever pace was asked for.
   const preferences: UserPreferences = requested.kidsAges?.some((a) => a < 6) ? { ...requested, pace: "relaxed" } : requested;
-  const lockedPlaceIds = options.lockedPlaceIds ?? [];
-  // Veg travellers never get a non-veg (or unverified) food stop, unless
-  // they locked it themselves.
-  const dietary = preferences.foodPreferences?.dietary;
-  const allowedPlaces = allPlaces.filter((p) => lockedPlaceIds.includes(p.id) || fitsDietary(p, dietary));
+  const locked = new Set(options.lockedPlaceIds ?? []);
+  // Veg travellers never get a non-veg (or unverified) food stop, unless they locked it themselves.
+  const places = allPlaces.filter((p) => locked.has(p.id) || fitsDietary(p, preferences.foodPreferences?.dietary));
+  const byId = new Map(places.map((p) => [p.id, p]));
+  const sights = new Map(places.filter((p) => p.category !== "food" && p.category !== "transport").map((p) => [p.id, p]));
+  const tripDays = options.tripDays ?? preferences.days;
+  const foodOnly = isFoodOnly(preferences);
+  const kitchens = places.filter((p) => p.category === "food").length;
+  const onlyKitchens = foodOnly && kitchens / tripDays >= KITCHENS_A_DAY;
+  const cap = onlyKitchens ? 0 : foodOnly ? 1 : SIGHTS_BY_PACE[preferences.pace];
 
-  const candidates = selectCandidates(allowedPlaces, preferences, lockedPlaceIds);
-  const sorted = sortByScoreDesc(candidates, preferences, lockedPlaceIds);
-  const clusters = clusterPlaces(sorted);
-
-  // Clusters containing a locked place must be reachable within the
-  // requested trip length even if they'd otherwise rank behind a denser
-  // cluster — a locked place always wins over pure cluster density.
-  const lockedClusters = clusters.filter((c) =>
-    c.places.some((p) => lockedPlaceIds.includes(p.id)),
-  );
-  const otherClusters = clusters.filter(
-    (c) => !c.places.some((p) => lockedPlaceIds.includes(p.id)),
-  );
-  const orderedClusters = [...lockedClusters, ...otherClusters];
-
-  const usedPlaceIds = new Set<string>();
-  const days: ItineraryDay[] = [];
-  let dataRanOut = false;
-
-  for (let dayNumber = 1; dayNumber <= preferences.days; dayNumber++) {
-    if (dayNumber <= orderedClusters.length) {
-      days.push(
-        buildDay(dayNumber, orderedClusters[dayNumber - 1], usedPlaceIds, preferences, lockedPlaceIds),
-      );
-      continue;
+  const themes = chooseThemes(sights, preferences, tripDays, locked, onlyKitchens, options.avoidThemeId);
+  const days: PlannedDay[] = Array.from({ length: preferences.days }, (_, i) => ({ theme: themes[i] ?? null, slots: [] }));
+  // With no sights to place, meals still gather around the theme's part of the city.
+  const anchors = new Map<PlannedDay, ItinerarySlot[]>();
+  for (const day of days) {
+    if (!day.theme) continue;
+    day.slots = placeSights(day.theme, sights, cap, locked);
+    if (day.slots.length === 0) {
+      const anchor = placeSights(day.theme, sights, 1, locked).map((s) => ({ ...s, phase: undefined }));
+      anchors.set(day, anchor);
+      day.slots = [...anchor];
     }
-
-    // Longer trip than we have clusters for: pull unused places into a
-    // fresh ad-hoc cluster rather than repeating an earlier day.
-    const leftover = sorted.filter((p) => !usedPlaceIds.has(p.id));
-    if (leftover.length === 0) {
-      days.push(buildLeisureDay(dayNumber));
-      dataRanOut = true;
-      continue;
-    }
-
-    const secondaryCluster: PlaceCluster = {
-      id: `secondary-${dayNumber}`,
-      label: "More of Lucknow",
-      places: leftover,
-      densityScore: leftover.length,
-    };
-    days.push(buildDay(dayNumber, secondaryCluster, usedPlaceIds, preferences, lockedPlaceIds));
   }
 
-  guaranteeLockedPlacement(days, allowedPlaces, lockedPlaceIds, usedPlaceIds);
-  guaranteeMealCoverage(days, allowedPlaces, preferences, usedPlaceIds);
-  for (const day of days) sortByClock(day);
+  const placed = new Set(days.flatMap((d) => d.slots.filter((s) => s.locked).map((s) => s.placeId)));
+  placeLocked(days, places.filter((p) => locked.has(p.id) && !placed.has(p.id)), byId);
 
-  const disclaimer = dataRanOut
-    ? "The last days are kept light so no stop repeats."
-    : "";
+  const wantsFood = preferences.interests.length === 0 || preferences.interests.includes("food");
+  if (wantsFood) {
+    const used = new Set(days.flatMap((d) => d.slots.map((s) => s.placeId)));
+    shareMeals(days, places.filter((p) => p.category === "food" && !used.has(p.id)), byId, foodOnly);
+  }
+  for (const [day, anchor] of anchors) day.slots = day.slots.filter((s) => !anchor.some((a) => a.id === s.id));
 
   return {
     destinationId: preferences.destinationId,
     preferences,
-    days,
+    days: days.map((day, i) => {
+      const slots = byClock(day.slots);
+      return { dayNumber: i + 1, ...describe(day, slots, byId, foodOnly), clusterId: day.theme?.id ?? "free", slots };
+    }),
     generatedAt: new Date().toISOString(),
-    disclaimer,
+    disclaimer: "",
   };
 }

@@ -13,7 +13,7 @@ type PlacePageProps = {
 };
 
 export async function generateStaticParams() {
-  const places = await getPlaceProvider("lucknow").getAllPlaces("lucknow");
+  const places = await getPlaceProvider("lucknow").getTripPlaces("lucknow");
   return places.map((place) => ({ id: place.id }));
 }
 

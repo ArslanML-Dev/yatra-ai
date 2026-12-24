@@ -28,6 +28,8 @@ export interface ItinerarySlot {
 export interface ItineraryDay {
   dayNumber: number;
   theme?: string;
+  /** What makes this day different, in a sentence or two. */
+  about?: string;
   clusterId: string;
   slots: ItinerarySlot[];
 }

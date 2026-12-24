@@ -22,6 +22,11 @@ export const sources: Source[] = [
     url: "https://uptourism.gov.in",
   },
   {
+    id: "incredible-india",
+    label: "Incredible India (Official)",
+    url: "https://www.incredibleindia.gov.in",
+  },
+  {
     id: "team-research",
     label: "Team field research",
   },

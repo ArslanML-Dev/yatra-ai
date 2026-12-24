@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { allLucknowPlaces } from "@/lib/data";
+import { tripPlaces } from "@/lib/data";
 import { PLACE_STORIES } from "@/lib/data/place-stories";
 import { textKey } from "@/features/audio-guide/lib/text-key";
 import { NAV_PHRASES, distanceId, stepPhrases, turnId } from "@/features/transport/directions/nav-phrases";
@@ -17,7 +17,7 @@ const file = (path: string) => new URL(`../public/voice/${path}`, import.meta.ur
 
 test("every place has a story, recorded in every voice", () => {
   const keys = new Set(JSON.parse(readFileSync(new URL("../features/audio-guide/lib/recorded-keys.json", import.meta.url), "utf8")));
-  for (const { id } of allLucknowPlaces) {
+  for (const { id } of tripPlaces) {
     assert.ok(PLACE_STORIES[id], id);
     for (const voice of VOICES) {
       const key = textKey(PLACE_STORIES[id][voice.slice(0, 2) as "en" | "hi"]);
