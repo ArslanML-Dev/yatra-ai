@@ -197,7 +197,7 @@ export const DAY_THEMES: DayTheme[] = [
   {
     id: "village-fair",
     title: "The goddess in the neem tree",
-    about: "A river-bank temple at the edge of the district in the morning, and last-minute shopping in the city before you go home.",
+    about: "A river-bank temple at the edge of the district in the morning, and shopping in the city after lunch.",
     stops: [
       { id: "chandrika-devi-temple", phase: "morning" },
       { id: "sahara-ganj-mall", phase: "leisure" },

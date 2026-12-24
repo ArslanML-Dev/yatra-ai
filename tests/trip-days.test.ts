@@ -80,6 +80,12 @@ test("swapping a day brings a different one", () => {
   const themes = next.itinerary.days.map((d) => d.theme);
   assert.notEqual(themes[1], trip.itinerary.days[1].theme);
   assert.equal(new Set(themes).size, 5);
+
+  const long = wrapItineraryAsTrip(generateItinerary(tripPlaces, prefs({ days: 15 })));
+  const swapped = tripReducer(long, { type: "REGENERATE_DAY", dayNumber: 3, allPlaces: tripPlaces })!.itinerary.days;
+  assert.notEqual(swapped[2].theme, long.itinerary.days[2].theme);
+  assert.equal(new Set(swapped.map((d) => d.theme)).size, 15);
+  assert.deepEqual(swapped.map((d) => d.dayNumber), long.itinerary.days.map((d) => d.dayNumber));
 });
 
 test("a meal with no kitchen names a dish the traveller can eat, and a far day has its drive", () => {

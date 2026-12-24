@@ -70,7 +70,7 @@ export function dayBreaks(day: ItineraryDay, byId: Map<string, Place>, prefs: Us
   }
   for (const meal of MEAL_PHASES) {
     if (!isMealPhase(meal) || eaten.has(meal) || (km > 0 && meal === "breakfast")) continue;
-    if (km > FAR_KM && meal === "lunch") out.push({ hour: PHASE_REPRESENTATIVE_HOUR.lunch, label: "Lunch on the way", sub: "eat near your last stop, before the next drive" });
+    if (km > FAR_KM && meal === "lunch") out.push({ hour: PHASE_REPRESENTATIVE_HOUR.lunch, label: "Lunch near here", sub: "eat close to your stops, before the drive back" });
     else out.push({ hour: PHASE_REPRESENTATIVE_HOUR[meal], label: km > 0 && meal === "dinner" ? "Dinner back in the city" : MEAL_LABEL[meal], sub: dishFor(meal, day.dayNumber, diet) });
   }
   if (km === 0 && (prefs?.pace !== "packed" || smallKids)) {
