@@ -16,6 +16,7 @@ import { loadSnapshot } from "@/lib/providers/snapshot-essentials-provider";
 import { formatEssentialCategoryLabel } from "@/lib/utils/format";
 import { EssentialsPicker } from "./EssentialsPicker";
 import { EssentialCard } from "./EssentialCard";
+import { StartPoint } from "./StartPoint";
 import { MapErrorBoundary } from "@/features/map/components/MapErrorBoundary";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -113,6 +114,8 @@ export function EssentialsExplorer({ initialCategory }: { initialCategory?: Esse
     setCount(PAGE);
     setResults([]);
     setStatus("loading");
+    // Nothing to measure from yet: this tap is the moment to ask for the location.
+    if (!anchor && geolocation.status === "idle") geolocation.requestLocation();
   }
 
   // On a phone the answers start below the picker, so bring them into view.
@@ -126,27 +129,16 @@ export function EssentialsExplorer({ initialCategory }: { initialCategory?: Esse
   return (
     <div>
       <EssentialsPicker value={category} onPick={pick} />
+      <StartPoint
+        here={referencePoint?.kind === "geolocation"}
+        stay={trip?.accommodationLocation ? { name: trip.accommodationLocation.label, coordinates: trip.accommodationLocation.coordinates } : null}
+        value={referencePoint?.kind === "geolocation" || !anchor ? null : { name: anchorLabel ?? "", coordinates: anchor }}
+        locating={geolocation.status === "requesting"}
+        error={geolocation.status === "denied" ? geolocation.error : geolocation.status === "unsupported" ? "This browser can't share a location." : null}
+        onHere={geolocation.requestLocation}
+        onSpot={(spot) => setReferencePoint({ kind: "place", label: spot.name, coordinates: spot.coordinates, capturedAt: new Date().toISOString() })}
+      />
       <div ref={answers} className="scroll-mt-20 scroll-mb-24">
-        {category && !anchor && (
-          <div className="mt-8 max-w-xl">
-            <h2 className="text-[1.65rem] leading-tight text-navy-900">Where are you?</h2>
-            <p className="mt-2 text-lg text-ink-soft">Share your location and we list the nearest ones first.</p>
-            <button
-              type="button"
-              onClick={geolocation.requestLocation}
-              disabled={geolocation.status === "requesting"}
-              className="mt-4 min-h-14 rounded-md bg-board px-7 text-lg font-bold text-board-ink hover:bg-saffron-400 disabled:opacity-60"
-            >
-              {geolocation.status === "requesting" ? "Finding you…" : "Use my location"}
-            </button>
-            {geolocation.status === "denied" && (
-              <p role="alert" className="mt-3 text-base text-ink">
-                {geolocation.error ?? "Location is turned off for this site"}. You can pick your hotel instead, from any place page.
-              </p>
-            )}
-          </div>
-        )}
-
         {category && anchor && (
           <div className="mt-8 grid gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
             <div className="order-2 lg:order-1">

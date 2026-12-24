@@ -44,6 +44,8 @@ def main() -> None:
             if phrase not in pack:
                 pack[phrase] = base64.b64encode(mp3(*kokoro.create(text[voice[:2]], voice=name, speed=speed, lang=lang))).decode()
         pack_file.write_text(json.dumps({p: pack[p] for p in texts["nav"]}))
+        # The greeting also stands alone: the language menu plays it without the whole pack.
+        (OUT / f"hello-{voice}.mp3").write_bytes(base64.b64decode(pack["hello"]))
 
         folder = OUT / voice
         folder.mkdir(parents=True, exist_ok=True)

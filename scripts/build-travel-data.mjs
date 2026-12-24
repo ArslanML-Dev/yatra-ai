@@ -138,4 +138,5 @@ for (const file of readdirSync(path.join(src, "routes"))) {
   write(`flights/routes/${file.slice(0, 3)}.json`, flights);
 }
 write("flights/airports.json", [...seen].map((c) => airports.get(c)).sort((a, b) => a[0].localeCompare(b[0])));
+await import("./lucknow-flights.mjs");
 console.log(`${index.length} trains, ${used.size} stations, ${seen.size} airports`);

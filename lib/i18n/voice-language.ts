@@ -6,7 +6,7 @@
 
 import { useSyncExternalStore } from "react";
 import { createLocalStore } from "@/lib/utils/local-store";
-import { LANGUAGE_CODES } from "./languages";
+import { LANGUAGE_CODES, hasTwoVoices } from "./languages";
 
 /**
  * The visitor's voice language, chosen once in the header. Every voice in
@@ -21,8 +21,13 @@ export const voiceLanguage = createLocalStore<string>(
 
 export type VoiceKind = "woman" | "man";
 
-/** Who reads aloud in English and Hindi. Saved on the device. */
+/** Who reads aloud, where a language has both. Saved on the device. */
 export const voiceKind = createLocalStore<VoiceKind>("yatra-voice-kind", (raw) => (raw === "man" ? "man" : "woman"), "woman");
+
+/** Who reads `lang`: the visitor's choice, or the one voice the language has. */
+export function voiceKindFor(lang: string): VoiceKind {
+  return hasTwoVoices(lang) ? voiceKind.get() : "woman";
+}
 
 export function useVoiceKind(): VoiceKind {
   return useSyncExternalStore(voiceKind.subscribe, voiceKind.get, voiceKind.getServer);

@@ -34,6 +34,11 @@ export const LANGUAGES: AppLanguage[] = [
 /** Languages whose directions are recorded: public/voice/nav-*.json, made by scripts/voice (record_indic.py makes the last eight). */
 export const PHRASE_LANGUAGES = ["en", "hi", "bn", "pa", "mr", "gu", "ta", "te", "kn", "ml"];
 
+/** Languages with a real woman's and a real man's recording, so a visitor can choose. The model's
+ * Telugu "man" has a woman's pitch, so Telugu has one voice. Urdu uses the Hindi recordings. */
+const TWO_VOICES = new Set([...PHRASE_LANGUAGES.filter((l) => l !== "te"), "ur"]);
+export const hasTwoVoices = (lang: string) => TWO_VOICES.has(lang.split("-")[0]);
+
 export const LANGUAGE_CODES = new Set(LANGUAGES.map((l) => l.code));
 
 /** The language for a code, English when unknown. */

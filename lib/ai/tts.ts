@@ -5,8 +5,8 @@
 /** Gemini text-to-speech, server side: request format, WAV handling and one call. */
 
 const BASE_URL = "https://generativelanguage.googleapis.com/v1beta";
-/** The one narrator. Changing it changes the voice in every language. */
-const VOICE = "Kore";
+/** The narrators. Changing one changes that voice in every language. */
+const VOICES = { woman: "Kore", man: "Charon" };
 const ATTEMPT_MS = 25_000;
 const SAMPLE_RATE = 24000;
 
@@ -30,16 +30,16 @@ export function pcmToWav(pcm: Buffer, sampleRate = SAMPLE_RATE): Buffer {
 }
 
 /** What the model is asked to read, in the current request format or the older one. */
-export function ttsBody(text: string, languageName: string, legacy = false): object {
+export function ttsBody(text: string, languageName: string, legacy = false, kind: keyof typeof VOICES = "woman"): object {
   const style = `A warm, calm human tour guide speaking ${languageName}. Pronounce every word clearly, with natural pauses, at an easy pace.`;
   return legacy
     ? {
         contents: [{ role: "user", parts: [{ text: `${style}\n\n${text}` }] }],
-        generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: VOICE } } } },
+        generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: VOICES[kind] } } } },
       }
     : {
         contents: [{ role: "user", parts: [{ text, speech_metadata: { style } }] }],
-        generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { voice: VOICE } } },
+        generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { voice: VOICES[kind] } } },
       };
 }
 

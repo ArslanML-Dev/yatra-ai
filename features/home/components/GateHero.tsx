@@ -50,7 +50,7 @@ export function GateHero() {
 
       <div className="gate-front">
         <h1 className="text-[clamp(2.35rem,6.2vw,4.9rem)] leading-[1.02] text-white">Pehle aap. Tell us your Lucknow trip.</h1>
-        <form onSubmit={onSubmit} className="mt-5 flex flex-col gap-2 rounded-2xl bg-[#fbfbf8] p-2 shadow-[0_24px_60px_-20px_rgb(4_8_24/0.8)] sm:flex-row sm:items-center md:mt-7">
+        <form onSubmit={onSubmit} className="trip-ask mt-5 flex flex-col gap-2 rounded-xl border border-white/45 bg-[#0a1022]/45 p-1.5 backdrop-blur-md transition-colors focus-within:border-white/80 focus-within:bg-[#0a1022]/75 sm:flex-row sm:items-center md:mt-7">
           <label htmlFor="hero-trip" className="sr-only">
             Describe your trip
           </label>
@@ -60,13 +60,13 @@ export function GateHero() {
               autoComplete="off"
               value={text}
               onChange={(e) => setText(e.target.value)}
-              placeholder="2 days, kebabs, monuments"
+              placeholder="2 days and kebabs"
               maxLength={500}
-              className="min-h-14 min-w-0 flex-1 bg-transparent px-4 text-lg text-dusk placeholder:text-[#5b6478] focus:outline-none"
+              className="min-h-14 min-w-0 flex-1 bg-transparent px-4 text-lg text-white placeholder:text-white/80 focus:outline-none"
             />
-            <MicButton label="Describe your trip by voice" onText={(t) => setText(t.slice(0, 500))} className="text-dusk" />
+            <MicButton label="Describe your trip by voice" onText={(t) => setText(t.slice(0, 500))} className="text-white" />
           </div>
-          <button type="submit" className="min-h-14 shrink-0 rounded-xl bg-board px-8 text-lg font-bold text-board-ink hover:bg-saffron-400">
+          <button type="submit" className="min-h-14 shrink-0 rounded-lg bg-board px-8 text-lg font-bold text-board-ink hover:bg-saffron-400">
             Plan my trip
           </button>
         </form>

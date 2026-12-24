@@ -46,6 +46,14 @@ export function splitForSpeech(text: string, max = MAX_CHUNK): string[] {
   return chunks;
 }
 
+/** The first passage is short, so its audio is ready sooner; the rest is fetched while it plays. */
+const FIRST_CHUNK = 160;
+
+export function narratorChunks(text: string): string[] {
+  const [first, ...rest] = splitForSpeech(text, FIRST_CHUNK);
+  return first ? [first, ...splitForSpeech(rest.join(" "), NARRATOR_CHUNK)] : [];
+}
+
 /** The subset of SpeechSynthesisVoice we use (so tests need no browser). */
 export interface VoiceLike {
   lang: string;
@@ -59,15 +67,21 @@ const norm = (lang: string) => lang.replace("_", "-").toLowerCase();
 /** Exact language match (e.g. hi-IN), else same base language (hi), else
  * null; within each, an on-device voice wins so the guide works offline. */
 const NEURAL = /natural|neural|premium|enhanced/i;
+/** Device voices don't say who they are, but the common ones can be told by name. */
+const MAN = /\bmale\b|\b(ravi|prabhat|hemant|madhur|rishi|valluvar|mohan|niranjan|manohar|gagan|midhun|bashkar|salman|ojas|ojash)\b/i;
+const WOMAN = /\bfemale\b|\b(heera|neerja|kalpana|swara|lekha|veena|isha|pallavi|shruti|sapna|sobhana|tanishaa|gul|dhwani|vaani|aarohi)\b/i;
 
-export function pickVoice<V extends VoiceLike>(voices: V[], lang: string): V | null {
+export function pickVoice<V extends VoiceLike>(voices: V[], lang: string, kind?: "woman" | "man"): V | null {
   const want = norm(lang);
   const base = want.split("-")[0];
   // Neural voices ("Natural", "Neural", "Premium", "Enhanced") are far
   // clearer than the robotic defaults, so they win; otherwise an on-device
   // voice, which also works offline.
   const best = (match: (v: V) => boolean) => {
-    const found = voices.filter(match);
+    const all = voices.filter(match);
+    const [own, other] = kind === "man" ? [MAN, WOMAN] : [WOMAN, MAN];
+    const right = kind ? [all.filter((v) => own.test(v.name)), all.filter((v) => !other.test(v.name))].find((l) => l.length > 0) : undefined;
+    const found = right ?? all;
     return found.find((v) => NEURAL.test(v.name ?? "")) ?? found.find((v) => v.localService !== false) ?? found[0];
   };
   return best((v) => norm(v.lang) === want) ?? best((v) => norm(v.lang).split("-")[0] === base) ?? null;
