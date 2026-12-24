@@ -40,7 +40,7 @@ export const HOUR_VERSES: readonly HourVerse[] = [
   { from: 9, verse: ["The old doors have been up for hours,", "waiting to say: after you."], link: { href: "/explore/heritage", label: "Monuments to see today" }, photo: "rumi" },
   { from: 13, verse: ["Noon shouts in the street.", "The old halls answer in a whisper."], link: { href: "/explore/culture", label: "Museums and indoor places" }, photo: "bara-imambara" },
   { from: 16, verse: ["The sun leaves like a Lucknow guest:", "at the door, with one more story."], link: { href: "/explore/riverfront_evening", label: "Evenings by the Gomti" }, photo: "lake-sunset" },
-  { from: 19, verse: ["Night puts on her lamps, and every", "lane smells like an invitation."], link: { href: "/explore/food", label: "Where to eat tonight" }, photo: "la-martiniere" },
+  { from: 19, verse: ["Night puts on her lamps, and every", "lane smells like an invitation."], link: { href: "/explore/food", label: "Where to eat tonight" }, photo: "clock-tower" },
   { from: 23, verse: ["The city has closed its eyes,", "but never its door."], link: { href: "/plan", label: "Plan tomorrow" }, photo: "ambedkar" },
 ];
 
