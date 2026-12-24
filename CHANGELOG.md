@@ -9,6 +9,21 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 - [0.2.0 - 2026-12-18](#020---2026-12-18)
 - [0.1.0 - 2026-12-17](#010---2026-12-17)
 
+## [0.13.0] - 2026-12-24
+
+### Added
+- Flights page, in the order a visitor needs it: direct flights to and from Lucknow by city and airline, follow a flight, what to do after landing, planes around an airport. Flight numbers come from the route records already on the site (`scripts/lucknow-flights.mjs`), so they are not a timetable. Times, prices, gates and delays link to Google Flights and the airport's own board.
+- Nearby always offers "Current location", next to your hotel or any place you type. Choosing what you need asks for your location.
+
+### Changed
+- Choosing a language or voice says hello at once. It used to download the whole 700 KB voice first; each greeting is now its own 6 to 13 KB file, fetched when the menu opens.
+- Place stories start sooner: recordings are fetched before you tap Listen, and the online narrator begins with a short passage.
+- The logo is "Yatra AI" in the same letters on every screen and in every language.
+- The trip box on the homepage lets the photo show through.
+
+### Fixed
+- The man's voice is a man's everywhere the online narrator speaks; it used to be a woman's outside the recordings. Telugu, whose recorded "man" sounded like a woman, now has one voice, as do French, German, Spanish, Japanese and Arabic.
+
 ## [0.12.1] - 2026-12-24
 
 ### Changed

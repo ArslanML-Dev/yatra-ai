@@ -31,7 +31,7 @@ const FEATURES: SearchEntry[] = [
   { id: "explore", kind: "feature", title: "Explore Lucknow", subtitle: "Heritage, food, shopping, parks", href: "/explore", keywords: "explore places sights attractions things to do river front घूमना" },
   { id: "map", kind: "feature", title: "Map", subtitle: "Every curated place on one map", href: "/map", keywords: "map location where नक्शा" },
   { id: "trains", kind: "feature", title: "Where is my train", subtitle: "Trains between stations, every stop, GPS on board", href: "/trains", keywords: "train railway station rail running status live platform coach delay pnr irctc ntes ट्रेन रेल रेलगाड़ी स्टेशन" },
-  { id: "flights", kind: "feature", title: "Where is my flight", subtitle: "Live position of a flight, planes near an airport", href: "/flights", keywords: "flight plane aeroplane airplane airport live status indigo air india उड़ान हवाई जहाज फ्लाइट" },
+  { id: "flights", kind: "feature", title: "Flights to Lucknow", subtitle: "Direct flights, live position, airport to city", href: "/flights", keywords: "flight plane aeroplane airplane airport live status indigo air india उड़ान हवाई जहाज फ्लाइट" },
   { id: "metro", kind: "feature", title: "Metro tours", subtitle: "Red Line stations and sights near each", href: "/metro", keywords: "metro train station red line मेट्रो" },
   { id: "transport", kind: "feature", title: "Getting around", subtitle: "Auto, cab and metro fares", href: "/transport", keywords: "transport auto rickshaw cab taxi fare ola uber travel ऑटो किराया" },
   { id: "nearby", kind: "feature", title: "Nearby essentials", subtitle: "Malls, shops, groceries, medical stores, hospitals and gyms within 5 km", href: "/essentials", keywords: "nearby near me essentials पास" },

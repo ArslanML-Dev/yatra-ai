@@ -32,7 +32,7 @@ export function NavBar() {
         <div className="flex shrink-0 items-center gap-1">
           <BackButton />
           <Link href="/" className="flex min-h-11 shrink-0 items-center text-navy-900" aria-label="Yatra AI home">
-            <Wordmark compact />
+            <Wordmark />
           </Link>
         </div>
 

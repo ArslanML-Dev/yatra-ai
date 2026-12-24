@@ -73,7 +73,7 @@ self.addEventListener("activate", (event) => {
 });
 
 const isStatic = (url) =>
-  url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/pwa-icon/") || url.pathname.startsWith("/fonts/") || url.pathname.startsWith("/rail/") || url.pathname.startsWith("/voice/nav-");
+  url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/pwa-icon/") || url.pathname.startsWith("/fonts/") || url.pathname.startsWith("/rail/") || url.pathname.startsWith("/voice/nav-") || url.pathname.startsWith("/voice/hello-");
 
 self.addEventListener("fetch", (event) => {
   const { request } = event;

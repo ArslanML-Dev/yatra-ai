@@ -7,7 +7,7 @@ import { textKey } from "@/features/audio-guide/lib/text-key";
 import { NAV_PHRASES, distanceId, stepPhrases, turnId } from "@/features/transport/directions/nav-phrases";
 import { NAV_TEXT, navPhrase } from "@/features/transport/directions/nav-text";
 import { spokenIn, stepIn } from "@/features/transport/directions/navigation";
-import { LANGUAGES, PHRASE_LANGUAGES } from "@/lib/i18n/languages";
+import { LANGUAGES, PHRASE_LANGUAGES, hasTwoVoices } from "@/lib/i18n/languages";
 import { awayChoices } from "@/features/transport/directions/choices";
 import { readPhotonIndia } from "@/lib/providers/city-search";
 import { inIndia } from "@/lib/geo/position";
@@ -27,7 +27,7 @@ test("every place has a story, recorded in every voice", () => {
 });
 
 test("every navigation phrase is recorded in every voice", () => {
-  for (const voice of PHRASE_LANGUAGES.flatMap((l) => [`${l}-f`, `${l}-m`])) {
+  for (const voice of PHRASE_LANGUAGES.flatMap((l) => (hasTwoVoices(l) ? [`${l}-f`, `${l}-m`] : [`${l}-f`]))) {
     const pack = JSON.parse(readFileSync(file(`nav-${voice}.json`), "utf8")) as Record<string, string>;
     for (const id of Object.keys(NAV_PHRASES)) assert.ok(pack[id]?.length > 1000, `${id} in ${voice}`);
   }

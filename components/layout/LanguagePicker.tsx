@@ -1,11 +1,22 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { LANGUAGES, languageFor } from "@/lib/i18n/languages";
+import { LANGUAGES, hasTwoVoices, languageFor } from "@/lib/i18n/languages";
 import { VOICE_FALLBACK_EVENT, useVoiceKind, useVoiceLanguage, voiceKind, voiceLanguage } from "@/lib/i18n/voice-language";
 import { primeSpeech } from "@/features/audio-guide/lib/speak-text";
-import { hasPhrases, speakPhrases } from "@/features/audio-guide/lib/recorded";
+import { greet, warmGreetings } from "@/features/audio-guide/lib/recorded";
+import { Icon } from "@/components/ui/Icon";
 import { SITE_TEXT_UNAVAILABLE_EVENT, siteText, startSiteTranslation, useSiteText } from "@/lib/i18n/site-text";
+
+/** Answers a choice of voice by saying hello in it. Runs inside the tap, which lets the browser play sound. */
+function sayHello(lang: string) {
+  primeSpeech();
+  void greet(lang).then(async (said) => {
+    if (said) return;
+    const [{ phraseIn }, { speakLocalized }] = await Promise.all([import("@/features/transport/directions/navigation"), import("@/features/audio-guide/lib/speak-localized")]);
+    if (voiceLanguage.get() === lang) void speakLocalized(phraseIn("hello", "en-IN"), lang, phraseIn("hello", lang), { quick: true });
+  });
+}
 
 /**
  * The button shows letters, never a microphone: people tapped the old mic
@@ -66,6 +77,10 @@ export function LanguagePicker() {
     };
   }, [open]);
 
+  useEffect(() => {
+    if (open) warmGreetings(lang);
+  }, [open, lang]);
+
   const kind = useVoiceKind();
   const short = lang.split("-")[0].toUpperCase();
 
@@ -95,7 +110,10 @@ export function LanguagePicker() {
           <select
             id={`${panelId}-voice`}
             value={lang}
-            onChange={(e) => voiceLanguage.set(e.target.value)}
+            onChange={(e) => {
+              voiceLanguage.set(e.target.value);
+              sayHello(e.target.value);
+            }}
             className="mt-1.5 h-11 w-full rounded-xl border border-sandstone-300 bg-transparent px-3 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-saffron-500"
           >
             {LANGUAGES.map((l) => (
@@ -106,7 +124,7 @@ export function LanguagePicker() {
             ))}
           </select>
 
-          {hasPhrases(lang) && (
+          {hasTwoVoices(lang) ? (
             <div role="group" aria-label="Voice" className="mt-3 flex gap-2">
               {(["woman", "man"] as const).map((k) => (
                 <button
@@ -114,9 +132,8 @@ export function LanguagePicker() {
                   type="button"
                   aria-pressed={kind === k}
                   onClick={() => {
-                    primeSpeech();
                     voiceKind.set(k);
-                    void speakPhrases(["hello"], lang);
+                    sayHello(lang);
                   }}
                   className={`min-h-11 flex-1 rounded-xl px-3 text-sm font-semibold ${kind === k ? "bg-navy-900 text-ivory" : "bg-sandstone-100 text-navy-900 hover:bg-sandstone-200"}`}
                 >
@@ -124,6 +141,10 @@ export function LanguagePicker() {
                 </button>
               ))}
             </div>
+          ) : (
+            <button type="button" onClick={() => sayHello(lang)} className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-sandstone-100 px-3 text-sm font-semibold text-navy-900 hover:bg-sandstone-200">
+              <Icon name="sound" /> Voice
+            </button>
           )}
 
           <button

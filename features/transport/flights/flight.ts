@@ -135,6 +135,11 @@ export function currentLeg(route: Airport[], plane: Plane): Leg | null {
   return bestDetour > 700 ? null : best;
 }
 
+/** Minutes in the air for a direct flight: a jet at about 780 km/h, plus the climb and approach. */
+export function flightMinutes(km: number): number {
+  return Math.round(((km / 780) * 60 + 25) / 5) * 5;
+}
+
 export function phase(p: Plane): string {
   if (p.onGround) return p.kmh !== null && p.kmh > 5 ? "Taxiing" : "On the ground";
   if (p.climb !== null && p.climb > 500) return "Climbing";

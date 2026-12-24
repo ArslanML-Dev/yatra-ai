@@ -62,7 +62,8 @@ export function SpotField({
   onPick: (spot: Spot) => void;
   /** Missing when the other end is already the traveller's own position. */
   onLocate?: () => void;
-  onPoint: () => void;
+  /** Missing where there is no map to point at. */
+  onPoint?: () => void;
 }) {
   const id = useId();
   /** What is being typed; null while the field isn't in use. */
@@ -101,7 +102,7 @@ export function SpotField({
       ? []
       : [
           ...(onLocate ? [{ key: "me", icon: "compass" as const, title: "Use my location", run: onLocate }] : []),
-          { key: "map", icon: "pin" as const, title: "Choose on the map", run: onPoint },
+          ...(onPoint ? [{ key: "map", icon: "pin" as const, title: "Choose on the map", run: onPoint }] : []),
         ]),
     ...local.map(fromMap),
     ...known.map((s) => ({ key: s.name, icon: "flag" as const, title: s.name, detail: s.detail, run: () => onPick(s) })),
@@ -184,7 +185,7 @@ export function SpotField({
             ))}
           </ul>
           <p role="status" className={options.length ? "sr-only" : "px-3 py-3 text-ink-soft"}>
-            {options.length ? `${options.length} suggestions` : query.length >= 3 && !cityReady ? "Searching the map…" : "No place by that name. Try another spelling, or choose it on the map."}
+            {options.length ? `${options.length} suggestions` : query.length >= 3 && !cityReady ? "Searching the map…" : "No place by that name. Try another spelling."}
           </p>
         </div>
       )}
