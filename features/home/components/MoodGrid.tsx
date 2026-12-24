@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Place, PlaceCategory } from "@/types/place";
+import { CATEGORY_WORLD } from "@/lib/theme/worlds";
 import { PlaceImage } from "@/features/places/components/PlaceImage";
 import { selectRepresentativePlace } from "@/lib/data/select-representative-place";
 
@@ -10,35 +11,38 @@ interface Mood {
 }
 
 const MOODS: Mood[] = [
-  { category: "heritage", title: "Monuments and history", hint: "Prayer halls, gateways and the ruins of 1857" },
-  { category: "food", title: "Food", hint: "Kebabs, biryani, street snacks and sweets" },
-  { category: "shopping", title: "Markets", hint: "Hand embroidery, old bazaars and malls" },
-  { category: "parks", title: "Parks", hint: "Lakes, lawns and morning walks" },
-  { category: "riverfront_evening", title: "By the river", hint: "The Gomti after dark" },
-  { category: "culture", title: "Culture", hint: "Museum, zoo and cricket" },
+  { category: "heritage", title: "History & monuments", hint: "Imambaras, gateways, 1857 ruins" },
+  { category: "food", title: "Food trail", hint: "Kebabs, biryani, chaat, kulfi" },
+  { category: "shopping", title: "Markets & malls", hint: "Chikankari lanes to Lulu Mall" },
+  { category: "parks", title: "Parks & green", hint: "Lakes, lawns, morning walks" },
+  { category: "riverfront_evening", title: "Riverfront evenings", hint: "Gomti, Marine Drive, sunsets" },
+  { category: "culture", title: "Culture & leisure", hint: "Museum, zoo, Ekana Stadium" },
 ];
 
-/** Six kinds of day, two large and four small. Open the places, or plan a day around one. */
+/** Six kinds of day: open the places, or start a plan around one. */
 export function MoodGrid({ places }: { places: Place[] }) {
   return (
-    <section aria-labelledby="days-title" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 md:py-32">
-      <h2 id="days-title" className="home-title">Choose your kind of day</h2>
-      <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:mt-14 lg:grid-cols-4 lg:gap-y-14">
-        {MOODS.map((mood, i) => {
+    <section className="mx-auto max-w-7xl px-4 pt-20 sm:px-6 md:pt-28">
+      <h2 className="home-title">What kind of day?</h2>
+      <p className="mt-3 text-lg text-ink-soft">One city, six tempers. Pick the one that suits yours.</p>
+      <ul className="mt-6 grid gap-x-12 md:mt-10 lg:grid-cols-2">
+        {MOODS.map((mood) => {
+          const count = places.filter((p) => p.category === mood.category).length;
           const cover = selectRepresentativePlace(places, mood.category);
-          const large = i < 2;
           return (
-            <li key={mood.category} data-reveal className={`group relative ${large ? "col-span-2" : ""}`}>
-              <div className={`relative overflow-hidden bg-dusk ${large ? "aspect-[3/2]" : "aspect-[4/5]"}`}>
-                {cover && <PlaceImage place={cover} sizes={large ? "(min-width: 1024px) 620px, 100vw" : "(min-width: 1024px) 300px, 50vw"} iconSize="sm" className="slow-zoom" />}
+            <li key={mood.category} data-reveal data-tint={CATEGORY_WORLD[mood.category]} className="group relative flex items-center gap-4 border-b border-sandstone-300 py-4 sm:gap-6">
+              <div className="cut w-28 shrink-0 sm:w-40">
+                <div className="cut-photo">{cover && <PlaceImage place={cover} sizes="176px" iconSize="sm" />}</div>
               </div>
-              <h3 className="mt-4 text-[1.4rem] leading-tight text-navy-900 sm:text-[1.65rem]">
-                <Link href={`/explore/${mood.category}`} className="after:absolute after:inset-0">{mood.title}</Link>
-              </h3>
-              <p className="mt-1 text-base leading-snug text-ink-soft">{mood.hint}</p>
-              <Link href={`/plan?mood=${mood.category}`} aria-label={`Plan a day: ${mood.title}`} className="relative inline-flex min-h-11 items-center font-semibold text-saffron-600 underline-offset-4 hover:underline">
-                Plan this day
-              </Link>
+              <div className="min-w-0 flex-1">
+                <h3 className="text-xl leading-tight text-navy-900 underline-offset-4 group-hover:underline sm:text-2xl">
+                  <Link href={`/explore/${mood.category}`} className="after:absolute after:inset-0">{mood.title}</Link>
+                </h3>
+                <p className="mt-1 text-base leading-snug text-ink-soft">{mood.hint}. {count} places.</p>
+                <Link href={`/plan?mood=${mood.category}`} aria-label={`Plan a day of ${mood.title}`} className="relative -mb-2 inline-flex min-h-11 items-center font-semibold text-saffron-600 underline underline-offset-4">
+                  Plan this day
+                </Link>
+              </div>
             </li>
           );
         })}

@@ -1,36 +1,38 @@
 # Yatra AI — Design Document (Level 1)
 
-Visual language: Lucknow itself, shown and not drawn. Large real photographs, straight lines, square corners,
-few words and plenty of room. The homepage opens on Rumi Darwaza at dusk and closes on it at night. Every other
-page belongs to one of the city's **worlds** (`lib/theme/worlds.ts`), which sets its colours and its one large photo.
-
-**Not used, on purpose:** curved or tilted text, stitched and dashed lines, drawn scenes, photos cut into arches,
-plates or leaves, picture frames, patterned borders. They made the site look like a cartoon of Lucknow.
+Visual language: Lucknow itself. The homepage is Rumi Darwaza at dusk, and every other page belongs to one
+of the city's **worlds** (`lib/theme/worlds.ts`): heritage is lakhauri brick and scalloped arches, food is a
+dastarkhwan with copper thalis, shopping is dyed chikankari drying on a line, parks are neem leaves, the
+riverfront is the old bridge over the Gomti at dusk, culture is a gallery wall, travel is Charbagh in fog,
+kids are kites, hotels are lamplit haveli windows, nearby is a bazaar lane, trips are white chikankari, and
+SOS is plain red.
 
 **How it works.** `WorldHead` puts `data-world` on the page once. `app/worlds.css` turns that world's hue into
 every colour on the page, light and dark, at fixed lightness steps so contrast never depends on the hue.
-Big photos are in `public/lucknow/wide` at 900 and 1800 pixels, shown by `components/ui/WidePhoto.tsx`. Pages opened
-in a hurry (Nearby, SOS) and your own trips have no photo. The trade-off: one `:has()` rule recolours the whole page
-with no JavaScript, and browsers older than 2023 show the default indigo instead.
+`WorldScene` draws the top. Cards take their shape from the place's category (`data-tint`). The trade-off:
+one `:has()` rule recolours the whole page with no JavaScript, and browsers older than 2023 show the default
+indigo and muslin instead.
 
 **Type** is Marcellus with Tiro Devanagari for titles, and Anek (Ek Type) for everything else. Photos are
-real and show the exact place.
+real and show the exact place; the scenes are drawn, and never pass for a photo.
+
+**The signature.** A line of running stitch whose last thread is left loose, under the Yatra name.
 
 **Movement** lives in `components/motion/SiteMotion.tsx` (GSAP ScrollTrigger, Lenis for mouse wheels).
 One moment per page: on the homepage the lettering sinks behind the gate, on a trip a train follows the
 day's route. A category's photo on Explore grows into the top of its page (React ViewTransition). It loads after the page is usable, moves only transforms and opacity, and is not loaded for `prefers-reduced-motion`.
 
 **Pace.** The site moves the way a slow song is sung, without playing or naming one: things glide on a bent path,
-a page starts unhurried and quickens further down, and every fifth beat is left empty. One sentence on the
-homepage, and the photo behind it, change with the hour in Lucknow (`lib/data/lucknow-verses.ts`). Pages opened
-in a hurry (SOS, travel, nearby) have no verse.
+a page starts unhurried and quickens further down, and every fifth beat is left empty. No text is
+set on a curve: the owner asked for that to go. One line per section stands at the top of its page (`lib/data/lucknow-verses.ts`);
+pages opened in a hurry (SOS, travel, nearby) have none.
 
 **Culture** sits after the useful part of the page it belongs to, each fact with its source (`lib/data/lucknow-culture.ts`).
 
 **Photos** of places and dishes are stored in `public/places` and `public/dishes`: Wikimedia refuses pages that load many
 originals at once. `tests/photos.test.ts` keeps it that way.
 
-**Palettes by hand.** The homepage, the planner and the food page have their own colours, written out for light and for dark in
+**Palettes by hand.** The planner and the food page have their own colours, written out for light and for dark in
 `app/lucknow.css` instead of worked out from one hue: pista paper, betel green and paan red by day, the plum of dusk and
 lamplight by night; saffron milk and sheermal by day, iron black and live coal by night. The planner's sky and the food
 page's opening list follow the hour in Lucknow. Other pages still use `app/worlds.css`.

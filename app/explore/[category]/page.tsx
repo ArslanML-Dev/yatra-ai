@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import type { PlaceCategory } from "@/types/place";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
+import { scenePhotos } from "@/lib/data/select-representative-place";
 import { formatCategoryLabel } from "@/lib/utils/format";
 import { CategoryPlaces } from "@/features/places/components/CategoryPlaces";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -72,6 +73,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         world={CATEGORY_WORLD[category]}
         title={formatCategoryLabel(category)}
         hi={CATEGORY_HINDI[category]}
+        places={scenePhotos(places, category)}
       >
         {CATEGORY_LINE[category]}
       </WorldHead>

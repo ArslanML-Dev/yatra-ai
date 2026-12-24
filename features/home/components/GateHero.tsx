@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
 import { MicButton } from "@/components/ui/MicButton";
 import { LUCKNOW_URDU } from "../lucknow-shapes";
 
-const EXAMPLES = ["2 days with family", "One evening of kebabs", "3 days with friends"];
+const EXAMPLES = ["2 days with family", "One evening of kebabs", "3 din dosto ke saath"];
 
 const srcSet = (name: string) => `/lucknow/${name}-960.webp 960w, /lucknow/${name}-1920.webp 1920w`;
 /** The photo is always at least as wide as this, so phones pick a sharp enough file. */
@@ -49,9 +49,8 @@ export function GateHero() {
       </div>
 
       <div className="gate-front">
-        <h1 className="text-[clamp(2.5rem,5.4vw,4.75rem)] leading-[1.02] text-white">Come to Lucknow as its guest</h1>
-        <p className="mt-4 text-xl leading-snug text-white/90">Tell us how long you have. We will arrange the days.</p>
-        <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-2 rounded-[3px] bg-[#fbfaf5] p-2 sm:flex-row sm:items-center md:mt-8">
+        <h1 className="text-[clamp(2.35rem,6.2vw,4.9rem)] leading-[1.02] text-white">Pehle aap. Tell us your Lucknow trip.</h1>
+        <form onSubmit={onSubmit} className="mt-5 flex flex-col gap-2 rounded-2xl bg-[#fbfbf8] p-2 shadow-[0_24px_60px_-20px_rgb(4_8_24/0.8)] sm:flex-row sm:items-center md:mt-7">
           <label htmlFor="hero-trip" className="sr-only">
             Describe your trip
           </label>
@@ -67,14 +66,14 @@ export function GateHero() {
             />
             <MicButton label="Describe your trip by voice" onText={(t) => setText(t.slice(0, 500))} className="text-dusk" />
           </div>
-          <button type="submit" className="min-h-14 shrink-0 rounded-[2px] bg-board px-8 text-lg font-bold text-board-ink hover:bg-saffron-400">
+          <button type="submit" className="min-h-14 shrink-0 rounded-xl bg-board px-8 text-lg font-bold text-board-ink hover:bg-saffron-400">
             Plan my trip
           </button>
         </form>
-        <ul className="mt-3 flex flex-wrap gap-x-6" aria-label="Example trips">
+        <ul className="mt-3 flex flex-wrap gap-2" aria-label="Example trips">
           {EXAMPLES.map((ex) => (
             <li key={ex}>
-              <button type="button" onClick={() => go(ex)} className="min-h-11 text-base text-white/90 underline decoration-white/40 underline-offset-[6px] hover:text-white hover:decoration-white">
+              <button type="button" onClick={() => go(ex)} className="min-h-11 rounded-full border border-white/40 px-4 text-base text-white hover:border-white hover:bg-white/10">
                 {ex}
               </button>
             </li>
