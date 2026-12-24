@@ -48,7 +48,7 @@ export function PlaceDetail({ place, allPlaces }: { place: Place; allPlaces: Pla
         </div>
         {image && (
           <p className="mt-3 text-xs text-ink-soft">
-            Photo: {image.source}
+            {image.dishOnly ? "Photo of the dish, not taken here" : "Photo"}: {image.source}
           </p>
         )}
       </div>

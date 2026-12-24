@@ -112,11 +112,11 @@ export function KidsNearby() {
                 <Icon name={g.icon} className="h-6 w-6 text-saffron-600" /> {g.title}
                 <span className="text-sm font-normal text-ink-soft">({items.length})</span>
               </h3>
-              <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
+              <ul className="mt-1 grid grid-cols-1 gap-x-10 md:grid-cols-2">
                 {shown.map((p) => (
                   <EssentialCard key={p.id} poi={p} origin={geo.coordinates ?? undefined} />
                 ))}
-              </div>
+              </ul>
               {items.length > shown.length && (
                 <button type="button" onClick={() => setOpen(g.id)} className="mt-3 text-sm font-semibold text-saffron-600 underline-offset-2 hover:underline">
                   Show all {items.length}

@@ -7,7 +7,6 @@ import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { PlannerForm } from "@/features/planner/components/PlannerForm";
 import { TripCatalog } from "@/features/itinerary/components/TripCatalog";
 import type { PlaceCategory } from "@/types/place";
-import { WorldHead } from "@/components/world/WorldHead";
 
 const MOODS: PlaceCategory[] = ["heritage", "food", "shopping", "parks", "riverfront_evening", "culture"];
 
@@ -30,16 +29,9 @@ export default async function PlanPage({
 
   return (
     <>
-      <WorldHead world="trip" title="Say it, type it or tap it" hi="योजना">
-        Describe your trip in words or by voice and we fill in the choices, or tap them yourself. Check them, then build: we fit the plan to your clock and remember your answers for next time.
-      </WorldHead>
-      <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 md:py-16">
-        <div>
-          <PlannerForm places={places} initialText={initialText} initialMood={initialMood} />
-        </div>
-        <div className="mt-14 empty:hidden">
-          <TripCatalog places={places} limit={3} />
-        </div>
+      <PlannerForm places={places} initialText={initialText} initialMood={initialMood} />
+      <div className="mx-auto max-w-7xl px-4 py-14 empty:hidden sm:px-6 md:py-20">
+        <TripCatalog places={places} limit={3} />
       </div>
     </>
   );

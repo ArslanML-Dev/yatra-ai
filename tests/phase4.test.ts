@@ -4,7 +4,7 @@ import { SITUATIONS, SERVICES, alertMessage } from "@/features/emergency/lib/sit
 import { fareRanges, roadKm } from "@/features/transport/lib/fare";
 import { buildQuery } from "@/lib/providers/overpass-essentials-provider";
 import { isAllowedOverpassQuery } from "@/app/api/overpass/route";
-import { DEFAULT_ESSENTIALS } from "@/types/essentials";
+import { ESSENTIAL_CATEGORIES } from "@/types/essentials";
 
 test("each situation calls exactly one service", () => {
   for (const s of SITUATIONS) assert.ok(SERVICES[s.service].number);
@@ -41,7 +41,7 @@ test("fare ranges grow with distance and stay ordered", () => {
 
 test("relay accepts the 5 km nearby and hotel queries", () => {
   const c = { lat: 26.8467, lng: 80.9462 };
-  assert.ok(isAllowedOverpassQuery(buildQuery(c, DEFAULT_ESSENTIALS, 5000)));
+  assert.ok(isAllowedOverpassQuery(buildQuery(c, ESSENTIAL_CATEGORIES, 5000)));
   assert.ok(isAllowedOverpassQuery(buildQuery(c, ["hotel"], 2000)));
 });
 

@@ -32,6 +32,14 @@ in a hurry (SOS, travel, nearby) have no verse.
 **Photos** of places and dishes are stored in `public/places` and `public/dishes`: Wikimedia refuses pages that load many
 originals at once. `tests/photos.test.ts` keeps it that way.
 
+**Palettes by hand.** The planner and the food page have their own colours, written out for light and for dark in
+`app/lucknow.css` instead of worked out from one hue: pista paper, betel green and paan red by day, the plum of dusk and
+lamplight by night; saffron milk and sheermal by day, iron black and live coal by night. The planner's sky and the food
+page's opening list follow the hour in Lucknow. Other pages still use `app/worlds.css`.
+
+**Nothing is picked for the visitor.** Nearby opens with no kind of place chosen, then lists ten at a time, numbered to match
+the pins. Words a first-time visitor to India may not know are explained where they appear.
+
 ## Screens
 
 **Homepage** (`/`) — Cinematic hero (rotating sourced photography), one-line product

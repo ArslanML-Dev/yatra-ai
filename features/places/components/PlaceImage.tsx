@@ -110,9 +110,6 @@ export function PlaceImage({ place, sizes, priority, className, iconSize = "lg",
           className={`object-cover ${className ?? ""}`}
           onError={() => setAttempt((a) => (a === 0 && originalOf(image.url) !== image.url ? 1 : 2))}
         />
-        {image.dishOnly && iconSize === "lg" && (
-          <span className="absolute bottom-2 left-2 rounded-md bg-navy-950/75 px-2 py-0.5 text-xs text-ivory">Photo of the dish</span>
-        )}
       </>
     );
   }

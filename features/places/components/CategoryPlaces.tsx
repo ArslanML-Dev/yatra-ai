@@ -4,12 +4,15 @@
 // Project: Yatra AI
 // Note: Architected and developed solely by ArslanML-Dev.
 
+import Link from "next/link";
 import type { Place, PlaceCategory } from "@/types/place";
 import { isVegLike } from "@/types/user-preferences";
 import { useProfile } from "@/features/profile/lib/use-profile";
 import { LUCKNOW_DISHES, type LucknowDish } from "@/lib/data/lucknow-dishes";
 import { CATEGORY_WORLD } from "@/lib/theme/worlds";
 import { PlaceCard } from "./PlaceCard";
+import { PlaceImage } from "./PlaceImage";
+import { SavedToggle } from "./SavedToggle";
 
 type FoodGroup = "veg" | "non-veg" | "mixed" | "sweets";
 
@@ -49,27 +52,46 @@ function dishGroup(d: LucknowDish): FoodGroup {
   return d.veg ? "veg" : "non-veg";
 }
 
-/** The dishes to ask for by name: small copper plates in a list, like a menu read out loud. */
+/** The square mark on every Indian food packet: green is veg, brown is not. */
+export function VegMark({ veg }: { veg: boolean }) {
+  return <span role="img" aria-label={veg ? "Vegetarian" : "Not vegetarian"} className="veg-mark" style={{ color: veg ? "var(--veg)" : "var(--nonveg)" }} />;
+}
+
+/** The dishes to ask for by name, laid side by side like plates on a long table. */
 function Dishes({ dishes }: { dishes: LucknowDish[] }) {
   return (
-    <ul className="mt-4 grid gap-x-12 sm:grid-cols-2">
+    <ul className="dish-rail mt-4" tabIndex={0} aria-label="Dishes to ask for, scroll sideways for more">
       {dishes.map((d) => (
-        <li key={d.name} data-reveal className="border-b border-sandstone-300">
-          <a href={mapsLink(d.name)} target="_blank" rel="noopener noreferrer" data-tint="food" aria-label={`Find ${d.name} on the map`} className="group flex items-center gap-4 py-4">
-            <span className="cut block w-24 shrink-0">
-              <span className="cut-photo block">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={d.photo} alt="" loading="lazy" className="h-full w-full object-cover" />
-              </span>
+        <li key={d.name}>
+          <a href={mapsLink(d.name)} target="_blank" rel="noopener noreferrer" aria-label={`Find ${d.name} on the map`} className="group block">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={d.photo} alt="" loading="lazy" className="aspect-[4/3] w-full rounded-md object-cover" />
+            <span className="mt-3 flex items-center gap-2 font-display text-[1.4rem] leading-tight text-navy-900 underline-offset-4 group-hover:underline">
+              {d.name} <VegMark veg={d.veg} />
             </span>
-            <span className="min-w-0">
-              <span className="block font-display text-2xl leading-tight text-navy-900 underline-offset-4 group-hover:underline">{d.name}</span>
-              <span className="mt-1 block text-base leading-snug text-ink-soft">{d.note}</span>
-            </span>
+            <span className="mt-1 block text-base leading-snug text-ink-soft">{d.note}</span>
           </a>
         </li>
       ))}
     </ul>
+  );
+}
+
+/** One line of the menu: what it is, what it is known for, and its photo. */
+function MenuRow({ place }: { place: Place }) {
+  return (
+    <li className="flex gap-1 border-b border-sandstone-300 py-5 sm:gap-4">
+      <Link href={`/place/${place.id}`} className="group flex min-w-0 flex-1 gap-4">
+        <span className="menu-photo">
+          <PlaceImage place={place} sizes="7rem" iconSize="sm" />
+        </span>
+        <span className="min-w-0">
+          <span className="block font-display text-[1.4rem] leading-tight text-navy-900 underline-offset-4 group-hover:underline sm:text-2xl">{place.name}</span>
+          <span className="mt-1.5 line-clamp-3 text-base leading-snug text-ink">{place.whyVisit ?? place.description}</span>
+        </span>
+      </Link>
+      <SavedToggle placeId={place.id} placeName={place.name} />
+    </li>
   );
 }
 
@@ -97,30 +119,31 @@ export function CategoryPlaces({ category, places }: { category: PlaceCategory; 
 
   return (
     <>
-      <nav className="flex flex-wrap gap-2" aria-label="Food sections">
+      <nav className="flex flex-wrap gap-x-7" aria-label="Food sections">
         {order.map((g) => (
-          <a key={g} href={`#food-${g}`} className="flex min-h-11 items-center rounded-xl border border-navy-900/15 px-3.5 text-sm font-medium text-navy-800 hover:border-saffron-500">
+          <a key={g} href={`#food-${g}`} className="flex min-h-11 items-center text-lg font-semibold text-saffron-600 underline underline-offset-4">
             {GROUP_TITLE[g]}
-            {g === order[0] && dietary && dietary !== "no-preference" ? " · your preference" : ""}
+            {g === order[0] && dietary && dietary !== "no-preference" ? " (your choice)" : ""}
           </a>
         ))}
       </nav>
+      <p className="mt-2 text-base text-ink-soft">Most photos show the dish a place is known for, not the shop itself. Under a dish, a green mark means vegetarian and a red one means meat.</p>
       {order.map((g) => {
         const curated = places.filter((p) => placeGroup(p) === g);
         const dishes = LUCKNOW_DISHES.filter((d) => dishGroup(d) === g);
         return (
-          <section key={g} id={`food-${g}`} className="mt-12 scroll-mt-24">
-            <h2 className="font-display text-3xl text-navy-900">{GROUP_TITLE[g]}</h2>
+          <section key={g} id={`food-${g}`} className="mt-12 scroll-mt-24 md:mt-16">
+            <h2 className="border-b-4 border-navy-900 pb-3 text-[clamp(2.1rem,5vw,3.2rem)] leading-none text-navy-900">{GROUP_TITLE[g]}</h2>
             {curated.length > 0 && (
-              <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="menu-list">
                 {curated.map((place) => (
-                  <PlaceCard key={place.id} place={place} />
+                  <MenuRow key={place.id} place={place} />
                 ))}
-              </div>
+              </ul>
             )}
             {dishes.length > 0 && (
               <>
-                <h3 className="mt-10 text-2xl text-navy-900">Ask for these by name</h3>
+                <h3 className="mt-10 text-[1.65rem] text-navy-900">Ask for these by name</h3>
                 <Dishes dishes={dishes} />
               </>
             )}
