@@ -5,7 +5,7 @@
 import type { Metadata } from "next";
 import { EssentialsExplorer } from "@/features/essentials/components/EssentialsExplorer";
 import { ESSENTIAL_CATEGORIES, type EssentialCategory } from "@/types/essentials";
-import { PageHead } from "@/components/brand/PageHead";
+import { WorldHead } from "@/components/world/WorldHead";
 
 export const metadata: Metadata = {
   title: "Nearby Essentials — Yatra AI",
@@ -19,13 +19,15 @@ export default async function EssentialsPage({ searchParams }: PageProps<"/essen
     : undefined;
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-8 md:py-14">
-      <PageHead title="Nearby essentials" hi="आस-पास">
+    <>
+      <WorldHead world="nearby" title="Nearby essentials" hi="आस-पास">
         Malls, shops, groceries, medical stores, hospitals and gyms within 5 km of you or your hotel. Tap any pin for directions.
-      </PageHead>
-      <div className="mt-10">
-        <EssentialsExplorer key={initialCategories?.[0] ?? "all"} initialCategories={initialCategories} />
+      </WorldHead>
+      <div className="mx-auto max-w-6xl px-6 py-8 md:py-14">
+        <div>
+          <EssentialsExplorer key={initialCategories?.[0] ?? "all"} initialCategories={initialCategories} />
+        </div>
       </div>
-    </div>
+    </>
   );
 }

@@ -65,10 +65,10 @@ const CATEGORY_ICON: Record<PlaceCategory, React.ReactNode> = {
 const CATEGORY_GROUND: Record<PlaceCategory, string> = {
   heritage: "bg-[#8a4a1a]",
   food: "bg-[#8f3f1a]",
-  shopping: "bg-[#6d2f63]",
+  shopping: "bg-[#8c2c4b]",
   parks: "bg-[#25603f]",
-  riverfront_evening: "bg-[#24407a]",
-  culture: "bg-[#33447d]",
+  riverfront_evening: "bg-[#1f4a63]",
+  culture: "bg-[#5c2e47]",
   transport: "bg-[#3e4c59]",
 };
 

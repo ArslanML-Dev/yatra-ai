@@ -11,7 +11,7 @@ import { MetroCompare } from "@/features/transport/components/MetroCompare";
 import { wikipediaPages } from "@/lib/ai/discover";
 import { Icon } from "@/components/ui/Icon";
 import type { IconName } from "@/components/ui/icon-paths";
-import { PageHead } from "@/components/brand/PageHead";
+import { WorldHead } from "@/components/world/WorldHead";
 
 export const metadata: Metadata = {
   title: "Getting Around Lucknow — Yatra AI",
@@ -83,86 +83,88 @@ export default async function TransportPage() {
   const spots = [...hubs, ...all.filter((p) => p.category !== "transport")].map((p) => ({ id: p.id, name: p.name, coordinates: p.coordinates }));
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-8 md:py-14">
-      <PageHead title="Arrive easy, ride fair" hi="सवारी और किराया">
+    <>
+      <WorldHead world="travel" title="Arrive easy, ride fair" hi="सवारी और किराया">
         How to reach Lucknow, the best way to move around once you&rsquo;re here, and what a ride should really cost, so nobody overcharges you.
-      </PageHead>
+      </WorldHead>
+      <div className="mx-auto max-w-5xl px-6 py-8 md:py-14">
 
-      <div className="mt-10">
-        <MetroCompare />
-      </div>
-
-      <section className="mt-12" aria-labelledby="arrive">
-        <h2 id="arrive" className="font-display text-h3 text-navy-900">Reaching Lucknow</h2>
-        <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
-          {ARRIVE.map((a) => (
-            <article key={a.title} className="rounded-2xl border border-sandstone-200 bg-white p-5">
-              <p className="flex items-center gap-3 font-display text-h4 text-navy-900">
-                <Icon name={a.icon} className="h-7 w-7 text-saffron-600" />
-                {a.title}
-              </p>
-              <p className="mt-3 text-ink">{a.body}</p>
-              <ul className="mt-3 flex list-disc flex-col gap-1.5 pl-5 text-sm text-ink-soft">
-                {a.tips.map((t) => (
-                  <li key={t}>{t}</li>
-                ))}
-              </ul>
-            </article>
-          ))}
+        <div>
+          <MetroCompare />
         </div>
-        {hubs.length > 0 && (
-          <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {hubs.map((place) => (
-              <PlaceCard key={place.id} place={place} />
+
+        <section className="mt-12" aria-labelledby="arrive">
+          <h2 id="arrive" className="font-display text-h3 text-navy-900">Reaching Lucknow</h2>
+          <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+            {ARRIVE.map((a) => (
+              <article key={a.title} className="rounded-2xl border border-sandstone-200 bg-white p-5">
+                <p className="flex items-center gap-3 font-display text-h4 text-navy-900">
+                  <Icon name={a.icon} className="h-7 w-7 text-saffron-600" />
+                  {a.title}
+                </p>
+                <p className="mt-3 text-ink">{a.body}</p>
+                <ul className="mt-3 flex list-disc flex-col gap-1.5 pl-5 text-sm text-ink-soft">
+                  {a.tips.map((t) => (
+                    <li key={t}>{t}</li>
+                  ))}
+                </ul>
+              </article>
             ))}
           </div>
-        )}
-      </section>
-
-      <section className="mt-14" aria-labelledby="fares">
-        <h2 id="fares" className="font-display text-h3 text-navy-900">What should my ride cost?</h2>
-        <p className="mt-2 max-w-2xl text-ink-soft">Pick where you are and where you&rsquo;re going. Type what the driver asked and we&rsquo;ll tell you if it&rsquo;s fair.</p>
-        <div className="mt-5">
-          <FareEstimator spots={spots} />
-        </div>
-        <div className="mt-6 rounded-2xl bg-navy-900 p-6 text-ivory">
-          <h3 className="font-display text-h4">Don&rsquo;t get overcharged</h3>
-          <ul className="mt-3 grid grid-cols-1 gap-2 text-ivory/90 sm:grid-cols-2">
-            {SCAM_TIPS.map((t) => (
-              <li key={t} className="flex gap-2">
-                <Icon name="check" className="mt-1 h-4 w-4 text-saffron-400" />
-                {t}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className="mt-14" aria-labelledby="around">
-        <h2 id="around" className="font-display text-h3 text-navy-900">Moving around the city</h2>
-        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {AROUND.map((m) => (
-            <div key={m.title} className="overflow-hidden rounded-2xl border border-sandstone-200 bg-white">
-              {photos.get(m.wiki)?.image && (
-                // Wikipedia's free-licensed lead photo for this mode of transport.
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={photos.get(m.wiki)!.image} alt={m.title} loading="lazy" className="h-36 w-full object-cover" />
-              )}
-              <div className="p-5">
-              <p className="flex items-center gap-2 font-display text-lg text-navy-900">
-                <Icon name={m.icon} className="h-6 w-6 text-saffron-600" />
-                {m.title}
-              </p>
-              <p className="mt-2 text-sm text-ink-soft">{m.body}</p>
-              </div>
+          {hubs.length > 0 && (
+            <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {hubs.map((place) => (
+                <PlaceCard key={place.id} place={place} />
+              ))}
             </div>
-          ))}
-        </div>
-        <p className="mt-5 text-ink-soft">
-          Planning the metro?{" "}
-          <Link href="/metro" className="font-semibold text-saffron-600 underline-offset-2 hover:underline">See every station and what&rsquo;s near it →</Link>
-        </p>
-      </section>
-    </div>
+          )}
+        </section>
+
+        <section className="mt-14" aria-labelledby="fares">
+          <h2 id="fares" className="font-display text-h3 text-navy-900">What should my ride cost?</h2>
+          <p className="mt-2 max-w-2xl text-ink-soft">Pick where you are and where you&rsquo;re going. Type what the driver asked and we&rsquo;ll tell you if it&rsquo;s fair.</p>
+          <div className="mt-5">
+            <FareEstimator spots={spots} />
+          </div>
+          <div className="mt-6 rounded-2xl bg-navy-900 p-6 text-ivory">
+            <h3 className="font-display text-h4">Don&rsquo;t get overcharged</h3>
+            <ul className="mt-3 grid grid-cols-1 gap-2 text-ivory/90 sm:grid-cols-2">
+              {SCAM_TIPS.map((t) => (
+                <li key={t} className="flex gap-2">
+                  <Icon name="check" className="mt-1 h-4 w-4 text-saffron-400" />
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section className="mt-14" aria-labelledby="around">
+          <h2 id="around" className="font-display text-h3 text-navy-900">Moving around the city</h2>
+          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {AROUND.map((m) => (
+              <div key={m.title} className="overflow-hidden rounded-2xl border border-sandstone-200 bg-white">
+                {photos.get(m.wiki)?.image && (
+                  // Wikipedia's free-licensed lead photo for this mode of transport.
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={photos.get(m.wiki)!.image} alt={m.title} loading="lazy" className="h-36 w-full object-cover" />
+                )}
+                <div className="p-5">
+                <p className="flex items-center gap-2 font-display text-lg text-navy-900">
+                  <Icon name={m.icon} className="h-6 w-6 text-saffron-600" />
+                  {m.title}
+                </p>
+                <p className="mt-2 text-sm text-ink-soft">{m.body}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="mt-5 text-ink-soft">
+            Planning the metro?{" "}
+            <Link href="/metro" className="font-semibold text-saffron-600 underline-offset-2 hover:underline">See every station and what&rsquo;s near it →</Link>
+          </p>
+        </section>
+      </div>
+    </>
   );
 }

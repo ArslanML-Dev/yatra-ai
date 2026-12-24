@@ -1,6 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import type { Place } from "@/types/place";
+import { CATEGORY_WORLD } from "@/lib/theme/worlds";
+import { CATEGORY_HINDI } from "@/lib/data/category-hindi";
 import { formatCategoryLabel, formatMinutes } from "@/lib/utils/format";
 import { useDirectionsLink } from "@/lib/geo/use-directions-link";
 import { useTrip } from "@/features/itinerary/trip/use-trip";
@@ -11,6 +14,7 @@ import { PlaceImage } from "./PlaceImage";
 import { AskAboutPlace } from "./AskAboutPlace";
 
 export function PlaceDetail({ place, allPlaces }: { place: Place; allPlaces: Place[] }) {
+  const world = CATEGORY_WORLD[place.category];
   const { referencePoint } = useTrip();
   // Attribution only — independent of whether PlaceImage is currently able
   // to render this photo; the source credit stays valid either way.
@@ -18,16 +22,18 @@ export function PlaceDetail({ place, allPlaces }: { place: Place; allPlaces: Pla
   const directions = useDirectionsLink(place.coordinates, referencePoint?.coordinates, place.name);
 
   return (
-    <article>
-      <div className="relative h-[48vh] min-h-72 w-full overflow-hidden bg-navy-950">
+    <article data-edge={world}>
+      <span hidden data-world={world} />
+      <div className="relative h-[52vh] min-h-72 w-full overflow-hidden bg-navy-950">
         <PlaceImage place={place} sizes="100vw" priority tone="dark" className="object-cover" />
+        <div className="place-edge" aria-hidden="true" />
       </div>
       <div className="mx-auto max-w-4xl px-4 sm:px-6">
-        <div className="board-stand relative z-10 -mt-16">
-          <div className="name-board">
-            <p className="text-lg font-semibold leading-tight">{formatCategoryLabel(place.category)}</p>
-            <h1 className="text-[clamp(2.1rem,8vw,3.6rem)] leading-[0.98]">{place.name}</h1>
-          </div>
+        <div className="mt-6">
+          <Link href={`/explore/${place.category}`} className="inline-flex min-h-11 items-center gap-2 text-lg font-semibold text-saffron-600 underline-offset-4 hover:underline">
+            <span lang="hi">{CATEGORY_HINDI[place.category]}</span> {formatCategoryLabel(place.category)}
+          </Link>
+          <h1 className="text-[clamp(2.3rem,8vw,4.2rem)] leading-[1] text-navy-900">{place.name}</h1>
         </div>
         <p className="mt-5 max-w-2xl text-xl leading-snug text-ink">{place.description}</p>
         <div className="mt-3">

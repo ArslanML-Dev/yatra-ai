@@ -502,8 +502,8 @@ function StartPicker({ start, onChange, dark = false }: { start: StartId; onChan
   );
 }
 
-/** Same colours as the day-plan route dots, one per step. */
-const STEP_COLOR = ["#ffc800", "#c33f67", "#d19a2a", "#5c8a64", "#2f8f9d"];
+/** One colour per step, each dark enough for its white number. */
+const STEP_COLOR = ["#8d4a2f", "#a83a5b", "#8a5a0c", "#2c6b45", "#1f6f73"];
 
 function Step({ n, title, hint, last, children }: { n: number; title: string; hint?: string; last?: boolean; children: React.ReactNode }) {
   const color = STEP_COLOR[(n - 1) % STEP_COLOR.length];

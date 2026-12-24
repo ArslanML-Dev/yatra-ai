@@ -12,6 +12,16 @@ export const metadata: Metadata = {
   description: "Where every photo on Yatra AI comes from, and its licence.",
 };
 
+/** Photos stored with the site for the homepage. All are resized; `change` says what else was done. */
+const HOME_PHOTOS = [
+  { file: "Rumi Darwaza at Night.JPG", by: "Kthankbye", license: "CC BY-SA 4.0", change: "a second copy has the sky cut out" },
+  { file: "Rumi Darwaza Evening beauty.jpg", by: "AJ12119", license: "CC BY-SA 4.0" },
+  { file: "BADA IMAMBARA.JPG", by: "SIDDHARTHGOEL", license: "CC BY-SA 3.0", change: "darkened in dark mode" },
+  { file: "Lucknowi Mutton Matka Dum Biriyani.jpg", by: "Kalesh", license: "CC BY-SA 4.0" },
+  { file: "Malai pan.JPG", by: "Pranaykuma12", license: "CC BY-SA 4.0" },
+  { file: "Woman's Wrapped Garment (Sari) LACMA M.83.105.27 (19 of 21).jpg", by: "Los Angeles County Museum of Art", license: "Public domain", change: "tinted indigo in dark mode" },
+];
+
 /** Lists every place photo with its source and licence (CC BY-SA needs this). */
 export default async function CreditsPage() {
   const places = await getPlaceProvider("lucknow").getAllPlaces("lucknow");
@@ -24,7 +34,20 @@ export default async function CreditsPage() {
       <p className="mt-6 text-ink-soft">
         Train routes and station positions: DataMeet&rsquo;s Indian Railways data (CC0, collected in 2016). Live train details: RailRadar. Airports: OurAirports (public domain). Usual flight routes: Virtual Radar Server standing data (CC0). Live aircraft: adsb.lol contributors (ODbL).
       </p>
-      <ul className="mt-8 flex flex-col divide-y divide-sandstone-300/60">
+      <h2 className="mt-10 text-2xl text-navy-900">On the homepage</h2>
+      <ul className="mt-2 flex flex-col divide-y divide-sandstone-300/60">
+        {HOME_PHOTOS.map((p) => (
+          <li key={p.file} className="py-3 text-sm text-ink-soft">
+            <a href={`https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p.file.replaceAll(" ", "_"))}`} target="_blank" rel="noopener noreferrer" className="text-saffron-600 hover:underline">
+              {p.file.replace(/\.jpe?g$/i, "")}
+            </a>{" "}
+            by {p.by}, {p.license}{p.change ? `; ${p.change}` : ""}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-4 text-sm text-ink-soft">The Urdu lettering is drawn from Gulzar by Borna Izadpanah (SIL Open Font License).</p>
+      <h2 className="mt-10 text-2xl text-navy-900">Places</h2>
+      <ul className="mt-2 flex flex-col divide-y divide-sandstone-300/60">
         {rows.map(({ place, img }) => (
           <li key={img.url} className="py-3 text-sm">
             <Link href={`/place/${place.id}`} className="font-medium text-navy-900 hover:underline">

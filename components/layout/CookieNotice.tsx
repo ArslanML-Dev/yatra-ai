@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 // v2: everyone sees the banner once more after the July 2026 policy update.
 const STORAGE_KEY = "yatra-consent-v2";
@@ -41,7 +42,16 @@ function readConsent(): "seen" | "unset" {
 export function CookieNotice() {
   // The server snapshot "seen" keeps the banner out of the server HTML.
   const consent = useSyncExternalStore(subscribe, readConsent, () => "seen" as const);
-  if (consent !== "unset") return null;
+  // On the homepage it waits for the first scroll, so it never covers the trip box.
+  const [scrolled, setScrolled] = useState(false);
+  const waiting = usePathname() === "/" && !scrolled;
+  useEffect(() => {
+    if (!waiting) return;
+    const check = () => window.scrollY > 200 && setScrolled(true);
+    window.addEventListener("scroll", check, { passive: true });
+    return () => window.removeEventListener("scroll", check);
+  }, [waiting]);
+  if (consent !== "unset" || waiting) return null;
 
   function choose(choice: ConsentChoice) {
     try {

@@ -5,7 +5,7 @@
 import type { Metadata } from "next";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { HotelFinder } from "@/features/hotels/components/HotelFinder";
-import { PageHead } from "@/components/brand/PageHead";
+import { WorldHead } from "@/components/world/WorldHead";
 
 export const metadata: Metadata = {
   title: "Hotels in Lucknow — Yatra AI",
@@ -16,13 +16,15 @@ export default async function HotelsPage() {
   const places = await getPlaceProvider("lucknow").getAllPlaces("lucknow");
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-8 md:py-14">
-      <PageHead title="Where to stay" hi="ठहरने की जगह">
+    <>
+      <WorldHead world="stay" title="Where to stay" hi="ठहरने की जगह">
         Yatra picks a hotel near the places in your plan. Keep it, swap it, or look around by area and check live prices for your dates.
-      </PageHead>
-      <div className="mt-10">
-        <HotelFinder places={places} />
+      </WorldHead>
+      <div className="mx-auto max-w-6xl px-6 py-8 md:py-14">
+        <div>
+          <HotelFinder places={places} />
+        </div>
       </div>
-    </div>
+    </>
   );
 }

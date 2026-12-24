@@ -5,7 +5,7 @@ import { SearchPanel } from "@/features/search/components/SearchPanel";
 export default function NotFound() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6 sm:py-24">
-      <PageHead title="No such platform" hi="रास्ता नहीं मिला">
+      <PageHead title="You’ve lost your way" hi="रास्ता नहीं मिला">
         This page doesn&rsquo;t exist. Search for what you wanted, or head back home.
       </PageHead>
       <div className="mt-8">

@@ -21,7 +21,7 @@ export function Footer() {
       <div className="platform-edge" aria-hidden="true" />
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-6 py-14 lg:grid-cols-[1fr_1.8fr]">
         <div>
-          <Wordmark />
+          <span className="text-ivory"><Wordmark /></span>
           <p className="mt-5 font-semibold text-ivory">Your personalised AI travel companion</p>
           <p className="mt-3 max-w-sm text-body-sm">
             Everything you need to explore India, in one place. Discover the city, find a hotel,
@@ -31,7 +31,7 @@ export function Footer() {
             <span lang="hi">{city.nameHi}</span> · {city.greeting}
           </p>
           <p className="mt-2 text-sm text-ivory/75">
-            The blue stroke on our boards is on purpose. Our painter always runs over the line.
+            The loose thread under our name is on purpose. It is how you know a hand made it.
           </p>
         </div>
 
