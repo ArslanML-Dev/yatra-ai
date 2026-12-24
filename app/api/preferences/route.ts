@@ -6,16 +6,16 @@ import { guardApiRequest } from "@/lib/security/api-guard";
 import { isDeviceId, readPreferences, writePreferences } from "@/lib/db/preferences-db";
 
 /**
- * GET ?device=<uuid> -> { profile } and PUT { device, profile } -> 204.
+ * GET with the header x-yatra-device: <uuid> -> { profile } and PUT { device, profile } -> 204.
  * Saves a traveller's preferences automatically, without an account.
  */
 
 const MAX_BYTES = 6 * 1024;
 
 export async function GET(request: Request): Promise<Response> {
-  const blocked = guardApiRequest(request);
+  const blocked = await guardApiRequest(request);
   if (blocked) return blocked;
-  const device = new URL(request.url).searchParams.get("device");
+  const device = request.headers.get("x-yatra-device") ?? new URL(request.url).searchParams.get("device");
   if (!isDeviceId(device)) return Response.json({ error: "Bad device id" }, { status: 400 });
   try {
     const profile = await readPreferences(device);
@@ -26,7 +26,7 @@ export async function GET(request: Request): Promise<Response> {
 }
 
 export async function PUT(request: Request): Promise<Response> {
-  const blocked = guardApiRequest(request, { maxBodyBytes: MAX_BYTES + 512 });
+  const blocked = await guardApiRequest(request, { maxBodyBytes: MAX_BYTES + 512 });
   if (blocked) return blocked;
   let body: { device?: unknown; profile?: unknown };
   try {

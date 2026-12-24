@@ -7,4 +7,6 @@ export const env = {
   // Optional overrides; lib/ai/gemini.ts has the defaults.
   GEMINI_MODEL: process.env.GEMINI_MODEL,
   GEMINI_BASE_URL: process.env.GEMINI_BASE_URL,
+  // True only on the live site, so tests and previews never touch the shared counters.
+  IS_LIVE: process.env.VERCEL_ENV === "production",
 } as const;

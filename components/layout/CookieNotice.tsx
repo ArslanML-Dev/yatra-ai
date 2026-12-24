@@ -34,7 +34,8 @@ function readConsent(): "seen" | "unset" {
 
 /**
  * What Yatra keeps, said once, on the first visit. There is one button because
- * there is nothing optional to refuse: no advertising or tracking is stored.
+ * there is nothing optional to refuse: no advertising or tracking is stored,
+ * and the daily totals (lib/usage) hold nothing about a person.
  * It stays off the SOS page, where nothing may be in the way.
  */
 export function CookieNotice() {
@@ -69,7 +70,7 @@ export function CookieNotice() {
       className="animate-rise fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-50 rounded-xl border border-sandstone-300 bg-white p-3 shadow-lift lg:inset-x-auto lg:bottom-4 lg:left-4 lg:flex lg:max-w-2xl lg:items-center lg:gap-5"
     >
       <p id="yatra-privacy-choice" className="text-sm leading-snug text-ink">
-        Yatra remembers your trip, saved places and settings in this browser, and in your account if you sign in. No advertising, no tracking.{" "}
+        Yatra remembers your trip, saved places and settings in this browser, and in your account if you sign in. No advertising, no tracking, only anonymous daily totals.{" "}
         <Link href="/privacy" className="font-semibold text-saffron-700 underline underline-offset-2">
           What we keep
         </Link>

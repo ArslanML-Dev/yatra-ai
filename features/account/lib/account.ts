@@ -46,9 +46,10 @@ export function safePath(path: unknown): string {
   return typeof path === "string" && /^\/(?!\/)[\w\-/?=&%.]*$/.test(path) ? path : "/";
 }
 
-async function getJson(url: string): Promise<Record<string, unknown> | null> {
+/** The sync key opens the account's data, so it travels in a header: addresses end up in server logs. */
+async function getJson(url: string, key: string): Promise<Record<string, unknown> | null> {
   try {
-    const res = await fetch(url, { cache: "no-store" });
+    const res = await fetch(url, { cache: "no-store", headers: { "x-yatra-device": key } });
     return res.ok ? ((await res.json()) as Record<string, unknown>) : null;
   } catch {
     return null;
@@ -88,8 +89,8 @@ export async function adoptAccount(key: string, label: string): Promise<void> {
   localStorage.setItem(DEVICE_KEY, key);
   accountStore.set({ username: label });
   const [progressBody, prefsBody] = await Promise.all([
-    getJson(`/api/progress?device=${key}`),
-    getJson(`/api/preferences?device=${key}`),
+    getJson("/api/progress", key),
+    getJson("/api/preferences", key),
   ]);
   const progress = progressBody?.progress as Progress | null | undefined;
   if (progress?.trip) localStorage.setItem(TRIP_KEY, JSON.stringify(progress.trip));

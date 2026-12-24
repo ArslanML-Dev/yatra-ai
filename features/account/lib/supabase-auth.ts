@@ -13,6 +13,10 @@ import { adoptAccount } from "./account";
  */
 
 const headers = { apikey: SUPABASE_KEY, "Content-Type": "application/json" };
+/** Set while the owner signs in to /admin; the callback then hands the token to that page. */
+const ADMIN_PENDING = "yatra-admin-pending";
+const ADMIN_TOKEN = "yatra-admin-token";
+
 const callbackUrl = () => `${window.location.origin}/auth/callback`;
 
 let googleCheck: Promise<boolean> | null = null;
@@ -31,6 +35,55 @@ export function signInWithGoogle(): void {
   // An external page (Supabase, then Google), not an app route.
   // eslint-disable-next-line @next/next/no-location-assign-relative-destination
   window.location.assign(url);
+}
+
+/** Google sign-in for /admin. The traveller account on this browser stays as it is. */
+export function signInToAdmin(): void {
+  sessionStorage.setItem(ADMIN_PENDING, "1");
+  signInWithGoogle();
+}
+
+/** On the callback page: keeps the token for /admin, in this tab only. False for a normal sign-in. */
+export function finishAdminSignIn(accessToken: string): boolean {
+  if (!sessionStorage.getItem(ADMIN_PENDING)) return false;
+  sessionStorage.removeItem(ADMIN_PENDING);
+  sessionStorage.setItem(ADMIN_TOKEN, accessToken);
+  window.location.replace("/admin");
+  return true;
+}
+
+export type UsageReport = {
+  /** How many days it covers. */
+  range: number;
+  since: string;
+  accounts: number;
+  days: { day: string; hits: number }[];
+  totals: { kind: string; label: string; hits: number }[];
+};
+
+/** Reads the totals. The database checks who is asking; "signed-out" also covers an expired hour-long token. */
+export async function readUsageReport(days: number): Promise<UsageReport | "signed-out" | "not-admin" | "down"> {
+  const token = sessionStorage.getItem(ADMIN_TOKEN);
+  if (!token) return "signed-out";
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/usage_report`, {
+      method: "POST",
+      headers: { ...headers, Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ p_days: days }),
+    });
+    if (res.ok) return { ...((await res.json()) as Omit<UsageReport, "range">), range: days };
+    if (res.status === 401) {
+      sessionStorage.removeItem(ADMIN_TOKEN);
+      return "signed-out";
+    }
+    return (await res.text()).includes("not_admin") ? "not-admin" : "down";
+  } catch {
+    return "down";
+  }
+}
+
+export function signOutOfAdmin(): void {
+  sessionStorage.removeItem(ADMIN_TOKEN);
 }
 
 interface Session {

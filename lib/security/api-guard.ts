@@ -15,10 +15,10 @@
  *  4. A per-IP sliding window (30 calls a minute) returns 429 with
  *     Retry-After instead of queueing work.
  *
- * Limits live in this instance's memory: free, zero setup, and fine for
- * one region. To share them across instances, swap `hits` for a Redis
- * store; see docs/engineering/system-design.md.
+ * The window is kept twice: in this server's memory, which is free and
+ * instant, and in a counter all servers share (shared-limit.ts).
  */
+import { takeSharedSlot } from "./shared-limit";
 
 export const API_WINDOW_MS = 60_000;
 export const API_MAX_CALLS_PER_WINDOW = 30;
@@ -32,6 +32,8 @@ const hits = new Map<string, number[]>();
 
 export interface GuardOptions {
   maxBodyBytes?: number;
+  /** A route with its own allowance, so other calls can't use it up. */
+  own?: { scope: string; max: number };
   /** For tests. */
   now?: number;
 }
@@ -65,9 +67,9 @@ export function isScriptClient(request: Request): boolean {
 }
 
 /** Records one call for `key`; returns seconds to wait, or 0 if allowed. */
-export function takeSlot(key: string, now: number = Date.now()): number {
+export function takeSlot(key: string, now: number = Date.now(), max: number = API_MAX_CALLS_PER_WINDOW): number {
   const recent = (hits.get(key) ?? []).filter((t) => now - t < API_WINDOW_MS);
-  if (recent.length >= API_MAX_CALLS_PER_WINDOW) {
+  if (recent.length >= max) {
     hits.set(key, recent);
     return Math.max(1, Math.ceil((recent[0] + API_WINDOW_MS - now) / 1000));
   }
@@ -85,7 +87,7 @@ export function resetApiGuard(): void {
 }
 
 /** Returns a ready error Response when the request must be refused, else null. */
-export function guardApiRequest(request: Request, options: GuardOptions = {}): Response | null {
+export async function guardApiRequest(request: Request, options: GuardOptions = {}): Promise<Response | null> {
   if (isCrossSite(request)) return json(403, "Cross-site requests are not allowed");
   if (isScriptClient(request)) return json(403, "Automated clients are not allowed");
 
@@ -101,7 +103,9 @@ export function guardApiRequest(request: Request, options: GuardOptions = {}): R
     }
   }
 
-  const wait = takeSlot(clientIp(request), options.now);
+  const { scope, max } = options.own ?? { scope: "api", max: API_MAX_CALLS_PER_WINDOW };
+  const ip = clientIp(request);
+  const wait = takeSlot(`${scope}|${ip}`, options.now, max) || (await takeSharedSlot(scope, ip, max));
   if (wait > 0) return json(429, "Too many requests, try again shortly", { "Retry-After": String(wait) });
   return null;
 }

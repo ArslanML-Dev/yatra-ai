@@ -5,6 +5,8 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { env } from "@/config/env";
+import { countUsage } from "@/lib/usage/record";
+import { takeSharedSlot } from "@/lib/security/shared-limit";
 
 /**
  * The ONE place the app talks to Gemini. Every call gets: a schema
@@ -67,13 +69,12 @@ const CACHE_MAX_ENTRIES = 200;
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_CALLS = 20;
 // Backstop when the per-user key is spoofed or rotated: caps total paid
-// calls per server instance per minute.
+// calls per minute, on this server and across all of them.
 const GLOBAL_RATE_LIMIT_MAX_CALLS = 200;
 const GLOBAL_KEY = "*";
 
-// ponytail: in-memory cache + rate limit are per server instance; move
-// both to a shared store (Redis/Upstash) if per-user limits must hold
-// across instances.
+// The cache is per server. The limits are kept here and in the counter all
+// servers share (lib/security/shared-limit.ts).
 const cache = new Map<string, { value: unknown; expiresAt: number }>();
 const callLog = new Map<string, number[]>();
 
@@ -154,7 +155,16 @@ function recentCalls(key: string, now: number): number[] {
 }
 
 /** Sliding-window limit, per user and in total: true if a call may go out now. */
-function takeRateLimitSlot(userKey: string): boolean {
+async function takeRateLimitSlot(userKey: string): Promise<boolean> {
+  const allowed =
+    takeLocalSlot(userKey) &&
+    (await takeSharedSlot("ai", userKey, RATE_LIMIT_MAX_CALLS)) === 0 &&
+    (await takeSharedSlot("ai-all", GLOBAL_KEY, GLOBAL_RATE_LIMIT_MAX_CALLS)) === 0;
+  await countUsage("ai", allowed ? "asked" : "over the limit");
+  return allowed;
+}
+
+function takeLocalSlot(userKey: string): boolean {
   const now = Date.now();
   const mine = recentCalls(userKey, now);
   const all = recentCalls(GLOBAL_KEY, now);
@@ -196,7 +206,7 @@ async function postGenerate<T>(
   const cached = readCache(cacheKey);
   if (cached !== undefined) return { ok: true, data: cached as T, cached: true };
 
-  if (!takeRateLimitSlot(options.userKey)) return { ok: false, reason: "rate-limited" };
+  if (!(await takeRateLimitSlot(options.userKey))) return { ok: false, reason: "rate-limited" };
 
   const baseUrl = env.GEMINI_BASE_URL || DEFAULT_BASE_URL;
   let res: Response;
@@ -213,12 +223,14 @@ async function postGenerate<T>(
   } catch (error) {
     const timedOut = error instanceof Error && error.name === "TimeoutError";
     console.warn(`[gemini] request failed: ${timedOut ? "timeout" : "network"}`);
+    await countUsage("error", timedOut ? "ai timeout" : "ai network");
     return { ok: false, reason: timedOut ? "timeout" : "network" };
   }
 
   if (!res.ok) {
     // Log status only — never the request (it carries the key header).
     console.warn(`[gemini] HTTP ${res.status}`);
+    await countUsage("error", `ai http ${res.status}`);
     return { ok: false, reason: "http-error" };
   }
 
@@ -230,6 +242,7 @@ async function postGenerate<T>(
   }
   const result = parse(body);
   if (result.ok) writeCache(cacheKey, result.data);
+  else await countUsage("error", `ai ${result.reason}`);
   return result;
 }
 
@@ -297,7 +310,7 @@ const LIVE_TOKEN_MS = 90_000;
 export async function createLiveToken(userKey: string, setup: Record<string, unknown>): Promise<GeminiResult<string>> {
   const apiKey = env.GEMINI_API_KEY;
   if (!apiKey) return { ok: false, reason: "no-key" };
-  if (!takeRateLimitSlot(userKey)) return { ok: false, reason: "rate-limited" };
+  if (!(await takeRateLimitSlot(userKey))) return { ok: false, reason: "rate-limited" };
   // Live tokens exist only in v1alpha.
   const baseUrl = (env.GEMINI_BASE_URL || DEFAULT_BASE_URL).replace(/\/v1\w*$/, "");
   const expireTime = new Date(Date.now() + LIVE_TOKEN_MS).toISOString();

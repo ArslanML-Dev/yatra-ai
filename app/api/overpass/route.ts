@@ -47,7 +47,7 @@ async function ask(mirror: string, query: string): Promise<unknown> {
 }
 
 export async function POST(request: Request): Promise<Response> {
-  const blocked = guardApiRequest(request, { maxBodyBytes: 4096 });
+  const blocked = await guardApiRequest(request, { maxBodyBytes: 4096 });
   if (blocked) return blocked;
 
   const form = new URLSearchParams(await request.text());

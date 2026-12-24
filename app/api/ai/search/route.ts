@@ -24,7 +24,7 @@ const schema: JsonSchema = {
  * places from our own guide; ids it makes up are dropped.
  */
 export async function POST(request: Request): Promise<Response> {
-  const blocked = guardApiRequest(request, { maxBodyBytes: 2048 });
+  const blocked = await guardApiRequest(request, { maxBodyBytes: 2048 });
   if (blocked) return blocked;
   const body = (await request.json().catch(() => null)) as { query?: unknown } | null;
   const query = typeof body?.query === "string" ? sanitizeSearchQuery(body.query).trim() : "";

@@ -24,7 +24,7 @@ const schema: JsonSchema = {
  * 503 when AI is off, so the mic says so instead of failing silently.
  */
 export async function POST(request: Request): Promise<Response> {
-  const blocked = guardApiRequest(request, { maxBodyBytes: MAX_AUDIO_BYTES + 2048 });
+  const blocked = await guardApiRequest(request, { maxBodyBytes: MAX_AUDIO_BYTES + 2048 });
   if (blocked) return blocked;
   const body = (await request.json().catch(() => null)) as { audio?: unknown; mimeType?: unknown; lang?: unknown } | null;
   const audio = typeof body?.audio === "string" ? body.audio : "";

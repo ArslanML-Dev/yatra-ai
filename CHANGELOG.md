@@ -4,6 +4,7 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 
 ## Contents
 
+- [0.15.0 - 2026-12-24](#0150---2026-12-24)
 - [0.14.0 - 2026-12-24](#0140---2026-12-24)
 - [0.13.0 - 2026-12-24](#0130---2026-12-24)
 - [0.12.1 - 2026-12-24](#0121---2026-12-24)
@@ -20,6 +21,26 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 - [0.3.0 - 2026-12-18](#030---2026-12-18)
 - [0.2.0 - 2026-12-18](#020---2026-12-18)
 - [0.1.0 - 2026-12-17](#010---2026-12-17)
+
+## [0.15.0] - 2026-12-24
+
+### Added
+- A private usage page at `/admin`: visits, sections, places, searches, AI requests and errors as daily totals. Only accounts listed in `usage_admins` can read it. Nothing about a person is counted, and the privacy page says what is.
+- Request limits shared by every server, in Postgres. Each server's own limits still run first and take over if the database is slow.
+
+### Changed
+- Live SOS tracking has its own request allowance, so other traffic on the same network can't use it up.
+- The server runs in Mumbai, next to the database.
+
+### Fixed
+- "Build my plan" no longer ignores words typed in the box above it.
+- Live SOS positions are now deleted after 24 hours, as the privacy page promises. They were only hidden before.
+- The privacy page now says that travel preferences are saved under a random ID without an account.
+
+### Security
+- The narrator's recordings count against a limit for everyone together.
+- An account's sync key travels in a header, not in the address, so it stays out of server logs.
+- SOS alerts are limited by the address the platform reports, not one the caller can write.
 
 ## [0.14.0] - 2026-12-24
 

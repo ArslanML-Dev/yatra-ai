@@ -60,7 +60,7 @@ function readHistory(raw: unknown): ChatTurn[] {
  * Always 200 with a usable body; `fallback: true` when Gemini wasn't used.
  */
 export async function POST(request: Request): Promise<Response> {
-  const blocked = guardApiRequest(request, { maxBodyBytes: 16 * 1024 });
+  const blocked = await guardApiRequest(request, { maxBodyBytes: 16 * 1024 });
   if (blocked) return blocked;
   const body = (await request.json().catch(() => null)) as { placeId?: unknown; question?: unknown; story?: unknown; history?: unknown; lang?: unknown } | null;
   const place = typeof body?.placeId === "string" ? await getPlaceProvider("lucknow").getPlaceById(body.placeId) : null;
@@ -89,7 +89,7 @@ export async function POST(request: Request): Promise<Response> {
  * (AI busy or off) is cached for five minutes only.
  */
 export async function GET(request: Request): Promise<Response> {
-  const blocked = guardApiRequest(request);
+  const blocked = await guardApiRequest(request);
   if (blocked) return blocked;
   const params = new URL(request.url).searchParams;
   const placeId = params.get("placeId") ?? "";
