@@ -143,6 +143,6 @@
 
 /* ---------- Nearby: one question, eleven answers ---------- */
 
-.picker > .cell { flex: 1 0 28%; padding-inline: 0.4rem; }
+.picker > .cell { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1 0 28%; padding-inline: 0.4rem; }
 @media (min-width: 640px) { .picker > .cell { flex-basis: 15%; } }
 @media (min-width: 1200px) { .picker > .cell { flex-basis: 8%; } }

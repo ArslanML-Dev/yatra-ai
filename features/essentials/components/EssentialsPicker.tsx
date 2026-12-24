@@ -14,7 +14,7 @@ export function EssentialsPicker({ value, onPick }: { value: EssentialCategory |
     <div className="cells picker" role="group" aria-label="What are you looking for?">
       {ESSENTIAL_CATEGORIES.map((category) => (
         <button key={category} type="button" aria-pressed={category === value} onClick={() => onPick(category)} className="cell">
-          <Icon name={ICON[category]} className="mx-auto mb-1.5 block h-7 w-7" />
+          <Icon name={ICON[category]} className="mb-1.5 h-7 w-7" />
           {formatEssentialCategoryLabel(category)}
         </button>
       ))}
