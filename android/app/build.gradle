@@ -1,5 +1,5 @@
 // Yatra AI for Android: a Trusted Web Activity. It opens
-// https://yatra-ai-five.vercel.app full screen in Chrome's engine, so the
+// https://yatra-ai-xi.vercel.app full screen in Chrome's engine, so the
 // app is always the latest website, with the browser's speed and security.
 // Release signing comes from environment variables set by CI
 // (.github/workflows/android.yml); the keystore is never committed.
@@ -7,7 +7,7 @@ plugins {
     id "com.android.application"
 }
 
-def host = "yatra-ai-five.vercel.app"
+def host = "yatra-ai-xi.vercel.app"
 
 android {
     namespace "app.yatraai.twa"
