@@ -5,6 +5,8 @@
 // Note: Architected and developed solely by ArslanML-Dev.
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { base64 } from "@/lib/voice/base64";
+import { LiveWords } from "@/lib/voice/live-words";
 import { VoiceActivity } from "@/lib/voice/voice-activity";
 import { toWav } from "@/lib/voice/wav";
 
@@ -13,6 +15,8 @@ export type VoiceStatus = "idle" | "asking" | "listening" | "transcribing" | "er
 /** Longest recording. The mic stops sooner, after a pause. */
 const RECORD_MAX_MS = 20_000;
 const SAMPLE_MS = 100;
+/** The boxes take this many characters. */
+const MAX_TEXT = 500;
 
 const MESSAGE = {
   denied: "The microphone is blocked. Allow it for this site in your browser settings, then tap again.",
@@ -43,12 +47,6 @@ function audioContext(): AudioContext | null {
   }
 }
 
-function base64(bytes: Uint8Array): string {
-  let bin = "";
-  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return btoa(bin);
-}
-
 async function transcribe(audio: Blob, lang: string): Promise<{ text: string } | { failure: Failure }> {
   if (!navigator.onLine) return { failure: "offline" };
   try {
@@ -72,26 +70,32 @@ interface Session {
   ctx: AudioContext | null;
   stream?: MediaStream;
   recorder?: MediaRecorder;
+  live?: LiveWords;
   timers: ReturnType<typeof setTimeout>[];
 }
 
 function release(session: Session) {
   session.timers.forEach(clearTimeout);
   session.stream?.getTracks().forEach((t) => t.stop());
+  session.live?.close();
   if (session.ctx && session.ctx.state !== "closed") void session.ctx.close();
 }
 
 /**
- * Tap, speak, get text. Every browser records with MediaRecorder and our
- * server transcribes with Gemini, because built-in recognition is missing or
- * silently deaf in several browsers. It stops by itself after a pause, on a
- * second tap, or when the page is left.
+ * Tap, speak, and the words appear as you say them: `onText` gets the whole
+ * sentence so far, again and again. Every browser uses Gemini's live
+ * transcription, because built-in recognition is missing or silently deaf in
+ * several browsers (Brave, for one). A recording runs alongside, and is
+ * transcribed at the end if live words fail. It stops by itself after a pause,
+ * on a second tap, or when the page is left.
  */
 export function useVoiceInput(lang: string, onText: (text: string) => void) {
   const [status, setStatus] = useState<VoiceStatus>("idle");
   const [message, setMessage] = useState<string | null>(null);
   /** 0 to 1, so the button can show that it hears you. */
   const [level, setLevel] = useState(0);
+  /** True once words are showing in the box. */
+  const [hasWords, setHasWords] = useState(false);
   const current = useRef<Session | null>(null);
 
   const cancel = useCallback(() => {
@@ -120,7 +124,14 @@ export function useVoiceInput(lang: string, onText: (text: string) => void) {
     current.current = session;
     void session.ctx?.resume();
     setMessage(null);
+    setHasWords(false);
     setStatus("asking");
+    const live = new LiveWords(lang, session.ctx, (text) => {
+      if (session.cancelled) return;
+      setHasWords(true);
+      onText(text.slice(0, MAX_TEXT));
+    });
+    session.live = live;
 
     try {
       session.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
@@ -141,6 +152,7 @@ export function useVoiceInput(lang: string, onText: (text: string) => void) {
     session.recorder = recorder;
     const stop = () => recorder.state === "recording" && recorder.stop();
     const activity = watch(session, stop, setLevel);
+    if (session.ctx) void live.listen(session.ctx, session.stream);
 
     const chunks: Blob[] = [];
     recorder.ondataavailable = (e) => chunks.push(e.data);
@@ -149,11 +161,18 @@ export function useVoiceInput(lang: string, onText: (text: string) => void) {
       session.timers.forEach(clearTimeout);
       session.stream?.getTracks().forEach((t) => t.stop());
       setLevel(0);
-      if (activity && !activity.heard) {
+      if (activity && !activity.heard && !live.text) {
         release(session);
         return fail("silent");
       }
       setStatus("transcribing");
+      const words = await live.finish();
+      if (session.cancelled) return;
+      if (words) {
+        release(session);
+        setStatus("idle");
+        return onText(words.slice(0, MAX_TEXT));
+      }
       const recording = new Blob(chunks, { type: recorder.mimeType || mimeType });
       const audio = (session.ctx && (await toWav(recording, session.ctx))) ?? recording;
       release(session);
@@ -177,7 +196,14 @@ export function useVoiceInput(lang: string, onText: (text: string) => void) {
     }
   }, [cancel]);
 
-  return { status, message, level, start, stop };
+  /** Stops at once and leaves the box as it is. */
+  const dismiss = useCallback(() => {
+    cancel();
+    setStatus("idle");
+    setLevel(0);
+  }, [cancel]);
+
+  return { status, message, level, hasWords, start, stop, dismiss };
 }
 
 /** Samples the loudness and stops the recording at the end of the sentence.

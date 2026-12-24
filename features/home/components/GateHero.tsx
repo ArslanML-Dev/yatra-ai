@@ -57,6 +57,7 @@ export function GateHero() {
           <div className="flex min-w-0 flex-1 items-center gap-1">
             <input
               id="hero-trip"
+              autoComplete="off"
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder="2 days, kebabs, monuments"

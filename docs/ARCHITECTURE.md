@@ -45,7 +45,7 @@ Code is grouped by feature. A feature folder holds that feature's components and
 
 ```
 app/                     routes only: pages, layouts, route handlers
-  api/ai/*               Gemini endpoints (plan, edit, place, rank, share, budget, localize, status)
+  api/ai/*               Gemini endpoints (plan, edit, place, rank, share, budget, localize, listen, transcribe, status)
   api/nearby-essentials  LocationIQ fallback for nearby essentials
 features/
   search/                site-wide search: index, fuzzy matching, recent searches, UI
