@@ -15,7 +15,7 @@
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
-I live in Lucknow. If you don't, planning a trip here means hours of tabs before you even know which places are near each other. Yatra AI is your personalised AI travel companion: you write one sentence, the way you'd text a friend, and get a day-by-day plan you can change. I built it for Smart India Hackathon 2026.
+I live in Lucknow. If you don't, planning a trip here means hours of tabs before you even know which places are near each other. Yatra AI is your personalised AI travel companion: you write one sentence, the way you'd text a friend, and get a day-by-day plan you can change. An early version was built for Smart India Hackathon 2026, and I'm still building it.
 
 <h2>
   <picture>
