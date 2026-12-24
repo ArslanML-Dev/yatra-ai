@@ -1,0 +1,249 @@
+/* Passages: how one page becomes the next (lib/nav/passages.ts).
+ *
+ * The browser keeps a picture of the old page (.page-exit) and of the new one
+ * (.page-enter); these rules move and cut the two. .passage is the layer over
+ * them (components/motion/Passage.tsx), with three empty <i> to draw with.
+ * Pages without a passage keep the short fade in globals.css. All of it is
+ * about a second, and none of it exists for reduced motion.
+ */
+
+.passage, .passage-cuts { display: none; }
+::view-transition { pointer-events: none; }
+
+/* SOS is there at once. */
+:root:has([data-passage="none"])::view-transition-group(*),
+:root:has([data-passage="none"])::view-transition-old(*),
+:root:has([data-passage="none"])::view-transition-new(*) { animation: none; }
+:root:has([data-passage="none"])::view-transition-old(*) { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:active-view-transition .passage[data-passage]:not([hidden], [data-passage="none"]) {
+    display: block; position: fixed; inset: 0; z-index: 60; overflow: hidden; pointer-events: none; contain: strict; view-transition-name: passage;
+  }
+  .passage > i { position: absolute; inset: 0; animation: var(--t) var(--cut) linear both; }
+  ::view-transition-group(passage) { z-index: 3; animation: none; }
+  ::view-transition-old(passage) { display: none; }
+  ::view-transition-new(passage) { animation: none; }
+
+  :root:has([data-passage]:not([hidden])) { --cut: 0ms; --t: 800ms; --glide: cubic-bezier(0.45, 0.05, 0.25, 1); }
+  :root:has([data-passage="gate"]:not([hidden])) { --t: 950ms; }
+
+  /* Both pages stay inside the window between the top bar and the phone's tabs. */
+  :root:has([data-passage]:not([hidden], [data-passage="none"])) {
+    &::view-transition-group(.page-exit) { clip-path: rect(calc(var(--from-y, 0px) + max(0px, var(--to-top, 0px) - var(--from-top, 0px))) 100vw calc(var(--from-y, 0px) + var(--floor, 100vh) - var(--from-top, 0px)) 0); }
+    &::view-transition-group(.page-enter) { clip-path: rect(var(--to-y, 0) 100vw calc(var(--to-y, 0px) + var(--floor, 100vh) - var(--to-top, 0px)) 0); }
+    &::view-transition-old(.page-exit) { animation: p-leave var(--t) var(--cut) linear both; transform-origin: 50vw calc(var(--from-y, 0px) + 40vh); background: var(--from-ground); }
+    &::view-transition-new(.page-enter) { animation: p-stay var(--t) var(--cut) linear both; transform-origin: 50vw calc(var(--to-y, 0px) + 40vh); background: var(--color-ivory); }
+  }
+  /* The photo you tapped holds still while the passage begins, then glides to its place. */
+  :root:has([data-passage]:not([hidden], [data-passage="none"])) {
+    &::view-transition-group(.world-morph) { z-index: 1; }
+    &::view-transition-group(.world-morph), &::view-transition-old(.world-morph), &::view-transition-new(.world-morph) { animation-delay: 220ms; animation-duration: 460ms; }
+  }
+  /* These two cover the whole screen, top bar included, so the old page needn't make room. */
+  :root:has([data-passage="gate"]:not([hidden]))::view-transition-group(.page-exit),
+  :root:has([data-passage="shutters"]:not([hidden]))::view-transition-group(.page-exit) { clip-path: rect(max(0px, var(--from-y, 0px) - 6rem) 100vw calc(var(--from-y, 0px) + 100vh) 0); }
+  @keyframes p-stay { from, to { opacity: 1; } }
+  @keyframes p-leave { 0%, 70% { opacity: 1; } to { opacity: 0; } }
+  @keyframes p-cut-out { 0%, 18% { opacity: 1; } 19%, to { opacity: 0; } }
+  @keyframes p-old-under { 0% { opacity: 1; } 34%, to { opacity: 0; } }
+  @keyframes p-new-under { 0%, 24% { opacity: 0; } 50%, to { opacity: 1; } }
+
+  /* Gate: you walk through Rumi Darwaza and the city is on the other side. */
+  :root:has([data-passage="gate"]:not([hidden])) {
+    &::view-transition-old(.page-exit) { animation: p-cut-out var(--t) var(--cut) linear both, p-lean var(--t) var(--cut) ease-in both; }
+    &::view-transition-new(.page-enter) { animation: p-beyond var(--t) var(--cut) cubic-bezier(0.3, 0.1, 0.2, 1) both; }
+  }
+  @keyframes p-lean { to { transform: scale(1.3); } }
+  @keyframes p-beyond { 0%, 16% { opacity: 0; } 17% { opacity: 1; } from { transform: scale(0.55); } to { opacity: 1; transform: none; } }
+  [data-passage="gate"] > i:nth-child(1) { background: radial-gradient(38% 52% at 50% 52%, #ffc873, #f0a043 55%, transparent); animation-name: p-gate-glow; }
+  [data-passage="gate"] > i:nth-child(2) { background: url("/lucknow/passage-gate-wide.webp") 50% 50% / cover; animation: p-gate var(--t) var(--cut) both; }
+  @media (max-width: 767px) { [data-passage="gate"] > i:nth-child(2) { background-image: url("/lucknow/passage-gate-phone.webp"); } }
+  @keyframes p-gate-glow { 0% { opacity: 0; } 18%, 26% { opacity: 1; } 62%, to { opacity: 0; } }
+  @keyframes p-gate {
+    0% { opacity: 0; transform: scale(1); animation-timing-function: cubic-bezier(0.3, 0, 0.7, 0.75); }
+    17% { opacity: 1; transform: scale(1.08); animation-timing-function: cubic-bezier(0.5, 0.05, 0.85, 0.55); }
+    94% { opacity: 1; }
+    to { opacity: 0; transform: scale(9); }
+  }
+
+  /* Heritage: night ahead of the light, day behind it, a jali's shadow between. */
+  :root:has([data-passage="light"]:not([hidden]))::view-transition-new(.page-enter) {
+    -webkit-mask: linear-gradient(105deg, #000 46%, transparent 54%) 0 0 / 300vw 100vh repeat-y; mask: linear-gradient(105deg, #000 46%, transparent 54%) 0 0 / 300vw 100vh repeat-y;
+    animation: p-light-page var(--t) var(--cut) var(--glide) both;
+  }
+  @keyframes p-light-page { from { -webkit-mask-position: -200vw 0; mask-position: -200vw 0; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
+  [data-passage="light"] > i { right: auto; width: 300vw; animation: p-light var(--t) var(--cut) var(--glide) both; }
+  [data-passage="light"] > i:nth-child(1) { background: linear-gradient(105deg, transparent 40%, rgb(255 214 140 / 0.75) 47%, rgb(226 122 84 / 0.7) 51%, rgb(58 24 52 / 0.72) 57%, rgb(30 14 40 / 0.6) 66%, rgb(30 14 40 / 0.5)); }
+  [data-passage="light"] > i:nth-child(2) {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' fill='none' stroke='%23381408' stroke-width='5'%3E%3Cpath d='M36 0L45 27 72 36 45 45 36 72 27 45 0 36 27 27zM0 0l14 14M72 0L58 14M0 72l14-14M72 72L58 58'/%3E%3C/svg%3E");
+    -webkit-mask: linear-gradient(105deg, transparent 41%, #000 49%, transparent 58%); mask: linear-gradient(105deg, transparent 41%, #000 49%, transparent 58%); opacity: 0.55;
+  }
+  @keyframes p-light { from { transform: translateX(-200vw); } to { transform: none; } }
+
+  /* Food: the lid comes off. */
+  :root:has([data-passage="steam"]:not([hidden])) {
+    &::view-transition-old(.page-exit) { animation: p-old-under var(--t) var(--cut) linear both; }
+    &::view-transition-new(.page-enter) { animation: p-new-under var(--t) var(--cut) linear both, p-nearer var(--t) var(--cut) var(--glide) both; }
+  }
+  @keyframes p-nearer { from { transform: scale(1.06); } }
+  [data-passage="steam"] > i:nth-child(1) { background: radial-gradient(90% 90% at 50% 75%, #b8652a, #6b2f14 60%, #3f1a0b); animation-name: p-steam-air; }
+  [data-passage="steam"] > i:nth-child(n + 2) { inset: -30% -20%; background: url("/lucknow/passage-steam.webp") 50% 50% / cover; animation-name: p-steam-a; }
+  [data-passage="steam"] > i:nth-child(3) { scale: -1 1; animation-name: p-steam-b; }
+  @keyframes p-steam-air { 0% { opacity: 0; } 32% { opacity: 0.85; } 72%, to { opacity: 0; } }
+  @keyframes p-steam-a { 0% { opacity: 0; transform: translateY(26%); } 34% { opacity: 1; } to { opacity: 0; transform: translate(6%, -30%) scale(1.45); } }
+  @keyframes p-steam-b { 0% { opacity: 0; transform: translateY(40%) scale(1.2); } 45% { opacity: 0.85; } to { opacity: 0; transform: translate(-8%, -16%) scale(1.7); } }
+
+  /* Shopping: a thread is drawn across, then a seam follows it and the next page is sewn on. */
+  :root:has([data-passage="thread"]:not([hidden]))::view-transition-new(.page-enter) { animation: p-sew var(--t) var(--cut) var(--glide) both; }
+  @keyframes p-sew { 0%, 12% { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  [data-passage="thread"] > i:nth-child(1) { inset: 46vh 0 auto; height: 3px; background: #b3315c; transform-origin: 0 0; animation: p-thread var(--t) var(--cut) ease-out both, p-pull var(--t) var(--cut) var(--glide) both; }
+  [data-passage="thread"] > i:nth-child(2) {
+    right: auto; left: -6rem; width: 6.5rem;
+    background:
+      repeating-linear-gradient(#b3315c 0 14px, transparent 14px 23px) calc(100% - 26px) 0 / 3px 100% no-repeat,
+      linear-gradient(90deg, rgb(90 20 50 / 0.3), transparent 30% 60%, rgb(90 20 50 / 0.18) 76%, transparent 84%),
+      linear-gradient(rgb(255 246 244 / 0.62) 0 0),
+      url("/lucknow/chikan-muslin.webp") 40% 40% / 380px auto;
+    -webkit-mask: linear-gradient(#000 0 0) left / calc(100% - 14px) 100% no-repeat, radial-gradient(circle at 0 50%, #000 14px, transparent 14.5px) top right / 14px 28px repeat-y;
+    mask: linear-gradient(#000 0 0) left / calc(100% - 14px) 100% no-repeat, radial-gradient(circle at 0 50%, #000 14px, transparent 14.5px) top right / 14px 28px repeat-y;
+    animation: p-seam var(--t) var(--cut) var(--glide) both;
+  }
+  @keyframes p-thread { 0% { transform: scaleX(0); } 45%, to { transform: none; } }
+  @keyframes p-pull { 0%, 12% { clip-path: inset(0); } to { clip-path: inset(0 0 0 100%); } }
+  @keyframes p-seam { 0%, 12% { transform: none; } to { transform: translateX(calc(100vw + 1.5rem)); } }
+
+  /* Parks: under the neem for a moment, then the branches part. */
+  :root:has([data-passage="leaves"]:not([hidden])) {
+    &::view-transition-old(.page-exit) { animation: p-old-under var(--t) var(--cut) linear both; }
+    &::view-transition-new(.page-enter) { animation: p-new-under var(--t) var(--cut) linear both; }
+  }
+  [data-passage="leaves"] > i:nth-child(1) { background: linear-gradient(115deg, #0c2a1c, #1f5236 60%, #3c7747); animation-name: p-shade; }
+  [data-passage="leaves"] > i:nth-child(n + 2) { inset: -45% 25% -45% -30%; background: url("/lucknow/passage-leaves.webp") 100% 50% / cover; animation-name: p-branch; }
+  [data-passage="leaves"] > i:nth-child(3) { inset: -45% -30% -45% 25%; scale: -1 1; }
+  @media (orientation: portrait) {
+    [data-passage="leaves"] > i:nth-child(n + 2) { inset: -10% 5% -10% -50%; background-position: 72% 50%; -webkit-mask: linear-gradient(90deg, #000 62%, transparent 92%); mask: linear-gradient(90deg, #000 62%, transparent 92%); }
+    [data-passage="leaves"] > i:nth-child(3) { inset: -10% -50% -10% 5%; }
+  }
+  @keyframes p-shade { 0% { opacity: 0; } 32%, 38% { opacity: 0.9; } 78%, to { opacity: 0; } }
+  @keyframes p-branch {
+    0% { transform: translateX(-90%) rotate(-16deg); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+    36% { transform: none; animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0.4); }
+    to { transform: translateX(-105%) rotate(-24deg); }
+  }
+
+  /* Riverfront: dusk falls, and the page opens from the line where the water meets the sky. */
+  :root:has([data-passage="river"]:not([hidden])) {
+    &::view-transition-group(.page-exit) { background: linear-gradient(#15304a, #0d2032); }
+    &::view-transition-old(.page-exit) { animation: p-old-under var(--t) var(--cut) linear both; }
+    &::view-transition-new(.page-enter) { animation: p-horizon var(--t) var(--cut) var(--glide) both; }
+  }
+  @keyframes p-horizon {
+    0%, 22% { clip-path: rect(calc(var(--to-y, 0px) + 50vh - var(--to-top, 0px)) 100vw calc(var(--to-y, 0px) + 50vh - var(--to-top, 0px)) 0); }
+    to { clip-path: rect(var(--to-y, 0px) 100vw calc(var(--to-y, 0px) + 100vh) 0); }
+  }
+  [data-passage="river"] > i:nth-child(n + 2) { inset: calc(50vh - 1px) 0 auto; height: 2px; background: linear-gradient(90deg, transparent, #f4bd8c 30% 70%, transparent); animation: p-bank-up var(--t) var(--cut) var(--glide) both; }
+  [data-passage="river"] > i:nth-child(3) { animation-name: p-bank-down; }
+  [data-passage="river"] > i:nth-child(1) { display: none; }
+  @keyframes p-bank-up { 0% { opacity: 0; transform: scaleX(0); } 22% { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-50vh); } }
+  @keyframes p-bank-down { 0% { opacity: 0; transform: scaleX(0); } 22% { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(50vh); } }
+
+  /* Museums and hotels: the room goes dark, then someone lights the lamp. */
+  :root:has([data-passage="lamp"]:not([hidden])) {
+    &::view-transition-group(.page-exit) { background: #1c0f16; }
+    &::view-transition-old(.page-exit) { animation: p-old-under var(--t) var(--cut) linear both; }
+    &::view-transition-new(.page-enter) {
+      -webkit-mask: radial-gradient(closest-side, #000 45%, transparent) no-repeat; mask: radial-gradient(closest-side, #000 45%, transparent) no-repeat;
+      animation: p-lamp var(--t) var(--cut) cubic-bezier(0.6, 0, 0.4, 1) both;
+    }
+  }
+  @keyframes p-lamp {
+    0%, 20% { -webkit-mask-size: 0 0; mask-size: 0 0; -webkit-mask-position: 50vw 34vh; mask-position: 50vw 34vh; }
+    to { -webkit-mask-size: 340vmax 340vmax; mask-size: 340vmax 340vmax; -webkit-mask-position: calc(50vw - 170vmax) calc(34vh - 170vmax); mask-position: calc(50vw - 170vmax) calc(34vh - 170vmax); }
+  }
+  [data-passage="lamp"] > i:nth-child(1) { background: radial-gradient(60vmax 50vmax at 50% 42%, rgb(255 206 128 / 0.8), rgb(255 180 90 / 0.25) 50%, transparent); animation-name: p-lamplight; }
+  @keyframes p-lamplight { 0%, 16% { opacity: 0; } 42% { opacity: 1; } to { opacity: 0; } }
+
+  /* Travel: the page pulls in like a train and comes to rest. */
+  :root:has([data-passage="train"]:not([hidden])) {
+    &::view-transition-old(.page-exit) { animation: p-depart var(--t) var(--cut) cubic-bezier(0.5, 0.05, 0.12, 1) both; }
+    &::view-transition-new(.page-enter) { animation: p-arrive var(--t) var(--cut) cubic-bezier(0.5, 0.05, 0.12, 1) both; }
+  }
+  @keyframes p-depart { to { transform: translateX(-100vw); } }
+  @keyframes p-arrive { from { transform: translateX(100vw); } }
+  [data-passage="train"] > i:nth-child(1) { inset: var(--to-top, 0) auto 0 100vw; width: 16vw; margin-left: -8vw; background: linear-gradient(90deg, transparent, #22303c 30%, #46596a 48%, #22303c 70%, transparent); animation: p-pillar var(--t) var(--cut) cubic-bezier(0.5, 0.05, 0.12, 1) both; }
+  @keyframes p-pillar { to { transform: translateX(-108vw); } }
+
+  /* Trips: a jharokha's shutters. */
+  :root:has([data-passage="shutters"]:not([hidden])) {
+    &::view-transition-old(.page-exit) { animation: p-cut-out var(--t) var(--cut) linear both; }
+    &::view-transition-new(.page-enter) { animation: p-room var(--t) var(--cut) var(--glide) both; }
+  }
+  @keyframes p-room { 0%, 18% { opacity: 0; transform: scale(0.94); } 19% { opacity: 1; } to { opacity: 1; transform: none; } }
+  [data-passage="shutters"] { perspective: 130vmax; }
+  [data-passage="shutters"] > i:nth-child(n + 2) {
+    right: 50%; transform-origin: 0 50%; border: 1.1rem solid #17213f; border-right-width: 0.6rem; box-shadow: inset 0 0 0 2px #b98a45, inset 0 0 5rem rgb(8 12 30 / 0.7);
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' fill='none' stroke='%23202c55' stroke-width='11'%3E%3Cpath d='M36 0L45 27 72 36 45 45 36 72 27 45 0 36 27 27zM0 0l14 14M72 0L58 14M0 72l14-14M72 72L58 58'/%3E%3C/svg%3E") 50% 50%,
+      radial-gradient(90% 75% at var(--sill, 100%) 55%, #ffd78f, #c9742f 45%, #3a1f2c);
+    animation: p-shutter var(--t) var(--cut) both;
+  }
+  [data-passage="shutters"] > i:nth-child(3) { right: 0; left: 50%; transform-origin: 100% 50%; border-width: 1.1rem 1.1rem 1.1rem 0.6rem; --swing: 98deg; --sill: 0%; }
+  @keyframes p-shutter {
+    0% { opacity: 0; }
+    18%, 24% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
+    90% { opacity: 1; }
+    to { opacity: 0; transform: rotateY(var(--swing, -98deg)); }
+  }
+
+  /* Nearby: the shop lets its awning down. */
+  :root:has([data-passage="awning"]:not([hidden])) { --t: 650ms; }
+  :root:has([data-passage="awning"]:not([hidden]))::view-transition-old(.page-exit) { animation-duration: calc(var(--t) * 0.75); }
+  :root:has([data-passage="awning"]:not([hidden]))::view-transition-new(.page-enter) { animation: p-unroll var(--t) var(--cut) var(--glide) both; }
+  @keyframes p-unroll { from { clip-path: rect(0 100vw var(--to-y, 0px) 0); } to { clip-path: rect(0 100vw calc(var(--to-y, 0px) + 100vh) 0); } }
+  [data-passage="awning"] > i:nth-child(1) {
+    inset: calc(var(--to-top, 0px) - 4.5rem) 0 auto; height: 5.5rem; background: linear-gradient(transparent 60%, rgb(0 0 0 / 0.18)), repeating-linear-gradient(90deg, #0f4d51 0 3rem, #f1e6cc 3rem 6rem);
+    -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 1.5rem) no-repeat, radial-gradient(circle at 50% 0, #000 1.5rem, transparent 1.53rem) bottom left / 3rem 1.5rem repeat-x;
+    mask: linear-gradient(#000 0 0) top / 100% calc(100% - 1.5rem) no-repeat, radial-gradient(circle at 50% 0, #000 1.5rem, transparent 1.53rem) bottom left / 3rem 1.5rem repeat-x;
+    animation: p-let-down var(--t) var(--cut) var(--glide) both;
+  }
+  @keyframes p-let-down { to { transform: translateY(calc(100vh + 1rem)); } }
+
+  /* Kids: the page catches the wind. */
+  :root:has([data-passage="kite"]:not([hidden])) {
+    &::view-transition-group(.page-exit) { background: linear-gradient(#17567f, #2f7ba6); }
+    &::view-transition-old(.page-exit) { animation: p-old-under var(--t) var(--cut) linear both; }
+    &::view-transition-new(.page-enter) { animation: p-kite-x var(--t) var(--cut) cubic-bezier(0.3, 0, 0.2, 1) both, p-kite-y var(--t) var(--cut) cubic-bezier(0.2, 0.75, 0.2, 1) both; }
+  }
+  @keyframes p-kite-x { from { translate: -34vw 0; rotate: -9deg; } }
+  @keyframes p-kite-y { from { transform: translateY(100vh); } }
+
+  /* The first time you go somewhere, two photos of it are cut in like clips in a reel; then the
+     passage starts from the second one. Order, bottom up: old page, photos, new page, passage. */
+  :root:has(.passage-cuts:not([hidden])):has([data-passage]:not([hidden])) {
+    --cut: 400ms;
+    &::view-transition-old(.page-exit) { animation: p-rush 120ms cubic-bezier(0.5, 0, 0.9, 0.5) both; }
+    &::view-transition-group(.page-enter) { z-index: 2; }
+    &::view-transition-old(.world-morph) { display: none; }
+    &::view-transition-group(.world-morph) { z-index: 3; animation: none; }
+    &::view-transition-new(.world-morph) { animation: p-new-under var(--t) var(--cut) linear both; }
+    &::view-transition-group(passage) { z-index: 4; }
+    &::view-transition-new(passage) { animation: p-join 120ms 300ms both; }
+  }
+  :root:active-view-transition .passage-cuts:not([hidden]) {
+    display: block; position: fixed; inset: 0; z-index: 59; overflow: hidden; pointer-events: none; contain: strict; view-transition-name: passage-cuts;
+  }
+  ::view-transition-group(passage-cuts) { z-index: 1; animation: none; }
+  ::view-transition-old(passage-cuts) { display: none; }
+  ::view-transition-new(passage-cuts) { animation: p-photos var(--t) var(--cut) linear both; }
+  .passage-cuts > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+  .passage-cuts > img:nth-child(1) { animation: p-cut-1 170ms 110ms cubic-bezier(0.1, 0.6, 0.6, 0.9); }
+  .passage-cuts > img:nth-child(2) { animation: p-cut-2 900ms 260ms cubic-bezier(0.08, 0.75, 0.2, 1) both; }
+  @keyframes p-join { from { opacity: 0; } }
+  @keyframes p-rush { 99% { opacity: 1; } to { opacity: 0; transform: scale(1.5); } }
+  @keyframes p-cut-1 { from { opacity: 1; transform: scale(1.5); } to { opacity: 1; transform: scale(1.12) translateX(-3%); } }
+  @keyframes p-cut-2 { 0% { opacity: 0; transform: scale(1.5) translateX(14%) skewX(-7deg); } 0.1% { opacity: 1; } to { opacity: 1; transform: scale(1.08); } }
+  @keyframes p-photos { 0%, 70% { opacity: 1; } to { opacity: 0; } }
+  :root:has(:is([data-passage="gate"], [data-passage="shutters"]):not([hidden]))::view-transition-new(passage-cuts) { animation-name: p-cut-out; }
+  :root:has([data-passage="train"]:not([hidden]))::view-transition-new(passage-cuts) { animation: p-depart var(--t) var(--cut) cubic-bezier(0.5, 0.05, 0.12, 1) both; }
+}

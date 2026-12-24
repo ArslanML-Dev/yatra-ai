@@ -4,6 +4,7 @@
 
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { selectMonumentHighlights } from "@/lib/data/select-homepage-highlights";
+import { OpeningReel } from "@/features/home/components/OpeningReel";
 import { GateHero } from "@/features/home/components/GateHero";
 import { QuickTasks } from "@/features/home/components/QuickTasks";
 import { ArchWindows } from "@/features/home/components/ArchWindows";
@@ -23,6 +24,7 @@ export default async function Home() {
 
   return (
     <div>
+      <OpeningReel />
       <GateHero />
       <QuickTasks />
       <div className="mx-auto max-w-7xl px-4 empty:hidden sm:px-6">
