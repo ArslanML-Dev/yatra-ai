@@ -5,6 +5,8 @@
 import type { Coordinates } from "@/types/place";
 import { haversineDistanceKm } from "@/lib/geo/distance";
 import type { RouteStep } from "./route";
+import { NAV_PHRASES, stepPhrases, turnId } from "./nav-phrases";
+import { navDistance, navPhrase, navText } from "./nav-text";
 import type { IconName } from "@/components/ui/icon-paths";
 
 /** Further than this from the route line counts as off route. */
@@ -96,4 +98,31 @@ export const REMIND_M = { walk: [25], drive: [90, 400, 2000] } as const;
 export function spokenStep(step: RouteStep, toTurnM: number, lang: NavVoiceLang, now = false): string {
   if (now) return lang === "hi" ? `अब ${stepTextHi(step)}` : `Now, ${step.text.charAt(0).toLowerCase()}${step.text.slice(1)}`;
   return lang === "hi" ? `${spokenDistance(toTurnM, "hi")}, ${stepTextHi(step)}` : `${spokenDistance(toTurnM, "en")}, ${step.text}`;
+}
+
+/** One recorded phrase as text in the voice language. */
+export function phraseIn(id: string, lang: string): string {
+  const text = navText(lang);
+  return text ? navPhrase(text, id) : NAV_PHRASES[id][lang === "hi-IN" ? "hi" : "en"];
+}
+
+/** The instruction on screen. Outside English and Hindi the road's name stands apart, so no language needs its grammar. */
+export function stepIn(step: RouteStep, lang: string): { text: string; road?: string } {
+  const text = navText(lang);
+  if (text) return { text: navPhrase(text, turnId(step)), road: step.name || undefined };
+  return { text: lang === "hi-IN" ? stepTextHi(step) : step.text };
+}
+
+/** The distance on screen: "in 350 m", or its translation. */
+export function distanceIn(m: number, lang: string): string {
+  const text = navText(lang);
+  return text ? navDistance(text, m) : lang === "hi-IN" ? spokenDistance(m, "hi") : inDistance(m);
+}
+
+/** The line a device's voice reads when there is no recording. */
+export function spokenIn(step: RouteStep, toTurnM: number, lang: string, now = false): string {
+  const text = navText(lang);
+  if (!text) return spokenStep(step, toTurnM, lang === "hi-IN" ? "hi" : "en", now);
+  const [, turn] = stepPhrases(step, toTurnM, now);
+  return `${now ? text.now : navDistance(text, toTurnM)}, ${navPhrase(text, turn)}`;
 }

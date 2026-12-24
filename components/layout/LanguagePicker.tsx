@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { LANGUAGES, languageFor } from "@/lib/i18n/languages";
 import { VOICE_FALLBACK_EVENT, useVoiceKind, useVoiceLanguage, voiceKind, voiceLanguage } from "@/lib/i18n/voice-language";
 import { primeSpeech } from "@/features/audio-guide/lib/speak-text";
-import { speakPhrases } from "@/features/audio-guide/lib/recorded";
+import { hasPhrases, speakPhrases } from "@/features/audio-guide/lib/recorded";
 import { SITE_TEXT_UNAVAILABLE_EVENT, siteText, startSiteTranslation, useSiteText } from "@/lib/i18n/site-text";
 
 /**
@@ -106,7 +106,7 @@ export function LanguagePicker() {
             ))}
           </select>
 
-          {(english || lang === "hi-IN") && (
+          {hasPhrases(lang) && (
             <div role="group" aria-label="Voice" className="mt-3 flex gap-2">
               {(["woman", "man"] as const).map((k) => (
                 <button
