@@ -28,13 +28,15 @@ export interface RailIndex {
   trains: TrainName[];
 }
 
+export const railStations = (): Promise<Station[]> =>
+  load<[string, string, number, number, number][]>("stations").then((s) => s.map(([code, name, lat, lng, trains]) => ({ code, name, at: { lat, lng }, trains })));
+
 let index: Promise<RailIndex> | null = null;
 export function railIndex(): Promise<RailIndex> {
   index ??= Promise.all([
-    load<[string, string, number, number, number][]>("stations"),
+    railStations(),
     load<[string, string, string, string][]>("trains"),
-  ]).then(([s, t]) => {
-    const stations = s.map(([code, name, lat, lng, trains]) => ({ code, name, at: { lat, lng }, trains }));
+  ]).then(([stations, t]) => {
     return { stations, byCode: new Map(stations.map((x) => [x.code, x])), trains: t.map(([no, name, from, to]) => ({ no, name, from, to })) };
   });
   index.catch(() => (index = null));

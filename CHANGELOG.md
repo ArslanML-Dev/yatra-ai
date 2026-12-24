@@ -9,6 +9,13 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 - [0.2.0 - 2026-12-18](#020---2026-12-18)
 - [0.1.0 - 2026-12-17](#010---2026-12-17)
 
+## [0.12.1] - 2026-12-24
+
+### Changed
+- The route map starts from your current location. It asks once you choose where to go, or uses it at once if you allowed it before. You can still pick any other start.
+- Suggestions follow you: the nearest places in Lucknow, or the stations and airport around you anywhere else in India. Each says how far it is, and the list says you can type any place in India.
+- Search results near you come first when you are outside Lucknow.
+
 ## [0.12.0] - 2026-12-24
 
 ### Added
