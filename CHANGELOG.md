@@ -4,6 +4,7 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 
 ## Contents
 
+- [0.15.1 - 2026-12-24](#0151---2026-12-24)
 - [0.15.0 - 2026-12-24](#0150---2026-12-24)
 - [0.14.0 - 2026-12-24](#0140---2026-12-24)
 - [0.13.0 - 2026-12-24](#0130---2026-12-24)
@@ -21,6 +22,11 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 - [0.3.0 - 2026-12-18](#030---2026-12-18)
 - [0.2.0 - 2026-12-18](#020---2026-12-18)
 - [0.1.0 - 2026-12-17](#010---2026-12-17)
+
+## [0.15.1] - 2026-12-24
+
+### Changed
+- The Android app (1.0.5) opens yatra-ai-xi.vercel.app, and `/downloads/yatra-ai.apk` serves it. It is signed with the same key, so it installs over the old one.
 
 ## [0.15.0] - 2026-12-24
 

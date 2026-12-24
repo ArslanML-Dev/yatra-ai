@@ -19,8 +19,8 @@ Three ways, all mapped to one sync key that stores trip, saved places, contacts 
 - Username + password: `account_signup` / `account_login` (bcrypt via pgcrypto).
 
 ### Supabase settings (one time, dashboard → Authentication)
-1. URL Configuration: Site URL `https://yatra-ai-five.vercel.app`; add redirect URL
-   `https://yatra-ai-five.vercel.app/auth/callback`.
+1. URL Configuration: Site URL `https://yatra-ai-xi.vercel.app`; add redirect URL
+   `https://yatra-ai-xi.vercel.app/auth/callback`.
 2. Sign In / Providers → Google: enable, paste the Client ID and Client secret.
 
 ### Google OAuth client (Google Cloud console)

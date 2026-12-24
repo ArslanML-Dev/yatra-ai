@@ -34,7 +34,7 @@ export async function wikipediaPages(titles: string[]): Promise<Map<string, Wiki
   });
   try {
     const res = await fetch(`${WIKI_API}?${params}`, {
-      headers: { "User-Agent": "YatraAI/1.0 (https://yatra-ai-five.vercel.app)" },
+      headers: { "User-Agent": "YatraAI/1.0 (https://yatra-ai-xi.vercel.app)" },
       signal: AbortSignal.timeout(8000),
       next: { revalidate: 86_400 },
     });
