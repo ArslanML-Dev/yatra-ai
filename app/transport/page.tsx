@@ -8,9 +8,10 @@ import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { PlaceCard } from "@/features/places/components/PlaceCard";
 import { FareEstimator } from "@/features/transport/components/FareEstimator";
 import { MetroCompare } from "@/features/transport/components/MetroCompare";
-import { wikipediaPages } from "@/lib/ai/discover";
+import { wikipediaPages } from "@/lib/ai/wikipedia";
 import { Icon } from "@/components/ui/Icon";
 import type { IconName } from "@/components/ui/icon-paths";
+import { CultureNotes } from "@/components/culture/CultureNotes";
 import { WorldHead } from "@/components/world/WorldHead";
 
 export const metadata: Metadata = {
@@ -165,6 +166,7 @@ export default async function TransportPage() {
           </p>
         </section>
       </div>
+      <CultureNotes world="travel" />
     </>
   );
 }

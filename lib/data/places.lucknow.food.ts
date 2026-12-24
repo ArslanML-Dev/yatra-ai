@@ -22,7 +22,7 @@ export const foodPlaces: Place[] = [
     address: "Shop 3, Akbari Gate, Chowk, Lucknow",
     images: [
       {
-        url: "https://upload.wikimedia.org/wikipedia/commons/d/d9/Galouti_Kabab_from_Tunday_Kababi_Lucknow_2009-01-06.jpg",
+        url: "/places/tunday-kababi.webp",
         alt: "Galouti kebabs with roomali roti, served at Tunday Kababi, Lucknow",
         source: "Wikimedia Commons",
         sourceUrl:
@@ -61,7 +61,7 @@ export const foodPlaces: Place[] = [
     address: "Akbari Gate, Shahganj, Lucknow 226003",
     images: [
       {
-        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Nihari_and_roti.jpg/960px-Nihari_and_roti.jpg",
+        url: "/places/raheems-nihari.webp",
         alt: "Nihari stew served with bread, the same style of dish Raheem's is known for",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Nihari_and_roti.jpg",
@@ -98,7 +98,7 @@ export const foodPlaces: Place[] = [
     coordinates: { lat: 26.8482227, lng: 80.9437546 },
     images: [
       {
-        url: "https://upload.wikimedia.org/wikipedia/commons/9/99/Basket_chaat.png",
+        url: "/places/royal-cafe-hazratganj.webp",
         alt: "Basket chaat, the dish Royal Café is best known for popularising",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Basket_chaat.png",
@@ -135,7 +135,16 @@ export const foodPlaces: Place[] = [
     mealSlot: "dinner",
     area: "old-lucknow",
     coordinates: { lat: 26.8621638, lng: 80.9072922 },
-    images: [],
+    images: [
+      {
+        url: "/places/chowk-food-street.webp",
+        alt: "Kebabs with paratha, onion and green chutney from a Lucknow eatery",
+        source: "Wikimedia Commons",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Lucknow_kebab_parantha-Baba_Food_Joint-U.P.png",
+        license: "CC BY-SA 4.0",
+        dishOnly: true,
+      },
+    ],
     priceRange: "unknown",
     knownFor: [
       "Galouti kebabs, nihari, kakori kebabs, basket chaat and milk-based sweets in one walkable lane",
@@ -169,7 +178,7 @@ export const foodPlaces: Place[] = [
     address: "Raja Bazar, opposite Patanala Police Station, Chowk, Lucknow 226003",
     images: [
       {
-        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Mutton_Biryani_at_Idris.JPG/960px-Mutton_Biryani_at_Idris.JPG",
+        url: "/places/idrees-biryani.webp",
         alt: "Mutton biryani photographed at Idrees Biryani, Lucknow",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Mutton_Biryani_at_Idris.JPG",
@@ -207,7 +216,7 @@ export const foodPlaces: Place[] = [
     address: "34 Trilok Nath Road, Lalbagh, Lucknow 226001",
     images: [
       {
-        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Kulhad_chai.jpg/960px-Kulhad_chai.jpg",
+        url: "/places/sharma-ji-ki-chai.webp",
         alt: "Indian chai served in a kulhad clay cup, the style Sharma Ji Ki Chai is known for",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Kulhad_chai.jpg",
@@ -245,7 +254,7 @@ export const foodPlaces: Place[] = [
     address: "12-13 Fruit Lane, Aminabad Market, Aminabad, Lucknow 226018",
     images: [
       {
-        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Matka_Kulfi_2.jpg/960px-Matka_Kulfi_2.jpg",
+        url: "/places/prakash-kulfi.webp",
         alt: "Matka kulfi, a traditional style of Indian frozen dessert served in an earthenware pot",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Matka_Kulfi_2.jpg",
@@ -284,7 +293,7 @@ export const foodPlaces: Place[] = [
     address: "Lalbagh, near Hazratganj, Lucknow",
     images: [
       {
-        url: "https://upload.wikimedia.org/wikipedia/commons/6/6a/Chicken_Biriyani_and_Galaudi_Kebab_-_Dastar_Khwan_Restaurant-_Lucknow_-_Uttar_Pradesh_-_029.jpg",
+        url: "/places/dastarkhwan-lalbagh.webp",
         alt: "Chicken biryani and galouti kebabs on a table at Dastarkhwan, Lucknow",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Chicken_Biriyani_and_Galaudi_Kebab_-_Dastar_Khwan_Restaurant-_Lucknow_-_Uttar_Pradesh_-_029.jpg",
@@ -316,7 +325,16 @@ export const foodPlaces: Place[] = [
     area: "hazratganj-central",
     coordinates: { lat: 26.8437136, lng: 80.9469722 },
     address: "Hazratganj, Lucknow",
-    images: [],
+    images: [
+      {
+        url: "/places/tanatan-hazratganj.webp",
+        alt: "A plate of mutton seekh kebabs",
+        source: "Wikimedia Commons",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Mutton_Seekh_Kabab.JPG",
+        license: "CC BY-SA 4.0",
+        dishOnly: true,
+      },
+    ],
     priceRange: "unknown",
     knownFor: ["Kebab platters", "Awadhi curries"],
     tags: ["food"],
@@ -343,7 +361,7 @@ export const foodPlaces: Place[] = [
     address: "Lucknow",
     images: [
       {
-        url: "https://upload.wikimedia.org/wikipedia/commons/d/db/Sheermal_Lucknow.JPG",
+        url: "/places/naimat-khana.webp",
         alt: "Lucknowi sheermal bread",
         source: "Wikimedia Commons / Pranaykuma12",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Sheermal_Lucknow.JPG",
@@ -376,7 +394,16 @@ export const foodPlaces: Place[] = [
     area: "hazratganj-central",
     coordinates: { lat: 26.8473529, lng: 80.9463846 },
     address: "Jahangirabad Mansion, Ashok Marg, Hazratganj, Lucknow",
-    images: [],
+    images: [
+      {
+        url: "/places/indian-coffee-house-hazratganj.webp",
+        alt: "Filter coffee in a steel tumbler and bowl",
+        source: "Wikimedia Commons",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Filter_kaapi.JPG",
+        license: "CC BY-SA 4.0",
+        dishOnly: true,
+      },
+    ],
     priceRange: "₹",
     knownFor: ["Filter coffee", "Masala dosa", "Cutlets"],
     tags: ["food"],
@@ -404,7 +431,7 @@ export const foodPlaces: Place[] = [
     address: "Lucknow",
     images: [
       {
-        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Aloo_ki_sabji_with_Kachori.JPG/960px-Aloo_ki_sabji_with_Kachori.JPG",
+        url: "/places/rattilal-khasta.webp",
         alt: "Kachori with aloo sabzi",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Aloo_ki_sabji_with_Kachori.JPG",
@@ -439,7 +466,7 @@ export const foodPlaces: Place[] = [
     address: "Chowk Circle, Lucknow",
     images: [
       {
-        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Masala_dosa_from_Varanasi.jpg/960px-Masala_dosa_from_Varanasi.jpg",
+        url: "/places/madrasi-dosa-chowk.webp",
         alt: "A crisp masala dosa with chutneys and sambar",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Masala_dosa_from_Varanasi.jpg",
@@ -473,7 +500,7 @@ export const foodPlaces: Place[] = [
     address: "Hazratganj, Lucknow",
     images: [
       {
-        url: "https://upload.wikimedia.org/wikipedia/commons/e/e9/Pani_Puri1.JPG",
+        url: "/places/shukla-chaat-hazratganj.webp",
         alt: "Pani puri / golgappe",
         source: "Wikimedia Commons / Sruthi612",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Pani_Puri1.JPG",
@@ -507,7 +534,7 @@ export const foodPlaces: Place[] = [
     address: "Hazratganj, Lucknow",
     images: [
       {
-        url: "https://upload.wikimedia.org/wikipedia/commons/d/d1/Aloo_Tikki_served_with_chutneys.jpg",
+        url: "/places/jain-chaat-hazratganj.webp",
         alt: "Aloo tikki with chutneys",
         source: "Wikimedia Commons / Raveesh Vyas",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Aloo_Tikki_served_with_chutneys.jpg",
@@ -539,7 +566,16 @@ export const foodPlaces: Place[] = [
     area: "old-lucknow",
     coordinates: { lat: 26.8662225, lng: 80.9094916 },
     address: "Chowk Circle, Lucknow",
-    images: [],
+    images: [
+      {
+        url: "/places/dixit-chaat-chowk.webp",
+        alt: "Dahi bade with spices and coriander, made in Lucknow",
+        source: "Wikimedia Commons",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:DahiBade-Home-India-UttarPradesh-Lucknow-DSC002.jpg",
+        license: "CC BY-SA 4.0",
+        dishOnly: true,
+      },
+    ],
     priceRange: "₹",
     knownFor: ["Aloo tikki", "Matar chaat"],
     tags: ["food"],
@@ -564,7 +600,16 @@ export const foodPlaces: Place[] = [
     area: "old-lucknow",
     coordinates: { lat: 26.8656725, lng: 80.9094428 },
     address: "Chowk, Lucknow",
-    images: [],
+    images: [
+      {
+        url: "/places/prem-mishthan-chowk.webp",
+        alt: "Gujiya, a stuffed fried sweet, made in Lucknow",
+        source: "Wikimedia Commons",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Gujiya-Home-India-UttarPradesh-Lucknow-DSC001.jpg",
+        license: "CC BY-SA 4.0",
+        dishOnly: true,
+      },
+    ],
     priceRange: "₹",
     knownFor: ["Milk sweets", "Mithai boxes"],
     tags: ["food"],
@@ -591,7 +636,7 @@ export const foodPlaces: Place[] = [
     address: "Chowk, Lucknow",
     images: [
       {
-        url: "https://upload.wikimedia.org/wikipedia/commons/f/f1/Salt_lassi.jpg",
+        url: "/places/shree-lassi-chowk.webp",
         alt: "A glass of lassi",
         source: "Wikimedia Commons / Raksanand",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Salt_lassi.jpg",
@@ -624,7 +669,16 @@ export const foodPlaces: Place[] = [
     area: "hazratganj-central",
     coordinates: { lat: 26.84757, lng: 80.9448 },
     address: "75, Hazratganj, Lucknow",
-    images: [],
+    images: [
+      {
+        url: "/places/moti-mahal-hazratganj.webp",
+        alt: "A North Indian vegetarian thali",
+        source: "Wikimedia Commons",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:North_Indian_Veg_Thali.jpg",
+        license: "CC BY-SA 4.0",
+        dishOnly: true,
+      },
+    ],
     priceRange: "₹₹",
     knownFor: ["Vegetarian North Indian meals", "Sweets"],
     tags: ["food", "veg"],
@@ -650,7 +704,16 @@ export const foodPlaces: Place[] = [
     area: "hazratganj-central",
     coordinates: { lat: 26.8477607, lng: 80.9400864 },
     address: "22, Lalbagh Crossing, Lalbagh, Lucknow 226001",
-    images: [],
+    images: [
+      {
+        url: "/places/hotel-charminar-lalbagh.webp",
+        alt: "Mughlai chicken qorma",
+        source: "Wikimedia Commons",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Chicken_Jahangiri_Qorma.jpg",
+        license: "CC BY-SA 4.0",
+        dishOnly: true,
+      },
+    ],
     priceRange: "₹",
     knownFor: ["Chicken curry", "Mughlai kebabs"],
     tags: ["food", "non-veg"],
@@ -676,7 +739,16 @@ export const foodPlaces: Place[] = [
     area: "hazratganj-central",
     coordinates: { lat: 26.8712443, lng: 80.9566009 },
     address: "C-80, Acharya Narendradev Marg, near Karamat Market, Nishatganj, Lucknow 226006",
-    images: [],
+    images: [
+      {
+        url: "/places/jahangir-hotel-nishatganj.webp",
+        alt: "A plate of chicken biryani",
+        source: "Wikimedia Commons",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Special_chicken_biryani.JPG",
+        license: "CC BY-SA 4.0",
+        dishOnly: true,
+      },
+    ],
     priceRange: "₹",
     knownFor: ["Biryani", "Awadhi curries"],
     tags: ["food", "non-veg"],
@@ -703,7 +775,7 @@ export const foodPlaces: Place[] = [
     address: "Chowk, Lucknow",
     images: [
       {
-        url: "https://upload.wikimedia.org/wikipedia/commons/2/2a/Sweets_Diwali_Mithai_India.jpg",
+        url: "/places/ram-asrey-chowk.webp",
         alt: "Indian mithai",
         source: "Wikimedia Commons / Krista",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Sweets_Diwali_Mithai_India.jpg",
@@ -735,7 +807,16 @@ export const foodPlaces: Place[] = [
     area: "hazratganj-central",
     coordinates: { lat: 26.8482, lng: 80.9244 },
     address: "Aminabad, Lucknow",
-    images: [],
+    images: [
+      {
+        url: "/places/netram-aminabad.webp",
+        alt: "A plate of jalebi",
+        source: "Wikimedia Commons",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Jalebi_-_Served_in_a_Plate.JPG",
+        license: "CC BY-SA 4.0",
+        dishOnly: true,
+      },
+    ],
     priceRange: "₹",
     knownFor: ["Kachori sabzi", "Jalebi"],
     tags: ["food", "pure-veg"],
@@ -761,7 +842,7 @@ export const foodPlaces: Place[] = [
     address: "Hazratganj, Lucknow",
     images: [
       {
-        url: "https://upload.wikimedia.org/wikipedia/commons/1/16/Luckonwi_Khasta_Kachori.jpg",
+        url: "/places/bajpai-kachori-hazratganj.webp",
         alt: "Lucknowi khasta kachori with spiced chickpeas and a green chilli",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Luckonwi_Khasta_Kachori.jpg",
@@ -793,7 +874,16 @@ export const foodPlaces: Place[] = [
     area: "hazratganj-central",
     coordinates: { lat: 26.8556, lng: 80.9455 },
     address: "Hazratganj, Lucknow",
-    images: [],
+    images: [
+      {
+        url: "/places/haldirams-hazratganj.webp",
+        alt: "Chole bhature with onion and lemon",
+        source: "Wikimedia Commons",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Chole_bhature.jpg",
+        license: "CC BY-SA 4.0",
+        dishOnly: true,
+      },
+    ],
     priceRange: "₹₹",
     knownFor: ["Veg thali", "Chole bhature"],
     tags: ["food", "pure-veg"],
@@ -818,7 +908,16 @@ export const foodPlaces: Place[] = [
     area: "gomti-nagar-modern",
     coordinates: { lat: 26.8562, lng: 80.9984 },
     address: "Gomti Nagar, Lucknow",
-    images: [],
+    images: [
+      {
+        url: "/places/sagar-ratna-gomti-nagar.webp",
+        alt: "Idli and vada with sambar and chutney",
+        source: "Wikimedia Commons",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Idly_sambar_vada.JPG",
+        license: "CC BY-SA 3.0",
+        dishOnly: true,
+      },
+    ],
     priceRange: "₹₹",
     knownFor: ["Masala dosa", "South Indian thali"],
     tags: ["food", "pure-veg"],

@@ -19,7 +19,7 @@ export const culturePlaces: Place[] = [
     coordinates: { lat: 26.81111, lng: 81.01694 },
     images: [
       {
-        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Ekana_cricket_stadium_.jpg/960px-Ekana_cricket_stadium_.jpg",
+        url: "/places/ekana-stadium.webp",
         alt: "Exterior of the Ekana Cricket Stadium, Lucknow",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Ekana_cricket_stadium_.jpg",
@@ -56,7 +56,7 @@ export const culturePlaces: Place[] = [
     coordinates: { lat: 26.84527778, lng: 80.95472222 },
     images: [
       {
-        url: "https://upload.wikimedia.org/wikipedia/commons/8/82/State_Museum_Lucknow.png",
+        url: "/places/state-museum-lucknow.webp",
         alt: "State Museum building, Lucknow",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:State_Museum_Lucknow.png",
@@ -87,7 +87,15 @@ export const culturePlaces: Place[] = [
     suitableTimesOfDay: ["morning", "afternoon"],
     area: "hazratganj-central",
     coordinates: { lat: 26.84607, lng: 80.95463 },
-    images: [],
+    images: [
+      {
+        url: "/places/lucknow-zoo.webp",
+        alt: "Deer and antelope in their enclosure at Lucknow Zoo",
+        source: "Wikimedia Commons",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Shared_and_fenced_grounds_for_blackbuck,_white_antelope_and_barking_deer_in_Lucknow_Zoological_Park_3.jpg",
+        license: "CC BY-SA 4.0, contrast adjusted",
+      },
+    ],
     priceRange: "₹",
     knownFor: ["One of the oldest zoos in north India", "Toy train inside the grounds"],
     tags: ["culture", "zoo", "family-friendly", "kids"],

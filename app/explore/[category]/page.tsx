@@ -12,6 +12,8 @@ import { CategoryPlaces } from "@/features/places/components/CategoryPlaces";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { CATEGORY_HINDI } from "@/lib/data/category-hindi";
 import { WorldHead } from "@/components/world/WorldHead";
+import { Echoes } from "@/features/places/components/Echoes";
+import { CultureNotes } from "@/components/culture/CultureNotes";
 import { CATEGORY_WORLD } from "@/lib/theme/worlds";
 import { CATEGORY_LINE } from "@/features/places/discovery/CategoryCard";
 
@@ -49,6 +51,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
 
   const provider = getPlaceProvider("lucknow");
   const places = await provider.getPlacesByCategory("lucknow", category);
+  const allPlaces = await provider.getAllPlaces("lucknow");
 
   return (
     <>
@@ -72,6 +75,8 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           <CategoryPlaces category={category} places={places} />
         )}
       </div>
+      <Echoes category={category} places={allPlaces} />
+      <CultureNotes world={CATEGORY_WORLD[category]} />
     </>
   );
 }

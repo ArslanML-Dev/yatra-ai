@@ -29,7 +29,7 @@ export const heritagePlaces: Place[] = [
     coordinates: { lat: 26.86917, lng: 80.91278 },
     images: [
       {
-        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Bara_Imambara_Lucknow.jpg/960px-Bara_Imambara_Lucknow.jpg",
+        url: "/places/bara-imambara.webp",
         alt: "Bara Imambara, a grand Nawabi-era hall and mosque complex in Lucknow",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Bara_Imambara_Lucknow.jpg",
@@ -75,7 +75,7 @@ export const heritagePlaces: Place[] = [
     coordinates: { lat: 26.860556, lng: 80.915833 },
     images: [
       {
-        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Rumi_Darwaza_-_DSC2797-01.jpg/960px-Rumi_Darwaza_-_DSC2797-01.jpg",
+        url: "/places/rumi-darwaza.webp",
         alt: "Rumi Darwaza, an 18-metre Awadhi-style gateway in Lucknow",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Rumi_Darwaza_-_DSC2797-01.jpg",
@@ -117,7 +117,7 @@ export const heritagePlaces: Place[] = [
     coordinates: { lat: 26.873784, lng: 80.904409 },
     images: [
       {
-        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Chhota_imambara_Lucknow.jpg/960px-Chhota_imambara_Lucknow.jpg",
+        url: "/places/chhota-imambara.webp",
         alt: "Chhota Imambara's gilded dome and courtyard in Lucknow",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Chhota_imambara_Lucknow.jpg",
@@ -158,7 +158,7 @@ export const heritagePlaces: Place[] = [
     coordinates: { lat: 26.8618, lng: 80.9257 },
     images: [
       {
-        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Office_-_The_Residency_-_Lucknow_-_India.jpg/960px-Office_-_The_Residency_-_Lucknow_-_India.jpg",
+        url: "/places/british-residency.webp",
         alt: "Ruined buildings at The Residency, Lucknow, site of the 1857 siege",
         source: "Wikimedia Commons",
         sourceUrl:
@@ -195,7 +195,7 @@ export const heritagePlaces: Place[] = [
     address: "Qaiserbagh, Lucknow 226001",
     images: [
       {
-        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Safed_Baradari_2.jpg/960px-Safed_Baradari_2.jpg",
+        url: "/places/qaiserbagh.webp",
         alt: "The Safed Baradari (White Pavilion), the main surviving structure of the Qaiserbagh palace complex, Lucknow",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Safed_Baradari_2.jpg",
@@ -234,7 +234,7 @@ export const heritagePlaces: Place[] = [
     coordinates: { lat: 26.8744, lng: 80.9067 },
     images: [
       {
-        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Husainabad_Clock_Tower_on_a_clear_evening_%28May_2017%29.jpg/960px-Husainabad_Clock_Tower_on_a_clear_evening_%28May_2017%29.jpg",
+        url: "/places/husainabad-clock-tower.webp",
         alt: "Husainabad Clock Tower in Lucknow, seen across the Satkhanda tank on a clear evening",
         source: "Wikimedia Commons",
         sourceUrl:
@@ -271,7 +271,7 @@ export const heritagePlaces: Place[] = [
     coordinates: { lat: 26.85869, lng: 80.93239 },
     images: [
       {
-        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Chatar_manzil_Lucknow.jpg/960px-Chatar_manzil_Lucknow.jpg",
+        url: "/places/chattar-manzil.webp",
         alt: "Chattar Manzil's domed riverside facade on the Gomti in Lucknow",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Chatar_manzil_Lucknow.jpg",
@@ -306,7 +306,7 @@ export const heritagePlaces: Place[] = [
     coordinates: { lat: 26.8585, lng: 80.9462 },
     images: [
       {
-        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/IMAMBARA_SHAHNAJAF_-_Lucknow_-_Uttar_Pradesh_-_DSC_002.jpg/960px-IMAMBARA_SHAHNAJAF_-_Lucknow_-_Uttar_Pradesh_-_DSC_002.jpg",
+        url: "/places/shah-najaf-imambara.webp",
         alt: "The white dome of Imambara Shah Najaf, Lucknow",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:IMAMBARA_SHAHNAJAF_-_Lucknow_-_Uttar_Pradesh_-_DSC_002.jpg",
@@ -341,7 +341,7 @@ export const heritagePlaces: Place[] = [
     coordinates: { lat: 26.85557778, lng: 80.95241389 },
     images: [
       {
-        url: "https://upload.wikimedia.org/wikipedia/commons/1/12/SikandarBaghGate.jpg",
+        url: "/places/sikandar-bagh.webp",
         alt: "The gateway of Sikandar Bagh, Lucknow",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:SikandarBaghGate.jpg",
@@ -375,7 +375,7 @@ export const heritagePlaces: Place[] = [
     coordinates: { lat: 26.831, lng: 80.954 },
     images: [
       {
-        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Dilkusha6.jpg/960px-Dilkusha6.jpg",
+        url: "/places/dilkusha-kothi.webp",
         alt: "Dilkusha Kothi in an old photograph, before it became the ruin seen today",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Dilkusha6.jpg",
@@ -409,7 +409,7 @@ export const heritagePlaces: Place[] = [
     coordinates: { lat: 26.87259, lng: 80.90101 },
     images: [
       {
-        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Jama_Masjid_%28mosque%29.jpg/960px-Jama_Masjid_%28mosque%29.jpg",
+        url: "/places/jama-masjid-lucknow.webp",
         alt: "Jama Masjid, Lucknow",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Jama_Masjid_(mosque).jpg",
@@ -447,7 +447,7 @@ export const heritagePlaces: Place[] = [
     coordinates: { lat: 26.83956111, lng: 80.96321944 },
     images: [
       {
-        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/La_Martiniere_College%2C_Lucknow_-_by_Ahmad_Faiz_Mustafa.jpg/960px-La_Martiniere_College%2C_Lucknow_-_by_Ahmad_Faiz_Mustafa.jpg",
+        url: "/places/la-martiniere.webp",
         alt: "The Constantia building of La Martiniere College, Lucknow",
         source: "Wikimedia Commons",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:La_Martiniere_College,_Lucknow_-_by_Ahmad_Faiz_Mustafa.jpg",

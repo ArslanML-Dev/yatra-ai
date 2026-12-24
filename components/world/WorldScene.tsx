@@ -5,6 +5,7 @@
 import type { World } from "@/lib/theme/worlds";
 import type { Place } from "@/types/place";
 import { SCALLOPED_ARCH } from "@/features/home/lucknow-shapes";
+import { MOTIF } from "@/components/culture/motifs";
 import { PlaceImage } from "@/features/places/components/PlaceImage";
 
 /** Rounds so the server and the browser print the same path. */
@@ -154,6 +155,9 @@ const FAR_BANK =
   minar(905, 236, 120) + chhatri(960, 236, 52) + chhatri(1030, 236, 74) + chhatri(1100, 236, 52) + minar(1155, 236, 120) +
   chhatri(640, 236, 34) + chhatri(700, 236, 44) + chhatri(1290, 236, 40) + chhatri(420, 236, 30) + "M0 216h1440v24H0Z";
 
+/** The two fish over the city's gates (see lucknow-culture.ts). In this river they show only in dark mode. */
+const TWIN_FISH = MOTIF.fish;
+
 function Gomti() {
   return (
     <svg viewBox="0 0 1440 520" preserveAspectRatio="xMidYMax slice">
@@ -195,6 +199,7 @@ function Gomti() {
       <circle cx="820" cy="214" r="34" fill="#fff0cf" />
       <use href="#g-bank" />
       <rect y="300" width="1440" height="220" fill="url(#g-water)" />
+      <path className="night-fish" d={TWIN_FISH} transform="translate(560 372) scale(0.8)" />
       <g mask="url(#g-ripple)">
         <use href="#g-bank" transform="matrix(1 0 0 -1 0 602)" />
         <ellipse cx="820" cy="392" rx="30" ry="80" fill="#ffe9c2" />
