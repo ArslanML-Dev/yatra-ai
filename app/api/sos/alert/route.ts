@@ -2,8 +2,9 @@
 // Project: Yatra AI
 // Note: Architected and developed solely by ArslanML-Dev.
 
-import { guardApiRequest } from "@/lib/security/api-guard";
+import { clientIp, guardApiRequest } from "@/lib/security/api-guard";
 import { normalizeIndianMobile } from "@/lib/security/input";
+import { takeSharedSlot } from "@/lib/security/shared-limit";
 import { enabledChannels, sendAlert } from "@/lib/sos/alert-channels";
 
 /**
@@ -31,13 +32,13 @@ function allow(ip: string, now = Date.now()): boolean {
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
 
 export async function GET(request: Request): Promise<Response> {
-  const blocked = guardApiRequest(request);
+  const blocked = await guardApiRequest(request);
   if (blocked) return blocked;
   return Response.json({ channels: enabledChannels() });
 }
 
 export async function POST(request: Request): Promise<Response> {
-  const blocked = guardApiRequest(request, { maxBodyBytes: 4096 });
+  const blocked = await guardApiRequest(request, { maxBodyBytes: 4096 });
   if (blocked) return blocked;
   if (enabledChannels().length === 0) return Response.json({ sent: 0, byChannel: {} });
   const b = (await request.json().catch(() => null)) as Record<string, unknown> | null;
@@ -50,8 +51,8 @@ export async function POST(request: Request): Promise<Response> {
   if (!message || target.phones.length + target.emails.length === 0) {
     return Response.json({ error: "Bad request" }, { status: 400 });
   }
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  if (!allow(ip)) return Response.json({ error: "Too many alerts", sent: 0 }, { status: 429 });
+  const ip = clientIp(request);
+  if (!allow(ip) || (await takeSharedSlot("sos-alert", ip, MAX_ALERTS, WINDOW_MS / 1000)) > 0) return Response.json({ error: "Too many alerts", sent: 0 }, { status: 429 });
   const byChannel = await sendAlert(target, subject, message);
   const sent = Object.values(byChannel).reduce((a, n) => a + n, 0);
   return Response.json({ sent, byChannel });

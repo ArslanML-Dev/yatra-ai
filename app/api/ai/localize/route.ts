@@ -17,7 +17,7 @@ const MAX_BATCH_CHARS = 5000;
  * POST { texts, lang } -> { texts } for site text, when the visitor opts in. 503 = keep English.
  */
 export async function POST(request: Request): Promise<Response> {
-  const blocked = guardApiRequest(request);
+  const blocked = await guardApiRequest(request);
   if (blocked) return blocked;
   const body = (await request.json().catch(() => null)) as { text?: unknown; texts?: unknown; sample?: unknown; lang?: unknown } | null;
   if (Array.isArray(body?.texts) && typeof body.lang === "string" && LANGUAGE_CODES.has(body.lang)) {

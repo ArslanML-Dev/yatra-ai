@@ -15,7 +15,7 @@ const BASE = "https://api.adsb.lol/v2";
 const NEAR_NM = 50;
 
 export async function GET(request: Request): Promise<Response> {
-  const blocked = guardApiRequest(request);
+  const blocked = await guardApiRequest(request);
   if (blocked) return blocked;
 
   const params = new URL(request.url).searchParams;

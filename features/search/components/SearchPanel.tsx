@@ -6,6 +6,8 @@ import { MicButton } from "@/components/ui/MicButton";
 import { cn } from "@/lib/utils/cn";
 import { sanitizeSearchQuery } from "@/lib/security/input";
 import { postAi } from "@/lib/ai/client";
+import { count } from "@/lib/usage/browser";
+import { searchLabel } from "@/lib/usage/events";
 import { buildDirectionsHref } from "@/lib/geo/directions-url";
 import type { CityResult } from "@/lib/providers/city-search";
 import { didYouMean, loadLocalPlaces, searchSite, type SearchEntry, type SearchResultKind } from "../search-index";
@@ -102,6 +104,7 @@ export function SearchPanel({ autoFocus = false, onNavigate, initialQuery = "" }
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [asking, setAsking] = useState(false);
   async function ask() {
+    if (results.length + cityResults.length === 0) count("search", "nothing found");
     setAsking(true);
     const reply = await postAi<{ answer: string; places: Answer["places"] }>("/api/ai/search", { query: query.trim() }, 18_000);
     setAnswer({ query, text: reply?.answer ?? null, places: reply?.places ?? [] });
@@ -109,12 +112,14 @@ export function SearchPanel({ autoFocus = false, onNavigate, initialQuery = "" }
   }
 
   function leaveTo(href: string, remember: string) {
+    count("search", searchLabel({ id: href.replace("/place/", "place-"), kind: href.startsWith("/place/") ? "place" : "city" }));
     saveRecentSearch(remember);
     onNavigate?.();
     router.push(href);
   }
 
   function open(entry: SearchEntry) {
+    count("search", searchLabel(entry));
     saveRecentSearch(query || entry.title);
     onNavigate?.();
     router.push(entry.href);

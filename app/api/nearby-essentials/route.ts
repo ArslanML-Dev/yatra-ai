@@ -127,7 +127,7 @@ async function queryCategory(
 }
 
 export async function GET(request: Request): Promise<Response> {
-  const blocked = guardApiRequest(request);
+  const blocked = await guardApiRequest(request);
   if (blocked) return blocked;
   const apiKey = env.LOCATIONIQ_API_KEY;
   if (!apiKey) {

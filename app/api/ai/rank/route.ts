@@ -12,7 +12,7 @@ const MAX_CANDIDATES = 8;
 
 /** POST { originId, candidateIds, preferences } -> { ranked }. 503 = keep distance order. */
 export async function POST(request: Request): Promise<Response> {
-  const blocked = guardApiRequest(request);
+  const blocked = await guardApiRequest(request);
   if (blocked) return blocked;
   const body = (await request.json().catch(() => null)) as
     | { originId?: unknown; candidateIds?: unknown; preferences?: Record<string, unknown> }

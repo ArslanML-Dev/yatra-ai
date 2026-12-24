@@ -21,7 +21,7 @@ const MESSAGES = {
 } as const;
 
 export async function POST(request: Request): Promise<Response> {
-  const blocked = guardApiRequest(request, { maxBodyBytes: 1024 });
+  const blocked = await guardApiRequest(request, { maxBodyBytes: 1024 });
   if (blocked) return blocked;
   let body: { action?: unknown; username?: unknown; password?: unknown; device?: unknown };
   try {

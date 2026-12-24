@@ -5,14 +5,14 @@
 import { guardApiRequest } from "@/lib/security/api-guard";
 import { isDeviceId, readProgress, writeProgress } from "@/lib/db/preferences-db";
 
-/** GET ?device=<uuid> -> { progress } and PUT { device, progress } -> 204. */
+/** GET with the header x-yatra-device: <uuid> -> { progress } and PUT { device, progress } -> 204. */
 
 const MAX_BYTES = 120 * 1024;
 
 export async function GET(request: Request): Promise<Response> {
-  const blocked = guardApiRequest(request);
+  const blocked = await guardApiRequest(request);
   if (blocked) return blocked;
-  const device = new URL(request.url).searchParams.get("device");
+  const device = request.headers.get("x-yatra-device") ?? new URL(request.url).searchParams.get("device");
   if (!isDeviceId(device)) return Response.json({ error: "Bad device id" }, { status: 400 });
   try {
     return Response.json({ progress: await readProgress(device) }, { headers: { "Cache-Control": "no-store" } });
@@ -22,7 +22,7 @@ export async function GET(request: Request): Promise<Response> {
 }
 
 export async function PUT(request: Request): Promise<Response> {
-  const blocked = guardApiRequest(request, { maxBodyBytes: MAX_BYTES + 512 });
+  const blocked = await guardApiRequest(request, { maxBodyBytes: MAX_BYTES + 512 });
   if (blocked) return blocked;
   let body: { device?: unknown; progress?: unknown };
   try {

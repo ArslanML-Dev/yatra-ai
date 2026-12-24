@@ -21,7 +21,7 @@ const VOCABULARY = [
  * message to send there. The mic falls back to /api/ai/transcribe without it.
  */
 export async function POST(request: Request): Promise<Response> {
-  const blocked = guardApiRequest(request);
+  const blocked = await guardApiRequest(request);
   if (blocked) return blocked;
   const body = (await request.json().catch(() => null)) as { lang?: unknown } | null;
   const lang = languageFor(typeof body?.lang === "string" ? body.lang : null).code;

@@ -3,6 +3,8 @@
 import { useEffect } from "react";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Button } from "@/components/ui/Button";
+import { count } from "@/lib/usage/browser";
+import { sectionOf } from "@/lib/usage/events";
 
 export default function GlobalError({
   error,
@@ -13,6 +15,8 @@ export default function GlobalError({
 }) {
   useEffect(() => {
     console.error(error);
+    const section = sectionOf(window.location.pathname);
+    if (section) count("error", `page ${section}`);
   }, [error]);
 
   return (

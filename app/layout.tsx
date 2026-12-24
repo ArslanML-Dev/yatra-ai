@@ -19,6 +19,7 @@ import { BottomNav } from "@/components/layout/BottomNav";
 import { CookieNotice } from "@/components/layout/CookieNotice";
 import { SignInModal } from "@/features/account/components/SignInModal";
 import { SCALLOPED_ARCH } from "@/features/home/lucknow-shapes";
+import { UsageCounter } from "@/features/usage/UsageCounter";
 import { AppProviders } from "@/components/providers/AppProviders";
 import { ServiceWorkerRegistrar } from "@/components/pwa/ServiceWorkerRegistrar";
 
@@ -93,6 +94,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <SignInModal />
         </AppProviders>
         <ServiceWorkerRegistrar />
+        <UsageCounter />
       </body>
     </html>
   );
