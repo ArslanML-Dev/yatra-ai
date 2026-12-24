@@ -3,7 +3,7 @@
 // Note: Architected and developed solely by ArslanML-Dev.
 
 /**
- * Builds docs/eval-results.md from eval/results/{real,fake,nokey}.json so
+ * Builds docs/engineering/planner-eval-results.md from eval/results/{real,fake,nokey}.json so
  * the published numbers always match the recorded runs.
  *   node eval/report.ts
  */
@@ -175,5 +175,5 @@ ${table(nokey)}
 - Latency on real Gemini is the main risk: median ${real.summary.p50Ms} ms, but 2 of 20 requests hit the 15 s timeout.
 `;
 
-writeFileSync(new URL("../docs/eval-results.md", import.meta.url), doc);
-console.log("wrote docs/eval-results.md");
+writeFileSync(new URL("../docs/engineering/planner-eval-results.md", import.meta.url), doc);
+console.log("wrote docs/engineering/planner-eval-results.md");

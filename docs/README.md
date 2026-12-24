@@ -1,18 +1,28 @@
-# docs/
+# Yatra AI docs
 
-| File | What it covers |
-|---|---|
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Diagram, folder structure, data flow, offline and security |
-| [FEATURES.md](FEATURES.md) | Every feature, where its code is and how it is tested |
-| [API.md](API.md) | The server routes, their inputs and responses |
-| [../CONTRIBUTING.md](../CONTRIBUTING.md) | Setup, checks, where code goes, naming |
-| [../CHANGELOG.md](../CHANGELOG.md) | What changed in each version |
-| [PRD.md](PRD.md) | The problem, target users, scope and non-goals |
-| [TECHNICAL_REQUIREMENTS.md](TECHNICAL_REQUIREMENTS.md) | Stack, architecture and data model |
-| [DESIGN_DOCUMENT.md](DESIGN_DOCUMENT.md) | Visual language and every screen |
-| [DATA_SOURCES_AND_TRUST.md](DATA_SOURCES_AND_TRUST.md) | Where each place fact comes from and how it was checked |
-| [PROVIDER_STATUS.md](PROVIDER_STATUS.md) | Which data, AI and map sources are live and which are deferred |
-| [adding-a-city.md](adding-a-city.md) | Steps to add a second city |
-| [Yatra_AI_Technical_Specification.pdf](Yatra_AI_Technical_Specification.pdf) | Technical specification (PDF) |
-| [build-log/](build-log) | The build plan as executed and the progress reports |
-| [assets/](assets) | Screenshots and the social preview image |
+New here? Read [features](product/features.md), then [architecture](engineering/architecture.md).
+
+**Product:** what it does and why it looks this way
+- [Features](product/features.md): every feature, where its code is and how it is tested
+- [Look and feel](product/look-and-feel.md): the visual language and every screen
+- [Data sources and trust](product/data-sources-and-trust.md): where each fact comes from and how it was checked
+
+**Engineering:** how it works
+- [Architecture](engineering/architecture.md): diagram, folders, data flow, offline and security
+- [How planning works](engineering/planner.md): from one sentence to a finished trip
+- [System design](engineering/system-design.md): load, guards and limits on free tiers
+- [API](engineering/api.md): the server routes, their inputs and responses
+- [Providers](engineering/providers.md): which data, AI and map sources are in use
+- [Planner eval results](engineering/planner-eval-results.md): recorded runs, failures included
+
+**Guides:** how to do something
+- [Add a city](guides/adding-a-city.md)
+- [Install the app and set up sign-in](guides/app-and-sign-in.md)
+- [Contribute](../CONTRIBUTING.md)
+
+**History:** plans and reports as they were written, so parts are out of date
+- [Level 1](history/level-1): the first version's requirements and specification
+- [Build log](history/build-log) and [phase plans](history/plans)
+- [Changelog](../CHANGELOG.md)
+
+The README's pictures are in [assets](assets) and are made by [`scripts/readme`](../scripts/readme).

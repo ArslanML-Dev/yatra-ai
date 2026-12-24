@@ -1,6 +1,6 @@
 # lib/
 
-Logic shared by several features. Nothing here renders UI. Feature-specific logic lives beside its feature in `features/` (see [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md)).
+Logic shared by several features. Nothing here renders UI. Feature-specific logic lives beside its feature in `features/` (see [docs/engineering/architecture.md](../docs/engineering/architecture.md)).
 
 | Folder | What it does |
 |---|---|

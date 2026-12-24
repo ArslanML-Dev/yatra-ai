@@ -22,11 +22,11 @@ Next.js 16.3 (App Router), React 19, TypeScript, Tailwind CSS v4, Leaflet + reac
 
 ## Key directories
 - `app/`: routes (`plan`, `explore`, `map`, `place`, `saved`, `essentials`, `transport`, `sos`, `search`); `app/api/ai/*` (Gemini) and `app/api/nearby-essentials` (LocationIQ fallback) are the server routes.
-- `features/<name>/`: code grouped by feature (search, emergency, essentials, planner, itinerary, map, places, transport, home, profile, audio-guide). See `docs/ARCHITECTURE.md`.
+- `features/<name>/`: code grouped by feature (search, emergency, essentials, planner, itinerary, map, places, transport, home, profile, audio-guide). See `docs/engineering/architecture.md`.
 - `features/itinerary/engine/`: scoring, clustering and time-slot engine. `features/planner/nlu/`, `features/planner/conversation/`, `features/planner/agent/`: parsing the user's request.
 - `app/metro`: metro tours; `features/map/components/GodsEyeMap.tsx`: the 3D flyover.
 - `lib/data/`: city data. `lib/providers/`: external data sources. `types/`: shared types. `components/`: shared layout and UI primitives.
-- `docs/`: design docs; `docs/adding-a-city.md` for new cities.
+- `docs/`: design docs; `docs/guides/adding-a-city.md` for new cities.
 
 ## Commands
 ```bash

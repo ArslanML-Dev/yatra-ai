@@ -37,7 +37,7 @@ CI runs the same four steps on every push ([workflow](.github/workflows/ci.yml))
 - Shared types go in `types/`.
 - Tests go in `tests/<topic>.test.ts` and use `node:test`.
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full map.
+See [docs/engineering/architecture.md](docs/engineering/architecture.md) for the full map.
 
 ## Naming
 
@@ -52,4 +52,4 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full map.
 
 ## Adding a city
 
-Follow [docs/adding-a-city.md](docs/adding-a-city.md).
+Follow [docs/guides/adding-a-city.md](docs/guides/adding-a-city.md).
