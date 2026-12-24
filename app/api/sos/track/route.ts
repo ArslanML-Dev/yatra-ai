@@ -34,6 +34,7 @@ export async function POST(request: Request): Promise<Response> {
   try {
     await writeSosTrack({
       id: b.id,
+      key: isDeviceId(b.key) ? b.key : null,
       situation: String(b.situation ?? "Needs help").slice(0, 60),
       sender: String(b.sender ?? "").slice(0, 40),
       lat,
