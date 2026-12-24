@@ -38,6 +38,8 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 - The privacy page now says that travel preferences are saved under a random ID without an account.
 
 ### Security
+- An SOS tracking link can only be used to follow the pin. Only the sender's phone can move it.
+- The public database key has no direct rights on any table, on top of row-level security.
 - The narrator's recordings count against a limit for everyone together.
 - An account's sync key travels in a header, not in the address, so it stays out of server logs.
 - SOS alerts are limited by the address the platform reports, not one the caller can write.

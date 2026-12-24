@@ -80,6 +80,8 @@ export async function logIn(username: string, password: string): Promise<Account
 
 export interface SosTrackInput {
   id: string;
+  /** Made by the sender's phone; only it can move the pin. */
+  key: string | null;
   situation: string;
   sender: string;
   lat: number;
@@ -95,6 +97,7 @@ export async function writeSosTrack(t: SosTrackInput): Promise<void> {
     p_lat: t.lat,
     p_lng: t.lng,
     p_accuracy: Math.round(t.accuracy),
+    p_key: t.key,
   });
   if (!res.ok) throw new Error(`upsert_sos_track ${res.status}`);
 }

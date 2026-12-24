@@ -44,6 +44,8 @@ export function EmergencyPanel() {
   const [situation, setSituation] = useState<Situation | null>(null);
   const [locate, setLocate] = useState<LocateState>("idle");
   const [trackId, setTrackId] = useState<string | null>(null);
+  // Stays on this phone. The link lets contacts follow; only this key can move the pin.
+  const trackKey = useRef<string | null>(null);
   const [alert, setAlert] = useState<AlertState>({ kind: "idle" });
   const watchId = useRef<number | null>(null);
   const lastPush = useRef(0);
@@ -62,7 +64,7 @@ export function EmergencyPanel() {
     void fetch("/api/sos/track", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: trackId, situation: situation.label, sender, lat: location.lat, lng: location.lng, accuracy: location.accuracyM }),
+      body: JSON.stringify({ id: trackId, key: trackKey.current, situation: situation.label, sender, lat: location.lat, lng: location.lng, accuracy: location.accuracyM }),
       keepalive: true,
     }).catch(() => {});
   }, [trackId, location, situation, sender]);
@@ -105,7 +107,10 @@ export function EmergencyPanel() {
     if (!situation || !location) return;
     setAlert({ kind: "sending" });
     const id = trackId ?? crypto.randomUUID();
-    if (!trackId) setTrackId(id);
+    if (!trackId) {
+      trackKey.current = crypto.randomUUID();
+      setTrackId(id);
+    }
     lastPush.current = Date.now();
     const url = `${window.location.origin}/track/${id}`;
     const message = alertMessage({ situation, sender: sender || undefined, lat: location.lat, lng: location.lng, accuracyM: location.accuracyM, at: new Date(location.at), trackUrl: url });
@@ -114,7 +119,7 @@ export function EmergencyPanel() {
       await fetch("/api/sos/track", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, situation: situation.label, sender, lat: location.lat, lng: location.lng, accuracy: location.accuracyM }),
+        body: JSON.stringify({ id, key: trackKey.current, situation: situation.label, sender, lat: location.lat, lng: location.lng, accuracy: location.accuracyM }),
       });
       const res = await fetch("/api/sos/alert", {
         method: "POST",
