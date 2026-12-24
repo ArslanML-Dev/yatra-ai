@@ -31,10 +31,11 @@ export function pcmToWav(pcm: Buffer, sampleRate = SAMPLE_RATE): Buffer {
 
 /** What the model is asked to read, in the current request format or the older one. */
 export function ttsBody(text: string, languageName: string, legacy = false, kind: keyof typeof VOICES = "woman"): object {
-  const style = `A warm, calm human tour guide speaking ${languageName}. Pronounce every word clearly, with natural pauses, at an easy pace.`;
+  // Kept short and without a person in it: a longer style makes the voice drift away from the chosen one.
+  const style = "Warm and calm, at an easy pace.";
   return legacy
     ? {
-        contents: [{ role: "user", parts: [{ text: `${style}\n\n${text}` }] }],
+        contents: [{ role: "user", parts: [{ text: `Read this in ${languageName}. ${style}\n\n${text}` }] }],
         generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: VOICES[kind] } } } },
       }
     : {
