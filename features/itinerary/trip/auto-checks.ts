@@ -51,7 +51,14 @@ export function tripDayDate(startDate: string, dayNumber: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-export const travelMinutes = (km: number) => Math.round(((km * DETOUR) / CITY_KMH) * 60);
+// The part of a hop past 15 km is highway, not city lanes.
+const CITY_KM = 15;
+const HIGHWAY_KMH = 50;
+
+export const travelMinutes = (km: number) => {
+  const road = km * DETOUR;
+  return Math.round((Math.min(road, CITY_KM) / CITY_KMH + Math.max(0, road - CITY_KM) / HIGHWAY_KMH) * 60);
+};
 
 const proposal = (kind: ProposalKind, dayNumber: number, title: string, changes: string[], trip: Trip | null): Proposal => ({
   id: `${kind}-${dayNumber}-${changes.join("|")}`,

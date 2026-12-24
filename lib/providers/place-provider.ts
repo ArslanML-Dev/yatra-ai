@@ -14,6 +14,8 @@ import type { Place, PlaceCategory } from "@/types/place";
 export interface PlaceProvider {
   getDestination(destinationId: string): Promise<Destination | null>;
   getAllPlaces(destinationId: string): Promise<Place[]>;
+  /** The city's places plus the day trips around it. */
+  getTripPlaces(destinationId: string): Promise<Place[]>;
   getPlacesByCategory(destinationId: string, category: PlaceCategory): Promise<Place[]>;
   getPlaceById(id: string): Promise<Place | null>;
   getNearby(placeId: string): Promise<Place[]>;

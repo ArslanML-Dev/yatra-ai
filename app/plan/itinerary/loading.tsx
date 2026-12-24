@@ -2,14 +2,14 @@
  * Shown while the server renders /plan/itinerary — i.e. for however long
  * the real generateItinerary() pipeline (lib/itinerary/generate-itinerary.ts)
  * actually takes. The three stages named below are that pipeline's real
- * steps (selectCandidates → clusterPlaces → assignSlots), not decorative
+ * steps (chooseThemes → placeSights → shareMeals), not decorative
  * copy — and there's deliberately no percentage or countdown, since the
  * engine is synchronous and doesn't expose (or fake) sub-step timing.
  */
 const STAGES: { icon: IconName; label: string; detail: string }[] = [
   { icon: "compass", label: "Understanding your trip", detail: "Matching places to your interests and pace" },
-  { icon: "pin", label: "Finding places", detail: "Grouping candidates geographically across Lucknow" },
-  { icon: "calendar", label: "Balancing days", detail: "Building a day-wise rhythm around meals and travel" },
+  { icon: "pin", label: "Finding places", detail: "Giving each day a theme of its own" },
+  { icon: "calendar", label: "Balancing days", detail: "Adding meals close to each day's sights" },
 ] as const;
 
 import { Icon } from "@/components/ui/Icon";
@@ -18,7 +18,7 @@ import { PageHead } from "@/components/brand/PageHead";
 
 export default function ItineraryLoading() {
   return (
-    <div className="mx-auto flex max-w-3xl flex-col items-center px-6 py-24 text-center">
+    <div className="trip-page mx-auto flex max-w-3xl flex-col items-center px-6 py-24 text-center">
       <PageHead title="Building your Lucknow trip" hi="आपकी यात्रा" />
       <ul className="mt-10 flex w-full max-w-sm flex-col gap-4 text-left">
         {STAGES.map((stage) => (

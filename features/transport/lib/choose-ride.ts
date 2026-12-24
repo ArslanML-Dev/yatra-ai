@@ -30,6 +30,9 @@ export interface Traveller {
 /** Longest hop we suggest walking, by walking tolerance. */
 export const MAX_WALK_KM = { minimal: 0.8, moderate: 1.5, high: 2.5 } as const;
 
+/** Past this, the ride leaves the city and an auto is no choice. */
+const MAX_AUTO_KM = 25;
+
 const GROUP_SIZE = { solo: 1, couple: 2, family: 4, friends: 4, business: 1 } as const;
 
 /** The traveller facts that change how a person gets around. */
@@ -71,9 +74,10 @@ export function chooseRide(from: Coordinates, to: Coordinates, t: Traveller, hou
     return { mode: "metro", km, cost: metroFare(km) * t.people, why: "both ends near stations, skips traffic", metro };
   }
   const ranges = fareRanges(km);
-  if (t.heavyLuggage || t.people > 3 || (t.smallKids && km > 3) || late) {
+  const outOfTown = km > MAX_AUTO_KM;
+  if (outOfTown || t.heavyLuggage || t.people > 3 || (t.smallKids && km > 3) || late) {
     const cab = ranges.find((r) => r.mode.startsWith("App cab"));
-    const why = t.heavyLuggage ? "room for your bags" : late ? "safer late at night" : t.smallKids ? "comfier with small kids" : "fits your group";
+    const why = outOfTown ? "too far for an auto" : t.heavyLuggage ? "room for your bags" : late ? "safer late at night" : t.smallKids ? "comfier with small kids" : "fits your group";
     return { mode: "cab", km, cost: round10(mid(cab) * Math.ceil(t.people / 4)), why };
   }
   const auto = ranges.find((r) => r.mode.startsWith("Auto"));

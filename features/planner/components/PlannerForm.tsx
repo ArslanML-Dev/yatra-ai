@@ -4,7 +4,7 @@ import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react
 import { useRouter } from "next/navigation";
 import type { Place, PlaceCategory } from "@/types/place";
 import { kidsAgesFrom, type BudgetTier, type KidBand, type OutingFocus, type OutingLength, type ProfilePreferences } from "@/types/profile";
-import { fitsDietary, type Dietary, type GroupType, type UserPreferences } from "@/types/user-preferences";
+import { fitsDietary, MAX_TRIP_DAYS, type Dietary, type GroupType, type UserPreferences } from "@/types/user-preferences";
 import { useProfile } from "@/features/profile/lib/use-profile";
 import { useTrip } from "@/features/itinerary/trip/use-trip";
 import { wrapItineraryAsTrip } from "@/features/itinerary/trip/wrap-itinerary";
@@ -27,6 +27,7 @@ const LENGTHS: { id: OutingLength; label: string; minutes: number }[] = [
   { id: "full-day", label: "Full day", minutes: 600 },
   { id: "multi-day", label: "2+ days", minutes: 0 },
 ];
+const DAY_PICKS = ["2", "3", "5", "7", "10", String(MAX_TRIP_DAYS)];
 const STARTS: { id: StartId; label: string; time?: string }[] = [
   { id: "now", label: "Now" },
   { id: "9", label: "Morning", time: "9 AM" },
@@ -243,7 +244,8 @@ export function PlannerForm({
     if (choices.length === "multi-day") {
       const budgetRank = { "₹": 1, "₹₹": 2, "₹₹₹": 3 }[choices.budget];
       const rank = (p: Place) => ({ free: 0, "₹": 1, "₹₹": 2, "₹₹₹": 3, unknown: 1 })[p.priceRange ?? "unknown"];
-      const pool = places.filter((p) => rank(p) <= budgetRank && fitsDietary(p, choices.dietary));
+      // Walking a mall or a park costs nothing: the budget picks where you eat.
+      const pool = places.filter((p) => (p.category !== "food" || rank(p) <= budgetRank) && fitsDietary(p, choices.dietary));
       const interests: PlaceCategory[] =
         choices.focus === "food" ? ["food"] : choices.focus === "places" ? choices.moods : [...choices.moods, "food"];
       const prefs: UserPreferences = {
@@ -265,7 +267,7 @@ export function PlannerForm({
 
     const now = new Date();
     const startHour = start === "now" ? Math.max(7, now.getHours() + Math.ceil(now.getMinutes() / 15) / 4) : Number(start);
-    const itinerary = planOuting(places, {
+    const itinerary = planOuting(places.filter((p) => !p.dayTripKm), {
       minutes: LENGTHS.find((l) => l.id === choices.length)!.minutes,
       startHour,
       focus: choices.focus,
@@ -325,7 +327,18 @@ export function PlannerForm({
         <Ask title="How much time do you have?">
           <Cells options={LENGTHS} value={choices.length} onChange={(v) => set("length", v)} label="How much time" />
           {manyDays ? (
-            <Cells options={["2", "3", "4", "5"].map((d) => ({ id: d, label: `${d} days` }))} value={String(choices.days)} onChange={(v) => set("days", Number(v))} label="How many days" />
+            <>
+              <Cells options={DAY_PICKS.map((d) => ({ id: d, label: `${d} days` }))} value={String(choices.days)} onChange={(v) => set("days", Number(v))} label="How many days" />
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+                <span className="text-lg text-navy-900">Or set it exactly</span>
+                <div className="cells w-auto">
+                  <button type="button" aria-label="One day less" disabled={choices.days <= 2} onClick={() => set("days", choices.days - 1)} className="cell text-2xl">−</button>
+                  <span className="grid min-w-14 place-items-center text-xl font-semibold text-navy-900" aria-live="polite">{choices.days}</span>
+                  <button type="button" aria-label="One day more" disabled={choices.days >= MAX_TRIP_DAYS} onClick={() => set("days", choices.days + 1)} className="cell text-2xl">+</button>
+                </div>
+              </div>
+              <p className="text-base text-ink-soft">Every day gets its own theme and no sight comes up twice. From 4 days, some days leave the city: Ayodhya, the Ganga at Bithoor, a bird lake.</p>
+            </>
           ) : (
             <Cells
               options={STARTS.map((s) => ({ ...s, sky: skyAt(s.id === "now" ? nowHour : Number(s.id)) }))}

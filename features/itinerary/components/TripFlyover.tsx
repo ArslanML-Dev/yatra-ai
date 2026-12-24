@@ -19,7 +19,7 @@ export function TripFlyover({ itinerary, placesById }: { itinerary: Itinerary; p
         .flatMap((d) =>
           d.slots.flatMap((s) => {
             const p = placesById.get(s.placeId);
-            return p ? [{ id: `${d.dayNumber}-${s.placeId}`, name: p.name, lat: p.coordinates.lat, lng: p.coordinates.lng, tag: `Day ${d.dayNumber}`, note: p.whyVisit, placeId: p.id }] : [];
+            return p && !p.dayTripKm ? [{ id: `${d.dayNumber}-${s.placeId}`, name: p.name, lat: p.coordinates.lat, lng: p.coordinates.lng, tag: `Day ${d.dayNumber}`, note: p.whyVisit, placeId: p.id }] : [];
           }),
         ),
     [itinerary, placesById, day],

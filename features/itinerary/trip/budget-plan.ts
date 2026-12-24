@@ -252,7 +252,7 @@ export function buildBudgetPlan(params: {
       let rideKm = 0;
       let rideTotal = 0;
       for (let i = 1; i < points.length; i++) {
-        const guessHotel = !params.stayAt && (i === 1 || i === points.length - 1);
+        const guessHotel = !params.stayAt && (i === 1 || i === points.length - 1) && !stops[i === 1 ? 0 : stops.length - 1].place.dayTripKm;
         if (settings.ride === "smart") {
           const pick = chooseRide(points[i - 1], points[i], traveller, hours[i]);
           const cost = guessHotel ? rideCost(DEFAULT_HOTEL_HOP_KM, pick.mode === "cab" ? "cab" : "auto", people) : pick.cost;

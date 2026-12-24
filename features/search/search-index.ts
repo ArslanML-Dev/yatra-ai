@@ -1,4 +1,4 @@
-import { allLucknowPlaces } from "@/lib/data";
+import { tripPlaces } from "@/lib/data";
 import { LUCKNOW_METRO_RED_LINE } from "@/lib/data/metro-stations.lucknow";
 import { formatCategoryLabel, formatEssentialCategoryLabel } from "@/lib/utils/format";
 import { ESSENTIAL_CATEGORIES, type EssentialCategory } from "@/types/essentials";
@@ -64,7 +64,7 @@ function buildIndex(): SearchEntry[] {
     keywords: NEARBY_KEYWORDS[category],
   }));
 
-  const places = allLucknowPlaces.map<SearchEntry>((place) => ({
+  const places = tripPlaces.map<SearchEntry>((place) => ({
     id: `place-${place.id}`,
     kind: "place",
     title: place.name,
@@ -96,7 +96,7 @@ function buildIndex(): SearchEntry[] {
 
 /** Every named hospital, shop, cafe and hotel in the city's map snapshot. */
 function localEntries(snapshot: Snapshot): SearchEntry[] {
-  const known = new Set(allLucknowPlaces.map((p) => normalizeText(p.name)));
+  const known = new Set(tripPlaces.map((p) => normalizeText(p.name)));
   const out: SearchEntry[] = [];
   for (const category of ESSENTIAL_CATEGORIES) {
     for (const [id, name, lat, lng, address] of snapshot.cats[category] ?? []) {

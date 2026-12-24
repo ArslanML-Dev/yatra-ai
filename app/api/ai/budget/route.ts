@@ -14,6 +14,6 @@ export async function POST(request: Request): Promise<Response> {
   if (blocked) return blocked;
   const body = (await request.json().catch(() => null)) as { itinerary?: unknown } | null;
   if (!isBoundedItinerary(body?.itinerary)) return Response.json({ error: "Missing itinerary" }, { status: 400 });
-  const places = await getPlaceProvider("lucknow").getAllPlaces("lucknow");
+  const places = await getPlaceProvider("lucknow").getTripPlaces("lucknow");
   return Response.json(await suggestCheaperSwaps(body.itinerary, places, userKeyFrom(request)));
 }

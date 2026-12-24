@@ -26,7 +26,7 @@ export async function POST(request: Request): Promise<Response> {
   const text = typeof body?.text === "string" ? body.text.trim().slice(0, MAX_TEXT_LENGTH) : "";
   if (!text || !looksLikeTrip(body?.trip)) return Response.json({ error: "Missing text or trip" }, { status: 400 });
 
-  const places = await getPlaceProvider("lucknow").getAllPlaces("lucknow");
+  const places = await getPlaceProvider("lucknow").getTripPlaces("lucknow");
   const result = await editTripWithGemini(text, body.trip, places, userKeyFrom(request));
   return result ? Response.json(result) : Response.json({ error: "AI unavailable" }, { status: 503 });
 }

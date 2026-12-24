@@ -1,28 +1,30 @@
 /* Pages coloured from Lucknow itself, one palette each, picked by hand for light and for dark.
  *
  * Planner  morning: pale pista paper, betel-leaf green, the red of a paan.
- *          night:   the plum of the sky after Shaam-e-Awadh, lamplight, the same red.
+ *          night:   betel leaf in the dark, old brass, the same red. The trip page wears both too.
  * Food     morning: saffron milk and sheermal, kebab brown, chilli red.
  *          night:   the tawa: iron black, live coal, saffron.
  *
  * Light is set for easy reading (near-black text, solid buttons); dark carries more of the mood.
  */
 
-:root:has(.planner) {
+:root:has(.planner, .trip-page) {
   --color-ivory: #f0f3e4; --color-ivory-dim: #e3e9d2; --color-white: #fbfcf5;
   --color-sandstone-100: #e3e9d2; --color-sandstone-200: #cbd5b4; --color-sandstone-300: #8d9d78;
   --color-ink: #17251a; --color-ink-soft: #40513f;
   --color-navy-950: #0f2417; --color-navy-900: #173f29; --color-navy-800: #22502f; --color-navy-700: #345f3f;
   --color-saffron-700: #701522; --color-saffron-600: #8f1d2c; --color-saffron-500: #a3202f; --color-saffron-400: #b92f3e;
   --color-board: #a3202f; --color-board-ink: #ffffff;
+  --route-see: #173f29; --route-eat: #a3202f;
 }
-:root[data-theme="dark"]:has(.planner) {
-  --color-ivory: #1c0e19; --color-ivory-dim: #251322; --color-white: #2c1828;
-  --color-sandstone-100: #35203099; --color-sandstone-200: #4d3044; --color-sandstone-300: #8a6479;
-  --color-ink: #f6e9dc; --color-ink-soft: #d3b8bb;
-  --color-navy-950: #12080f; --color-navy-900: #f7dfb0; --color-navy-800: #ecd2a4; --color-navy-700: #d8b98c;
-  --color-saffron-700: #ffc7b0; --color-saffron-600: #f7a98f; --color-saffron-500: #c93a4b; --color-saffron-400: #d64a5a;
-  --color-board: #c93a4b; --color-board-ink: #ffffff;
+:root[data-theme="dark"]:has(.planner, .trip-page) {
+  --color-ivory: #0d1812; --color-ivory-dim: #122018; --color-white: #17291f;
+  --color-sandstone-100: #1d3226; --color-sandstone-200: #2f4a3a; --color-sandstone-300: #5f7a66;
+  --color-ink: #f3ecda; --color-ink-soft: #b9c4ac;
+  --color-navy-950: #070d0a; --color-navy-900: #ecd8a6; --color-navy-800: #dfc88f; --color-navy-700: #c9b27c;
+  --color-saffron-700: #ffc9b3; --color-saffron-600: #f0a48c; --color-saffron-500: #b5303f; --color-saffron-400: #c74353;
+  --color-board: #b5303f; --color-board-ink: #ffffff;
+  --route-see: #3f7355; --route-eat: #b5303f;
 }
 
 /* ---------- The sky over Rumi Darwaza ---------- */
@@ -102,6 +104,16 @@
 }
 @media (prefers-reduced-motion: reduce) { .sky-layer, .sky-orb, .sky-gate, .sky-lit, .mood, .mood img { transition: none; } }
 
+/* ---------- The trip: each day opens under an arch, ruled off like a page of a diary ---------- */
+
+.trip-day { border-top: 1px solid var(--color-sandstone-300); padding-block: 2rem 2.5rem; scroll-margin-top: calc(var(--bar, 4.5rem) + 4rem); }
+.trip-day-head { display: flex; gap: 1.1rem; align-items: flex-start; }
+.trip-day-arch { position: relative; flex: none; width: 6rem; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 50% 50% 0.375rem 0.375rem / 38% 38% 0.375rem 0.375rem; background: var(--color-sandstone-200); }
+@media (min-width: 640px) { .trip-day-head { gap: 1.75rem; } .trip-day-arch { width: 9rem; } }
+.day-strip { position: sticky; top: var(--bar, 4.5rem); z-index: 15; display: flex; gap: 0.25rem; margin-top: 1.5rem; overflow-x: auto; scrollbar-width: none; background: var(--color-ivory); padding-block: 0.4rem; }
+.day-strip a { flex: 1 0 2.75rem; display: grid; place-items: center; min-height: 2.75rem; border-bottom: 3px solid var(--color-sandstone-300); color: var(--color-navy-900); font-size: 1.125rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.day-strip a:hover, .day-strip a:focus-visible { border-color: var(--color-board); background: var(--color-sandstone-100); }
+
 /* ---------- Food: what the city is eating at this hour, then the whole menu ---------- */
 
 :root:has(.menu-page) {
@@ -139,7 +151,7 @@
 .dish-rail { display: flex; gap: 0.75rem; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 0.75rem; }
 .dish-rail > li { flex: 0 0 15.5rem; scroll-snap-align: start; }
 /* The footer's cloth belongs to the shops, and its lamp stays lit whatever the page's red is. */
-:root:has(.planner, .menu-page) footer { --color-saffron-500: #f2b04c; --color-saffron-600: #f2b04c; }
+:root:has(.planner, .trip-page, .menu-page) footer { --color-saffron-500: #f2b04c; --color-saffron-600: #f2b04c; }
 
 /* ---------- Nearby: one question, eleven answers ---------- */
 

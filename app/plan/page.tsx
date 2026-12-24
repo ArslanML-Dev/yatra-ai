@@ -25,7 +25,7 @@ export default async function PlanPage({
   const moodRaw = Array.isArray(mood) ? mood[0] : mood;
   const initialMood = MOODS.find((m) => m === moodRaw);
   const provider = getPlaceProvider("lucknow");
-  const places = await provider.getAllPlaces("lucknow");
+  const places = await provider.getTripPlaces("lucknow");
 
   return (
     <>

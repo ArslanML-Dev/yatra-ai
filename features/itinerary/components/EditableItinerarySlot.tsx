@@ -27,17 +27,8 @@ const PHASE_LABEL: Partial<Record<NonNullable<ItinerarySlot["phase"]>, string>> 
   dinner: "Dinner",
 };
 
-/** One colour per kind of stop, so the day reads as a route at a glance.
- * Fixed hex (not theme tokens) so dots look the same in light and dark. */
-export const ROUTE_COLOR: Record<Place["category"], string> = {
-  heritage: "#0b4fa8",
-  food: "#b3261e",
-  shopping: "#8a5a00",
-  parks: "#2f6b3f",
-  riverfront_evening: "#0f6a78",
-  culture: "#6b3f96",
-  transport: "#4b5258",
-};
+/** Two colours on the route: red where you eat, green where you look around. */
+export const routeColor = (place: Place) => (place.category === "food" ? "var(--route-eat)" : "var(--route-see)");
 
 const titleCase = (s: string) => s.replace(/\b\w/g, (c) => c.toUpperCase());
 
@@ -113,7 +104,7 @@ export function EditableItinerarySlot({
   const menuItem = "w-full rounded-lg px-3 py-2 text-left text-sm text-navy-900 hover:bg-sandstone-100 disabled:opacity-40";
   const price = place.priceRange && place.priceRange !== "unknown" ? (place.priceRange === "free" ? "Free" : place.priceRange) : null;
 
-  const color = ROUTE_COLOR[place.category];
+  const color = routeColor(place);
   const clock = slotClock(slot);
   const [time, meridiem] = clock.replace("~", "").split(" ");
   const meta = [
@@ -121,7 +112,7 @@ export function EditableItinerarySlot({
     isSnack(place) ? "Snack" : null,
     duration(place.category === "food" ? Math.min(place.estimatedVisitMinutes, 60) : place.estimatedVisitMinutes),
     price,
-    place.area ? titleCase(place.area.replace(/-/g, " ")) : null,
+    place.dayTripKm ? `${place.dayTripKm} km from Lucknow` : place.area ? titleCase(place.area.replace(/-/g, " ")) : null,
   ].filter(Boolean);
 
   return (
@@ -169,14 +160,14 @@ export function EditableItinerarySlot({
           className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold text-[#ffffff] ${
             slot.locked ? "ring-2 ring-offset-2 ring-offset-ivory-dim" : ""
           }`}
-          style={{ backgroundColor: color, ["--tw-ring-color" as string]: color, boxShadow: `0 0 0 4px ${color}22` }}
+          style={{ backgroundColor: color, ["--tw-ring-color" as string]: color, boxShadow: `0 0 0 4px color-mix(in srgb, ${color} 14%, transparent)` }}
         >
           {stopNumber}
         </span>
         {lineBelow && (
           <span
             className="mt-1 w-[3px] flex-1 rounded-full"
-            style={{ backgroundImage: `linear-gradient(${color}, ${color}55)` }}
+            style={{ backgroundImage: `linear-gradient(${color}, color-mix(in srgb, ${color} 33%, transparent))` }}
           />
         )}
       </span>
@@ -184,7 +175,7 @@ export function EditableItinerarySlot({
       <div className="flex min-w-0 gap-3 pb-6">
         <div className="min-w-0 flex-1">
           {/* On phones the time sits above the name, freeing the width. */}
-          <p className="route-ink mb-0.5 text-xs font-semibold tabular-nums sm:hidden" style={{ ["--route" as string]: color }}>
+          <p className="mb-0.5 text-sm font-semibold tabular-nums text-saffron-600 sm:hidden">
             {clock}
           </p>
           <Link
@@ -195,7 +186,7 @@ export function EditableItinerarySlot({
           </Link>
           <p className="mt-1 text-xs text-ink-soft">
             {slot.locked && (
-              <span className="route-ink font-semibold" style={{ ["--route" as string]: color }}>
+              <span className="font-semibold text-saffron-600">
                 Must-visit ·{" "}
               </span>
             )}
@@ -203,11 +194,11 @@ export function EditableItinerarySlot({
           </p>
           {slot.reason && <p className="mt-1 line-clamp-1 text-xs text-ink-soft">{slot.reason}</p>}
           {/* The day starts wherever the traveller is; after that, from the stop before. */}
-          <DirectionsButton to={place} from={previousPlace} className="mt-3 w-full sm:w-fit" />
+          <DirectionsButton quiet to={place} from={previousPlace} className="mt-3 w-full sm:w-fit" />
           <StopDetails place={place} date={date} previousPlace={previousPlace} />
         </div>
 
-        <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-sandstone-100 sm:h-16 sm:w-16">
+        <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-sandstone-100 sm:h-20 sm:w-20">
           <PlaceImage place={place} sizes="64px" iconSize="sm" className="object-cover" />
         </div>
 

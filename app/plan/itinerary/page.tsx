@@ -100,7 +100,7 @@ export default async function ItineraryPage({ searchParams }: ItineraryPageProps
   const hasQueryParams = Object.keys(params).length > 0;
 
   const provider = getPlaceProvider(preferences.destinationId);
-  const places = await provider.getAllPlaces(preferences.destinationId);
+  const places = await provider.getTripPlaces(preferences.destinationId);
   const itinerary = generateItinerary(places, preferences, { lockedPlaceIds });
 
   return (

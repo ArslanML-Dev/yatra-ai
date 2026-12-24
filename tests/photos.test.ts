@@ -6,15 +6,15 @@ import { LUCKNOW_DISHES } from "@/lib/data/lucknow-dishes";
 import { ECHOES } from "@/lib/data/lucknow-echoes";
 
 const onDisk = (url: string) => existsSync(new URL(`../public${url}`, import.meta.url));
-const places = await getPlaceProvider("lucknow").getAllPlaces("lucknow");
+const places = await getPlaceProvider("lucknow").getTripPlaces("lucknow");
 
 test("every place and dish photo is stored with the site, so no other server can refuse it", () => {
   for (const p of places) for (const i of p.images) assert.ok(onDisk(i.url), `${p.id}: ${i.url}`);
   for (const d of LUCKNOW_DISHES) assert.ok(onDisk(d.photo), d.name);
 });
 
-test("only the two malls without a free photo show the plain tile", () => {
-  assert.deepEqual(places.filter((p) => !p.images.length).map((p) => p.id).sort(), ["phoenix-united-mall", "wave-mall-lucknow"]);
+test("only places without a free photo show the plain tile", () => {
+  assert.deepEqual(places.filter((p) => !p.images.length).map((p) => p.id).sort(), ["dewa-sharif", "phoenix-united-mall", "wave-mall-lucknow"]);
 });
 
 test("echoes point at real places from another category", () => {

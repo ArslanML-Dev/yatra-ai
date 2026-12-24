@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 export default async function TripsPage() {
-  const places = await getPlaceProvider("lucknow").getAllPlaces("lucknow");
+  const places = await getPlaceProvider("lucknow").getTripPlaces("lucknow");
   return (
     <>
       <WorldHead world="trip" title="My trips" hi="मेरी यात्राएँ" />

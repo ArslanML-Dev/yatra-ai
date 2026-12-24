@@ -5,7 +5,7 @@
 import type { Destination } from "@/types/destination";
 import type { Place, PlaceCategory } from "@/types/place";
 import { getDestination } from "@/lib/data/destinations";
-import { getPlacesForDestination } from "@/lib/data";
+import { getPlacesForDestination, tripPlaces } from "@/lib/data";
 import type { PlaceProvider } from "./place-provider";
 
 export class LucknowCuratedProvider implements PlaceProvider {
@@ -17,13 +17,17 @@ export class LucknowCuratedProvider implements PlaceProvider {
     return getPlacesForDestination(destinationId);
   }
 
+  async getTripPlaces(destinationId: string): Promise<Place[]> {
+    return destinationId === "lucknow" ? tripPlaces : [];
+  }
+
   async getPlacesByCategory(destinationId: string, category: PlaceCategory): Promise<Place[]> {
     const places = await this.getAllPlaces(destinationId);
     return places.filter((p) => p.category === category);
   }
 
   async getPlaceById(id: string): Promise<Place | null> {
-    const places = await this.getAllPlaces("lucknow");
+    const places = await this.getTripPlaces("lucknow");
     return places.find((p) => p.id === id) ?? null;
   }
 

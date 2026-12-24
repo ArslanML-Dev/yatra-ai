@@ -319,7 +319,7 @@ export function tripReducer(state: TripState, action: TripAction): TripState {
           days: 1,
           pace: action.paceOverride ?? state.itinerary.preferences.pace,
         },
-        { lockedPlaceIds: lockedHereIds },
+        { lockedPlaceIds: lockedHereIds, avoidThemeId: targetDay.clusterId, tripDays: state.itinerary.days.length },
       );
 
       const newDay: ItineraryDay = {
