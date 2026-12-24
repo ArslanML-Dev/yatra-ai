@@ -226,7 +226,7 @@ export function GodsEyeMap({ stops, line, autoPlay = false, narration = false, c
   // AI stories for every stop, fetched in parallel as soon as the guide is
   // turned on, so each stop's story is usually ready before the camera arrives.
   // Keyed by language and place, in the header's voice language.
-  type TourStory = { en?: string; hi?: string | null; local?: string; fallback?: boolean };
+  type TourStory = { en?: string; hi?: string | null; local?: string; written?: boolean; fallback?: boolean };
   const stories = useRef(new Map<string, Promise<TourStory | null>>());
   const prefetchStories = useCallback(() => {
     const lang = voiceLanguage.get();
@@ -246,7 +246,7 @@ export function GodsEyeMap({ stops, line, autoPlay = false, narration = false, c
       if (!stories.current.has(`${lang}|${s.placeId}`)) prefetchStories();
       const pending = stories.current.get(`${lang}|${s.placeId}`);
       const r = pending ? await Promise.race([pending, wait(STORY_WAIT_MS).then(() => null)]) : null;
-      if (r?.en) return { text: r.en, ai: !r.fallback, spoken: lang === "hi-IN" ? r.hi : r.local };
+      if (r?.en) return { text: r.en, ai: !r.fallback && !r.written, spoken: lang === "hi-IN" ? r.hi : r.local };
     }
     return { text: s.note ?? s.name, ai: false };
   }, [prefetchStories]);

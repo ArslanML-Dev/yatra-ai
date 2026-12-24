@@ -19,6 +19,15 @@ export const voiceLanguage = createLocalStore<string>(
   "en-IN",
 );
 
+export type VoiceKind = "woman" | "man";
+
+/** Who reads aloud in English and Hindi. Saved on the device. */
+export const voiceKind = createLocalStore<VoiceKind>("yatra-voice-kind", (raw) => (raw === "man" ? "man" : "woman"), "woman");
+
+export function useVoiceKind(): VoiceKind {
+  return useSyncExternalStore(voiceKind.subscribe, voiceKind.get, voiceKind.getServer);
+}
+
 /** The chosen voice language (a BCP 47 code such as "hi-IN"). */
 export function useVoiceLanguage(): string {
   return useSyncExternalStore(voiceLanguage.subscribe, voiceLanguage.get, voiceLanguage.getServer);

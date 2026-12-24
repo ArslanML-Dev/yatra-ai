@@ -11,6 +11,9 @@ import type { Route } from "./route";
 import { ARRIVED_M, OFF_ROUTE_M, REMIND_M, bearing, inDistance, metres, spokenStep, stepTextHi, turnArrow, type NavVoiceLang } from "./navigation";
 import { angleBetween, buildTrack, locate, nextStep, pointAt, routeBearing, type Position, type Track } from "./track";
 import { askForCompass, watchCompass } from "./compass";
+import { NAV_PHRASES, stepPhrases } from "./nav-phrases";
+import { fmtMin } from "./RouteChoices";
+import { loadPhrases, speakPhrases } from "@/features/audio-guide/lib/recorded";
 import { primeSpeech, speakText, stopSpeaking } from "@/features/audio-guide/lib/speak-text";
 import { speakLocalized } from "@/features/audio-guide/lib/speak-localized";
 import { useVoiceLanguage, voiceLanguage } from "@/lib/i18n/voice-language";
@@ -32,23 +35,36 @@ interface Match {
 }
 
 const REROUTE_GAP_MS = 15_000;
+/** Nowhere near the route: ask again sooner, and stop reading out its turns. */
+const FAR_OFF_M = 400;
+const FAR_REROUTE_GAP_MS = 4000;
+/** A fix rougher than this can't tell that you have arrived. */
+const ARRIVE_FIX_M = 100;
+/** After losing the location service, listen again this soon. */
+const GPS_RETRY_MS = 3000;
+const GPS_QUIET_MS = 45_000;
+/** A preview of a longer route than this skips ahead too fast to read out turns. */
+const PREVIEW_TALK_M = 30_000;
 const PREVIEW_TICK_MS = 700;
 /** Within this distance of the route, the arrow is drawn on the road itself. */
 const SNAP_M = 35;
 /** Movement shorter than this is GPS noise, too small to read a direction from. */
 const MOVE_M = 5;
-/** A fix less certain than this never triggers a new route. */
+/** A fix less certain than this must be well clear of the route before a new one is planned. */
 const GOOD_FIX_M = 50;
 /** So little route left that you're there, even if the pin is inside the compound. */
 const ROUTE_LEFT_M = 20;
 
-/** Speaks one short instruction in the header's voice language. Hindi is built in;
- * other languages are translated by Gemini. The device's voice goes first, because
- * a turn can't wait for a download, then Yatra's narrator, then English with a note. */
-function say(english: string, hindi: string, on: boolean, lang: string) {
+/** Speaks one instruction. English and Hindi are recordings that come with the app,
+ * so they need no speech service; the device's voice covers for them. Other
+ * languages are translated by Gemini and read by the device or the narrator. */
+function say(phrases: string[], english: string, hindi: string, on: boolean, lang: string) {
   if (!on) return;
-  if (lang.startsWith("en")) void speakText(english, "en-IN", { quick: true });
-  else void speakLocalized(english, lang, lang === "hi-IN" ? hindi : null, { quick: true });
+  if (lang.startsWith("en") || lang === "hi-IN") {
+    void speakPhrases(phrases, lang).then((spoken) => {
+      if (!spoken) void speakText(lang === "hi-IN" ? hindi : english, lang, { quick: true });
+    });
+  } else void speakLocalized(english, lang, null, { quick: true });
 }
 
 /**
@@ -99,6 +115,8 @@ export function LiveNavigation({
     wrongWay.current = pos.offM <= SNAP_M && angleBetween(direction, routeBearing(track, pos.along)) > 120 ? wrongWay.current + 1 : 0;
   }
 
+  const sayPhrase = useEffectEvent((id: string) => say([id], NAV_PHRASES[id].en, NAV_PHRASES[id].hi, voice, lang));
+
   /** One new position: match it to the route, then update the arrow, arrival and off-route checks. */
   const handle = useEffectEvent((p: Coordinates, gpsHeading: number | null, accuracy: number, live: boolean) => {
     const prev = latest.current.match;
@@ -126,15 +144,20 @@ export function LiveNavigation({
     setTurnBack(backwards);
     publish({ coordinates: onRoute ? pos.point : p, heading, facing: latest.current.fix?.facing ?? null });
 
-    if (metres(p, destination) <= ARRIVED_M || (onRoute && track.total - pos.along <= ROUTE_LEFT_M)) setArrived(true);
-    if (!live || accuracy > GOOD_FIX_M) return;
+    if (live && accuracy > ARRIVE_FIX_M) {
+      // Too rough to say you're there.
+    } else if (metres(p, destination) <= ARRIVED_M || (onRoute && track.total - pos.along <= ROUTE_LEFT_M)) setArrived(true);
+    if (!live) return;
 
-    offCount.current = pos.offM > OFF_ROUTE_M[by] + accuracy / 2 ? offCount.current + 1 : 0;
+    // A rough fix still counts when the route lies well outside its margin of error.
+    const good = accuracy <= GOOD_FIX_M;
+    offCount.current = pos.offM > OFF_ROUTE_M[by] + accuracy * (good ? 0.5 : 1.5) ? offCount.current + 1 : 0;
     // Navigation may start away from the route's first point: then plan from here at once.
     const lost = offCount.current >= 2 || (offCount.current === 1 && !prev);
-    const drivingAway = by === "drive" && wrongWay.current >= 4;
+    const drivingAway = good && by === "drive" && wrongWay.current >= 4;
     const now = Date.now();
-    if ((lost || drivingAway) && now - lastReroute.current > REROUTE_GAP_MS) {
+    if ((lost || drivingAway) && now - lastReroute.current > (pos.offM > FAR_OFF_M ? FAR_REROUTE_GAP_MS : REROUTE_GAP_MS)) {
+      if (prev) sayPhrase("reroute");
       lastReroute.current = now;
       offCount.current = 0;
       wrongWay.current = 0;
@@ -154,20 +177,61 @@ export function LiveNavigation({
       queueMicrotask(() => setGpsError("This device can't share its location."));
       return;
     }
-    const id = navigator.geolocation.watchPosition(
-      (pos) => {
-        setGpsError(null);
-        const h = pos.coords.heading;
-        handle({ lat: pos.coords.latitude, lng: pos.coords.longitude }, h !== null && !Number.isNaN(h) && (pos.coords.speed ?? 0) > 1.5 ? h : null, pos.coords.accuracy, true);
-      },
-      (err) => setGpsError(err.code === err.PERMISSION_DENIED ? "Location is blocked. Allow it in your browser settings to navigate." : "Waiting for a GPS signal…"),
-      { enableHighAccuracy: true, maximumAge: 1000, timeout: 15000 },
-    );
-    // Keep the screen awake while navigating, where the browser allows it.
+    let id = 0;
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    let exact = true;
+    let lastFix = 0;
+    let heard = false;
+    let ended = false;
+    const onPosition = (pos: GeolocationPosition) => {
+      if (ended) return;
+      lastFix = Date.now();
+      setGpsError(pos.coords.accuracy > ARRIVE_FIX_M ? `Weak signal: your position is only known to about ${Math.round(pos.coords.accuracy / 50) * 50} m. It gets better outdoors with location (GPS) on.` : null);
+      const h = pos.coords.heading;
+      handle({ lat: pos.coords.latitude, lng: pos.coords.longitude }, h !== null && !Number.isNaN(h) && (pos.coords.speed ?? 0) > 1.5 ? h : null, pos.coords.accuracy, true);
+    };
+    const listen = () => {
+      id = navigator.geolocation.watchPosition(
+        (pos) => {
+          heard = true;
+          onPosition(pos);
+        },
+        (err) => {
+          if (err.code === err.PERMISSION_DENIED) return setGpsError("Location is blocked. Allow it in your browser settings to navigate.");
+          // Standing still, some devices send nothing new for a while; that isn't a lost signal.
+          if (Date.now() - lastFix > GPS_QUIET_MS) setGpsError("Waiting for a GPS signal. Check that location is turned on.");
+          if (heard && err.code === err.TIMEOUT) return;
+          // Some browsers stop after an error, and a laptop has no GPS: listen again, trying both kinds of position.
+          navigator.geolocation.clearWatch(id);
+          if (!heard) exact = !exact;
+          clearTimeout(retry);
+          retry = setTimeout(listen, GPS_RETRY_MS);
+        },
+        { enableHighAccuracy: exact, maximumAge: 1000, timeout: 15000 },
+      );
+    };
+    listen();
+    // The network's rough position arrives first, so navigation starts before GPS has locked on.
+    navigator.geolocation.getCurrentPosition((pos) => !lastFix && onPosition(pos), () => {}, { enableHighAccuracy: false, maximumAge: 60_000, timeout: 10_000 });
+    // Keep the screen awake while navigating, where the browser allows it. The browser lets go
+    // whenever the page is hidden, so ask again on return.
     let lock: { release: () => Promise<void> } | null = null;
     const wl = (navigator as Navigator & { wakeLock?: { request: (t: "screen") => Promise<{ release: () => Promise<void> }> } }).wakeLock;
-    wl?.request("screen").then((l) => (lock = l)).catch(() => {});
+    const stayAwake = () => {
+      if (document.visibilityState !== "visible") return;
+      wl?.request("screen")
+        .then((l) => {
+          if (ended) void l.release().catch(() => {});
+          else lock = l;
+        })
+        .catch(() => {});
+    };
+    stayAwake();
+    document.addEventListener("visibilitychange", stayAwake);
     return () => {
+      ended = true;
+      clearTimeout(retry);
+      document.removeEventListener("visibilitychange", stayAwake);
       navigator.geolocation.clearWatch(id);
       void lock?.release().catch(() => {});
     };
@@ -182,7 +246,7 @@ export function LiveNavigation({
   // Preview: travel along the route on screen, in under about three minutes.
   useEffect(() => {
     if (mode !== "preview") return;
-    const stride = Math.min(60, Math.max(by === "walk" ? 10 : 25, track.total / 200));
+    const stride = Math.max(by === "walk" ? 10 : 25, track.total / 200);
     let along = 0;
     const timer = setInterval(() => {
       handle(pointAt(track, along), null, 0, false);
@@ -196,27 +260,37 @@ export function LiveNavigation({
   const pos = match && (match.track === track ? match.pos : locate(track, match.raw, null));
   const stepIdx = pos ? nextStep(track, pos.along) : 1;
   const step = route.steps[stepIdx];
+  /** Started far from this route: its turns mean nothing until the new one arrives. */
+  const farOff = mode === "live" && pos !== null && pos.offM > FAR_OFF_M;
   const toTurnM = pos ? Math.max(0, track.stepAt[stepIdx] - pos.along) : null;
   const left = pos ? 1 - pos.along / Math.max(track.total, 1) : 1;
   const remainingKm = route.km * left;
   const remainingMin = Math.max(1, Math.round(route.minutes * left));
 
-  const speak = useEffectEvent((english: string, hindi: string) => say(english, hindi, voice, lang));
+  const speak = useEffectEvent((phrases: string[], english: string, hindi: string) => say(phrases, english, hindi, voice, lang));
 
   // Speak each turn when it comes up, then again as a reminder just before it.
   useEffect(() => {
-    if (mode === "off" || arrived || !step || toTurnM === null) return;
+    if (mode === "off" || arrived || farOff || !step || toTurnM === null) return;
     const before = spoken.current?.track === track && spoken.current.step === stepIdx ? spoken.current : null;
     const reminder = before && REMIND_M[by].find((m) => toTurnM <= m && before.at > m * 1.8);
     if (before && !reminder) return;
+    if (mode === "preview" && track.total > PREVIEW_TALK_M && spoken.current) return;
     spoken.current = { track, step: stepIdx, at: toTurnM };
     const now = reminder === REMIND_M[by][0];
-    speak(spokenStep(step, toTurnM, "en", now), spokenStep(step, toTurnM, "hi", now));
-  }, [mode, by, track, stepIdx, arrived, step, toTurnM, lang]);
+    speak(stepPhrases(step, toTurnM, now), spokenStep(step, toTurnM, "en", now), spokenStep(step, toTurnM, "hi", now));
+  }, [mode, by, track, stepIdx, arrived, step, toTurnM, lang, farOff]);
 
   useEffect(() => {
-    if (arrived) speak("You have arrived.", "आप पहुँच गए हैं।");
+    if (arrived) sayPhrase("arrived");
   }, [arrived]);
+  useEffect(() => {
+    if (turnBack) sayPhrase("turn back");
+  }, [turnBack]);
+  // The recordings are fetched before setting off, so turns are spoken without a signal too.
+  useEffect(() => {
+    void loadPhrases(lang);
+  }, [lang]);
 
   function start(next: "live" | "preview") {
     setArrived(false);
@@ -228,6 +302,7 @@ export function LiveNavigation({
     course.current = null;
     offCount.current = 0;
     wrongWay.current = 0;
+    lastReroute.current = 0;
     setMode(next);
     if (next === "live" && by === "walk") askForCompass();
     // Unlock speech inside the tap (Safari/iOS).
@@ -267,8 +342,8 @@ export function LiveNavigation({
         <div className="flex items-center gap-4">
           <Icon name={arrow.icon} rotate={arrow.rotate} className="h-12 w-12" />
           <div className="min-w-0">
-            <p className="font-display text-2xl leading-tight">{toTurnM !== null ? inDistance(toTurnM) : "Finding you…"}</p>
-            <p className="text-ivory/90" lang={voiceLang === "hi" ? "hi" : undefined}>{step ? (voiceLang === "hi" ? stepTextHi(step) : step.text) : null}</p>
+            <p className="font-display text-2xl leading-tight">{farOff ? "Finding your route…" : toTurnM !== null ? inDistance(toTurnM) : "Finding you…"}</p>
+            <p className="text-ivory/90" lang={voiceLang === "hi" && !farOff ? "hi" : undefined}>{farOff ? "Planning again from where you are now" : step ? (voiceLang === "hi" ? stepTextHi(step) : step.text) : null}</p>
           </div>
         </div>
       )}
@@ -277,7 +352,7 @@ export function LiveNavigation({
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span className="mr-auto text-ivory/80">
           {mode === "preview" ? "Preview · " : ""}
-          {remainingKm < 10 ? remainingKm.toFixed(1) : Math.round(remainingKm)} km · about {remainingMin} min left
+          {remainingKm < 10 ? remainingKm.toFixed(1) : Math.round(remainingKm)} km · about {fmtMin(remainingMin)} left
         </span>
         <button
           type="button"

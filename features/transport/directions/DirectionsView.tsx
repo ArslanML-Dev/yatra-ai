@@ -12,18 +12,19 @@ import type { TravelMode } from "@/features/transport/lib/osrm";
 import { roadKm } from "@/features/transport/lib/fare";
 import { LUCKNOW_METRO_RED_LINE } from "@/lib/data/metro-stations.lucknow";
 import { haversineDistanceKm } from "@/lib/geo/distance";
+import { currentPosition, inIndia } from "@/lib/geo/position";
 import { KdTree } from "@/lib/algo/kd-tree";
 import { PageHead } from "@/components/brand/PageHead";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Icon } from "@/components/ui/Icon";
 import type { MapRoute } from "@/features/map/components/MapView";
 import { fetchRoute, fetchRoutes, type Route } from "./route";
-import { labelPoint, legEnds, metroChoice, metroTrip, rankChoices, roadChoices, walkChoice, type RouteChoice } from "./choices";
+import { HIGHWAY_KM, awayChoices, labelPoint, legEnds, metroChoice, metroTrip, pacedOnTheWay, rankChoices, roadChoices, walkChoice, type RouteChoice } from "./choices";
 import { LiveNavigation, type NavFix } from "./LiveNavigation";
 import { RouteChoices, fmtMin } from "./RouteChoices";
 import { SpotField, type Spot } from "./SpotField";
 
-/** Beyond this distance from the city centre, a road route and ride quote make no sense. */
+/** Beyond this distance from the city centre, Lucknow's fares and metro don't apply. */
 const OUTSIDE_CITY_KM = 50;
 const CITY_CENTRE: Coordinates = { lat: 26.8467, lng: 80.9462 };
 const CHARBAGH: Spot = { name: "Charbagh railway station", coordinates: { lat: 26.832, lng: 80.919 } };
@@ -34,6 +35,9 @@ const MAX_WALK_KM = 4;
 const NEAR_KM = 0.12;
 /** The free routing server asks for no more than one request a second. */
 const REQUEST_GAP_MS = 1100;
+/** Without a signal, a new route is asked for this many times. */
+const REPLAN_TRIES = 4;
+const REPLAN_WAIT_MS = 5000;
 
 const MapView = dynamic(() => import("@/features/map/components/MapView").then((m) => m.MapView), {
   ssr: false,
@@ -70,8 +74,8 @@ export function DirectionsView({ to: givenTo, from: givenFrom, mode, spots }: { 
   const suggestions = useMemo(() => [CHARBAGH, AIRPORT, ...spots], [spots]);
   const nearby = useMemo(() => new KdTree(suggestions, (s) => s.coordinates), [suggestions]);
 
-  const outside = from !== null && isOutside(from.coordinates);
-  const key = from && to && !outside ? `${inUrl(from.coordinates)}>${inUrl(to.coordinates)}` : "";
+  const away = from !== null && to !== null && (isOutside(from.coordinates) || isOutside(to.coordinates));
+  const key = from && to ? `${inUrl(from.coordinates)}>${inUrl(to.coordinates)}` : "";
   const choices = found?.key === key ? found.choices : null;
   const ranked = useMemo(() => (choices ? rankChoices(choices) : []), [choices]);
   const chosen: RouteChoice | undefined = ranked.find((c) => c.id === picked) ?? ranked[0];
@@ -84,25 +88,23 @@ export function DirectionsView({ to: givenTo, from: givenFrom, mode, spots }: { 
   }
 
   function pointAt(end: End, at: Coordinates) {
-    if (isOutside(at)) return setNote("That point is outside Lucknow. Pick one closer to the city.");
+    if (!inIndia(at)) return setNote("Yatra finds routes inside India. Pick a point there.");
     const near = nearby.within(at, NEAR_KM).sort((a, b) => a.distanceKm - b.distanceKm)[0]?.item;
     put(end, near ?? { name: "Pinned point", coordinates: at });
   }
 
   function locate(end: End) {
-    if (!("geolocation" in navigator)) return setNote("This device can't share its location. Type a start or tap the map.");
     setLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      (p) => {
-        setLocating(false);
-        put(end, { name: "My location", coordinates: { lat: p.coords.latitude, lng: p.coords.longitude }, mine: true });
-      },
-      () => {
-        setLocating(false);
-        setNote("Yatra couldn't get your location. Allow it in your browser, type a start, or tap the map.");
-      },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
-    );
+    currentPosition()
+      .then((coordinates) => put(end, { name: "My location", coordinates, mine: true }))
+      .catch((e: Error) =>
+        setNote(
+          e.message === "denied"
+            ? "Location is blocked for this site. Allow it in your browser settings, type a start, or tap the map."
+            : "Your device couldn't find its location. Turn on location (GPS), type a start, or tap the map.",
+        ),
+      )
+      .finally(() => setLocating(false));
   }
 
   // Opened from a "Directions" link: start from where the traveller is, as that link promises.
@@ -129,15 +131,16 @@ export function DirectionsView({ to: givenTo, from: givenFrom, mode, spots }: { 
     let live = true;
     const [a, b] = [from.coordinates, to.coordinates];
     const hour = new Date().getHours();
-    const canWalk = mode === "walk" || roadKm(a, b) <= MAX_WALK_KM;
-    const trip = metroTrip(a, b, hour);
+    const crowKm = roadKm(a, b);
+    const canWalk = crowKm <= (mode === "walk" ? HIGHWAY_KM : MAX_WALK_KM);
+    const trip = away ? null : metroTrip(a, b, hour);
     const streets: (Route | undefined)[] = [];
     let road: RouteChoice[] = [];
     let walk: RouteChoice | null = null;
     const show = () => live && setFound({ key, choices: [...road, ...(walk ? [walk] : []), ...(trip ? [metroChoice(trip, streets, a, b, hour)] : [])] });
 
     void (async () => {
-      road = roadChoices(await fetchRoutes(a, b, "drive", { alternatives: true }), b, hour);
+      road = (away ? awayChoices : roadChoices)(await fetchRoutes(a, b, "drive", { alternatives: true }), b, hour);
       show();
       if (canWalk) {
         await pause();
@@ -157,7 +160,7 @@ export function DirectionsView({ to: givenTo, from: givenFrom, mode, spots }: { 
     return () => {
       live = false;
     };
-  }, [from, to, key, mode]);
+  }, [from, to, key, mode, away]);
 
   function onFix(fix: NavFix | null) {
     setNavFix(fix);
@@ -174,15 +177,15 @@ export function DirectionsView({ to: givenTo, from: givenFrom, mode, spots }: { 
   async function replan(at: Coordinates, heading: number | null) {
     const now = navRef.current;
     if (!now) return;
-    const route = await fetchRoute(at, now.to, now.by, heading);
-    // Mid-journey, the old route beats a straight-line guess.
-    if (navRef.current === now && !route.estimated) follow({ ...now, route });
+    for (let i = 0; i < REPLAN_TRIES; i++) {
+      const route = await fetchRoute(at, now.to, now.by, heading);
+      if (navRef.current !== now) return;
+      // Mid-journey, the old route beats a straight-line guess.
+      if (!route.estimated) return follow({ ...now, route: now.by === "drive" ? pacedOnTheWay(route, new Date().getHours()) : route });
+      await new Promise((done) => setTimeout(done, REPLAN_WAIT_MS));
+      if (navRef.current !== now) return;
+    }
   }
-
-  // On a phone, bring the map into view when navigation starts.
-  useEffect(() => {
-    if (navigating && window.matchMedia("(max-width: 1023px)").matches) mapBox.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [navigating]);
 
   const ends = useMemo(
     () => ({ from: from && { coordinates: from.coordinates, label: from.name }, to: to && { coordinates: to.coordinates, label: to.name } }),
@@ -221,7 +224,8 @@ export function DirectionsView({ to: givenTo, from: givenFrom, mode, spots }: { 
         </PageHead>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:grid-rows-[auto_1fr] lg:gap-6">
+      {/* On a phone, navigation takes the whole screen: the next turn above, the map below. */}
+      <div className={`${navigating ? "fixed inset-0 z-[60] flex flex-col bg-ivory pt-[env(safe-area-inset-top)] lg:static lg:z-auto lg:grid lg:bg-transparent lg:pt-0" : "grid grid-cols-1 gap-4"} lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:grid-rows-[auto_1fr] lg:gap-6`}>
         <div className={navigating ? "hidden" : "flex flex-col gap-3"}>
           <div className="flex items-center gap-2">
             <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -250,7 +254,7 @@ export function DirectionsView({ to: givenTo, from: givenFrom, mode, spots }: { 
 
         <div
           ref={mapBox}
-          className={`relative scroll-mb-24 overflow-hidden rounded-xl border border-sandstone-200 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-[75vh] ${navigating ? "order-last h-[calc(100dvh-26rem)] min-h-60" : "h-[46vh] min-h-72"}`}
+          className={`relative scroll-mb-24 overflow-hidden border-sandstone-200 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-[75vh] ${navigating ? "order-last min-h-0 flex-1 lg:order-none lg:flex-none lg:rounded-xl lg:border" : "h-[46vh] min-h-72 rounded-xl border"}`}
         >
           <MapView
             places={NO_PLACES}
@@ -266,19 +270,15 @@ export function DirectionsView({ to: givenTo, from: givenFrom, mode, spots }: { 
           {hint && !navigating && <p className="pointer-events-none absolute left-3 right-14 top-3 w-fit rounded-md bg-navy-950 px-3 py-2 text-sm font-semibold text-white">{hint}</p>}
         </div>
 
-        <div className="flex min-w-0 flex-col gap-4 lg:col-start-1">
-          {outside && (
-            <div className="rounded-xl border border-sandstone-200 bg-white p-5 text-ink">
-              <p className="font-display text-2xl text-navy-900">You&apos;re outside Lucknow</p>
-              <p className="mt-1 text-ink-soft">
-                You are about {Math.round(haversineDistanceKm(from.coordinates, CITY_CENTRE))} km from the city, too far for a ride quote. Take a train or a flight in, then start from where you arrive.
-              </p>
-              <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-                <Link href="/transport" className="min-h-11 rounded-xl bg-navy-900 px-4 py-2.5 text-center font-semibold text-ivory hover:bg-navy-800">Trains and flights to Lucknow</Link>
-                <button type="button" onClick={() => put("from", CHARBAGH)} className="min-h-11 rounded-xl bg-sandstone-100 px-4 font-semibold text-navy-900 hover:bg-sandstone-200">Start from Charbagh station</button>
-                <button type="button" onClick={() => put("from", AIRPORT)} className="min-h-11 rounded-xl bg-sandstone-100 px-4 font-semibold text-navy-900 hover:bg-sandstone-200">Start from the airport</button>
-              </div>
-            </div>
+        <div className={`flex min-w-0 flex-col gap-4 lg:col-start-1 ${navigating ? "p-2 lg:p-0" : ""}`}>
+          {away && !navigating && chosen && chosen.km > HIGHWAY_KM && (
+            <p className="text-ink">
+              That is a long way by road. You can also{" "}
+              <Link href="/transport" className="font-semibold underline underline-offset-4">see trains and flights</Link>.
+            </p>
+          )}
+          {!navigating && chosen?.route.estimated && (
+            <p role="alert" className="text-ink">The road router didn&apos;t answer, so navigation can&apos;t start yet. Check your connection and choose the destination again.</p>
           )}
           {key && !choices && !navigating && (
             <div role="status" aria-label="Finding routes" className="flex flex-col gap-2">

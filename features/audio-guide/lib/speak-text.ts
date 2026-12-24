@@ -1,9 +1,11 @@
+import { recordingUrl } from "./recorded";
 import { NARRATOR_CHUNK, pickVoice, splitForSpeech } from "./speech";
 
 /**
  * One-shot narration, shared by the place audio guide, the 3D flyover and
- * navigation. Stories are read by Yatra's narrator, the same human voice in
- * every language; the device's own voice is the fallback, and goes first only
+ * navigation. Place stories and turn instructions in English and Hindi are
+ * recordings that ship with the app (recorded.ts). Any other text is read by
+ * Yatra's online narrator; the device's own voice is the fallback, and goes first only
  * for `quick` prompts such as "turn left", which can't wait for a download.
  * The device path works around the Chromium bugs that made the guide silent:
  * - speak() straight after cancel() is sometimes dropped, so it waits a tick;
@@ -45,6 +47,8 @@ const NO_KEY_REST_MS = 10 * 60_000;
 let narratorRestsUntil = 0;
 /** Give up on one clip after this; the server tries two models within it. */
 const NARRATOR_WAIT_MS = 35_000;
+/** With a device voice to fall back on, a listener isn't kept waiting this long. */
+const PATIENCE_MS = 12_000;
 const clips = new Map<string, Promise<string | null>>();
 let player: HTMLAudioElement | null = null;
 const SILENT_WAV = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
@@ -74,8 +78,40 @@ function narratorClip(chunk: string, lang: string): Promise<string | null> {
   return clip;
 }
 
-/** Fetches the narrator's audio ahead of time, so the next stop of a tour speaks at once. */
+/** A recording that ships with the app, as an object URL (fetched once, shared). */
+function recordedClip(url: string): Promise<string | null> {
+  let clip = clips.get(url);
+  if (!clip) {
+    clip = fetch(url, { signal: AbortSignal.timeout(PATIENCE_MS) })
+      .then(async (res) => (res.ok ? URL.createObjectURL(await res.blob()) : null))
+      .catch(() => null);
+    clips.set(url, clip);
+    void clip.then((got) => got === null && clips.delete(url));
+  }
+  return clip;
+}
+
+/**
+ * Plays one recording, stopping whatever is being said. True unless there was
+ * nothing to play or it couldn't be played.
+ */
+export async function playRecording(get: () => Promise<Blob | null>): Promise<boolean> {
+  stopSpeaking();
+  const run = currentRun;
+  const audio = audioPlayer();
+  const blob = audio && (await get());
+  if (run !== currentRun) return true;
+  if (!blob) return false;
+  const url = URL.createObjectURL(blob);
+  const result = await playClip(audio, url);
+  URL.revokeObjectURL(url);
+  return result !== null || run !== currentRun;
+}
+
+/** Fetches the audio ahead of time, so the next stop of a tour speaks at once. */
 export async function warmSpeech(text: string, lang: string): Promise<void> {
+  const ready = recordingUrl(text, lang);
+  if (ready && (await recordedClip(ready))) return;
   const [first] = splitForSpeech(text, NARRATOR_CHUNK);
   if (first) await narratorClip(first, lang);
 }
@@ -99,11 +135,11 @@ function playClip(audio: HTMLAudioElement, url: string): Promise<SpeakResult | n
 let endClip: (() => void) | null = null;
 
 /** Reads the chunks with the narrator. Returns how it ended and which chunks are left to read. */
-async function narrate(chunks: string[], lang: string, run: number, onStart?: () => void): Promise<{ result: SpeakResult | null; left: string[] }> {
+async function narrate(chunks: string[], lang: string, run: number, onStart?: () => void, patience = NARRATOR_WAIT_MS): Promise<{ result: SpeakResult | null; left: string[] }> {
   const audio = audioPlayer();
   if (!audio) return { result: null, left: chunks };
   for (let i = 0; i < chunks.length; i++) {
-    const url = await narratorClip(chunks[i], lang);
+    const url = await Promise.race([narratorClip(chunks[i], lang), tick(patience).then(() => null)]);
     if (run !== currentRun) return { result: "stopped", left: [] };
     if (!url) return { result: null, left: chunks.slice(i) };
     // Fetch the next passage while this one plays, so there is no gap.
@@ -179,6 +215,18 @@ interface SpeakOptions {
 export async function speakText(text: string, lang = "en-IN", opts: SpeakOptions = {}): Promise<SpeakResult> {
   stopSpeaking();
   const run = currentRun;
+  const ready = recordingUrl(text, lang);
+  if (ready) {
+    const url = await recordedClip(ready);
+    if (run !== currentRun) return "stopped";
+    const audio = audioPlayer();
+    if (url && audio) {
+      opts.onStart?.();
+      const result = await playClip(audio, url);
+      if (run !== currentRun) return "stopped";
+      if (result) return result;
+    }
+  }
   const s = synth();
   const [voices] = await Promise.all([loadVoices(), tick(60)]);
   if (run !== currentRun) return "stopped";
@@ -187,7 +235,7 @@ export async function speakText(text: string, lang = "en-IN", opts: SpeakOptions
 
   let left = splitForSpeech(text, NARRATOR_CHUNK);
   if (useNarrator) {
-    const told = await narrate(left, lang, run, opts.onStart);
+    const told = await narrate(left, lang, run, opts.onStart, voice ? PATIENCE_MS : undefined);
     if (told.result) return told.result;
     left = told.left;
     if (opts.strict && !voice) return "novoice";

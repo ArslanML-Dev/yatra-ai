@@ -41,6 +41,8 @@ export interface RouteChoice {
   headTo: { name: string | null; coordinates: Coordinates };
   legs?: TripLeg[];
   estimated: boolean;
+  /** Outside Lucknow, where Yatra has no fares to quote. */
+  noFare?: boolean;
 }
 
 /** ₹ that one minute is worth when comparing: a ₹40 dearer ride has to save 5 minutes. */
@@ -59,6 +61,23 @@ export function cityMinutes(clearRoadMinutes: number, hour: number): number {
 
 /** The road's minutes for this hour. A straight-line guess already uses a city speed. */
 const paced = (route: Route, hour: number): Route => (route.estimated ? route : { ...route, minutes: cityMinutes(route.minutes, hour) });
+
+/** Longer than this is a highway trip, not a ride across town. */
+export const HIGHWAY_KM = 50;
+
+/** Clear-road minutes on a highway, plus a quarter for tolls, towns and traffic. */
+const highwayPaced = (route: Route): Route => (route.estimated ? route : { ...route, minutes: Math.round(route.minutes * 1.25) });
+
+/** A route planned on the move, with the same allowance for traffic as before setting off. */
+export const pacedOnTheWay = (route: Route, hour: number): Route => (route.km > HIGHWAY_KM ? highwayPaced(route) : paced(route, hour));
+
+/** Road routes outside Lucknow, anywhere in India: time and distance, without Lucknow's fares. */
+export function awayChoices(routes: Route[], to: Coordinates, hour: number): RouteChoice[] {
+  return roadChoices(routes, to, hour).map((c, i) => {
+    const route = pacedOnTheWay(routes[i], hour);
+    return { ...c, route, minutes: route.minutes, cost: { low: 0, high: 0 }, noFare: true };
+  });
+}
 
 /** Names each route after the longest road that the others don't use. */
 export function roadNames(routes: Route[]): string[] {

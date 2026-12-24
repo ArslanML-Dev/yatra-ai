@@ -113,6 +113,10 @@ function toRoute(r: OsrmRoute): Route | null {
 
 const SPEED_KMH: Record<TravelMode, number> = { walk: 4.5, drive: 18 };
 
+/** A route across the country is a large reply; give a slow phone time to receive it. */
+const FAR_KM = 100;
+const waitMs = (km: number) => (km > FAR_KM ? 25_000 : 10_000);
+
 /** Tried in order. The OSRM demo server only knows cars, so it backs up driving alone. */
 const ROUTERS: Record<TravelMode, string[]> = {
   walk: [ENDPOINT.walk],
@@ -132,19 +136,20 @@ export async function fetchRoute(from: Coordinates, to: Coordinates, mode: Trave
 export async function fetchRoutes(from: Coordinates, to: Coordinates, mode: TravelMode, { heading, alternatives = false }: { heading?: number | null; alternatives?: boolean } = {}): Promise<Route[]> {
   const coords = `${from.lng.toFixed(6)},${from.lat.toFixed(6)};${to.lng.toFixed(6)},${to.lat.toFixed(6)}`;
   const facing = mode === "drive" && typeof heading === "number" ? `&bearings=${Math.round(heading) % 360},60;` : "";
-  const query = `/${coords}?overview=full&geometries=geojson&steps=true${alternatives ? "&alternatives=3" : ""}`;
+  const crowKm = roadKm(from, to);
+  const query = `/${coords}?overview=full&geometries=geojson&steps=true${alternatives && crowKm <= FAR_KM ? "&alternatives=3" : ""}`;
   const urls = ROUTERS[mode].map((base) => base + query);
   // If no road runs the way you're facing, the plain request comes next.
   if (facing) urls.unshift(urls[0] + facing);
   for (const url of urls) {
     try {
-      const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+      const res = await fetch(url, { signal: AbortSignal.timeout(waitMs(crowKm)) });
       const routes = res.ok ? parseRoutes(await res.json()) : [];
       if (routes.length) return routes;
     } catch {
       // Try the next router.
     }
   }
-  const km = Math.round(roadKm(from, to) * 100) / 100;
+  const km = Math.round(crowKm * 100) / 100;
   return [{ km, minutes: Math.max(1, Math.round((km / SPEED_KMH[mode]) * 60)), line: [[from.lng, from.lat], [to.lng, to.lat]], steps: [], estimated: true }];
 }

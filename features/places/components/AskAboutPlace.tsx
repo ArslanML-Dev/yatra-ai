@@ -154,7 +154,7 @@ export function AskAboutPlace({ placeId, placeName }: { placeId: string; placeNa
             disabled={loadingStory}
             className="min-h-11 rounded-xl border border-navy-900/20 px-4 py-2 text-sm font-medium text-navy-900 transition-colors hover:bg-sandstone-100 disabled:cursor-wait disabled:opacity-60"
           >
-            {loadingStory ? "Writing its story…" : `Read or listen to its story${lang !== "en-IN" && lang !== "hi-IN" ? ` / ${languageFor(lang).native}` : ""}`}
+            {loadingStory ? "Getting its story…" : `Read or listen to its story${lang !== "en-IN" && lang !== "hi-IN" ? ` / ${languageFor(lang).native}` : ""}`}
           </button>
         ) : null}
         {!story && storyFailed && (
@@ -182,7 +182,7 @@ export function AskAboutPlace({ placeId, placeName }: { placeId: string; placeNa
             </p>
             {storyText && <AudioGuideControls text={storyText} lang={storySpeechLang} english={story?.en} />}
             {story.fallback && (
-              <p className="mt-2 text-xs text-ink-soft">Shown from our stored history — the AI guide is unavailable.</p>
+              <p className="mt-2 text-xs text-ink-soft">The AI guide is busy, so this isn&rsquo;t available in {languageFor(lang).native} right now.</p>
             )}
           </div>
         )}

@@ -4,7 +4,8 @@
 
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { userKeyFrom } from "@/lib/ai/gemini";
-import { askAboutPlace, fallbackStory, storyForPlace, type ChatTurn, type PlaceSurroundings } from "@/lib/ai/place-guide";
+import { askAboutPlace, fallbackStory, storyForPlace, type ChatTurn, type PlaceStory, type PlaceSurroundings } from "@/lib/ai/place-guide";
+import { PLACE_STORIES } from "@/lib/data/place-stories";
 import type { Place } from "@/types/place";
 import { haversineDistanceKm } from "@/lib/geo/distance";
 import { LUCKNOW_METRO_RED_LINE } from "@/lib/data/metro-stations.lucknow";
@@ -32,6 +33,18 @@ async function surroundingsOf(place: Place): Promise<PlaceSurroundings> {
   return { nearby, metro };
 }
 
+/**
+ * The place's own written story, which is also recorded in Yatra's voices.
+ * Gemini is asked only for another language, or for a place without a story.
+ */
+async function storyOf(place: Place, userKey: string, extra?: string): Promise<PlaceStory> {
+  const written = PLACE_STORIES[place.id];
+  if (written && !extra) return { ...written, written: true };
+  const ai = await storyForPlace(place, userKey, extra);
+  if (!written) return ai ?? fallbackStory(place);
+  return { ...written, written: true, ...(ai?.local ? { local: ai.local } : { fallback: true }) };
+}
+
 /** Earlier turns from the client, trimmed and capped. */
 function readHistory(raw: unknown): ChatTurn[] {
   if (!Array.isArray(raw)) return [];
@@ -56,7 +69,7 @@ export async function POST(request: Request): Promise<Response> {
 
   if (body?.story === true) {
     const extra = lang && !["en-IN", "hi-IN"].includes(lang.code) ? lang.name : undefined;
-    return Response.json((await storyForPlace(place, userKeyFrom(request), extra)) ?? fallbackStory(place));
+    return Response.json(await storyOf(place, userKeyFrom(request), extra));
   }
 
   const question = typeof body?.question === "string" ? body.question.trim().slice(0, MAX_QUESTION_LENGTH) : "";
@@ -85,7 +98,7 @@ export async function GET(request: Request): Promise<Response> {
   const code = params.get("lang");
   const lang = code && LANGUAGE_CODES.has(code) ? languageFor(code) : null;
   const extra = lang && !["en-IN", "hi-IN"].includes(lang.code) ? lang.name : undefined;
-  const story = (await storyForPlace(place, userKeyFrom(request), extra)) ?? fallbackStory(place);
+  const story = await storyOf(place, userKeyFrom(request), extra);
   const maxAge = story.fallback ? 300 : 86_400;
   return Response.json(story, { headers: { "Cache-Control": `public, max-age=${maxAge}, s-maxage=${maxAge}, stale-while-revalidate=${maxAge}` } });
 }

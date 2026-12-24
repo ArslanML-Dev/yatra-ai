@@ -52,6 +52,8 @@ export interface PlaceStory {
   en: string;
   hi: string | null;
   local?: string;
+  /** Written by us, not by the AI. */
+  written?: boolean;
   fallback?: boolean;
 }
 
