@@ -2,7 +2,9 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { LANGUAGES, languageFor } from "@/lib/i18n/languages";
-import { VOICE_FALLBACK_EVENT, useVoiceLanguage, voiceLanguage } from "@/lib/i18n/voice-language";
+import { VOICE_FALLBACK_EVENT, useVoiceKind, useVoiceLanguage, voiceKind, voiceLanguage } from "@/lib/i18n/voice-language";
+import { primeSpeech } from "@/features/audio-guide/lib/speak-text";
+import { speakPhrases } from "@/features/audio-guide/lib/recorded";
 import { SITE_TEXT_UNAVAILABLE_EVENT, siteText, startSiteTranslation, useSiteText } from "@/lib/i18n/site-text";
 
 /**
@@ -64,6 +66,7 @@ export function LanguagePicker() {
     };
   }, [open]);
 
+  const kind = useVoiceKind();
   const short = lang.split("-")[0].toUpperCase();
 
   return (
@@ -102,6 +105,26 @@ export function LanguagePicker() {
               </option>
             ))}
           </select>
+
+          {(english || lang === "hi-IN") && (
+            <div role="group" aria-label="Voice" className="mt-3 flex gap-2">
+              {(["woman", "man"] as const).map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  aria-pressed={kind === k}
+                  onClick={() => {
+                    primeSpeech();
+                    voiceKind.set(k);
+                    void speakPhrases(["hello"], lang);
+                  }}
+                  className={`min-h-11 flex-1 rounded-xl px-3 text-sm font-semibold ${kind === k ? "bg-navy-900 text-ivory" : "bg-sandstone-100 text-navy-900 hover:bg-sandstone-200"}`}
+                >
+                  {k === "woman" ? "Woman's voice" : "Man's voice"}
+                </button>
+              ))}
+            </div>
+          )}
 
           <button
             type="button"

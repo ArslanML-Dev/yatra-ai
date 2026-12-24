@@ -9,6 +9,24 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 - [0.2.0 - 2026-12-18](#020---2026-12-18)
 - [0.1.0 - 2026-12-17](#010---2026-12-17)
 
+## [0.12.0] - 2026-12-24
+
+### Added
+- Live navigation from anywhere in India, to anywhere in India. The route map used to stop anyone more than 50 km from Lucknow. Place search on the route map covers the whole country too.
+- Built-in voices: a woman and a man, each in English and Hindi, for every place story and every turn. They are recordings served with the app (`public/voice`), so they need no speech service, key or quota. Choose one under the language button.
+- A written story for each of the 57 places in both languages, from the place data. It opens at once instead of waiting for the AI.
+- `scripts/voice` records the voices again after a text changes, with the open Kokoro-82M model (Apache 2.0).
+
+### Changed
+- On a phone, live navigation fills the screen. The next turn used to slide under the header.
+- Spoken directions leave out road names, which stay on the screen.
+- Trips outside Lucknow show time and distance, without Lucknow's fares.
+
+### Fixed
+- With a weak GPS signal, navigation gave turns from the wrong place and never planned a new route.
+- Indoors and on laptops, where GPS gives no fix, the network's position is used instead of an error.
+- A failed new route is tried again, and the screen stays awake after switching apps.
+
 ## [0.11.0] - 2026-12-23
 
 ### Added

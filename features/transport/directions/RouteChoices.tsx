@@ -60,7 +60,7 @@ export function RouteChoices({
                     <span className="font-display text-2xl leading-tight text-navy-900 tabular-nums">{fmtMin(c.minutes)}</span>
                     <span className="text-ink-soft tabular-nums">{fmtKm(c.km)}</span>
                   </span>
-                  <span className="block truncate text-ink">{c.kind === "walk" ? c.name : `${BY[c.kind]}, ${c.name}`}</span>
+                  <span className="block truncate text-ink">{c.kind === "walk" ? c.name : `${c.noFare ? "By road" : BY[c.kind]}, ${c.name}`}</span>
                   {marks.length > 0 && (
                     <span className="mt-1 flex flex-wrap gap-1.5">
                       {marks.map((m) => (
@@ -71,12 +71,12 @@ export function RouteChoices({
                     </span>
                   )}
                 </span>
-                <span className="shrink-0 font-semibold text-navy-900 tabular-nums">{fmtCost(c.cost)}</span>
+                <span className="shrink-0 font-semibold text-navy-900 tabular-nums">{c.noFare ? null : fmtCost(c.cost)}</span>
               </button>
-              {on && (c.kind !== "walk" || (i === 0 && why)) && (
+              {on && ((c.kind !== "walk" && !c.noFare) || (i === 0 && why)) && (
                 <div className="border-t border-sandstone-200 px-4 py-3">
                   {i === 0 && why && <p className="text-ink">{why}</p>}
-                  {c.kind === "road" && <Fares km={c.km} from={from} to={to} />}
+                  {c.kind === "road" && !c.noFare && <Fares km={c.km} from={from} to={to} />}
                   {c.legs && <Legs legs={c.legs} onStartFrom={onStartFrom} />}
                 </div>
               )}
@@ -85,7 +85,7 @@ export function RouteChoices({
         })}
       </ul>
       <p className="text-sm text-ink-soft">
-        Times are estimates for this hour of the day, not live traffic. Road times include about 5 minutes to find a ride.
+        Times are estimates for this hour of the day, not live traffic.{ranked.some((c) => c.kind !== "walk" && !c.noFare) && " Road times include about 5 minutes to find a ride."}
         {ranked.some((c) => c.estimated) && " Some distances are straight-line guesses, because the road router didn't answer."}
       </p>
     </section>

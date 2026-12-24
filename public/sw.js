@@ -8,7 +8,7 @@
 //   and refreshed (network-first) whenever they are opened online. A
 //   stalled network (no answer in NAV_TIMEOUT_MS) gets the saved copy.
 // - Any other page opened offline gets /offline, which shows the SOS tools.
-// - /_next/static/*, icons and /rail/* (station lists, versioned by ?v=):
+// - /_next/static/*, icons, /voice/nav-* (spoken directions) and /rail/* (station lists, versioned by ?v=):
 //   cache-first (immutable), so
 //   repeat visits load fast on slow networks.
 // - /api/* and every cross-origin request (AI, weather, routing, map tiles,
@@ -16,7 +16,7 @@
 //
 // Bump VERSION to drop old caches after changing this file.
 
-const VERSION = "v6";
+const VERSION = "v7";
 const PAGES = `yatra-pages-${VERSION}`;
 const STATIC = `yatra-static-${VERSION}`;
 const MAX_STATIC = 300;
@@ -73,7 +73,7 @@ self.addEventListener("activate", (event) => {
 });
 
 const isStatic = (url) =>
-  url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/pwa-icon/") || url.pathname.startsWith("/fonts/") || url.pathname.startsWith("/rail/");
+  url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/pwa-icon/") || url.pathname.startsWith("/fonts/") || url.pathname.startsWith("/rail/") || url.pathname.startsWith("/voice/nav-");
 
 self.addEventListener("fetch", (event) => {
   const { request } = event;

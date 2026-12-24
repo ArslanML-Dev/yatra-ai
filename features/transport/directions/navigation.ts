@@ -90,7 +90,7 @@ export function stepTextHi(step: RouteStep): string {
 }
 
 /** Distances at which a turn is called out again. The first is the "now" call. */
-export const REMIND_M = { walk: [25], drive: [90, 400] } as const;
+export const REMIND_M = { walk: [25], drive: [90, 400, 2000] } as const;
 
 /** The full spoken line for the next turn. `now` is the short reminder just before it. */
 export function spokenStep(step: RouteStep, toTurnM: number, lang: NavVoiceLang, now = false): string {

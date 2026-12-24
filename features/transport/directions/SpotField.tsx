@@ -65,7 +65,7 @@ export function SpotField({
     const cancel = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/search?q=${encodeURIComponent(query)}`, { signal: cancel.signal });
+        const res = await fetch(`/api/search?in=india&q=${encodeURIComponent(query)}`, { signal: cancel.signal });
         const body = res.ok ? ((await res.json()) as { results: CityResult[] }) : { results: [] };
         if (!cancel.signal.aborted) setCity({ query, results: body.results });
       } catch {
@@ -167,7 +167,7 @@ export function SpotField({
             ))}
           </ul>
           <p role="status" className={options.length ? "sr-only" : "px-3 py-3 text-ink-soft"}>
-            {options.length ? `${options.length} suggestions` : query.length >= 3 && !cityReady ? "Looking across the city…" : "No place by that name. Try another spelling, or choose it on the map."}
+            {options.length ? `${options.length} suggestions` : query.length >= 3 && !cityReady ? "Searching the map…" : "No place by that name. Try another spelling, or choose it on the map."}
           </p>
         </div>
       )}
