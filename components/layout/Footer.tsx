@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useProfileUI } from "@/features/profile/components/ProfilePanel";
 import { reopenConsent } from "./CookieNotice";
-import { LooseThread } from "./LooseThread";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { SECTIONS } from "@/lib/nav/sections";
 import { activeCityTheme } from "@/lib/theme/city-themes";
@@ -19,7 +18,6 @@ export function Footer() {
 
   return (
     <footer className="bg-navy-950 text-ivory/85">
-      <div className="platform-edge" aria-hidden="true" />
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-6 py-14 lg:grid-cols-[1fr_1.8fr]">
         <div>
           <span className="text-ivory"><Wordmark /></span>
@@ -31,7 +29,6 @@ export function Footer() {
           <p className="mt-4 font-display text-lg text-saffron-400">
             <span lang="hi">{city.nameHi}</span> · {city.greeting}
           </p>
-          <LooseThread />
         </div>
 
         <nav aria-label="All pages" className="grid grid-cols-2 gap-8 sm:grid-cols-4">

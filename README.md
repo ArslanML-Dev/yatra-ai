@@ -57,10 +57,9 @@ Every plan, and the homepage demo, then gets a **god's-eye view**: a tilted 3D L
 
 The look comes from the city, not a template:
 
-- **Every kind of place has its own world:** monuments in brick arches, food on copper thalis, shopping under dyed chikankari, parks among neem leaves, the Gomti at dusk, culture on a gallery wall. SOS stays plain red.
+- **Shown, not drawn:** each side of Lucknow opens on one large real photograph of it, with its own colours. SOS stays plain red.
 - **One hue recolours a whole page**, light and dark, through a single CSS rule with no JavaScript.
-- **Pehle aap** (after you), Lucknow's famous courtesy line, invites you to type or say your trip.
-- **The loose thread:** the stitched line under the name always has one thread left loose. On purpose.
+- **The homepage follows the day:** one photo and one sentence change with the hour in Lucknow.
 - **Type:** [Marcellus](https://fonts.google.com/specimen/Marcellus) for titles, [Anek](https://fonts.google.com/specimen/Anek+Latin) by Ek Type for the rest.
 
 </td>

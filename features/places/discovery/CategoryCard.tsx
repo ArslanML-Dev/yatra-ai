@@ -16,21 +16,19 @@ export const CATEGORY_LINE: Record<PlaceCategory, string> = {
   transport: "Getting in, out, and around the city without the guesswork.",
 };
 
-/** A category's tile on Explore: its own colour, its photo in its own shape. */
+/** A category's tile on Explore: one photo, with its name on it. */
 export function CategoryCard({ category, place }: { category: PlaceCategory; place?: Place }) {
   const world = CATEGORY_WORLD[category];
   return (
-    <Link href={`/explore/${category}`} data-tint={world} className="tile group flex items-center gap-5 p-5">
+    <Link href={`/explore/${category}`} data-tint={world} className="tile group">
       <ViewTransition name={`world-${world}`} share="world-morph" default="none">
-        <div className="cut w-[42%] shrink-0">
-          <div className="cut-photo">
-            {place && <PlaceImage place={place} sizes="(min-width: 1024px) 200px, 40vw" tone="dark" iconSize="sm" />}
-          </div>
+        <div className="absolute inset-0 overflow-hidden">
+          {place && <PlaceImage place={place} sizes="(min-width: 768px) 50vw, 100vw" tone="dark" iconSize="sm" className="slow-zoom" />}
         </div>
       </ViewTransition>
-      <div className="min-w-0">
+      <div className="tile-words">
         <p lang="hi" className="text-lg leading-tight">{CATEGORY_HINDI[category]}</p>
-        <h3 className="mt-1 text-[1.65rem] leading-[1.08] underline-offset-4 group-hover:underline">{formatCategoryLabel(category)}</h3>
+        <h3 className="mt-1 text-[1.9rem] leading-[1.08]">{formatCategoryLabel(category)}</h3>
         <p className="mt-2 text-base leading-snug">{CATEGORY_LINE[category]}</p>
       </div>
     </Link>

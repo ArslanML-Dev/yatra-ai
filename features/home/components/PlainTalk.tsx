@@ -13,12 +13,11 @@ const PROMISES = [
 /** What visitors can count on, in plain words. */
 export function PlainTalk() {
   return (
-    <section aria-labelledby="plain-title" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 md:py-28">
-      <h2 id="plain-title" className="home-title">Saaf baat</h2>
-      <p className="mt-3 text-lg text-ink-soft">Plain talk about what you see here.</p>
-      <ul className="mt-8 grid gap-8 md:grid-cols-3 md:gap-12">
+    <section aria-labelledby="plain-title" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 md:py-32">
+      <h2 id="plain-title" className="home-title">What you can count on</h2>
+      <ul className="mt-10 grid gap-8 md:mt-14 md:grid-cols-3 md:gap-12">
         {PROMISES.map((p) => (
-          <li key={p.title} className="border-t-2 border-navy-900 pt-4">
+          <li key={p.title} className="border-t border-sandstone-300 pt-6">
             <h3 className="text-2xl leading-tight text-navy-900">{p.title}</h3>
             <p className="mt-2 text-lg leading-snug text-ink-soft">{p.text}</p>
             {p.href && <Link href={p.href} className="inline-flex min-h-11 items-center font-semibold text-saffron-600 underline underline-offset-4">{p.link}</Link>}

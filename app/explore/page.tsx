@@ -10,7 +10,7 @@ import { selectRepresentativePlace } from "@/lib/data/select-representative-plac
 import { CategoryCard } from "@/features/places/discovery/CategoryCard";
 import { CityIntro } from "@/features/explore/CityIntro";
 import { LUCKNOW_REEL } from "@/features/explore/lucknow-reel";
-import { WorldScene } from "@/components/world/WorldScene";
+import { WidePhoto } from "@/components/ui/WidePhoto";
 
 export const metadata: Metadata = {
   title: "Explore Lucknow — Yatra AI",
@@ -63,9 +63,9 @@ export default async function ExplorePage() {
             </p>
           </div>
         </div>
-        <dl className="grid grid-cols-2 gap-3 self-start">
+        <dl className="grid grid-cols-2 gap-x-8 self-start">
           {FACTS.map((f) => (
-            <div key={f.label} className="rounded-xl bg-white p-5">
+            <div key={f.label} className="border-t border-sandstone-300 py-5">
               <dt className="sr-only">{f.label}</dt>
               <dd className="font-display text-3xl text-navy-900">{f.value}</dd>
               <dd className="mt-1 text-sm text-ink-soft">{f.label}</dd>
@@ -84,13 +84,13 @@ export default async function ExplorePage() {
         {CATEGORIES.map((category) => (
           <CategoryCard key={category} category={category} place={selectRepresentativePlace(places, category)} />
         ))}
-        <Link href="/kids" data-tint="kids" className="tile group flex min-h-48 items-center gap-5 p-5">
-          <div className="relative aspect-square w-[42%] shrink-0">
-            <WorldScene world="kids" places={[]} />
+        <Link href="/kids" data-tint="kids" className="tile group">
+          <div className="absolute inset-0 overflow-hidden">
+            <WidePhoto name="lohia" sizes="(min-width: 768px) 50vw, 100vw" className="slow-zoom" />
           </div>
-          <div className="min-w-0">
+          <div className="tile-words">
             <p lang="hi" className="text-lg leading-tight">बच्चे</p>
-            <h3 className="mt-1 text-[1.65rem] leading-[1.08] underline-offset-4 group-hover:underline">Kids &amp; family</h3>
+            <h3 className="mt-1 text-[1.9rem] leading-[1.08]">Kids &amp; family</h3>
             <p className="mt-2 text-base leading-snug">Water parks, pools, amusement parks, play zones and the zoo.</p>
           </div>
         </Link>
