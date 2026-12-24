@@ -6,7 +6,7 @@ export default function NotFound() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6 sm:py-24">
       <PageHead title="You’ve lost your way" hi="रास्ता नहीं मिला">
-        This page doesn&rsquo;t exist. Search for what you wanted, or head back home.
+        This page doesn&rsquo;t exist. The Bhool Bhulaiya would be proud. Search for what you wanted, or head back home.
       </PageHead>
       <div className="mt-8">
         <SearchPanel />

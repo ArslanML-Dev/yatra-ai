@@ -23,6 +23,7 @@ export function FoodSpread() {
         </div>
         <div>
           <h2 id="food-title" className="home-title text-white">Come hungry</h2>
+          <p className="mt-3 text-lg text-white/80">The fire is low, the lid is sealed, and the spices are telling each other secrets.</p>
           <ul className="mt-6">
             {dishes.map((d) => (
               <li key={d.name} className="border-b border-white/15 py-3">

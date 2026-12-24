@@ -5,6 +5,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
+import { LUCKNOW_DISHES } from "@/lib/data/lucknow-dishes";
 import { PageHead } from "@/components/brand/PageHead";
 
 export const metadata: Metadata = {
@@ -46,6 +47,18 @@ export default async function CreditsPage() {
         ))}
       </ul>
       <p className="mt-4 text-sm text-ink-soft">The Urdu lettering is drawn from Gulzar by Borna Izadpanah (SIL Open Font License).</p>
+      <h2 className="mt-10 text-2xl text-navy-900">Dishes</h2>
+      <ul className="mt-2 flex flex-col divide-y divide-sandstone-300/60">
+        {LUCKNOW_DISHES.flatMap((d) => (d.credit ? [{ name: d.name, ...d.credit }] : [])).map((d) => (
+          <li key={d.file} className="py-3 text-sm text-ink-soft">
+            {d.name}:{" "}
+            <a href={`https://commons.wikimedia.org/wiki/File:${encodeURIComponent(d.file.replaceAll(" ", "_"))}`} target="_blank" rel="noopener noreferrer" className="text-saffron-600 hover:underline">
+              {d.file.replace(/\.jpe?g$/i, "")}
+            </a>
+            , {d.license}, cropped
+          </li>
+        ))}
+      </ul>
       <h2 className="mt-10 text-2xl text-navy-900">Places</h2>
       <ul className="mt-2 flex flex-col divide-y divide-sandstone-300/60">
         {rows.map(({ place, img }) => (

@@ -118,14 +118,9 @@ export function PlaceImage({ place, sizes, priority, className, iconSize = "lg",
   }
 
   return (
-    <div
-      className={`absolute inset-0 flex justify-center overflow-hidden text-white/90 ${CATEGORY_GROUND[place.category]} ${tone === "dark" ? "items-start pt-6 brightness-75" : "items-center"}`}
-    >
-      {iconSize === "sm" ? (
-        <span className="relative h-6 w-6">{CATEGORY_ICON[place.category]}</span>
-      ) : (
-        <span className="relative h-12 w-12">{CATEGORY_ICON[place.category]}</span>
-      )}
+    <div className={`no-photo absolute inset-0 flex flex-col items-center gap-3 overflow-hidden px-4 text-center text-white ${CATEGORY_GROUND[place.category]} ${tone === "dark" ? "justify-start pt-6 brightness-75" : "justify-center"}`}>
+      <span className={`relative ${iconSize === "sm" ? "h-6 w-6" : "h-14 w-14"}`}>{CATEGORY_ICON[place.category]}</span>
+      {iconSize === "lg" && <span className="relative text-sm">No free photo of this place yet</span>}
     </div>
   );
 }
