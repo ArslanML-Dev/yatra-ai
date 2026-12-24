@@ -286,3 +286,35 @@ export async function callFunctions(
     return { ok: true, data: { calls, text }, cached: false };
   });
 }
+
+/** Long enough for one sentence at the mic, short enough to be useless if copied. */
+const LIVE_TOKEN_MS = 90_000;
+
+/**
+ * A one-use pass for a browser to open one Gemini Live session, locked to
+ * `setup`. The API key never leaves the server.
+ */
+export async function createLiveToken(userKey: string, setup: Record<string, unknown>): Promise<GeminiResult<string>> {
+  const apiKey = env.GEMINI_API_KEY;
+  if (!apiKey) return { ok: false, reason: "no-key" };
+  if (!takeRateLimitSlot(userKey)) return { ok: false, reason: "rate-limited" };
+  // Live tokens exist only in v1alpha.
+  const baseUrl = (env.GEMINI_BASE_URL || DEFAULT_BASE_URL).replace(/\/v1\w*$/, "");
+  const expireTime = new Date(Date.now() + LIVE_TOKEN_MS).toISOString();
+  try {
+    const res = await fetch(`${baseUrl}/v1alpha/auth_tokens`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+      body: JSON.stringify({ uses: 1, expireTime, newSessionExpireTime: expireTime, bidiGenerateContentSetup: setup }),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) {
+      console.warn(`[gemini] live token HTTP ${res.status}`);
+      return { ok: false, reason: "http-error" };
+    }
+    const { name } = (await res.json()) as { name?: unknown };
+    return typeof name === "string" ? { ok: true, data: name, cached: false } : { ok: false, reason: "schema-mismatch" };
+  } catch {
+    return { ok: false, reason: "network" };
+  }
+}
