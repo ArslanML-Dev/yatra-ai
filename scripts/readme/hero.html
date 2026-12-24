@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- The README's opening picture: the name behind Rumi Darwaza while one day passes. Recorded by hero.py.
+     The skies are the planner's own (.sky-* in app/lucknow.css). -->
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Marcellus; src: url(../../node_modules/@fontsource/marcellus/files/marcellus-latin-400-normal.woff); }
+  * { margin: 0; }
+  body { position: relative; width: 1280px; height: 100vh; overflow: hidden; background: #150d2a; }
+  .sky, .dust { position: absolute; inset: 0; }
+  #evening { background: linear-gradient(#43315f, #b0506a 48%, #f29a55 82%, #ffd08a); }
+  #night { background: linear-gradient(#150d2a, #38204a 60%, #6d3352); }
+  #dawn { background: linear-gradient(#8fa9c4, #e7b9ae 58%, #f8d9a8); }
+  #day { background: linear-gradient(#6fa6cf, #b9d6e2 62%, #e9ecdc); }
+  #dawn, #day { filter: brightness(0.74) saturate(1.15); }
+  h1 { position: absolute; z-index: 4; inset: 34px 0 auto; text-align: center; font: 400 236px/1 Marcellus; letter-spacing: -0.01em; white-space: nowrap; color: #fff6e2; }
+  img { position: absolute; z-index: 5; left: 0; bottom: -2px; width: 1280px; }
+  .dust { z-index: 6; top: auto; height: 90px; background: linear-gradient(#24140f00, #24140fcc); }
+</style>
+<div class="sky" id="evening"></div><div class="sky" id="night"></div><div class="sky" id="dawn"></div><div class="sky" id="day"></div>
+<h1></h1>
+<img src="../../public/lucknow/gate-dusk-cut-1920.webp" alt="">
+<div class="dust"></div>
+<script>
+  document.querySelector("h1").textContent = new URLSearchParams(location.search).get("name") || "Yatra AI";
+  const HOURS = [["evening", 1, 1], ["night", 0.92, 0.95], ["dawn", 1.02, 0.9], ["day", 1.1, 0.85]]; // sky, gate brightness, gate colour
+  /** Draws one moment of the day: u runs from 0 (evening) to 1 (the next evening). */
+  window.draw = (u) => {
+    const at = (u % 1) * 4, i = Math.floor(at), next = (i + 1) % 4, q = at - i, k = q * q * (3 - 2 * q);
+    HOURS.forEach(([id], m) => {
+      const sky = document.getElementById(id);
+      sky.style.zIndex = m === next ? 1 : 0;
+      sky.style.opacity = m === i ? 1 : m === next ? k : 0;
+    });
+    const mix = (n) => HOURS[i][n] + (HOURS[next][n] - HOURS[i][n]) * k;
+    document.querySelector("img").style.filter = `brightness(${mix(1)}) saturate(${mix(2)})`;
+  };
+  draw(0);
+</script>

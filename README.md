@@ -1,201 +1,106 @@
 <p align="center">
-  <img src="docs/assets/banner.png" alt="Yatra AI banner: a yellow Lucknow station board in front of Rumi Darwaza">
+  <a href="https://yatra-ai-xi.vercel.app">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/hero.jpg">
+      <img src="docs/assets/hero.webp" width="100%" alt="The name Yatra AI standing behind Rumi Darwaza in Lucknow, while the sky goes from evening to night, dawn and day">
+    </picture>
+  </a>
 </p>
 
-<h3 align="center">
-  <a href="https://yatra-ai-xi.vercel.app">Open the live app</a> &nbsp;·&nbsp;
-  <a href="docs/ARCHITECTURE.md">Architecture</a> &nbsp;·&nbsp;
-  <a href="docs/FEATURES.md">Features</a> &nbsp;·&nbsp;
-  <a href="docs/API.md">API</a> &nbsp;·&nbsp;
+<p align="center">
+  <b><a href="https://yatra-ai-xi.vercel.app">Open the app</a></b> &nbsp;·&nbsp;
+  <a href="docs/product/features.md">Features</a> &nbsp;·&nbsp;
+  <a href="docs/engineering/architecture.md">Architecture</a> &nbsp;·&nbsp;
+  <a href="docs/README.md">All docs</a> &nbsp;·&nbsp;
   <a href="CHANGELOG.md">Changelog</a>
-</h3>
-
-<p align="center">
-  <a href="https://github.com/ArslanML-Dev/yatra-ai/actions/workflows/ci.yml"><img src="https://github.com/ArslanML-Dev/yatra-ai/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
-  <img src="https://img.shields.io/badge/Next.js-16-0e3a41?style=flat-square" alt="Next.js 16">
-  <img src="https://img.shields.io/badge/Gemini-Flash--Lite-e0702a?style=flat-square" alt="Gemini Flash-Lite">
-  <img src="https://img.shields.io/badge/SOS-works_offline-3d6a48?style=flat-square" alt="SOS works offline">
-  <img src="https://img.shields.io/badge/Smart_India_Hackathon-2026-c33f67?style=flat-square" alt="Smart India Hackathon 2026">
 </p>
 
----
+I live in Lucknow. If you don't, planning a trip here means hours of tabs before you even know which places are near each other. With Yatra AI you write one sentence, the way you'd text a friend, and get a day-by-day plan you can change. I built it for Smart India Hackathon 2026.
 
-I live in Lucknow. Planning a trip to a city you don't know means hours of tabs and blogs before you even know which places are near each other. With Yatra AI you write one sentence, the way you'd text a friend, and it plans the trip so that each day stays in one part of the city.
-
-<h2><img src="docs/assets/h/see-it-plan.svg" height="64" alt="See it plan"></h2>
-
-<p align="center">
-  <img src="docs/assets/storyboard.gif" width="800" alt="Animation of the planner: a sentence is typed, read back as chips (2 days, friends, heritage, food, relaxed pace), the planned places light up on a map of Lucknow and each day's route is drawn">
-</p>
-
-This is the homepage explainer, and none of it is mocked. The chips are what the parser read, the dots are the 26 real places at their real coordinates, and the routes are the engine's actual plan for that sentence, computed when the page builds.
-
-<h2><img src="docs/assets/h/fly-over.svg" height="64" alt="Fly over the city"></h2>
+<h2>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/headings/one-sentence-dark.svg">
+    <img src="docs/assets/headings/one-sentence-light.svg" height="34" alt="One sentence in, a trip out">
+  </picture>
+</h2>
 
 <p align="center">
-  <img src="docs/assets/hero.png" width="860" alt="Homepage: Rumi Darwaza at dusk with Lucknow written in Urdu behind it, and a box to type or say your trip">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/assets/plan-a-trip-dark.jpg">
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/plan-a-trip-light.jpg">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/plan-a-trip-dark.webp">
+    <img src="docs/assets/plan-a-trip-light.webp" width="100%" alt="Recording of the live planner. The sentence '3 din Lucknow, family ke saath. Heritage aur kebabs.' is typed, the answers fill in as 3 days with family, and the finished trip scrolls past, stop by stop">
+  </picture>
 </p>
 
-The homepage opens on Rumi Darwaza at dusk. The photo is laid in two layers so the Urdu lettering stands behind the gate and sinks as you scroll, and the box under the title takes your sentence straight to the planner.
+That is the live site, planning from a sentence in Hinglish. Each day gets its own theme and no place comes twice, for trips of 1 to 15 days. Every stop has a time, how long to stay, and the walk or cab from the last one. If a day isn't for you, swap that day and the rest stays.
 
-Every plan, and the homepage demo, then gets a **god's-eye view**: a tilted 3D Lucknow from OpenStreetMap buildings ([MapLibre GL](https://github.com/maplibre/maplibre-gl-js) with [OpenFreeMap](https://openfreemap.org) tiles, no API key). The camera flies stop to stop while the route draws itself. Turn on the **AI guide** and Gemini tells each place's story from our own data, read aloud by the browser. Without WebGL or a connection it falls back to a flat sketch of the same route.
+The guide holds 57 places in Lucknow and nine outside it for longer trips, such as Ayodhya and Naimisharanya. Each has a source and a link, and where I couldn't confirm something the app says so.
 
-<h2><img src="docs/assets/h/metro.svg" height="64" alt="Ride the Red Line"></h2>
+<h2>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/headings/around-the-city-dark.svg">
+    <img src="docs/assets/headings/around-the-city-light.svg" height="34" alt="Around the city">
+  </picture>
+</h2>
 
 <p align="center">
-  <img src="docs/assets/metro.png" width="860" alt="Metro tours page: the Lucknow Metro Red Line drawn to its real shape from CCS Airport to Munshipulia, with the five stations that have walks highlighted in gold">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/phones-dark.webp">
+    <img src="docs/assets/phones-light.webp" width="100%" alt="Four screens on a phone: the food guide, metro tours on the Red Line, Where is my train, and the emergency page">
+  </picture>
 </p>
 
-`/metro` takes the 21 Red Line stations from OpenStreetMap and works out, for each one, which places in the guide are within a 1.5 km walk. You get the walk in order, the time, the number of stations and the approximate fare from the airport and from Charbagh, and a 3D flyover of the walk with the metro line under it. It also says plainly that the old-city monuments are off the line today, with the nearest station and the e-rickshaw hop.
+- **Food** opens on what the city eats at this hour.
+- **Metro** takes the 21 Red Line stations and shows what is within a walk of each, with a 3D flyover of the way.
+- **Trains** lists every stop, follows the train by GPS on board, and wakes you before your station, without internet once opened.
+- **SOS** calls 112, shares your location and lists the helplines. It works offline.
 
-<h2><img src="docs/assets/h/designed.svg" height="64" alt="Designed to feel like Lucknow"></h2>
+There is also a [route map with spoken directions](docs/product/features.md#route-map-and-navigation) in 16 languages, a [flight guide](docs/product/features.md#trains-and-flights), and hospitals, medicine and ATMs near you.
 
-<table>
-<tr>
-<td width="34%" valign="top"><img src="docs/assets/home-phone.png" alt="Homepage on a phone: Rumi Darwaza at dusk"></td>
-<td valign="top">
+<h2>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/headings/who-decides-dark.svg">
+    <img src="docs/assets/headings/who-decides-light.svg" height="34" alt="Who decides what">
+  </picture>
+</h2>
 
-The look comes from the city, not a template:
-
-- **Every kind of place has its own world:** monuments in brick arches, food on copper thalis, shopping under dyed chikankari, parks among neem leaves, the Gomti at dusk, culture on a gallery wall. SOS stays plain red.
-- **One hue recolours a whole page**, light and dark, through a single CSS rule with no JavaScript.
-- **Pehle aap** (after you), Lucknow's famous courtesy line, invites you to type or say your trip.
-- **The loose thread:** the stitched line under the name always has one thread left loose. On purpose.
-- **Type:** [Marcellus](https://fonts.google.com/specimen/Marcellus) for titles, [Anek](https://fonts.google.com/specimen/Anek+Latin) by Ek Type for the rest.
-
-</td>
-</tr>
-</table>
-
-<h2><img src="docs/assets/h/talk.svg" height="64" alt="Talk to it"></h2>
-
-<table>
-<tr>
-<td width="50%"><img src="docs/assets/plan-parse.png" alt="The planner reading back the Hinglish sentence '3 din Lucknow mein family ke saath, heritage aur kebabs, aaram se' as 3 days, family, heritage, food"></td>
-<td width="50%"><img src="docs/assets/itinerary.png" alt="Day 1 of the plan: Sharma Ji Ki Chai, then Bara Imambara, with walk, drive and auto fare between them"></td>
-</tr>
-<tr>
-<td>It reads the sentence back before planning anything, so you can fix what it got wrong. Hinglish works too.</td>
-<td>Each stop has a reason, the hop from the last one (walk, drive, auto fare) and a Google Maps link.</td>
-</tr>
-</table>
-
-<h2><img src="docs/assets/h/gemini.svg" height="64" alt="Where Gemini comes in"></h2>
-
-Gemini (`gemini-3.1-flash-lite`) does the language work; my own code keeps it honest. Every call goes through one file, [`lib/ai/gemini.ts`](lib/ai/gemini.ts), which forces a JSON schema on the answer, times out after 15 s, caches, and rate-limits per user. If Gemini is down, slow, or returns something that doesn't fit, the app quietly uses the rule engine below, so it never breaks. A badge on the planner says which one is answering.
-
-| Feature | What Gemini does | Code |
-|---|---|---|
-| Plan from one sentence | Reads English, Hindi or Hinglish and picks days, stops and reasons, only from the 26 real place IDs | [`lib/ai/plan-trip.ts`](lib/ai/plan-trip.ts) |
-| Edit by chat | Turns "swap day 2 lunch for something veg" into function calls on the trip | [`lib/ai/edit-trip.ts`](lib/ai/edit-trip.ts) |
-| Ask about a place | Answers questions using only that place's sourced facts | [`lib/ai/place-guide.ts`](lib/ai/place-guide.ts) |
-| What next / cheaper swaps / share text / replies in your language | Ranks nearby stops, suggests budget swaps, writes the share summary | [`lib/ai/`](lib/ai) |
-
-How well it does is measured, not guessed: [`eval/`](eval) runs the same requests against real Gemini, a fake model and no key. Results: [`docs/eval-results.md`](docs/eval-results.md).
-
-<h2><img src="docs/assets/h/rule-engine.svg" height="64" alt="The rule engine underneath"></h2>
-
-When there is no AI, understanding your sentence and building the plan are plain TypeScript rules that run in your browser. The same sentence always gives the same plan, and every decision has a line of code I can point at. At SIH a judge asked me to open the code and show exactly that, so here is the map.
+Gemini reads the sentence and suggests a plan. My code checks it, and can plan the whole trip alone.
 
 ```mermaid
 flowchart LR
-    S["💬 your sentence"] --> P["parse-preferences.ts<br/>days · group · interests · pace · budget"]
-    P --> SC["scoring.ts<br/>score every place"]
-    SC --> CL["day-themes.ts<br/>a different theme for each day"]
-    CL --> G["generate-itinerary.ts<br/>sights by pace, meals nearby"]
-    G --> PLAN["🗺️ day-wise plan"]
-
-    classDef nlu fill:#fbe3cf,stroke:#c8742c,color:#14213d
-    classDef eng fill:#dfe6f2,stroke:#14213d,color:#14213d
-    classDef end1 fill:#14213d,stroke:#14213d,color:#f7f1e6
-    class S,PLAN end1
-    class P nlu
-    class SC,CL,G eng
+    S["Your sentence"] --> G["Gemini<br/>only real place ids allowed"]
+    G -->|fits the schema| C["Checks<br/>days, diet, repeats"]
+    G -->|slow, down or wrong| R["Rule engine<br/>day themes, pace, meals nearby"]
+    C -->|a day is too thin| R
+    C --> P["Your trip"]
+    R --> P
 ```
 
-Once the plan exists, every chat message takes a second route:
+- **Gemini can only pick places that exist.** The place ids are part of the schema, and an id it makes up is dropped. In a [recorded test of 20 requests](docs/engineering/planner-eval-results.md) from December 2026, it planned 18, and every id was real. The rule engine planned the other two.
+- **The rule engine is plain TypeScript.** It needs no key, and [`engine/`](features/itinerary/engine) is where to read it. At SIH a judge asked me to open the code and show where a decision is made. This is that code.
+- **A place you ask for stays.** If the plan leaves it out, the code puts it back.
+- **It asks before it removes.** "Remove it" works only when one place was mentioned. With two, it asks which one.
 
-```mermaid
-flowchart LR
-    M["💬 'remove it'<br/>'take me to Rumi Darwaza'<br/>'make day 2 more relaxed'"] --> R{"intent-router.ts"}
-    R -->|edit| E["parse-edit-command.ts<br/>→ execute-edit-intent.ts"]
-    R -->|navigate / nearby / how far| A["execute-agent-intent.ts"]
-    R -->|"'it' could mean two places"| Q["asks you which one"]
-    E --> T["updated trip"]
-    A --> T
+[How planning works](docs/engineering/planner.md) follows one sentence through the files.
 
-    classDef q fill:#fbe3cf,stroke:#c8742c,color:#14213d
-    classDef n fill:#dfe6f2,stroke:#14213d,color:#14213d
-    class Q q
-    class M,R,E,A,T n
-```
+<h2>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/headings/on-the-trip-dark.svg">
+    <img src="docs/assets/headings/on-the-trip-light.svg" height="34" alt="On the trip">
+  </picture>
+</h2>
 
-Three rules I held myself to:
+- **Split the kharcha.** Log who paid for the kebabs and the auto. It works out the fewest payments to settle up and can open a UPI app with the amount filled in. Money is counted in paise, so ₹100 between three still adds up. [`expense-split.ts`](features/itinerary/trip/expense-split.ts)
+- **Add to calendar** saves the plan as an `.ics` file with a map link and a reminder for each stop. [`calendar-export.ts`](features/itinerary/trip/calendar-export.ts)
+- **Trip poster** draws a story-size picture of the trip in the browser. [`trip-poster.ts`](features/itinerary/trip/trip-poster.ts)
 
-1. **A place you lock never gets dropped.** If its area doesn't fit the trip, it moves to the nearest day instead. See `guaranteeLockedPlacement` in [`generate-itinerary.ts`](features/itinerary/engine/generate-itinerary.ts).
-2. **It doesn't guess on anything destructive.** "Remove it" only works if exactly one place was mentioned recently. Otherwise it asks. See [`resolve-reference.ts`](features/planner/agent/resolve-reference.ts).
-3. **No made-up facts.** Each of the 26 Lucknow places has a source, a link and a verification status. Where I couldn't verify something, the app says "reportedly" instead of stating it. See [`DATA_SOURCES_AND_TRUST.md`](docs/DATA_SOURCES_AND_TRUST.md).
-
-<h2><img src="docs/assets/h/say.svg" height="64" alt="Things you can say to it"></h2>
-
-| You say | What it picks up | Where that happens |
-|---|---|---|
-| "a long weekend", "4 nights", "two weeks" | trip length (4 nights → 5 days) | [`parse-preferences.ts`](features/planner/nlu/parse-preferences.ts) |
-| "with my parents", "honeymoon", "work trip" | family / couple / business | [`patterns.ts`](features/planner/nlu/patterns.ts) |
-| "kebabs", "imambara", "chikankari" | food / heritage / shopping | [`patterns.ts`](features/planner/nlu/patterns.ts) |
-| "remove shopping", "keep Tunday Kababi" | edit and lock | [`parse-edit-command.ts`](features/planner/nlu/parse-edit-command.ts) |
-| "make day 2 more relaxed", "cheaper" | pace and budget changes | [`edit-command-patterns.ts`](features/planner/nlu/edit-command-patterns.ts) |
-| "what's next", "how far", "take me to…" | live navigation | [`intent-router.ts`](features/planner/agent/intent-router.ts) |
-| "veg only", "not spicy", "minimal walking" | food and walking preferences | [`agent-intent-patterns.ts`](features/planner/agent/agent-intent-patterns.ts) |
-
-You can also speak instead of typing (Web Speech API, [`use-speech-recognition.ts`](lib/hooks/use-speech-recognition.ts)).
-
-<h2><img src="docs/assets/h/trip.svg" height="64" alt="On the trip itself"></h2>
-
-Planning is the first hour. These are for the next three days, and none of them needs a key, an account or a signal.
-
-<table>
-<tr>
-<td width="50%" valign="top"><img src="docs/assets/kharcha-split.png" alt="Split the kharcha: three friends log ₹4,050 and the app says Kabir pays Me ₹1,200 and Riya pays Me ₹450, each with a Pay with UPI button"></td>
-<td width="25%" valign="top"><img src="docs/assets/safety-card.png" alt="Safety card on a phone: tap-to-call 112, 1363 tourist helpline and 1091 women's helpline, and a Send my location on WhatsApp button"></td>
-<td width="25%" valign="top"><img src="docs/assets/trip-poster.png" alt="A story-size trip poster: Rumi Darwaza at dusk, then one ticket per day"></td>
-</tr>
-<tr>
-<td valign="top"><b>Split the kharcha.</b> Log who paid for the kebabs and the auto. It works out the fewest payments to settle up, and on Android opens GPay, PhonePe or Paytm with the amount filled in (<code>upi://pay</code>). Money is counted in paise, so ₹100 split three ways still adds up. <a href="features/itinerary/trip/expense-split.ts"><code>expense-split.ts</code></a></td>
-<td valign="top"><b>In case of trouble.</b> 112, the tourist helpline 1363 and the women's helpline 1091 as tap-to-call buttons, from the <a href="https://www.incredibleindia.gov.in/en/emergency">Ministry of Tourism</a>, plus "send my location". Cached for offline.</td>
-<td valign="top"><b>Trip poster.</b> A 1080×1920 image for your story or the family group, drawn in the browser. With Gemini on, its one-line trip summary becomes the tagline. <a href="features/itinerary/trip/trip-poster.ts"><code>trip-poster.ts</code></a></td>
-</tr>
-</table>
-
-**Add to calendar** downloads the plan as an `.ics` file, so every stop lands in Google Calendar, Apple Calendar or Outlook with a map link and a reminder 30 minutes before ([`calendar-export.ts`](features/itinerary/trip/calendar-export.ts)).
-
-<h2><img src="docs/assets/h/traffic.svg" height="64" alt="Built to take real traffic"></h2>
-
-Most of Yatra AI is static pages and code that runs on your phone, so a thousand more users cost the server almost nothing. The only paid path, Gemini, sits behind four guards: other websites and scripts are refused, request bodies are capped, each IP gets 30 calls a minute, and Gemini itself is rate-limited and cached. If any guard says no, the rule engine answers instead, so nobody sees an error. The design, the threat table and the honest limits are in [`docs/SYSTEM_DESIGN.md`](docs/SYSTEM_DESIGN.md). Every push runs typecheck, lint, the test suite and a production build in [CI](.github/workflows/ci.yml).
-
-<h2><img src="docs/assets/h/code.svg" height="64" alt="If you want to read the code"></h2>
-
-Start with [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the diagram and data flow, and [`docs/FEATURES.md`](docs/FEATURES.md) for where each feature lives. The README headings are SVGs drawn by [`scripts/readme-headings.mjs`](scripts/readme-headings.mjs). In short:
-
-```
-app/            routes: plan · explore · map · metro · place/[id] · essentials · sos · search · saved
-features/
-  search/       typo-tolerant, Hindi-aware, voice search across the whole app
-  emergency/    SOS: call 112, live location to trusted contacts, helplines (works offline)
-  essentials/   hospitals, medical stores, grocery, food near you on an open map
-  planner/      sentence → preferences (nlu), chat intents (agent)      ← start here
-  itinerary/    scoring, 4 km clustering, time slots (engine); trip state, budget, sharing (trip)
-  map/          Leaflet map and the 3D god's-eye flyover
-  transport/    trains and flights, metro tours, fares, live navigation
-  places/, home/, profile/, audio-guide/
-components/     shared layout (header, bottom nav, footer) and UI primitives
-lib/            shared logic: AI client, providers, curated data, security, geo, weather
-docs/           architecture, features, API, PRD, design, data sourcing
-```
-
-Server code is small: [`app/api/ai/`](app/api/ai) holds the Gemini routes (the key never reaches the browser), and [`app/api/nearby-essentials/route.ts`](app/api/nearby-essentials/route.ts) finds hospitals, ATMs and pharmacies near you. Every one of them goes through [`lib/security/api-guard.ts`](lib/security/api-guard.ts) first. The rest runs in the browser.
-
-<h2><img src="docs/assets/h/run.svg" height="64" alt="Run it"></h2>
+<h2>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/headings/run-it-dark.svg">
+    <img src="docs/assets/headings/run-it-light.svg" height="34" alt="Run it">
+  </picture>
+</h2>
 
 ```bash
 npm install
@@ -203,17 +108,36 @@ npm run dev        # http://localhost:3000
 npm run typecheck && npm run lint && npm test
 ```
 
-No API keys needed to run it. Put `GEMINI_API_KEY` in `.env.local` (free key from [Google AI Studio](https://aistudio.google.com/apikey)) to turn on the Gemini features; without it everything runs on the rule engine. `LOCATIONIQ_API_KEY` is optional and only adds a second source for nearby essentials. `RAILRADAR_API_KEY` is optional too: it adds live delays, platforms and coach order to `/trains`.
+It runs without any key. `GEMINI_API_KEY` in `.env.local` turns on the Gemini features ([free key](https://aistudio.google.com/apikey)). `LOCATIONIQ_API_KEY` adds a second source for places nearby, and `RAILRADAR_API_KEY` adds live train delays.
 
-<h2><img src="docs/assets/h/why.svg" height="64" alt="Why the problem is real"></h2>
+<h2>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/headings/inside-dark.svg">
+    <img src="docs/assets/headings/inside-light.svg" height="34" alt="Inside the repo">
+  </picture>
+</h2>
 
-- Travellers spend **303 minutes** with travel content in the 45 days before booking. ([Expedia Group, 2023](https://www.expedia.com/newsroom/eg-path-to-purchase-research))
-- **22% of U.S. adults** call building the itinerary one of the most frustrating parts of planning a trip. ([Priceline / The Harris Poll](https://press.priceline.com/new-priceline-research-finds-average-traveler-spends-two-full-work-days-to-plan-and-book-trips/))
+Next.js 16, React 19, TypeScript, Tailwind CSS, Gemini, Leaflet and MapLibre on OpenStreetMap, deployed on Vercel. Every push goes through type checks, lint, tests and a build in [CI](.github/workflows/ci.yml).
 
-<h2><img src="docs/assets/h/honest.svg" height="64" alt="What's honest to say about it"></h2>
+| Folder | What is in it |
+|:--|:--|
+| [`app/`](app) | Pages, and the server routes under `app/api/` |
+| [`features/`](features) | One folder per feature. Start with `planner/` and `itinerary/` |
+| [`lib/`](lib) | Gemini client, place data, API guard, languages |
+| [`tests/`](tests), [`eval/`](eval) | Unit tests, and the planner's test against real Gemini |
+| [`android/`](android) | The Android app, a wrapper around the site |
+| [`docs/`](docs/README.md) | Product, engineering, guides and the project's history |
 
-It only knows Lucknow, and only 26 places. Without a Gemini key the NLU is keyword rules, so an unusual sentence falls back to defaults, which you can fix on the form before generating. With Gemini, it can still misread you, which is why it reads the request back ("Understood as…") before you generate. The 3D flyover joins stops with curves to show their order, not the road route, and metro fares and hours are approximate (₹10 to ₹60, about 6 am to 10 pm), so check at the station. Adding a city is mostly data work: [`docs/adding-a-city.md`](docs/adding-a-city.md).
+<h2>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/headings/limits-dark.svg">
+    <img src="docs/assets/headings/limits-light.svg" height="34" alt="What it can't do">
+  </picture>
+</h2>
+
+It only guides you around Lucknow. Gemini can misread you, which is why the answers stay on screen to correct before you build the plan. Fares, metro hours and road distances are approximate. The 3D flyover joins stops to show their order, so it is not the road. Flights come from route records, so check times with the airline. The spoken directions in languages other than English and Hindi haven't been checked by native speakers yet.
 
 ---
 
-<sub>Designed and built by <a href="https://github.com/ArslanML-Dev">Arslan Khan</a>. See <a href="LICENSE">LICENSE</a>.</sub>
+Designed and built by <a href="https://github.com/ArslanML-Dev">Arslan Khan</a> · <a href="LICENSE">License</a> · <a href="CONTRIBUTING.md">Contributing</a><br>
+Rumi Darwaza photo: <a href="https://commons.wikimedia.org/wiki/File:Rumi_Darwaza_at_Night.JPG">Kthankbye, CC BY-SA 4.0</a>, sky replaced. All photos: <a href="https://yatra-ai-xi.vercel.app/credits">credits</a>.

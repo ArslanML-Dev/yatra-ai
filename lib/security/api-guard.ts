@@ -17,7 +17,7 @@
  *
  * Limits live in this instance's memory: free, zero setup, and fine for
  * one region. To share them across instances, swap `hits` for a Redis
- * store; see docs/SYSTEM_DESIGN.md.
+ * store; see docs/engineering/system-design.md.
  */
 
 export const API_WINDOW_MS = 60_000;

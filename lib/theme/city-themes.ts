@@ -5,7 +5,7 @@
 /**
  * What changes from city to city on the station boards: the name in each
  * script and the local greeting. The look itself is shared by every city.
- * Adding a city = one entry here (see docs/adding-a-city.md).
+ * Adding a city = one entry here (see docs/guides/adding-a-city.md).
  */
 
 export interface CityTheme {

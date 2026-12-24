@@ -1,0 +1,106 @@
+# Features
+
+One section per feature: what it does, where the code is, and how it is checked.
+
+## Contents
+
+- [Search](#search)
+- [Emergency SOS](#emergency-sos)
+- [Nearby essentials](#nearby-essentials)
+- [Trip planner](#trip-planner)
+- [Itinerary](#itinerary)
+- [Map and 3D flyover](#map-and-3d-flyover)
+- [Metro and getting around](#metro-and-getting-around)
+- [Route map and navigation](#route-map-and-navigation)
+- [Trains and flights](#trains-and-flights)
+- [Places and audio guide](#places-and-audio-guide)
+- [Hotels, kids and accounts](#hotels-kids-and-accounts)
+- [Layout, theme and privacy](#layout-theme-and-privacy)
+
+## Search
+
+Always in the header, and a tab in the phone's bottom bar. Finds features, curated places, metro stations and nearby-essential categories. Tolerates typos ("imambra", "hospitl"), understands Hindi keywords ("अस्पताल", "खाना") and takes voice input in English or Hindi. Press `/` or `Ctrl+K` on a laptop. Recent searches stay on the device.
+
+- Code: `features/search/`
+- Page: `/search?q=`
+- Tests: `tests/fuzzy-match.test.ts`
+
+## Emergency SOS
+
+A big Call 112 button, location sharing (once or live while the screen is open) by SMS to trusted contacts, WhatsApp or the share sheet, up to five trusted contacts, and every India-wide helpline. This is the only part of the app that works offline: the page is precached and its data lives on the device.
+
+- Code: `features/emergency/`
+- Page: `/sos` (and `/offline`, served by the service worker)
+- Tests: `tests/emergency-storage.test.ts`, `tests/service-worker.test.ts`, `tests/input-validation.test.ts`
+
+## Nearby essentials
+
+Hospitals, medical stores, grocery, food, ATMs, toilets, police and malls around your location or your stay, on an OpenStreetMap map. Search results link straight to one category (`/essentials?category=food`).
+
+- Code: `features/essentials/`, `lib/providers/overpass-essentials-provider.ts`
+- Relay: `POST /api/overpass` (server-side, reaches every public Overpass mirror)
+- Fallback API: [`GET /api/nearby-essentials`](../engineering/api.md#get-apinearby-essentials)
+
+## Trip planner
+
+Five taps: time available (2 hours to several days), start time, places and/or food, mood, diet (veg, non-veg, vegan, Jain), budget and group. Short outings are fitted to the clock by `plan-outing.ts`; 2+ days use the day engine. Choices are saved on the device with a Change button. Typing or speaking a sentence (English, Hindi, Hinglish) still works; Gemini plans when a key is set.
+
+- Code: `features/planner/`, `features/itinerary/engine/`
+- API: [`POST /api/ai/plan`](../engineering/api.md#post-apiaiplan)
+
+## Itinerary
+
+Trips of 1 to 15 days, each day with its own theme and no place twice. A day can be swapped for another. Day cards with time slots, travel legs, weather and AQI, budget, expense split, calendar export, chat edits and sharing.
+
+- Code: `features/itinerary/`
+
+## Map and 3D flyover
+
+A Leaflet map of every curated place, and a MapLibre 3D flyover of each day's route on OpenFreeMap tiles.
+
+- Code: `features/map/`
+
+## Metro and getting around
+
+A guide card for all 21 Red Line stations (places within a walk, short rides, fares, directions), walking tours from the best stations, metro-versus-cab suggestions and typical fares.
+
+- Code: `features/transport/metro/`
+
+## Route map and navigation
+
+From anywhere in India to anywhere in India: up to three road routes, walking and the metro, drawn together with their times. Live navigation speaks the turns in 16 languages. It starts from your location, and suggests places near you.
+
+- Code: `features/transport/directions/`
+- Page: `/directions`
+- Tests: `tests/navigation.test.ts`, `tests/direction-suggestions.test.ts`, `tests/india-nav-voice.test.ts`
+
+## Trains and flights
+
+`/trains` finds trains between stations, lists every stop, and on board uses GPS to show the next stop and sound an alarm before yours. Live delays need `RAILRADAR_API_KEY`. `/flights` lists direct flights to and from Lucknow by city and airline, follows a plane's live position and says what to do after landing. The flight list comes from route records, so it is not a timetable.
+
+- Code: `features/transport/trains/`, `features/transport/flights/`
+- Data: `scripts/build-travel-data.mjs`, `scripts/lucknow-flights.mjs`
+
+## Places and audio guide
+
+Place pages with history, best time, directions and a spoken story.
+
+- Code: `features/places/`, `features/audio-guide/`
+
+## Hotels, kids and accounts
+
+Where to stay near your stops, days out with children, and an optional account that syncs trips and saved places between devices ([sign-in guide](../guides/app-and-sign-in.md)).
+
+- Code: `features/hotels/`, `features/kids/`, `features/account/`
+
+## Layout, theme and privacy
+
+- Phone bottom bar: Home, Search, Map, Trips, SOS, with 64 px tall tap targets.
+- Dark mode follows the device and can be switched in the header; the choice is remembered.
+- A one-time privacy notice explains that nothing is tracked, and that data stays on the device unless you sign in; details at `/privacy`.
+- A 404 page with search built in.
+- Code: `components/layout/`, `app/not-found.tsx`, `app/privacy/`
+
+---
+
+[Architecture](../engineering/architecture.md) · [API](../engineering/api.md) · [Changelog](../../CHANGELOG.md)
