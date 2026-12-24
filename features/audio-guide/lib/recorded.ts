@@ -2,14 +2,15 @@
 // Project: Yatra AI
 // Note: Architected and developed solely by ArslanML-Dev.
 
+import { PHRASE_LANGUAGES } from "@/lib/i18n/languages";
 import { voiceKind } from "@/lib/i18n/voice-language";
 import keys from "./recorded-keys.json";
 import { playRecording } from "./speak-text";
 import { textKey } from "./text-key";
 
 /**
- * Yatra's own voices: a woman and a man, each in English and Hindi, recorded
- * ahead of time (scripts/voice/record.py) and served as plain files. Nothing
+ * Yatra's own voices: a woman and a man, each in English and Hindi (and
+ * eight more Indian languages for navigation), recorded ahead of time (scripts/voice) and served as plain files. Nothing
  * here calls a speech service, so they work at any hour, for any number of
  * people. Texts without a recording go to the narrator in speak-text.ts.
  */
@@ -19,6 +20,19 @@ const recorded = new Set<string>(keys);
 function voiceFor(lang: string): string | null {
   const base = lang.split("-")[0];
   return base === "en" || base === "hi" ? `${base}-${voiceKind.get() === "man" ? "m" : "f"}` : null;
+}
+
+/** The voice for navigation, which is recorded in more languages than the stories. Spoken Urdu
+ * and Hindi give directions in the same words, so Urdu uses the Hindi recordings. */
+function phraseVoice(lang: string): string | null {
+  const base = lang.split("-")[0];
+  if (base === "ur") return voiceFor("hi-IN");
+  return PHRASE_LANGUAGES.includes(base) ? `${base}-${voiceKind.get() === "man" ? "m" : "f"}` : null;
+}
+
+/** Whether navigation has its own recorded voices in this language. */
+export function hasPhrases(lang: string): boolean {
+  return phraseVoice(lang) !== null;
 }
 
 /** The address of a text's recording, or null when it has none. */
@@ -34,7 +48,7 @@ const PACK_WAIT_MS = 2500;
 
 /** Fetches the navigation phrases for a language, once; null if unavailable. */
 export function loadPhrases(lang: string): Promise<Record<string, string> | null> {
-  const voice = voiceFor(lang);
+  const voice = phraseVoice(lang);
   if (!voice) return Promise.resolve(null);
   let pack = packs.get(voice);
   if (!pack) {

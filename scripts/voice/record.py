@@ -13,12 +13,12 @@ navigation phrase; recordings that already exist are kept.
 
 import base64
 import json
-import subprocess
 import sys
 from pathlib import Path
 
-import numpy as np
 from kokoro_onnx import Kokoro
+
+from sound import mp3
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "public" / "voice"
@@ -30,15 +30,6 @@ VOICES = {
     "hi-f": ("hf_alpha", "hi", 0.95),
     "hi-m": ("hm_omega", "hi", 0.95),
 }
-
-
-def mp3(samples: np.ndarray, rate: int) -> bytes:
-    """Even loudness, small, and with no header, so two clips can be joined end to end."""
-    speech = samples[np.abs(samples) > 0.01]
-    gain = min(0.12 / np.sqrt(np.mean(speech**2)), 0.95 / np.abs(samples).max())
-    cmd = ["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(rate), "-ac", "1", "-i", "-",
-           "-b:a", "32k", "-write_xing", "0", "-id3v2_version", "0", "-f", "mp3", "-"]
-    return subprocess.run(cmd, input=(samples * gain).astype(np.float32).tobytes(), stdout=subprocess.PIPE, check=True).stdout
 
 
 def main() -> None:

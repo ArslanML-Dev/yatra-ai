@@ -8,14 +8,16 @@ import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import type { Coordinates } from "@/types/place";
 import type { TravelMode } from "@/features/transport/lib/osrm";
 import type { Route } from "./route";
-import { ARRIVED_M, OFF_ROUTE_M, REMIND_M, bearing, inDistance, metres, spokenStep, stepTextHi, turnArrow, type NavVoiceLang } from "./navigation";
+import { ARRIVED_M, OFF_ROUTE_M, REMIND_M, bearing, distanceIn, metres, phraseIn, spokenIn, stepIn, turnArrow } from "./navigation";
 import { angleBetween, buildTrack, locate, nextStep, pointAt, routeBearing, type Position, type Track } from "./track";
 import { askForCompass, watchCompass } from "./compass";
-import { NAV_PHRASES, stepPhrases } from "./nav-phrases";
+import { stepPhrases } from "./nav-phrases";
+import { navText } from "./nav-text";
 import { fmtMin } from "./RouteChoices";
 import { loadPhrases, speakPhrases } from "@/features/audio-guide/lib/recorded";
-import { primeSpeech, speakText, stopSpeaking } from "@/features/audio-guide/lib/speak-text";
+import { primeSpeech, stopSpeaking } from "@/features/audio-guide/lib/speak-text";
 import { speakLocalized } from "@/features/audio-guide/lib/speak-localized";
+import { LANGUAGES, languageFor } from "@/lib/i18n/languages";
 import { useVoiceLanguage, voiceLanguage } from "@/lib/i18n/voice-language";
 import { Icon } from "@/components/ui/Icon";
 
@@ -55,16 +57,13 @@ const GOOD_FIX_M = 50;
 /** So little route left that you're there, even if the pin is inside the compound. */
 const ROUTE_LEFT_M = 20;
 
-/** Speaks one instruction. English and Hindi are recordings that come with the app,
- * so they need no speech service; the device's voice covers for them. Other
- * languages are translated by Gemini and read by the device or the narrator. */
-function say(phrases: string[], english: string, hindi: string, on: boolean, lang: string) {
+/** Speaks one instruction. Indian languages are recordings that come with the app, so they need
+ * no speech service; the device's voice covers for them and reads the other languages. */
+function say(phrases: string[], english: string, local: string, on: boolean, lang: string) {
   if (!on) return;
-  if (lang.startsWith("en") || lang === "hi-IN") {
-    void speakPhrases(phrases, lang).then((spoken) => {
-      if (!spoken) void speakText(lang === "hi-IN" ? hindi : english, lang, { quick: true });
-    });
-  } else void speakLocalized(english, lang, null, { quick: true });
+  void speakPhrases(phrases, lang).then((spoken) => {
+    if (!spoken) void speakLocalized(english, lang, local, { quick: true });
+  });
 }
 
 /**
@@ -92,8 +91,6 @@ export function LiveNavigation({
   const [turnBack, setTurnBack] = useState(false);
   const [voice, setVoice] = useState(true);
   const lang = useVoiceLanguage();
-  // Hindi turn text is built in; other languages are spoken from the English.
-  const voiceLang: NavVoiceLang = lang === "hi-IN" ? "hi" : "en";
   const [arrived, setArrived] = useState(false);
   const [gpsError, setGpsError] = useState<string | null>(null);
   const latest = useRef<{ match: Match | null; fix: NavFix | null }>({ match: null, fix: null });
@@ -115,7 +112,7 @@ export function LiveNavigation({
     wrongWay.current = pos.offM <= SNAP_M && angleBetween(direction, routeBearing(track, pos.along)) > 120 ? wrongWay.current + 1 : 0;
   }
 
-  const sayPhrase = useEffectEvent((id: string) => say([id], NAV_PHRASES[id].en, NAV_PHRASES[id].hi, voice, lang));
+  const sayPhrase = useEffectEvent((id: string) => say([id], phraseIn(id, "en-IN"), phraseIn(id, lang), voice, lang));
 
   /** One new position: match it to the route, then update the arrow, arrival and off-route checks. */
   const handle = useEffectEvent((p: Coordinates, gpsHeading: number | null, accuracy: number, live: boolean) => {
@@ -267,7 +264,7 @@ export function LiveNavigation({
   const remainingKm = route.km * left;
   const remainingMin = Math.max(1, Math.round(route.minutes * left));
 
-  const speak = useEffectEvent((phrases: string[], english: string, hindi: string) => say(phrases, english, hindi, voice, lang));
+  const speak = useEffectEvent((phrases: string[], english: string, local: string) => say(phrases, english, local, voice, lang));
 
   // Speak each turn when it comes up, then again as a reminder just before it.
   useEffect(() => {
@@ -278,7 +275,7 @@ export function LiveNavigation({
     if (mode === "preview" && track.total > PREVIEW_TALK_M && spoken.current) return;
     spoken.current = { track, step: stepIdx, at: toTurnM };
     const now = reminder === REMIND_M[by][0];
-    speak(stepPhrases(step, toTurnM, now), spokenStep(step, toTurnM, "en", now), spokenStep(step, toTurnM, "hi", now));
+    speak(stepPhrases(step, toTurnM, now), spokenIn(step, toTurnM, "en-IN", now), spokenIn(step, toTurnM, lang, now));
   }, [mode, by, track, stepIdx, arrived, step, toTurnM, lang, farOff]);
 
   useEffect(() => {
@@ -320,51 +317,71 @@ export function LiveNavigation({
 
   if (mode === "off") {
     return (
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <button type="button" onClick={() => start("live")} className="min-h-12 flex-1 rounded-xl bg-saffron-500 px-5 text-base font-bold text-board-ink hover:bg-saffron-400">
-          <Icon name="compass" /> Start live navigation
-        </button>
-        <button type="button" onClick={() => start("preview")} className="min-h-12 rounded-xl border border-navy-900/20 px-5 font-semibold text-navy-900 hover:bg-sandstone-100">
-          Preview the route
-        </button>
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <button type="button" onClick={() => start("live")} className="min-h-12 flex-1 rounded-xl bg-saffron-500 px-5 text-base font-bold text-board-ink hover:bg-saffron-400">
+            <Icon name="compass" /> Start live navigation
+          </button>
+          <button type="button" onClick={() => start("preview")} className="min-h-12 rounded-xl border border-navy-900/20 px-5 font-semibold text-navy-900 hover:bg-sandstone-100">
+            Preview the route
+          </button>
+        </div>
+        {navText(lang)?.reviewed === false && (
+          <p className="text-sm text-ink-soft">
+            {languageFor(lang).name} directions are new and no native speaker has checked them yet. Follow the arrow and the road signs too.
+          </p>
+        )}
       </div>
     );
   }
 
   const arrow = turnArrow(step);
+  const line = step && stepIn(step, lang);
   return (
     <div className="sticky top-20 z-20 flex flex-col gap-3 rounded-2xl bg-navy-900 p-4 text-ivory shadow-lift" aria-live="polite">
       {arrived ? (
         <p className="flex items-center gap-3 font-display text-2xl">
-          <Icon name="flag" className="h-9 w-9" /> You have arrived
+          <Icon name="flag" className="h-9 w-9" /> <span lang={lang} dir="auto">{phraseIn("arrived", lang)}</span>
         </p>
       ) : (
         <div className="flex items-center gap-4">
           <Icon name={arrow.icon} rotate={arrow.rotate} className="h-12 w-12" />
           <div className="min-w-0">
-            <p className="font-display text-2xl leading-tight">{farOff ? "Finding your route…" : toTurnM !== null ? inDistance(toTurnM) : "Finding you…"}</p>
-            <p className="text-ivory/90" lang={voiceLang === "hi" && !farOff ? "hi" : undefined}>{farOff ? "Planning again from where you are now" : step ? (voiceLang === "hi" ? stepTextHi(step) : step.text) : null}</p>
+            <p className="font-display text-2xl leading-tight" lang={lang} dir="auto">{farOff ? phraseIn("reroute", lang) : toTurnM !== null ? distanceIn(toTurnM, lang) : "Finding you…"}</p>
+            {farOff ? (
+              <p className="text-ivory/90">Planning again from where you are now</p>
+            ) : (
+              <p className="text-ivory/90" lang={lang} dir="auto">
+                {line?.text}
+                {line?.road && <span className="block text-sm" lang="en" dir="ltr">{line.road}</span>}
+              </p>
+            )}
           </div>
         </div>
       )}
-      {turnBack && !arrived && <p className="font-semibold text-saffron-300">You&rsquo;re going the wrong way. Turn around when it&rsquo;s safe.</p>}
+      {turnBack && !arrived && <p className="font-semibold text-saffron-300" lang={lang} dir="auto">{phraseIn("turn back", lang)}</p>}
       {gpsError && mode === "live" && <p className="text-sm text-saffron-300">{gpsError}</p>}
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span className="mr-auto text-ivory/80">
           {mode === "preview" ? "Preview · " : ""}
           {remainingKm < 10 ? remainingKm.toFixed(1) : Math.round(remainingKm)} km · about {fmtMin(remainingMin)} left
         </span>
-        <button
-          type="button"
-          onClick={() => {
-            voiceLanguage.set(lang.startsWith("en") ? "hi-IN" : "en-IN");
+        <select
+          value={lang}
+          onChange={(e) => {
+            voiceLanguage.set(e.target.value);
             spoken.current = null; // say the next turn again in the new language
           }}
-          aria-label={lang.startsWith("en") ? "Switch voice to Hindi" : "Switch voice to English"}
-          className="min-h-10 rounded-lg bg-white/10 px-3 font-semibold hover:bg-white/20"
+          aria-label="Language for directions"
+          translate="no"
+          className="min-h-11 max-w-32 rounded-lg bg-white/10 px-2 font-semibold hover:bg-white/20"
         >
-          {lang.startsWith("en") ? "EN" : voiceLang === "hi" ? "हिं" : lang.split("-")[0].toUpperCase()}
-        </button>
+          {LANGUAGES.map((l) => (
+            <option key={l.code} value={l.code} lang={l.code} className="bg-white text-black">
+              {l.native}
+            </option>
+          ))}
+        </select>
         <button type="button" onClick={() => setVoice((v) => !v)} aria-pressed={voice} className="min-h-10 rounded-lg bg-white/10 px-3 font-semibold hover:bg-white/20">
           <Icon name={voice ? "sound" : "mute"} /> {voice ? "Voice on" : "Voice off"}
         </button>

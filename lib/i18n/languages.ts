@@ -31,6 +31,9 @@ export const LANGUAGES: AppLanguage[] = [
   { code: "ar-SA", name: "Arabic", native: "العربية" },
 ];
 
+/** Languages whose directions are recorded: public/voice/nav-*.json, made by scripts/voice (record_indic.py makes the last eight). */
+export const PHRASE_LANGUAGES = ["en", "hi", "bn", "pa", "mr", "gu", "ta", "te", "kn", "ml"];
+
 export const LANGUAGE_CODES = new Set(LANGUAGES.map((l) => l.code));
 
 /** The language for a code, English when unknown. */

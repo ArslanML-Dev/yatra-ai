@@ -102,3 +102,12 @@ Yatra AI is online-first by design. The service worker in `public/sw.js`:
 ## Related documents
 
 [Features](FEATURES.md) · [API](API.md) · [System design](SYSTEM_DESIGN.md) · [Contributing](../CONTRIBUTING.md) · [Changelog](../CHANGELOG.md)
+
+## Adding a language to navigation
+
+1. Add it to `LANGUAGES` in `lib/i18n/languages.ts`.
+2. Add its lines to `features/transport/directions/nav-text.ts` (about 30 short phrases). `npm test` names anything missing.
+   The phone's own voice reads them from then on.
+3. If it has a free recorded voice: spell its numbers in `scripts/voice/number-words.json`, run `scripts/voice/record_indic.py`
+   (steps are in the file) and add it to `PHRASE_LANGUAGES`.
+4. Set `reviewed: true` only after a native speaker has read the lines. Until then navigation shows a note.
