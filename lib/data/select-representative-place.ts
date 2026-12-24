@@ -17,7 +17,7 @@ const COVER: Record<PlaceCategory, string> = {
   heritage: "rumi-darwaza",
   food: "idrees-biryani",
   shopping: "hazratganj-market",
-  parks: "ambedkar-memorial-park",
+  parks: "begum-hazrat-mahal-park",
   riverfront_evening: "gomti-riverfront-park",
   culture: "state-museum-lucknow",
   transport: "charbagh-railway-station",
