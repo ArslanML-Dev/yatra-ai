@@ -277,7 +277,8 @@ table, dl, time, .tabular-nums {
    stage; the lettering sits between its two layers. */
 .gate-hero { position: relative; margin-top: -4.25rem; background: #0a1022; color: #fff; overflow: hidden; }
 .gate-stage { position: relative; height: 58svh; min-height: 25rem; max-height: 34rem; overflow: hidden; background: #3f5f8d; }
-.gate-picture { position: absolute; aspect-ratio: 3 / 2; width: auto; height: 92%; top: 17%; left: 50%; transform: translateX(-62%); }
+.gate-picture { position: absolute; aspect-ratio: 3 / 2; width: auto; height: 92%; top: 17%; left: 50%; --gate-x: -62%; transform: translateX(var(--gate-x)); }
+@media (min-width: 640px) { .gate-picture { height: auto; width: 100%; --gate-x: -50%; } }
 .gate-picture > img:first-child { -webkit-mask: linear-gradient(transparent, #000 16%); mask: linear-gradient(transparent, #000 16%); }
 .gate-stage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(10 16 34 / 0.62), transparent 26%, transparent 62%, #0a1022 99%); }
 .gate-word { position: absolute; left: 38%; top: 3%; width: 21.5%; overflow: visible; fill: #f7f3e8; stroke: #f7f3e8; stroke-width: 9; }
@@ -286,10 +287,11 @@ table, dl, time, .tabular-nums {
 @media (min-width: 1024px) {
   .gate-hero { height: min(100svh, 60rem); min-height: 42rem; }
   .gate-stage { position: absolute; inset: 0; height: auto; max-height: none; }
-  .gate-picture { height: auto; width: max(100%, 150svh); top: 0; transform: translateX(-50%); }
+  .gate-picture { height: auto; width: max(100%, 150svh); top: 0; --gate-x: -50%; }
   .gate-picture > img:first-child { -webkit-mask: none; mask: none; }
   .gate-stage::after { background: linear-gradient(rgb(10 16 34 / 0.55), transparent 18%, transparent 40%, rgb(10 16 34 / 0.94) 96%); }
-  .gate-word { left: 26%; top: 9%; width: 20.5%; }
+  /* Between the top bar and whichever comes first below: the old wall (36% down the photo) or the headline. */
+  .gate-word { --h: min(max(24vw, 36svh) - 5.5rem, clamp(42rem, 100svh, 60rem) - 30rem); top: 5.25rem; height: var(--h); width: auto; left: calc(37% - 0.44 * var(--h)); }
   .gate-front { position: absolute; inset-inline: 0; bottom: 0; max-width: 80rem; margin: 0 auto; padding-bottom: 2.75rem; }
   .gate-front > * { max-width: 46rem; }
 }

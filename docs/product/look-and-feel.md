@@ -25,8 +25,15 @@ day's route. A category's photo on Explore grows into the top of its page (React
 **Passages** are how one page becomes the next: `lib/nav/passages.ts` says which page gets which, `app/passages.css` draws
 them, `components/motion/Passage.tsx` is the layer that crosses the screen. Explore opens through the arch of Rumi Darwaza,
 heritage in light through a jali, food out of steam, shopping behind a seam, parks from under neem branches, trips behind a
-jharokha's shutters. Each is under a second and nothing waits for it. SOS has none, and neither does reduced motion.
+jharokha's shutters. The first time on a visit, two photos of that
+side of the city are cut in before it, quick as a reel (`CUTS` in the same file, pictures in `public/reel`). With them it
+takes a little over a second, without them less. SOS has none, and neither does reduced motion.
 The browser's own Back button skips them.
+
+**The opening.** Once a day the homepage starts with three seconds of Lucknow cut like a reel
+(`features/home/components/OpeningReel.tsx`, `app/reel.css`): the city plays inside its own Urdu name, the name opens into
+full pictures, and the last cut lands on the gate the page starts with. A tap, a key or a scroll ends it, SOS stays on top of
+it, and it gives way if the photos are slow, data saver is on or motion is reduced.
 
 **Pace.** The site moves the way a slow song is sung, without playing or naming one: things glide on a bent path,
 a page starts unhurried and quickens further down, and every fifth beat is left empty. No text is

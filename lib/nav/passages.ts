@@ -42,6 +42,21 @@ const PASSAGES: [path: string, passage: Passage][] = [
   ["/kids", "kite"],
 ];
 
+/** Two photos of that side of the city (public/reel), cut in before the first passage into it. */
+export const CUTS: Record<Exclude<Passage, "none">, [string, string]> = {
+  gate: ["chikan", "martiniere"],
+  light: ["clock", "chhota"],
+  steam: ["jalebi", "chaat"],
+  thread: ["aminabad", "chikan"],
+  leaves: ["janeshwar", "lohia"],
+  river: ["janeshwar", "gomti"],
+  lamp: ["museum", "martiniere"],
+  train: ["hazratganj", "charbagh"],
+  shutters: ["clock", "najaf"],
+  awning: ["hazratganj", "aminabad"],
+  kite: ["lohia", "ekana"],
+};
+
 /** The passage into a page, or undefined for the site's usual short fade. */
 export function passageTo(path: string): Passage | undefined {
   return PASSAGES.find(([base]) => path === base || path.startsWith(`${base}/`))?.[1];
