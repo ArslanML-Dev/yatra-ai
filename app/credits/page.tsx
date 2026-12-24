@@ -20,7 +20,7 @@ const HOME_PHOTOS = [
   { file: "BADA IMAMBARA.JPG", by: "SIDDHARTHGOEL", license: "CC BY-SA 3.0", change: "darkened in dark mode" },
   { file: "Lucknowi Mutton Matka Dum Biriyani.jpg", by: "Kalesh", license: "CC BY-SA 4.0" },
   { file: "Malai pan.JPG", by: "Pranaykuma12", license: "CC BY-SA 4.0" },
-  { file: "Woman's Wrapped Garment (Sari) LACMA M.83.105.27 (19 of 21).jpg", by: "Los Angeles County Museum of Art", license: "Public domain", change: "tinted indigo, on the shopping page" },
+  { file: "Woman's Wrapped Garment (Sari) LACMA M.83.105.27 (19 of 21).jpg", by: "Los Angeles County Museum of Art", license: "Public domain", change: "tinted indigo in dark mode" },
 ];
 
 /** Lists every place photo with its source and licence (CC BY-SA needs this). */
@@ -30,7 +30,7 @@ export default async function CreditsPage() {
   return (
     <article className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
       <PageHead title="Photo credits" hi="तस्वीरें">
-        Place photos come from Wikimedia Commons under free licences (mostly CC BY-SA). Some are cropped. Each one links to its file page, which names the photographer and the exact licence. Maps use OpenStreetMap data (ODbL).
+        Place photos come from Wikimedia Commons under free licences (mostly CC BY-SA). Each one links to its file page, which names the photographer and the exact licence. Maps use OpenStreetMap data (ODbL).
       </PageHead>
       <p className="mt-6 text-ink-soft">
         Train routes and station positions: DataMeet&rsquo;s Indian Railways data (CC0, collected in 2016). Live train details: RailRadar. Airports: OurAirports (public domain). Usual flight routes: Virtual Radar Server standing data (CC0). Live aircraft: adsb.lol contributors (ODbL).

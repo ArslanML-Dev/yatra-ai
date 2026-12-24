@@ -12,21 +12,26 @@ const TASKS = [
   { href: "/sos", label: "Emergency help", hint: "Call 112, share location", icon: "M12 3l8 3v6c0 4.500-3.300 7.700-8 9-4.700-1.300-8-4.500-8-9V6zM12 8v5M12 16h.01", urgent: true },
 ];
 
-/** The five things people come for, in one quiet row: a picture, a word, one tap. */
+/** The five things people come for, as plain rows: a picture, a word, one tap. */
 export function QuickTasks() {
   return (
-    <section aria-label="What do you need?" className="border-b border-sandstone-200 bg-white">
-      <ul className="mx-auto max-w-7xl px-4 sm:px-6 lg:grid lg:grid-cols-5">
+    <section aria-label="What do you need?" className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:pt-10">
+      <ul className="overflow-hidden rounded-2xl bg-white shadow-soft lg:grid lg:grid-cols-5">
         {TASKS.map((t) => (
-          <li key={t.href} className="border-b border-sandstone-200 last:border-0 lg:border-b-0">
-            <Link href={t.href} className="group flex min-h-[4.75rem] items-center gap-4 py-3 lg:h-full lg:items-start lg:py-8 lg:pr-6">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" className={`h-7 w-7 shrink-0 ${t.urgent ? "text-red-700" : "text-saffron-600"}`} aria-hidden="true">
-                <path d={t.icon} />
-              </svg>
-              <span className="min-w-0 flex-1">
-                <span className={`block text-lg font-semibold leading-tight underline-offset-4 group-hover:underline ${t.urgent ? "text-red-700" : "text-navy-900"}`}>{t.label}</span>
-                <span className="mt-1 block text-base leading-snug text-ink-soft">{t.hint}</span>
+          <li key={t.href} className="border-b border-sandstone-200 last:border-0 lg:border-b-0 lg:border-r">
+            <Link href={t.href} className="flex min-h-[4.75rem] items-center gap-4 px-4 py-3 hover:bg-sandstone-100 lg:h-full lg:flex-col lg:items-start lg:gap-3 lg:p-5">
+              <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${t.urgent ? "bg-red-700 text-[#fff]" : "bg-dusk text-lamp"}`}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6" aria-hidden="true">
+                  <path d={t.icon} />
+                </svg>
               </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-lg font-semibold leading-tight text-navy-900">{t.label}</span>
+                <span className="block text-base leading-snug text-ink-soft">{t.hint}</span>
+              </span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 shrink-0 text-ink-soft lg:hidden" aria-hidden="true">
+                <path d="M9 5l7 7-7 7" />
+              </svg>
             </Link>
           </li>
         ))}
