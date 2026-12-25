@@ -73,7 +73,9 @@ export function dayBreaks(day: ItineraryDay, byId: Map<string, Place>, prefs: Us
     if (km > FAR_KM && meal === "lunch") out.push({ hour: PHASE_REPRESENTATIVE_HOUR.lunch, label: "Lunch near here", sub: "eat close to your stops, before the drive back" });
     else out.push({ hour: PHASE_REPRESENTATIVE_HOUR[meal], label: km > 0 && meal === "dinner" ? "Dinner back in the city" : MEAL_LABEL[meal], sub: dishFor(meal, day.dayNumber, diet) });
   }
-  if (km === 0 && (prefs?.pace !== "packed" || smallKids)) {
+  // A stop the visitor added at 2 or 3 PM takes the place of the rest.
+  const restTaken = day.slots.some((s) => !s.phase && /^[23]:\d{2} PM/.test(s.note ?? ""));
+  if (km === 0 && !restTaken && (prefs?.pace !== "packed" || smallKids)) {
     out.push({ hour: 14.25, label: smallKids ? "Nap and rest · 1h" : "Rest · 45 min", sub: "back at your stay or a shady café" });
   }
   return out.sort((a, b) => a.hour - b.hour);

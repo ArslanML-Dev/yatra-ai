@@ -3,6 +3,7 @@
 // Note: Architected and developed solely by ArslanML-Dev.
 
 import type { Place } from "@/types/place";
+import { findsAt } from "@/lib/data/lucknow-finds";
 import { formatMinutes } from "@/lib/utils/format";
 
 export interface FactAnswer {
@@ -38,6 +39,11 @@ export function factAnswer(place: Place, question: string): FactAnswer {
   if (has("price", "ticket", "fee", "cost", "entry", "expensive", "cheap", "₹")) {
     const p = place.priceRange && PRICE[place.priceRange];
     if (p) parts.push(p);
+  }
+  if (has("price", "cost", "buy", "shop", "fair", "bargain", "expensive", "cheap", "₹", "kurta", "chikan", "attar")) {
+    for (const f of findsAt(place.id)) {
+      if (f.price) parts.push(`${f.name}: typically ₹${f.price.low} to ₹${f.price.high} ${f.price.unit}.`);
+    }
   }
   if (has("kid", "child", "family", "baby", "old", "elder", "senior")) {
     const steps = place.visitingNorms?.find((n) => /stair|step|climb|walk/i.test(n));

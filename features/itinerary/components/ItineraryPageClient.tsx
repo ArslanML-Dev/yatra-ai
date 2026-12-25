@@ -17,6 +17,7 @@ import { TripEditChat } from "./TripEditChat";
 import { TripChecksPanel } from "./TripChecksPanel";
 import { useTripConditions } from "@/features/itinerary/trip/use-trip-weather";
 import { tripDayDate } from "@/features/itinerary/trip/auto-checks";
+import { onYourWay } from "@/features/itinerary/trip/on-your-way";
 import { BudgetPlanner } from "./BudgetPlanner";
 import { ShareTripButton } from "./ShareTripButton";
 import { CalendarExportButton } from "./CalendarExportButton";
@@ -78,6 +79,11 @@ export function ItineraryPageClient({
   const noTripYet = !hasQueryParams && (!hydrated || !trip);
 
   const itinerary = trip?.itinerary ?? serverItinerary;
+  const startDate = trip?.startDate;
+  const way = useMemo(
+    () => onYourWay(itinerary, places, (n) => (startDate ? tripDayDate(startDate, n) : undefined)),
+    [itinerary, places, startDate],
+  );
   const summary = ruleBasedAIProvider.explainItinerary?.(itinerary);
 
   const allSlots = itinerary.days.flatMap((d) => d.slots);
@@ -146,6 +152,7 @@ export function ItineraryPageClient({
               day={day}
               placesById={placesById}
               allPlaces={places}
+              way={way.get(day.dayNumber)}
               totalDays={itinerary.days.length}
               date={dayDate(day.dayNumber)}
               weather={conditions.weather?.find((w) => w.date === dayDate(day.dayNumber))}

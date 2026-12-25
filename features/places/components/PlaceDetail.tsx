@@ -11,6 +11,8 @@ import { DistanceBadge } from "./DistanceBadge";
 import { ReferencePointPicker } from "./ReferencePointPicker";
 import { SavedToggle } from "./SavedToggle";
 import { PlaceImage } from "./PlaceImage";
+import { findsAt } from "@/lib/data/lucknow-finds";
+import { MarketGuide } from "./MarketGuide";
 import { AskAboutPlace } from "./AskAboutPlace";
 
 export function PlaceDetail({ place, allPlaces }: { place: Place; allPlaces: Place[] }) {
@@ -80,6 +82,13 @@ export function PlaceDetail({ place, allPlaces }: { place: Place; allPlaces: Pla
                   </li>
                 ))}
               </ul>
+            </section>
+          )}
+
+          {findsAt(place.id).length > 0 && (
+            <section>
+              <h2 className="mb-4 font-display text-xl text-navy-900">What to buy, and fair prices</h2>
+              <MarketGuide marketId={place.id} />
             </section>
           )}
 

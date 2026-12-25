@@ -13,7 +13,7 @@ export type TripState = Trip | null;
 export type TripAction =
   | { type: "START_TRIP"; trip: Trip }
   | { type: "CLEAR_TRIP" }
-  | { type: "ADD_STOP"; dayNumber: number; place: Place; index?: number }
+  | { type: "ADD_STOP"; dayNumber: number; place: Place; index?: number; clock?: string }
   | { type: "REPLACE_STOP"; slotId: string; place: Place }
   | { type: "SET_START_DATE"; startDate: string | null }
   /** Reorder one day: slotIds must be exactly that day's slots. */
@@ -144,7 +144,7 @@ export function tripReducer(state: TripState, action: TripAction): TripState {
         id: createSlotId(),
         timeOfDay: "night",
         placeId: action.place.id,
-        note: action.place.bestTime ?? "Approximate timing — allow extra time to enjoy each stop",
+        note: action.clock ?? action.place.bestTime ?? "Approximate timing — allow extra time to enjoy each stop",
         locked: false,
       };
 

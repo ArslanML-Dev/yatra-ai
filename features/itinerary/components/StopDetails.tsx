@@ -4,6 +4,8 @@ import { useState } from "react";
 import type { Place, PriceRange } from "@/types/place";
 import type { EssentialCategory, EssentialPOI } from "@/types/essentials";
 import { getEssentialsProvider } from "@/lib/providers/provider-registry";
+import { MarketGuide } from "@/features/places/components/MarketGuide";
+import { findsAt } from "@/lib/data/lucknow-finds";
 import { closureOn, WEEKDAYS, weekdayOf } from "@/features/itinerary/trip/closures";
 import { buildDirectionsHref } from "@/lib/geo/directions-url";
 import { olaLink, RAPIDO_LINK, uberLink } from "@/features/transport/lib/ride-links";
@@ -51,6 +53,14 @@ export function StopDetails({ place, date, previousPlace }: { place: Place; date
             ? `Closed on ${WEEKDAYS[weekdayOf(date)]}s`
             : `Reportedly closed on ${WEEKDAYS[weekdayOf(date)]}s (not verified) — confirm before you go`}
         </p>
+      )}
+      {findsAt(place.id).length > 0 && (
+        <details className="mb-1 text-base">
+          <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-navy-900 underline underline-offset-4">What to buy, and fair prices</summary>
+          <div className="mt-2">
+            <MarketGuide marketId={place.id} />
+          </div>
+        </details>
       )}
       <details
         className="text-xs text-ink-soft"

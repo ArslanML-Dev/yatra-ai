@@ -13,7 +13,7 @@ export interface TripActions {
   /** Swap in an already-computed trip (e.g. several edits applied in sequence). */
   replaceTrip: (trip: Trip) => void;
   clearTrip: () => void;
-  addStop: (dayNumber: number, place: Place, index?: number) => void;
+  addStop: (dayNumber: number, place: Place, index?: number, clock?: string) => void;
   replaceStop: (slotId: string, place: Place) => void;
   setStartDate: (startDate: string | null) => void;
   addAndLockStop: (dayNumber: number, place: Place) => void;
@@ -47,7 +47,7 @@ export function createTripActions(dispatch: (action: TripAction) => void): TripA
     startTrip: (trip) => dispatch({ type: "START_TRIP", trip }),
     replaceTrip: (trip) => dispatch({ type: "START_TRIP", trip }),
     clearTrip: () => dispatch({ type: "CLEAR_TRIP" }),
-    addStop: (dayNumber, place, index) => dispatch({ type: "ADD_STOP", dayNumber, place, index }),
+    addStop: (dayNumber, place, index, clock) => dispatch({ type: "ADD_STOP", dayNumber, place, index, clock }),
     replaceStop: (slotId, place) => dispatch({ type: "REPLACE_STOP", slotId, place }),
     setStartDate: (startDate) => dispatch({ type: "SET_START_DATE", startDate }),
     addAndLockStop: (dayNumber, place) => dispatch({ type: "ADD_AND_LOCK_STOP", dayNumber, place }),

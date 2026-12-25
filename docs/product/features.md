@@ -54,6 +54,14 @@ Trips of 1 to 15 days, each day with its own theme and no place twice. A day can
 
 - Code: `features/itinerary/`
 
+## Markets on your way
+
+Each day offers at most one market and one snack the visitor already passes, at an hour they are open. Nothing joins the trip until it is added. A market shows what to buy there, how to tell the real thing, a typical price with its source, a check for the price a shopkeeper asked, and what to watch out for. Prices are ranges from shopping guides, not official rates.
+
+- Code: `features/itinerary/trip/on-your-way.ts`, `features/places/components/MarketGuide.tsx`
+- Data: `lib/data/lucknow-finds.ts`
+- Tests: `tests/markets.test.ts`
+
 ## Map and 3D flyover
 
 A Leaflet map of every curated place, and a MapLibre 3D flyover of each day's route on OpenFreeMap tiles.
