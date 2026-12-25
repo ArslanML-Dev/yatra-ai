@@ -63,7 +63,7 @@ The same 20 requests ([`eval/requests.ts`](../../eval/requests.ts)) in English, 
 |---|---|---|
 | Where | on a laptop, before `check-plan.ts` | the live site, with `check-plan.ts` |
 | Planned by Gemini | 18 | 18 |
-| Planned by the rule engine | 2, after a 15 s timeout | 2, because too little of Gemini's plan passed the check |
+| Planned by the rule engine | 2, after a 15 s timeout | 2, each answered in about 2 s (the reason wasn't logged) |
 | Real places only, no repeats | 20 | 20 |
 | Right number of days | 19 ("0 days" became 3) | 19 (the same one) |
 | Time | 5.3 s on average | 1.8 to 5.7 s |
