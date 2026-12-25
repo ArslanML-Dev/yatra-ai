@@ -250,7 +250,8 @@ export const foodPlaces: Place[] = [
     suitableTimesOfDay: ["afternoon", "evening"],
     dietary: "vegetarian",
     area: "hazratganj-central",
-    coordinates: { lat: 26.8465111, lng: 80.9466833 },
+    // Aminabad (OpenStreetMap node 245753849). The older pin was the city centre.
+    coordinates: { lat: 26.8487, lng: 80.927 },
     address: "12-13 Fruit Lane, Aminabad Market, Aminabad, Lucknow 226018",
     images: [
       {

@@ -13,11 +13,17 @@ export const shoppingPlaces: Place[] = [
       "Buy Chikankari directly from the historic hub where the craft is concentrated, alongside Awadhi street food.",
     historicalContext:
       "Chikankari received Geographical Indication (GI) status in December 2008, officially recognising Lucknow as its hub. Nearly 5,000 small businesses operate in this market.",
-    bestTime: "Late morning (11am–2pm) for a quieter visit; most shops close Sundays",
+    bestTime: "Late morning (11am–2pm) for a quieter visit. Many shops are reported closed on Sundays or Thursdays, so ask first",
+    openingHours: {
+      weekdayText: ["Shops reported open about 10 AM to 9 PM"],
+      note: "Guides disagree on the weekly closing day (Thursday or Sunday). Ask before you go.",
+      reportedClosedDays: [0, 4],
+    },
     estimatedVisitMinutes: 90,
     suitableTimesOfDay: ["morning", "afternoon", "evening"],
     area: "old-lucknow",
-    coordinates: { lat: 26.8677148, lng: 80.9042142 },
+    // Inside the stretch: between Akbari Gate and Khun Khun Ji Road, both on OpenStreetMap.
+    coordinates: { lat: 26.864, lng: 80.9082 },
     images: [
       {
         url: "/places/chowk-chikankari-market.webp",
@@ -49,11 +55,17 @@ export const shoppingPlaces: Place[] = [
     whyVisit: "Everyday, bargain-friendly shopping in a market with real local character.",
     historicalContext:
       "Established under Nawab Imdad Husain Khan Aminuddaulah. Aminuddaulah Park within the market was the site of a 1928 freedom-movement flag-hoisting, and later hosted speeches by Gandhi and Nehru.",
-    bestTime: "Weekday late morning or early afternoon for fewer crowds; Oct–Mar for cooler weather",
+    bestTime: "Weekday late morning or early afternoon for fewer crowds; Oct–Mar for cooler weather. Reported closed on Thursdays or Sundays, so ask first",
+    openingHours: {
+      weekdayText: ["Shops reported open about 10 AM to 9 PM"],
+      note: "Guides disagree on the weekly closing day (Thursday or Sunday). Ask before you go.",
+      reportedClosedDays: [0, 4],
+    },
     estimatedVisitMinutes: 75,
     suitableTimesOfDay: ["afternoon", "evening"],
     area: "hazratganj-central",
-    coordinates: { lat: 26.8465111, lng: 80.9466833 },
+    // OpenStreetMap node 245753849. The older pin was the city centre, 2 km away.
+    coordinates: { lat: 26.8487, lng: 80.927 },
     images: [
       {
         url: "/places/aminabad-market.webp",
@@ -87,7 +99,8 @@ export const shoppingPlaces: Place[] = [
     estimatedVisitMinutes: 90,
     suitableTimesOfDay: ["evening"],
     area: "hazratganj-central",
-    coordinates: { lat: 26.855551, lng: 80.94298 },
+    // OpenStreetMap way 213237648, the shopping area itself.
+    coordinates: { lat: 26.8475285, lng: 80.9432003 },
     images: [
       {
         url: "/places/hazratganj-market.webp",

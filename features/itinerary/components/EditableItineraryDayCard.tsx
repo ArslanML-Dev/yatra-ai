@@ -5,13 +5,14 @@ import { AnimatePresence } from "framer-motion";
 import type { ItineraryDay } from "@/types/itinerary";
 import type { Place } from "@/types/place";
 import { useTrip } from "@/features/itinerary/trip/use-trip";
-import { EditableItinerarySlot, routeColor } from "./EditableItinerarySlot";
+import { EditableItinerarySlot, routeColor, slotHour } from "./EditableItinerarySlot";
 import { NearbySuggestions } from "@/features/places/components/NearbySuggestions";
 import { EmptyState } from "@/components/ui/EmptyState";
 import type { DayAirQuality, DayWeather } from "@/lib/weather/open-meteo";
 import { useDayLegs } from "@/features/transport/lib/use-day-legs";
+import { clockLabel, type WayFind } from "@/features/itinerary/trip/on-your-way";
+import { WayRow } from "./WayRow";
 import { DayConditions } from "./DayConditions";
-import { PHASE_REPRESENTATIVE_HOUR } from "@/features/itinerary/engine/day-rhythm";
 import { dayBreaks } from "@/features/itinerary/trip/day-breaks";
 import { PlaceImage } from "@/features/places/components/PlaceImage";
 import type { ItinerarySlot } from "@/types/itinerary";
@@ -25,6 +26,8 @@ interface EditableItineraryDayCardProps {
   placesById: Map<string, Place>;
   allPlaces: Place[];
   totalDays: number;
+  /** Markets and snacks this day passes. */
+  way?: WayFind[];
   /** This day's date (YYYY-MM-DD), once the trip has a start date. */
   date?: string;
   weather?: DayWeather;
@@ -36,11 +39,12 @@ export function EditableItineraryDayCard({
   placesById,
   allPlaces,
   totalDays,
+  way = [],
   date,
   weather,
   air,
 }: EditableItineraryDayCardProps) {
-  const { regenerateDay } = useTrip();
+  const { regenerateDay, addStop } = useTrip();
   const [nextOpen, setNextOpen] = useState(false);
 
   // Legs line up with slots only when every slot's place is known.
@@ -51,14 +55,16 @@ export function EditableItineraryDayCard({
   const { trip } = useTrip();
   const prefs = trip?.itinerary.preferences;
   const breaks = dayBreaks(day, placesById, prefs);
-  const slotHour = (s: ItinerarySlot) => (s.phase ? PHASE_REPRESENTATIVE_HOUR[s.phase] : TIME_OF_DAY_HOUR[s.timeOfDay]);
+  const hourOf = (s: ItinerarySlot) => slotHour(s) ?? TIME_OF_DAY_HOUR[s.timeOfDay];
   /** Breaks that go right after slot i (or before the first, at i = -1). */
   const breaksAfter = (i: number) =>
     breaks.filter((b) => {
-      const prev = i >= 0 ? slotHour(day.slots[i]) : -Infinity;
-      const next = i + 1 < day.slots.length ? slotHour(day.slots[i + 1]) : Infinity;
+      const prev = i >= 0 ? hourOf(day.slots[i]) : -Infinity;
+      const next = i + 1 < day.slots.length ? hourOf(day.slots[i + 1]) : Infinity;
       return b.hour >= prev && b.hour < next;
     });
+
+  const wayAfter = (i: number) => way.filter((w) => w.afterSlot === i);
 
   const colorAt = (i: number) => {
     const p = i >= 0 ? placesById.get(day.slots[i]?.placeId) : undefined;
@@ -123,12 +129,20 @@ export function EditableItineraryDayCard({
                 isFirst={i === 0}
                 isLast={i === day.slots.length - 1}
                 stopNumber={i + 1}
-                lineBelow={i < day.slots.length - 1 || breaksAfter(i).length > 0}
+                lineBelow={i < day.slots.length - 1 || breaksAfter(i).length > 0 || wayAfter(i).length > 0}
                 previousColor={colorAt(i - 1)}
                 totalDays={totalDays}
                 date={date}
                 hop={i > 0 && allKnown ? { walk: legs.walk[i - 1], drive: legs.drive[i - 1] } : undefined}
               />,
+              ...wayAfter(i).map((w, j, all) => (
+                <WayRow
+                  key={`w-${w.place.id}`}
+                  find={w}
+                  lineBelow={i < day.slots.length - 1 || breaksAfter(i).length > 0 || j < all.length - 1}
+                  onAdd={() => addStop(day.dayNumber, w.place, i + 1, w.startHour === null ? undefined : clockLabel(w.startHour))}
+                />
+              )),
               ...breaksAfter(i).map((b, j) => (
                 <BreakRow key={`b-${b.label}`} {...b} lineBelow={j !== lastBreakIdx(i)} />
               )),

@@ -4,6 +4,7 @@
 
 import "server-only";
 import type { Place } from "@/types/place";
+import { findsAt } from "@/lib/data/lucknow-finds";
 import { generateJson, type JsonSchema } from "./gemini";
 
 const NOT_VERIFIED = "not verified";
@@ -20,6 +21,11 @@ export function placeFacts(place: Place) {
     bestTime: place.bestTime ?? NOT_VERIFIED,
     openingHours: place.openingHours?.weekdayText.join("; ") ?? NOT_VERIFIED,
     price: !place.priceRange || place.priceRange === "unknown" ? NOT_VERIFIED : place.priceRange,
+    thingsToBuy: findsAt(place.id).map((f) => ({
+      name: f.name,
+      howToCheck: f.lookFor,
+      typicalPrice: f.price ? `₹${f.price.low} to ₹${f.price.high} ${f.price.unit}, from a shopping guide, not an official rate` : NOT_VERIFIED,
+    })),
     visitMinutes: place.estimatedVisitMinutes,
     address: place.address ?? NOT_VERIFIED,
     dietary: place.category === "food" ? (place.dietary ?? NOT_VERIFIED) : undefined,

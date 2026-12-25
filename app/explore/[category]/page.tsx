@@ -8,6 +8,7 @@ import type { PlaceCategory } from "@/types/place";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { scenePhotos } from "@/lib/data/select-representative-place";
 import { formatCategoryLabel } from "@/lib/utils/format";
+import { MarketGuide } from "@/features/places/components/MarketGuide";
 import { CategoryPlaces } from "@/features/places/components/CategoryPlaces";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { CATEGORY_HINDI } from "@/lib/data/category-hindi";
@@ -87,6 +88,12 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           </div>
         ) : (
           <CategoryPlaces category={category} places={places} />
+        )}
+        {category === "shopping" && (
+          <section className="mt-14 max-w-2xl">
+            <h2 className="mb-6 text-[clamp(1.9rem,5vw,2.8rem)] leading-[1.05] text-navy-900">What to buy, and fair prices</h2>
+            <MarketGuide />
+          </section>
         )}
       </div>
       <Echoes category={category} places={allPlaces} />

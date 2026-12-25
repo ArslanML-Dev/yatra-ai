@@ -44,7 +44,7 @@ const DEFAULT_PREFS = {
 } satisfies UserPreferences;
 
 /** Approximate start hour of a slot (24h), for night-time ride choices. */
-function slotHour(slot: ItinerarySlot): number | undefined {
+export function slotHour(slot: ItinerarySlot): number | undefined {
   const m = slot.note?.match(/^(\d{1,2}):(\d{2}) ([AP])M/);
   if (m) return (Number(m[1]) % 12) + (m[3] === "P" ? 12 : 0) + Number(m[2]) / 60;
   return slot.phase ? PHASE_REPRESENTATIVE_HOUR[slot.phase] : undefined;
