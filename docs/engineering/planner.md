@@ -55,4 +55,17 @@ flowchart LR
 | "what's next", "how far", "take me to…" | live navigation | [`intent-router.ts`](../../features/planner/agent/intent-router.ts) |
 | "veg only", "not spicy", "minimal walking" | food and walking preferences | [`agent-intent-patterns.ts`](../../features/planner/agent/agent-intent-patterns.ts) |
 
-How well this works against real requests: [planner eval results](planner-eval-results.md).
+## Tested against real requests
+
+The same 20 requests ([`eval/requests.ts`](../../eval/requests.ts)) in English, Hindi, Hinglish and edge cases, with real Gemini:
+
+| | 4 December 2026 | 25 December 2026 |
+|---|---|---|
+| Where | on a laptop, before `check-plan.ts` | the live site, with `check-plan.ts` |
+| Planned by Gemini | 18 | 18 |
+| Planned by the rule engine | 2, after a 15 s timeout | 2, because too little of Gemini's plan passed the check |
+| Real places only, no repeats | 20 | 20 |
+| Right number of days | 19 ("0 days" became 3) | 19 (the same one) |
+| Time | 5.3 s on average | 1.8 to 5.7 s |
+
+Both runs send only the sentence. Of the 18 on 25 December, 14 kept every day Gemini planned. In the other 4 the rule engine planned one or two of the days. Details of the first run: [planner eval results](planner-eval-results.md).
