@@ -23,6 +23,7 @@ export interface TripPlan {
 export interface AIProvider {
   parsePreferences(rawText: string, defaults?: Partial<UserPreferences>): UserPreferences;
   explainItinerary?(itinerary: Itinerary): string;
-  /** Free text ("2 days, food, with parents") -> full itinerary. */
-  planTrip(rawText: string, places: Place[]): Promise<TripPlan>;
+  /** Free text ("2 days, food, with parents") -> full itinerary. `chosen`
+   * is what the traveller confirmed in the planner; it wins over the text. */
+  planTrip(rawText: string, places: Place[], chosen?: UserPreferences): Promise<TripPlan>;
 }

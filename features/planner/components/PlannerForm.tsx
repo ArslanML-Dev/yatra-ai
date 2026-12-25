@@ -1,22 +1,23 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { Place, PlaceCategory } from "@/types/place";
 import { kidsAgesFrom, type BudgetTier, type KidBand, type OutingFocus, type OutingLength, type ProfilePreferences } from "@/types/profile";
-import { fitsDietary, MAX_TRIP_DAYS, type Dietary, type GroupType, type UserPreferences } from "@/types/user-preferences";
+import { MAX_TRIP_DAYS, type Dietary, type GroupType, type UserPreferences } from "@/types/user-preferences";
 import { useProfile } from "@/features/profile/lib/use-profile";
 import { useTrip } from "@/features/itinerary/trip/use-trip";
 import { wrapItineraryAsTrip } from "@/features/itinerary/trip/wrap-itinerary";
 import { stayAsAccommodation, stayStore } from "@/features/hotels/lib/stay";
 import type { Trip } from "@/types/trip";
 import { planOuting } from "@/features/itinerary/engine/plan-outing";
-import { generateItinerary } from "@/features/itinerary/engine/generate-itinerary";
 import { FreeTextInput } from "./FreeTextInput";
 import { OutingSky, skyAt } from "./OutingSky";
 import { useLucknowHour } from "@/lib/hooks/use-lucknow-hour";
 import { parseTapHints, type TapHints } from "@/features/planner/nlu/parse-taps";
 import { postAi } from "@/lib/ai/client";
+import { geminiAIProvider } from "@/lib/providers/gemini-ai-provider";
+import { ruleBasedAIProvider } from "@/lib/providers/rule-based-ai-provider";
 import { Icon } from "@/components/ui/Icon";
 
 type StartId = "now" | "9" | "14" | "17";
@@ -160,6 +161,15 @@ export function PlannerForm({
   const [aiText, setAiText] = useState<string | null>(null);
   const [understood, setUnderstood] = useState<string[]>([]);
   const [readFrom, setReadFrom] = useState("");
+  const [planning, setPlanning] = useState(false);
+  // Someone who leaves while the plan is made is not pulled back to it.
+  const here = useRef(true);
+  useEffect(() => {
+    here.current = true;
+    return () => {
+      here.current = false;
+    };
+  }, []);
 
   // Saved choices load once the profile store hydrates; a saved person goes
   // straight to the one-tap summary (unless they came in from a mood link).
@@ -208,7 +218,8 @@ export function PlannerForm({
     setChoices((c) => ({ ...c, [key]: value }));
   };
 
-  function build() {
+  async function build() {
+    if (planning) return;
     // Words typed but not read yet: put them on the taps first, so they are
     // never ignored and the person still sees the choices before the plan.
     if (rawText.trim() && rawText.trim() !== readFrom) return fillFromText();
@@ -245,10 +256,6 @@ export function PlannerForm({
     };
 
     if (choices.length === "multi-day") {
-      const budgetRank = { "₹": 1, "₹₹": 2, "₹₹₹": 3 }[choices.budget];
-      const rank = (p: Place) => ({ free: 0, "₹": 1, "₹₹": 2, "₹₹₹": 3, unknown: 1 })[p.priceRange ?? "unknown"];
-      // Walking a mall or a park costs nothing: the budget picks where you eat.
-      const pool = places.filter((p) => (p.category !== "food" || rank(p) <= budgetRank) && fitsDietary(p, choices.dietary));
       const interests: PlaceCategory[] =
         choices.focus === "food" ? ["food"] : choices.focus === "places" ? choices.moods : [...choices.moods, "food"];
       const prefs: UserPreferences = {
@@ -263,7 +270,14 @@ export function PlannerForm({
         ...(choices.dietary !== "no-preference" ? { foodPreferences: { dietary: choices.dietary } } : {}),
         ...traveller,
       };
-      startTrip(wrapItineraryAsTrip(generateItinerary(pool, prefs)));
+      const words = rawText.trim();
+      setPlanning(true);
+      // Gemini is asked only when there are words to understand. Taps alone say
+      // everything the rule engine needs, and it plans here at once.
+      const { itinerary } = await (words ? geminiAIProvider : ruleBasedAIProvider).planTrip(words, places, prefs);
+      if (!here.current) return;
+      setPlanning(false);
+      startTrip(wrapItineraryAsTrip(itinerary));
       router.push("/plan/itinerary");
       return;
     }
@@ -308,8 +322,8 @@ export function PlannerForm({
         <div className="planner-send">
           <p aria-live="polite" className="font-display text-2xl leading-snug xl:text-[1.75rem]">{sentence(choices, start)}</p>
           {error && <p role="alert" className="mt-3 text-base font-semibold text-red-700">{error}</p>}
-          <button type="button" onClick={build} className="planner-build">Build my plan</button>
-          <p className="mt-3 text-base text-ink-soft">We remember your answers for next time.</p>
+          <button type="button" onClick={build} aria-disabled={planning} className="planner-build">{planning ? "Planning your days…" : "Build my plan"}</button>
+          <p role="status" className="mt-3 text-base text-ink-soft">{planning ? "This takes a few seconds." : "We remember your answers for next time."}</p>
         </div>
       </div>
 

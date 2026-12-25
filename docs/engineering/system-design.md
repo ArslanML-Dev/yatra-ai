@@ -42,7 +42,7 @@ No instance keeps user state in memory, so any instance can answer any request. 
    - caps POST bodies at 64 KB by `Content-Length` before parsing, and insists on JSON;
    - allows 30 calls a minute per IP across all servers, then answers `429` with `Retry-After`. Live SOS tracking has its own allowance of 90.
 2. **Route validation**: each route reads only the fields it needs, clips text (1,000 characters for a plan), and rejects oversized trips (`isBoundedItinerary`: at most 15 days, 12 stops a day).
-3. **`lib/ai/gemini.ts`**: 20 Gemini calls a minute per user and 200 in total, across all servers, a one-hour response cache (200 entries), a 15 s timeout, and a JSON schema check on every answer. Place IDs the model invents are dropped.
+3. **`lib/ai/gemini.ts`**: 20 Gemini calls a minute per user and 200 in total, across all servers, a one-hour response cache (200 entries), a 15 s timeout (10 s for a trip of up to 5 days), and a JSON schema check on every answer. Place IDs the model invents are dropped.
 4. **Fallback**: if any of that says no, the rule engine answers. A user never sees an error because of quota.
 5. **Headers** (`next.config.ts`): strict CSP with an explicit `connect-src` allow-list, `frame-ancestors 'none'`, HSTS, `nosniff`, and a Permissions-Policy that allows only location and microphone.
 6. **Secrets**: `GEMINI_API_KEY` and `LOCATIONIQ_API_KEY` are read on the server only (`config/env.ts`). The browser never sees them; `/api/ai/status` reports only whether a key exists.

@@ -4,6 +4,7 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 
 ## Contents
 
+- [0.16.0 - 2026-12-25](#0160---2026-12-25)
 - [0.15.1 - 2026-12-24](#0151---2026-12-24)
 - [0.15.0 - 2026-12-24](#0150---2026-12-24)
 - [0.14.0 - 2026-12-24](#0140---2026-12-24)
@@ -22,6 +23,15 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 - [0.3.0 - 2026-12-18](#030---2026-12-18)
 - [0.2.0 - 2026-12-18](#020---2026-12-18)
 - [0.1.0 - 2026-12-17](#010---2026-12-17)
+
+## [0.16.0] - 2026-12-25
+
+### Changed
+- Gemini plans trips of 2 to 15 days again when you describe them in words. Trips made from taps alone, and outings of a day or less, need no Gemini call. Since the planner began to ask for your choices first (20 December), only the rule engine had planned them. Gemini now gets the choices you confirmed along with your sentence.
+- The rule engine checks each stop Gemini proposes for hours, distance, budget, diet and repeats. It adds missing meals, plans a day that came back too thin, and plans the whole trip when Gemini is slow, down or wrong.
+
+### Fixed
+- A place you name in the sentence is kept in the plan, and "skip Hazratganj" no longer counts as asking for it.
 
 ## [0.15.1] - 2026-12-24
 

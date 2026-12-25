@@ -65,20 +65,22 @@ There is also a [route map with spoken directions](docs/product/features.md#rout
   </picture>
 </h2>
 
-Gemini reads the sentence and suggests a plan. My code checks it, and can plan the whole trip alone.
+Gemini does the parts that need judgment: understanding your sentence, choosing and ordering places that suit you, and saying why. My code does the parts with a right answer: opening hours, distances, budget and meals. It can also plan the whole trip alone.
 
 ```mermaid
 flowchart LR
-    S["Your sentence"] --> G["Gemini<br/>only real place ids allowed"]
-    G -->|fits the schema| C["Checks<br/>days, diet, repeats"]
+    S["Your sentence"] --> T["Your choices<br/>read by Gemini, corrected by you"]
+    T --> G["Gemini plans the days<br/>only real place ids allowed"]
+    G -->|fits the schema| C["Checks<br/>hours, distance, budget, diet, repeats"]
     G -->|slow, down or wrong| R["Rule engine<br/>day themes, pace, meals nearby"]
-    C -->|a day is too thin| R
+    C -->|too little is left| R
     C --> P["Your trip"]
     R --> P
 ```
 
 - **Gemini can only pick places that exist.** The place ids are part of the schema, and an id it makes up is dropped. In a [recorded test of 20 requests](docs/engineering/planner-eval-results.md) from December 2026, it planned 18, and every id was real. The rule engine planned the other two.
 - **The rule engine is plain TypeScript.** It needs no key, and [`engine/`](features/itinerary/engine) is where to read it. At SIH a judge asked me to open the code and show where a decision is made. This is that code.
+- **Gemini is used only where it helps.** If you only tap your choices, or go out for a day or less, the rules plan it with no Gemini call.
 - **A place you ask for stays.** If the plan leaves it out, the code puts it back.
 - **It asks before it removes.** "Remove it" works only when one place was mentioned. With two, it asks which one.
 

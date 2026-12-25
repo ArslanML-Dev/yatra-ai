@@ -6,7 +6,7 @@ import type { Itinerary } from "@/types/itinerary";
 import type { Place } from "@/types/place";
 import type { UserPreferences } from "@/types/user-preferences";
 import { parsePreferences } from "@/features/planner/nlu/parse-preferences";
-import { matchNamedPlaces } from "@/features/planner/nlu/named-place-matcher";
+import { namedPlaceIds, tripPool } from "@/features/itinerary/engine/trip-pool";
 import { generateItinerary } from "@/features/itinerary/engine/generate-itinerary";
 import { formatCategoryLabel } from "@/lib/utils/format";
 import type { AIProvider, TripPlan } from "./ai-provider";
@@ -42,10 +42,10 @@ export class RuleBasedAIProvider implements AIProvider {
     return `A ${dayCount}-day plan for ${itinerary.preferences.group}, built around ${interestList}, at a ${itinerary.preferences.pace} pace.`;
   }
 
-  async planTrip(rawText: string, places: Place[]): Promise<TripPlan> {
-    const preferences = parsePreferences(rawText);
-    const lockedPlaceIds = matchNamedPlaces(rawText, places).map((p) => p.id);
-    return { preferences, itinerary: planWithRules(preferences, places, lockedPlaceIds) };
+  async planTrip(rawText: string, places: Place[], chosen?: UserPreferences): Promise<TripPlan> {
+    const preferences = chosen ?? parsePreferences(rawText);
+    const lockedPlaceIds = namedPlaceIds(rawText, places);
+    return { preferences, itinerary: planWithRules(preferences, tripPool(places, preferences, lockedPlaceIds), lockedPlaceIds) };
   }
 }
 

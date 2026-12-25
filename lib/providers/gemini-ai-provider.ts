@@ -9,7 +9,8 @@ import type { AIProvider, TripPlan } from "./ai-provider";
 import { ruleBasedAIProvider } from "./rule-based-ai-provider";
 import { postAi } from "@/lib/ai/client";
 
-const PLAN_TIMEOUT_MS = 25_000;
+/** A little over the server's own wait for Gemini (plan-trip.ts). */
+const PLAN_TIMEOUT_MS = 17_000;
 
 function looksLikeTripPlan(value: unknown): value is TripPlan {
   const plan = value as TripPlan | null;
@@ -31,9 +32,9 @@ export class GeminiAIProvider implements AIProvider {
     return ruleBasedAIProvider.explainItinerary(itinerary);
   }
 
-  async planTrip(rawText: string, places: Place[]): Promise<TripPlan> {
-    const body = await postAi<unknown>("/api/ai/plan", { text: rawText }, PLAN_TIMEOUT_MS);
-    return looksLikeTripPlan(body) ? body : ruleBasedAIProvider.planTrip(rawText, places);
+  async planTrip(rawText: string, places: Place[], chosen?: UserPreferences): Promise<TripPlan> {
+    const body = await postAi<unknown>("/api/ai/plan", { text: rawText, preferences: chosen }, PLAN_TIMEOUT_MS);
+    return looksLikeTripPlan(body) ? body : ruleBasedAIProvider.planTrip(rawText, places, chosen);
   }
 }
 

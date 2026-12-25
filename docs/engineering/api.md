@@ -35,7 +35,7 @@ Whether Gemini is on. Response: `{ "enabled": boolean, "model": string }`. Cache
 
 ## POST /api/ai/plan
 
-Request: `{ "text": "2 days with family, monuments and chaat" }`. The text is trimmed and clipped. Response: a trip plan over the curated Lucknow places. `400` if `text` is missing.
+Request: `{ "text": "2 days with family, monuments and chaat", "preferences": UserPreferences }`. The planner page sends both: `preferences` holds the choices the traveller confirmed, and they win over the text. With text alone, Gemini reads the preferences too. The text is trimmed and clipped. Response: `{ preferences, itinerary, understoodAs? }`, where `itinerary.plannedBy` is `"gemini"` or `"rule-based"`. `400` if both are missing.
 
 ## POST /api/ai/edit
 

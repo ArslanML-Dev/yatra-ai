@@ -11,13 +11,13 @@ import { DAY_THEMES, type DayTheme } from "./day-themes";
 import { isSnack, MEAL_PHASES, PHASE_REPRESENTATIVE_HOUR, PHASE_TO_TIME_OF_DAY, type RhythmPhase } from "./day-rhythm";
 
 /** How many sights a day holds. Quick ones (30 minutes or less) come on top. */
-const SIGHTS_BY_PACE: Record<Pace, number> = { relaxed: 2, moderate: 3, packed: 4 };
+export const SIGHTS_BY_PACE: Record<Pace, number> = { relaxed: 2, moderate: 3, packed: 4 };
 const QUICK_VISIT_MIN = 30;
-const SIGHT_PHASES: RhythmPhase[] = ["morning", "afternoon", "leisure", "evening"];
+export const SIGHT_PHASES: RhythmPhase[] = ["morning", "afternoon", "leisure", "evening"];
 /** Past this road distance the whole day is spent away: no meal is planned back in Lucknow. */
-const FAR_TRIP_KM = 60;
+export const FAR_TRIP_KM = 60;
 /** Nobody crosses the city for a meal, and less so for a snack. */
-const MEAL_RADIUS_KM = 9;
+export const MEAL_RADIUS_KM = 9;
 const SNACK_RADIUS_KM = 4;
 /** With "just food", a day needs this many kitchens to stand without a sight. */
 const KITCHENS_A_DAY = 4;
@@ -31,9 +31,14 @@ interface GenerateItineraryOptions {
   tripDays?: number;
 }
 
-interface PlannedDay {
-  theme: DayTheme | null;
+/** A day being filled. Only a trip out of the city changes how it is filled. */
+export interface DayDraft {
+  theme: Pick<DayTheme, "tripKm"> | null;
   slots: ItinerarySlot[];
+}
+
+interface PlannedDay extends DayDraft {
+  theme: DayTheme | null;
 }
 
 function createSlotId(): string {
@@ -42,7 +47,7 @@ function createSlotId(): string {
     : `slot-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-function makeSlot(place: Place, phase: RhythmPhase | undefined, locked: boolean): ItinerarySlot {
+export function makeSlot(place: Place, phase: RhythmPhase | undefined, locked: boolean): ItinerarySlot {
   return {
     id: createSlotId(),
     timeOfDay: phase ? PHASE_TO_TIME_OF_DAY[phase] : place.suitableTimesOfDay[0] ?? "morning",
@@ -91,7 +96,7 @@ function chooseThemes(sights: Map<string, Place>, prefs: UserPreferences, tripDa
   return spreadTrips(DAY_THEMES.filter((t) => ranked.includes(t)));
 }
 
-const isFoodOnly = (prefs: UserPreferences) => prefs.interests.length > 0 && prefs.interests.every((i) => i === "food");
+export const isFoodOnly = (prefs: UserPreferences) => prefs.interests.length > 0 && prefs.interests.every((i) => i === "food");
 
 /** The theme's sights for this pace, one to a part of the day. */
 function placeSights(theme: DayTheme, sights: Map<string, Place>, cap: number, locked: Set<string>): ItinerarySlot[] {
@@ -111,10 +116,10 @@ function placeSights(theme: DayTheme, sights: Map<string, Place>, cap: number, l
     .map(({ place, phase }) => makeSlot(place, phase, locked.has(place.id)));
 }
 
-const phaseFree = (day: PlannedDay, phase: RhythmPhase) => !day.slots.some((s) => s.phase === phase);
+export const phaseFree = (day: DayDraft, phase: RhythmPhase) => !day.slots.some((s) => s.phase === phase);
 
 /** The middle of a day's sights: where its meals should be. */
-function centreOf(day: PlannedDay, byId: Map<string, Place>): Coordinates {
+export function centreOf(day: DayDraft, byId: Map<string, Place>): Coordinates {
   const at = day.slots.flatMap((s) => {
     const p = byId.get(s.placeId);
     return p && !p.dayTripKm ? [p.coordinates] : [];
@@ -126,10 +131,10 @@ function centreOf(day: PlannedDay, byId: Map<string, Place>): Coordinates {
 }
 
 /** Puts every place the traveller asked for, and no theme carried, on the nearest day with room. */
-function placeLocked(days: PlannedDay[], places: Place[], byId: Map<string, Place>): void {
+export function placeLocked(days: DayDraft[], places: Place[], byId: Map<string, Place>): void {
   for (const place of places) {
     const phases: RhythmPhase[] = place.category === "food" && !isSnack(place) ? (place.mealSlot ? [place.mealSlot] : MEAL_PHASES) : SIGHT_PHASES;
-    const fitting = (day: PlannedDay) =>
+    const fitting = (day: DayDraft) =>
       phases.find((ph) => phaseFree(day, ph) && place.suitableTimesOfDay.includes(PHASE_TO_TIME_OF_DAY[ph])) ?? phases.find((ph) => phaseFree(day, ph));
     const near = [...days].sort(
       (a, b) =>
@@ -147,9 +152,9 @@ function placeLocked(days: PlannedDay[], places: Place[], byId: Map<string, Plac
  * serves that meal and is near the day's sights. A meal nobody can fill
  * stays open, and the day card suggests a dish to look for.
  */
-function shareMeals(days: PlannedDay[], food: Place[], byId: Map<string, Place>, foodOnly: boolean): void {
+export function shareMeals(days: DayDraft[], food: Place[], byId: Map<string, Place>, foodOnly: boolean): void {
   let pool = food;
-  const nearest = (day: PlannedDay, phase: RhythmPhase, fits: (p: Place) => boolean, maxKm: number) => {
+  const nearest = (day: DayDraft, phase: RhythmPhase, fits: (p: Place) => boolean, maxKm: number) => {
     const centre = centreOf(day, byId);
     return pool
       .filter(fits)
@@ -157,7 +162,7 @@ function shareMeals(days: PlannedDay[], food: Place[], byId: Map<string, Place>,
       .filter((m) => m.km <= maxKm)
       .sort((a, b) => a.km - b.km)[0];
   };
-  const take = (day: PlannedDay, pick: { place: Place; phase: RhythmPhase } | undefined) => {
+  const take = (day: DayDraft, pick: { place: Place; phase: RhythmPhase } | undefined) => {
     if (!pick) return;
     day.slots.push(makeSlot(pick.place, pick.phase, false));
     pool = pool.filter((p) => p.id !== pick.place.id);
@@ -186,7 +191,7 @@ function shareMeals(days: PlannedDay[], food: Place[], byId: Map<string, Place>,
 
 const TIME_OF_DAY_HOUR: Record<ItinerarySlot["timeOfDay"], number> = { morning: 10.5, afternoon: 15.5, evening: 18.5, night: 20 };
 
-function byClock(slots: ItinerarySlot[]): ItinerarySlot[] {
+export function byClock(slots: ItinerarySlot[]): ItinerarySlot[] {
   const hour = (s: ItinerarySlot) => (s.phase ? PHASE_REPRESENTATIVE_HOUR[s.phase] : TIME_OF_DAY_HOUR[s.timeOfDay]);
   return [...slots].sort((a, b) => hour(a) - hour(b));
 }
