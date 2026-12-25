@@ -79,7 +79,7 @@ tests/                   node:test suites, run with `npm test`
 
 ## Data flow
 
-**Planning a trip.** The planner sends the sentence to `POST /api/ai/plan`. The route passes the API guard, asks Gemini for a plan over the curated places, and falls back to the rule engine in `features/itinerary/engine` if Gemini is off, slow or refuses. The result is stored by `features/itinerary/trip/trip-store.tsx` in `localStorage`.
+**Planning a trip.** For a trip of 2 to 15 days described in words, the planner sends the sentence and the confirmed choices to `POST /api/ai/plan`. The route passes the API guard, asks Gemini for a plan over the curated places, has the rule engine in `features/itinerary/engine` check it, and lets that engine plan if Gemini is off, slow or wrong. Offline, the same engine plans in the browser. Trips made from taps alone, and outings of a day or less (`plan-outing.ts`), are planned in the browser with no Gemini call. The result is stored by `features/itinerary/trip/trip-store.tsx` in `localStorage`.
 
 **Searching.** `features/search/search-index.ts` builds one in-memory index from features, essentials categories, curated places and metro stations the first time search opens. `fuzzy-match.ts` scores each entry with prefix, substring and edit-distance matching, so typos and Hindi keywords both work. Nothing is sent to a server.
 

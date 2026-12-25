@@ -4,10 +4,16 @@ What happens between your sentence and the finished trip, and which file does it
 
 ## A new trip
 
-1. [`app/api/ai/plan`](../../app/api/ai/plan/route.ts) receives the sentence and passes it to [`plan-trip.ts`](../../lib/ai/plan-trip.ts).
-2. Gemini gets the list of places and must answer in a fixed JSON shape, choosing only from the real place ids. [`gemini.ts`](../../lib/ai/gemini.ts) holds the timeout, the cache and the rate limits for every call.
-3. `validateDays` drops unknown and repeated places and non-veg stops for veg travellers, limits the stops in a day, and puts back any place you named that was left out.
-4. If Gemini did not answer, the rule engine plans the trip. It also takes over when a day comes back almost empty, using what Gemini understood of the request.
+1. The planner page turns the sentence into choices (days, food, budget, company) and the traveller corrects them. [`understand-trip.ts`](../../lib/ai/understand-trip.ts) asks Gemini for the reading, and [`parse-taps.ts`](../../features/planner/nlu/parse-taps.ts) reads it on the device at once.
+2. For 2 to 15 days described in words, "Build my plan" sends the sentence and the confirmed choices to [`app/api/ai/plan`](../../app/api/ai/plan/route.ts). The choices win where the two disagree.
+3. [`trip-pool.ts`](../../features/itinerary/engine/trip-pool.ts) keeps the places that suit the diet and the budget. Gemini gets that list and must answer in a fixed JSON shape, choosing only from those ids. [`gemini.ts`](../../lib/ai/gemini.ts) holds the timeout, the cache and the rate limits for every call.
+4. [`check-plan.ts`](../../features/itinerary/engine/check-plan.ts) checks each stop: a real place, not used before, open at that hour, near the rest of its day, and no more sights than the pace allows. A stop at a closed hour moves to an open one if it can. Trips out of the city need 4 days and are never back to back.
+5. The rule engine adds missing meals near the sights and any place you named that was left out. It plans a day itself when too little of Gemini's is left.
+6. If Gemini did not answer in time, or more than half its days failed the check, the rule engine plans the whole trip from the same choices. Offline, it does that in the browser.
+
+Gemini is not called when it would add nothing. Taps with no sentence go straight to the rule engine, which reads every choice already. An outing of a day or less goes to [`plan-outing.ts`](../../features/itinerary/engine/plan-outing.ts), because it has to fit the clock.
+
+Opening hours are checked only for places whose hours are in the data. Most are not recorded, and the app says so.
 
 ## The rule engine
 
