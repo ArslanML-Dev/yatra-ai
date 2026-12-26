@@ -4,6 +4,7 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 
 ## Contents
 
+- [0.19.0 - 2026-12-27](#0190---2026-12-27)
 - [0.18.0 - 2026-12-27](#0180---2026-12-27)
 - [0.17.0 - 2026-12-27](#0170---2026-12-27)
 - [0.16.0 - 2026-12-25](#0160---2026-12-25)
@@ -25,6 +26,17 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 - [0.3.0 - 2026-12-18](#030---2026-12-18)
 - [0.2.0 - 2026-12-18](#020---2026-12-18)
 - [0.1.0 - 2026-12-17](#010---2026-12-17)
+
+## [0.19.0] - 2026-12-27
+
+### Added
+- Two-step sign-in, if you want it: an authenticator app and eight backup codes, on the account panel.
+- A list of the devices signed in to your account. Sign out one, or all the others.
+- A record of security events that can only be added to, and nightly copies of the account tables kept for a week.
+
+### Changed
+- A login is now a cookie that page scripts can't read. It is renewed daily, and a copied old one closes that session.
+- Every failed login gives the same answer, so it never says which part was wrong.
 
 ## [0.18.0] - 2026-12-27
 

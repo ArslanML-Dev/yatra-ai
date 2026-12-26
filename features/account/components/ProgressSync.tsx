@@ -3,9 +3,9 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { useTrip } from "@/features/itinerary/trip/use-trip";
-import { deviceId } from "@/features/profile/lib/cloud-sync";
 import { contactsStore, senderNameStore } from "@/features/emergency/lib/emergency-storage";
-import { accountStore, type Progress } from "../lib/account";
+import { toast } from "@/components/ui/Toasts";
+import { accountStore, sessionEnded, type Progress } from "../lib/account";
 
 /**
  * While signed in, saves the trip, saved places and the current page to the
@@ -20,8 +20,6 @@ export function ProgressSync() {
 
   useEffect(() => {
     if (!account || !hydrated) return;
-    const device = deviceId();
-    if (!device) return;
     const timer = setTimeout(() => {
       const progress: Progress = {
         trip: trip ?? undefined,
@@ -34,9 +32,15 @@ export function ProgressSync() {
       void fetch("/api/progress", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ device, progress }),
+        body: JSON.stringify({ progress }),
         keepalive: true,
-      }).catch(() => {});
+      })
+        .then((res) => {
+          if (res.status !== 401) return;
+          sessionEnded();
+          toast("You're signed out on this device. Log in to keep saving to your account.", { bad: true });
+        })
+        .catch(() => {});
     }, 1500);
     return () => clearTimeout(timer);
   }, [account, hydrated, trip, savedPlaceIds, pathname, sosContacts, sosName]);

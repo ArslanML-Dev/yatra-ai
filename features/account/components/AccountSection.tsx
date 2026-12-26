@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
-import { accountStore, authenticate, signOut } from "../lib/account";
+import { accountStore, authenticate, signOut, type SignInFailure } from "../lib/account";
 import { emailAuth, googleSignInEnabled, signInWithGoogle } from "../lib/supabase-auth";
+import { AccountSecurity } from "./AccountSecurity";
+import { CodeForm } from "./CodeForm";
 import { Icon } from "@/components/ui/Icon";
 
 /** Sign up / log in at the top of the account panel. */
@@ -14,10 +16,13 @@ export function AccountSection({ compact = false }: { compact?: boolean } = {}) 
   const [notice, setNotice] = useState<string | null>(null);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [failed, setFailed] = useState<SignInFailure | null>(null);
+  const [codeStep, setCodeStep] = useState(false);
+  const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   // Google appears only once it is switched on for the project, so nobody hits a raw error page.
-  const [google, setGoogle] = useState(false);
+  // Null while we ask: the form must not fold away under someone already typing.
+  const [google, setGoogle] = useState<boolean | null>(null);
   const [formOpen, setFormOpen] = useState(!compact);
   useEffect(() => {
     let live = true;
@@ -27,17 +32,18 @@ export function AccountSection({ compact = false }: { compact?: boolean } = {}) 
     };
   }, []);
 
+  async function enter(code = ""): Promise<string | null> {
+    const result = method === "email" ? await emailAuth(mode, username.trim(), password, code) : await authenticate(mode, username, password, code);
+    if (result?.needsCode) setCodeStep(true);
+    setNotice(result && "notice" in result ? (result.notice ?? null) : null);
+    setFailed(result?.error && !result.needsCode ? { ...result, error: result.error } : null);
+    return result?.error ?? null;
+  }
+
   async function submit(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
-    setNotice(null);
-    if (method === "email") {
-      const result = await emailAuth(mode, username.trim(), password);
-      setError(result?.error ?? null);
-      setNotice(result?.notice ?? null);
-    } else {
-      setError(await authenticate(mode, username, password));
-    }
+    await enter();
     setBusy(false);
   }
 
@@ -49,14 +55,29 @@ export function AccountSection({ compact = false }: { compact?: boolean } = {}) 
         <p className="mt-2 text-body-sm text-ivory/85">
           Your trip, saved places and preferences save to your account as you go. Log in on any phone to pick up where you left off.
         </p>
-        <button type="button" onClick={signOut} className="mt-4 min-h-11 rounded-lg border border-ivory/40 px-5 text-sm font-semibold hover:bg-ivory/10">
+        <AccountSecurity />
+        <button type="button" onClick={() => void signOut()} className="mt-4 min-h-11 rounded-lg border border-ivory/40 px-5 text-sm font-semibold hover:bg-ivory/10">
           Sign out
         </button>
       </section>
     );
   }
 
+  if (codeStep) {
+    return (
+      <section aria-label="Second step" className={compact ? "mt-4" : "rounded-2xl border border-sandstone-200 bg-white p-5"}>
+        <h3 className="font-display text-h4 text-navy-900">One more step</h3>
+        <CodeForm onCode={enter} />
+        <button type="button" onClick={() => setCodeStep(false)} className="mt-2 min-h-11 text-sm font-semibold text-saffron-600 underline-offset-2 hover:underline">
+          Use another account
+        </button>
+      </section>
+    );
+  }
+
   const signup = mode === "signup";
+  const field = "min-h-12 w-full rounded-xl border bg-ivory px-4 font-normal outline-none focus:border-saffron-500";
+  const edge = (name: SignInFailure["field"]) => (failed?.field === name ? "border-red-700" : "border-sandstone-300");
   return (
     <section aria-label="Account" className={compact ? "" : "rounded-2xl border border-sandstone-200 bg-white p-5"}>
       <h3 className="font-display text-h4 text-navy-900">{signup ? "Create your free account" : "Welcome back"}</h3>
@@ -85,7 +106,7 @@ export function AccountSection({ compact = false }: { compact?: boolean } = {}) 
       </div>
         </>
       )}
-      {formOpen || !google ? (
+      {formOpen || google === false ? (
         <>
       <div role="group" aria-label="Sign in with" className="mt-3 grid grid-cols-2 gap-1 rounded-xl bg-sandstone-100 p-1">
         {(["email", "username"] as const).map((m) => (
@@ -96,7 +117,7 @@ export function AccountSection({ compact = false }: { compact?: boolean } = {}) 
             onClick={() => {
               setMethod(m);
               setUsername("");
-              setError(null);
+              setFailed(null);
               setNotice(null);
             }}
             className={`min-h-10 rounded-lg text-sm font-semibold ${method === m ? "bg-white text-navy-900 shadow-soft" : "text-ink-soft"}`}
@@ -117,13 +138,16 @@ export function AccountSection({ compact = false }: { compact?: boolean } = {}) 
             maxLength={method === "email" ? 120 : 24}
             required
             placeholder={method === "email" ? "you@example.com" : "e.g. arslan_travels"}
-            className="min-h-12 rounded-xl border border-sandstone-300 bg-ivory px-4 font-normal outline-none focus:border-saffron-500"
+            aria-invalid={failed?.field === "username" || undefined}
+            aria-describedby={failed ? "sign-in-error" : undefined}
+            className={`${field} ${edge("username")}`}
           />
         </label>
         <label className="flex flex-col gap-1 text-sm font-medium text-ink">
           Password
+          <span className="relative">
           <input
-            type="password"
+            type={show ? "text" : "password"}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             autoComplete={signup ? "new-password" : "current-password"}
@@ -131,17 +155,23 @@ export function AccountSection({ compact = false }: { compact?: boolean } = {}) 
             maxLength={72}
             required
             placeholder="At least 8 characters"
-            className="min-h-12 rounded-xl border border-sandstone-300 bg-ivory px-4 font-normal outline-none focus:border-saffron-500"
+            aria-invalid={failed?.field === "password" || undefined}
+            aria-describedby={failed ? "sign-in-error" : undefined}
+            className={`${field} pr-20 ${edge("password")}`}
           />
+            <button type="button" aria-pressed={show} aria-label={show ? "Hide password" : "Show password"} onClick={() => setShow((v) => !v)} className="absolute inset-y-0 right-1 px-3 text-sm font-semibold text-saffron-600">
+              {show ? "Hide" : "Show"}
+            </button>
+          </span>
         </label>
         {notice && (
           <p role="status" className="rounded-xl bg-leaf-600/10 p-3 text-sm font-semibold text-leaf-600">
             {notice}
           </p>
         )}
-        {error && (
-          <p role="alert" className="text-sm text-red-700">
-            {error}
+        {failed && (
+          <p id="sign-in-error" ref={(el) => el?.scrollIntoView({ block: "nearest" })} role="alert" className="text-sm font-semibold text-red-700">
+            {failed.error}
           </p>
         )}
         <button type="submit" disabled={busy} className="min-h-12 rounded-xl bg-navy-900 font-semibold text-ivory disabled:opacity-60">
@@ -162,7 +192,7 @@ export function AccountSection({ compact = false }: { compact?: boolean } = {}) 
         type="button"
         onClick={() => {
           setMode(signup ? "login" : "signup");
-          setError(null);
+          setFailed(null);
         }}
         className="mt-3 text-sm font-semibold text-saffron-600 underline-offset-2 hover:underline"
       >

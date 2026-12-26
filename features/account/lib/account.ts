@@ -6,10 +6,9 @@ import { createLocalStore } from "@/lib/utils/local-store";
 import { deviceId } from "@/features/profile/lib/cloud-sync";
 
 /**
- * A light account: username and password, checked by the database. Signing
- * in gives this browser the account's sync key (it becomes the device id),
- * so the trip, saved places and preferences stored under that key load here
- * and keep saving as the traveller goes.
+ * A light account. Signing in puts a session token in a cookie that page
+ * scripts can't read; the trip, saved places and preferences kept under the
+ * account then load here and keep saving as the traveller goes.
  */
 
 export interface Account {
@@ -46,63 +45,101 @@ export function safePath(path: unknown): string {
   return typeof path === "string" && /^\/(?!\/)[\w\-/?=&%.]*$/.test(path) ? path : "/";
 }
 
-/** The sync key opens the account's data, so it travels in a header: addresses end up in server logs. */
-async function getJson(url: string, key: string): Promise<Record<string, unknown> | null> {
+export interface SignInFailure {
+  error: string;
+  /** The password was right; the account also wants its second step. */
+  needsCode?: boolean;
+  field?: "username" | "password";
+}
+
+async function post(body: object): Promise<{ ok: boolean; status: number; body: Record<string, unknown> }> {
   try {
-    const res = await fetch(url, { cache: "no-store", headers: { "x-yatra-device": key } });
-    return res.ok ? ((await res.json()) as Record<string, unknown>) : null;
+    const res = await fetch("/api/account", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(15_000),
+    });
+    return { ok: res.ok, status: res.status, body: (await res.json().catch(() => ({}))) as Record<string, unknown> };
   } catch {
-    return null;
+    return { ok: false, status: 0, body: { error: "You seem to be offline. Try again when you have signal." } };
   }
 }
 
-/** Signs up or logs in. Returns an error message, or null on success (the page then reloads). */
-export async function authenticate(action: "signup" | "login", username: string, password: string): Promise<string | null> {
-  let res: Response;
-  try {
-    res = await fetch("/api/account", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action, username, password, device: deviceId() }),
-    });
-  } catch {
-    return "You seem to be offline. Try again when you have signal.";
-  }
-  const body = (await res.json().catch(() => ({}))) as { key?: string; username?: string; error?: string };
-  if (!res.ok || !body.key || !body.username) return body.error ?? "Something went wrong. Try again.";
+const failure = (body: Record<string, unknown>): SignInFailure => ({
+  error: typeof body.error === "string" ? body.error : "Something went wrong. Try again.",
+  needsCode: body.needsCode === true,
+  ...(body.field === "username" || body.field === "password" ? { field: body.field } : {}),
+});
 
-  if (action === "signup") {
-    localStorage.setItem(DEVICE_KEY, body.key);
-    accountStore.set({ username: body.username });
-    return null;
-  }
-  await adoptAccount(body.key, body.username);
+/** Signs up or logs in with a username. Returns what went wrong, or null on success (the page then reloads). */
+export async function authenticate(action: "signup" | "login", username: string, password: string, code = ""): Promise<SignInFailure | null> {
+  const res = await post({ action, username, password, code, device: deviceId() });
+  if (!res.ok) return failure(res.body);
+  const name = username.trim().toLowerCase();
+  if (action === "signup") accountStore.set({ username: name });
+  else await adoptAccount(name);
+  return null;
+}
+
+/** Turns a Google or email sign-in (Supabase token) into a Yatra session. */
+export async function linkAccount(accessToken: string, label: string, code = ""): Promise<SignInFailure | null> {
+  const res = await post({ action: "link", accessToken, code, device: deviceId() });
+  if (!res.ok) return failure(res.body);
+  await adoptAccount(label);
   return null;
 }
 
 /**
- * Makes this browser use an account's sync key, brings that account's saved
- * trip, places, contacts and preferences onto this device (when it has
- * any), then reopens the page the traveller was last on.
+ * Brings the account's saved trip, places, contacts and preferences onto this
+ * device (when it has any), then reopens the page the traveller was last on.
  */
-export async function adoptAccount(key: string, label: string): Promise<void> {
-  localStorage.setItem(DEVICE_KEY, key);
+async function adoptAccount(label: string): Promise<void> {
   accountStore.set({ username: label });
-  const [progressBody, prefsBody] = await Promise.all([
-    getJson("/api/progress", key),
-    getJson("/api/preferences", key),
-  ]);
-  const progress = progressBody?.progress as Progress | null | undefined;
+  const kept = await fetch("/api/progress", { cache: "no-store" })
+    .then((r) => (r.ok ? (r.json() as Promise<{ progress?: Progress | null; preferences?: unknown }>) : null))
+    .catch(() => null);
+  const progress = kept?.progress;
   if (progress?.trip) localStorage.setItem(TRIP_KEY, JSON.stringify(progress.trip));
   if (Array.isArray(progress?.savedPlaceIds)) localStorage.setItem(SAVED_KEY, JSON.stringify(progress.savedPlaceIds));
   if (Array.isArray(progress?.sosContacts)) localStorage.setItem(CONTACTS_KEY, JSON.stringify(progress.sosContacts));
   if (typeof progress?.sosName === "string") localStorage.setItem(SOS_NAME_KEY, JSON.stringify(progress.sosName));
-  if (prefsBody?.profile) localStorage.setItem(PROFILE_KEY, JSON.stringify(prefsBody.profile));
+  if (kept?.preferences) localStorage.setItem(PROFILE_KEY, JSON.stringify(kept.preferences));
   window.location.assign(safePath(progress?.lastPath));
 }
 
+export interface AccountInfo {
+  devices: { id: string; label: string; since: string; seen: string; here: boolean }[];
+  events: { kind: string; label: string; at: string }[];
+  twoStep: boolean;
+  backupCodes: number;
+}
+
+/** The server says this device is no longer signed in. What is saved on the device stays. */
+export function sessionEnded(): void {
+  if (accountStore.get()) accountStore.set(null);
+}
+
+export async function readAccount(): Promise<AccountInfo | "signed-out" | "down"> {
+  try {
+    const res = await fetch("/api/account", { cache: "no-store", signal: AbortSignal.timeout(10_000) });
+    if (res.status === 401) return "signed-out";
+    return res.ok ? ((await res.json()) as AccountInfo) : "down";
+  } catch {
+    return "down";
+  }
+}
+
+/** Signs out one other device, or every other device. */
+export const closeDevices = async (which: { id: string } | { others: true }): Promise<boolean> => (await post({ action: "signout", ...which })).ok;
+
+export async function changeTwoStep(step: "start" | "on" | "off", code = ""): Promise<{ secret?: string; codes?: string[]; error?: string }> {
+  return (await post({ action: "two-step", step, code })).body;
+}
+
 /** Signs out and clears this device's copy, so the next person starts fresh. */
-export function signOut(): void {
+export async function signOut(): Promise<void> {
+  await post({ action: "signout" });
   for (const key of ["yatra-account", "yatra-auth", DEVICE_KEY, TRIP_KEY, SAVED_KEY, PROFILE_KEY, CONTACTS_KEY, SOS_NAME_KEY]) {
     try {
       localStorage.removeItem(key);
