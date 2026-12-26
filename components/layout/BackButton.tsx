@@ -29,7 +29,7 @@ export function BackButton() {
   }
 
   return (
-    <button type="button" onClick={back} aria-label="Go back" className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-navy-900 hover:bg-sandstone-100">
+    <button type="button" onClick={back} aria-label="Go back" data-tip="Back" className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-navy-900 hover:bg-sandstone-100">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6" aria-hidden="true">
         <path d="M19 12H5M11 6l-6 6 6 6" />
       </svg>

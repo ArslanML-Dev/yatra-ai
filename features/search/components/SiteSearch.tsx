@@ -45,7 +45,7 @@ export function SiteSearch() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Search places, food, hospitals and features"
-        aria-keyshortcuts="/"
+        aria-keyshortcuts="/ Control+K"
         className="flex h-11 min-w-11 items-center gap-2 rounded-lg border border-sandstone-300 bg-white/70 px-3 text-sm text-ink-soft transition-colors hover:border-saffron-500 md:w-40 md:px-4 lg:w-56 xl:w-40 2xl:w-56"
       >
         <SearchIcon className="h-5 w-5 shrink-0 text-navy-900" />
@@ -59,7 +59,7 @@ export function SiteSearch() {
             onClose={() => setOpen(false)}
             onClick={(e) => e.target === e.currentTarget && setOpen(false)}
             aria-label="Search"
-            className="m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-0 backdrop:bg-navy-950/60 backdrop:backdrop-blur-sm sm:mx-auto sm:mt-[10vh] sm:h-auto sm:max-w-2xl"
+            className="unroll m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-0 backdrop:bg-navy-950/60 backdrop:backdrop-blur-sm sm:mx-auto sm:mt-[10vh] sm:h-auto sm:max-w-2xl"
           >
             <div className="h-full bg-ivory p-4 shadow-2xl sm:h-auto sm:rounded-3xl sm:p-6">
               <div className="mb-3 flex items-center justify-between">

@@ -4,6 +4,7 @@ import { getJson } from "@/lib/net/get-json";
 import { useEffect, useId, useMemo, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { MicButton } from "@/components/ui/MicButton";
+import { openTour } from "@/features/tour/Tour";
 import { cn } from "@/lib/utils/cn";
 import { sanitizeSearchQuery } from "@/lib/security/input";
 import { postAi } from "@/lib/ai/client";
@@ -30,7 +31,13 @@ const KIND_LABEL: Record<SearchResultKind, string> = {
   metro: "Metro",
   dish: "Dish",
   local: "On the map",
+  action: "Do it",
 };
+
+/** The kinds worth narrowing to, with the word on the button. */
+const FILTERS: [SearchResultKind, string][] = [["place", "Places"], ["dish", "Food"], ["nearby", "Near me"], ["metro", "Metro"], ["local", "On the map"], ["feature", "Pages"]];
+const FILTERED_LIMIT = 40;
+const SHORT_LIMIT = 8;
 
 /** Wait for a pause in typing before asking the server. */
 const CITY_SEARCH_DELAY_MS = 450;
@@ -74,7 +81,11 @@ export function SearchPanel({ autoFocus = false, onNavigate, initialQuery = "" }
   }, []);
   // Searched again once the map's shops, cafes and hospitals have loaded.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const results = useMemo(() => searchSite(query), [query, localPlaces]);
+  const wide = useMemo(() => searchSite(query, FILTERED_LIMIT), [query, localPlaces]);
+  const [kind, setKind] = useState<SearchResultKind | null>(null);
+  const kinds = FILTERS.filter(([k]) => wide.some((e) => e.kind === k));
+  const only = kind && kinds.some(([k]) => k === kind) ? kind : null;
+  const results = only ? wide.filter((e) => e.kind === only) : wide.slice(0, SHORT_LIMIT);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const suggestion = useMemo(() => didYouMean(query), [query, localPlaces]);
@@ -122,7 +133,10 @@ export function SearchPanel({ autoFocus = false, onNavigate, initialQuery = "" }
     count("search", searchLabel(entry));
     saveRecentSearch(query || entry.title);
     onNavigate?.();
-    router.push(entry.href);
+    if (entry.href === "action:theme") document.querySelector<HTMLButtonElement>("[data-theme-toggle]")?.click();
+    else if (entry.href === "action:tour") openTour();
+    else if (entry.href === "action:call") window.location.href = "tel:112";
+    else router.push(entry.href);
   }
 
   function onKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
@@ -182,6 +196,24 @@ export function SearchPanel({ autoFocus = false, onNavigate, initialQuery = "" }
 
       {query.trim() ? (
         <>
+        {kinds.length > 1 && (
+          <div role="group" aria-label="Show only" className="flex gap-2 overflow-x-auto">
+            {([[null, "All"], ...kinds] as [SearchResultKind | null, string][]).map(([k, label]) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={k === only}
+                onClick={() => {
+                  setKind(k);
+                  setActiveIndex(0);
+                }}
+                className={cn("min-h-11 shrink-0 rounded-lg border px-4 text-sm font-semibold", k === only ? "border-navy-900 bg-navy-900 text-ivory" : "border-sandstone-300 bg-white text-navy-900")}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
         {results.length > 0 && (
           <ul id={listId} role="listbox" aria-label="Search results" className="flex flex-col gap-1">
             {results.map((entry, i) => (

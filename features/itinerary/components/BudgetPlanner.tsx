@@ -27,6 +27,7 @@ import {
   type CostCategory,
   type RideMode,
 } from "@/features/itinerary/trip/budget-plan";
+import { OwnMoney } from "./OwnMoney";
 import { DirectionsButton } from "./DirectionsButton";
 import { Icon } from "@/components/ui/Icon";
 import type { IconName } from "@/components/ui/icon-paths";
@@ -164,6 +165,7 @@ export function BudgetPlanner({ itinerary, placesById }: { itinerary: Itinerary;
             {itinerary.days.length} day{itinerary.days.length > 1 ? "s" : ""} · {plan.settings.people} {plan.settings.people > 1 ? "people" : "person"}
           </span>
         </p>
+        <OwnMoney rupees={plan.total} />
         <div className="relative mt-3 h-4 w-full overflow-hidden rounded-full bg-sandstone-100" role="img" aria-label="Cost split by category">
           <div className="flex h-full">
             {COST_CATEGORIES.map((c) => (

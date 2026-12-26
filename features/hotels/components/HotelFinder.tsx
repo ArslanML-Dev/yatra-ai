@@ -244,7 +244,7 @@ export function HotelFinder({ places }: { places: Place[] }) {
         </p>
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1.1fr]">
-          <ul className="flex max-h-[60vh] flex-col gap-2 overflow-y-auto">
+          <ul className="long-list flex max-h-[60vh] flex-col gap-2 overflow-y-auto">
             {status === "loading" && [0, 1, 2].map((i) => <Skeleton key={i} className="h-20 w-full rounded-xl" />)}
             {status === "unreachable" && (
               <li className="rounded-xl border border-sandstone-200 bg-white p-4 text-sm text-ink-soft">

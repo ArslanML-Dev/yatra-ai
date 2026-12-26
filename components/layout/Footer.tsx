@@ -5,6 +5,7 @@ import { useProfileUI } from "@/features/profile/components/ProfilePanel";
 import { reopenConsent } from "./CookieNotice";
 import { LooseThread } from "./LooseThread";
 import { Wordmark } from "@/components/brand/Wordmark";
+import { openTour } from "@/features/tour/Tour";
 import { SECTIONS } from "@/lib/nav/sections";
 import { activeCityTheme } from "@/lib/theme/city-themes";
 
@@ -28,7 +29,7 @@ export function Footer() {
             Everything you need to explore India, in one place. Discover the city, find a hotel,
             plan days that fit your time, ride at fair prices, and get help fast if something goes wrong.
           </p>
-          <p className="mt-4 font-display text-lg text-saffron-400">
+          <p className="mt-4 font-display text-lg text-ivory">
             <span lang="hi">{city.nameHi}</span> · {city.greeting}
           </p>
           <LooseThread />
@@ -65,6 +66,7 @@ export function Footer() {
       <div className="border-t border-ivory/10">
         <div className="mx-auto flex max-w-7xl flex-col gap-1 px-6 py-6 text-caption text-ivory/60 sm:flex-row sm:items-center sm:justify-between">
           <ul className="flex flex-wrap gap-x-5">
+            <li><button type="button" onClick={openTour} className="min-h-10 hover:text-ivory">Show me around</button></li>
             <li><button type="button" onClick={toggleProfilePanel} className="min-h-10 hover:text-ivory">My account</button></li>
             <li><button type="button" onClick={reopenConsent} className="min-h-10 hover:text-ivory">What we keep</button></li>
             {[["/privacy", "Privacy"], ["/terms", "Terms"], ["/credits", "Photo credits"]].map(([href, label]) => (

@@ -11,13 +11,14 @@ import { meaningfulWords, SpellingGuide } from "./spelling";
 import { SEARCH_TOPICS, topicFor } from "./topics";
 import { TextIndex } from "./text-index";
 
-export type SearchResultKind = "feature" | "place" | "nearby" | "metro" | "dish" | "local";
+export type SearchResultKind = "feature" | "place" | "nearby" | "metro" | "dish" | "local" | "action";
 
 export interface SearchEntry {
   id: string;
   kind: SearchResultKind;
   title: string;
   subtitle: string;
+  /** A page, or "action:…" for something search does on the spot. */
   href: string;
   /** Extra words people type for this entry, Hindi included. Matched, never shown. */
   keywords: string;
@@ -37,6 +38,12 @@ const FEATURES: SearchEntry[] = [
   { id: "nearby", kind: "feature", title: "Nearby essentials", subtitle: "Malls, shops, groceries, medical stores, hospitals and gyms within 5 km", href: "/essentials", keywords: "nearby near me essentials पास" },
   { id: "kids", kind: "feature", title: "Lucknow with kids", subtitle: "Water parks, swimming pools, amusement parks, play zones and the zoo", href: "/kids", keywords: "kids children family child baby swimming pool water park amusement park playground zoo fun बच्चे बच्चों" },
   { id: "saved", kind: "feature", title: "Saved places", subtitle: "Places you bookmarked", href: "/saved", keywords: "saved bookmarks favourites favorites" },
+];
+
+const ACTIONS: SearchEntry[] = [
+  { id: "action-theme", kind: "action", title: "Switch light and dark", subtitle: "Changes the colours now", href: "action:theme", keywords: "dark light mode theme night colour color" },
+  { id: "action-tour", kind: "action", title: "Show me around", subtitle: "Yatra in four cards", href: "action:tour", keywords: "tour guide help how to use start introduction" },
+  { id: "action-call", kind: "action", title: "Call 112", subtitle: "Police, fire and ambulance, anywhere in India", href: "action:call", keywords: "call 112 emergency police ambulance fire" },
 ];
 
 const NEARBY_KEYWORDS: Record<EssentialCategory, string> = {
@@ -91,7 +98,7 @@ function buildIndex(): SearchEntry[] {
     keywords: dish.veg ? `${dish.kind} veg vegetarian` : `${dish.kind} non veg meat`,
   }));
 
-  return [...FEATURES, ...nearby, ...places, ...stations, ...dishes];
+  return [...FEATURES, ...ACTIONS, ...nearby, ...places, ...stations, ...dishes];
 }
 
 /** Every named hospital, shop, cafe and hotel in the city's map snapshot. */
@@ -194,6 +201,12 @@ function rankAnyWord(words: string[], limit: number): SearchEntry[] {
  * that match some of the words, and for a single word one more typo.
  */
 export function searchSite(query: string, limit = 8): SearchEntry[] {
+  // Something search does on the spot must be asked for by name: "park" is not "dark".
+  const typed = normalizeText(query);
+  return findEntries(query, limit).filter((e) => e.kind !== "action" || normalizeText(`${e.title} ${e.keywords}`).split(" ").some((w) => typed.split(" ").includes(w)));
+}
+
+function findEntries(query: string, limit: number): SearchEntry[] {
   const words = meaningfulWords(query);
   if (!words.length) return [];
   const typed = words.join(" ");

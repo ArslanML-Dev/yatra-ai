@@ -18,6 +18,7 @@ import { parseTapHints, type TapHints } from "@/features/planner/nlu/parse-taps"
 import { postAi } from "@/lib/ai/client";
 import { geminiAIProvider } from "@/lib/providers/gemini-ai-provider";
 import { ruleBasedAIProvider } from "@/lib/providers/rule-based-ai-provider";
+import { createLocalStore } from "@/lib/utils/local-store";
 import { Icon } from "@/components/ui/Icon";
 
 type StartId = "now" | "9" | "14" | "17";
@@ -102,6 +103,8 @@ const DEFAULTS: Choices = {
   group: "solo",
 };
 
+const draftStore = createLocalStore<string>("yatra-ai:plan-draft:v1", (raw) => (typeof raw === "string" ? raw.slice(0, 2000) : ""), "");
+
 const SIGHT_MOODS = new Set<PlaceCategory>(MOODS.map((m) => m.id));
 
 function fromProfile(p: ProfilePreferences | undefined, mood: PlaceCategory | undefined): Choices {
@@ -156,6 +159,13 @@ export function PlannerForm({
   const [applied, setApplied] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [rawText, setRawText] = useState(initialText ?? "");
+  // A half-written request is still there after a reload or a detour to another page.
+  const draft = useSyncExternalStore(draftStore.subscribe, draftStore.get, draftStore.getServer);
+  const [draftUsed, setDraftUsed] = useState(false);
+  const writeText = (text: string) => {
+    setRawText(text);
+    draftStore.set(text);
+  };
   // Text waiting for Gemini's reading (any language); the on-device reading
   // is applied at once, and Gemini's, when it answers, fills in the rest.
   const [aiText, setAiText] = useState<string | null>(null);
@@ -182,6 +192,10 @@ export function PlannerForm({
     const saved = fromProfile(profile?.preferences, initialMood);
     setChoices(saved);
     if (initialText?.trim()) applyText(initialText);
+    else if (draft.trim()) {
+      setRawText(draft);
+      setDraftUsed(true);
+    }
   }
 
   /** Puts what a sentence says onto the taps, and notes what was read. */
@@ -277,6 +291,7 @@ export function PlannerForm({
       const { itinerary } = await (words ? geminiAIProvider : ruleBasedAIProvider).planTrip(words, places, prefs);
       if (!here.current) return;
       setPlanning(false);
+      draftStore.set("");
       startTrip(wrapItineraryAsTrip(itinerary));
       router.push("/plan/itinerary");
       return;
@@ -300,6 +315,7 @@ export function PlannerForm({
       setError("Nothing fits that time and mood right now. Try a later start, more time, or another mood.");
       return;
     }
+    draftStore.set("");
     startTrip(wrapItineraryAsTrip(itinerary));
     router.push("/plan/itinerary");
   }
@@ -322,7 +338,7 @@ export function PlannerForm({
         <div className="planner-send">
           <p aria-live="polite" className="font-display text-2xl leading-snug xl:text-[1.75rem]">{sentence(choices, start)}</p>
           {error && <p role="alert" className="mt-3 text-base font-semibold text-red-700">{error}</p>}
-          <button type="button" onClick={build} aria-disabled={planning} className="planner-build">{planning ? "Planning your days…" : "Build my plan"}</button>
+          <button type="button" onClick={build} aria-disabled={planning} data-busy={planning || undefined} className="planner-build"><span>{planning ? "Planning your days…" : "Build my plan"}</span></button>
           <p role="status" className="mt-3 text-base text-ink-soft">{planning ? "This takes a few seconds." : "We remember your answers for next time."}</p>
         </div>
       </div>
@@ -330,7 +346,13 @@ export function PlannerForm({
       <div className="planner-ask">
         <p lang="hi" className="text-xl text-saffron-600 sm:text-2xl">योजना</p>
         <h1 className="mt-1 text-[clamp(2.2rem,5vw,3.6rem)] leading-[1.04] text-navy-900">Say it, type it or tap it</h1>
-        <FreeTextInput value={rawText} onChange={setRawText} onParse={fillFromText} pending={aiText !== null} />
+        <FreeTextInput value={rawText} onChange={writeText} onParse={fillFromText} pending={aiText !== null} />
+        {draftUsed && rawText === draft && rawText && (
+          <p role="status" className="mt-2 text-base text-ink-soft">
+            Kept from last time.{" "}
+            <button type="button" onClick={() => writeText("")} className="min-h-11 font-semibold text-saffron-600 underline underline-offset-4">Start fresh</button>
+          </p>
+        )}
         <div id="planner-taps" className="scroll-mt-24" />
         {readFrom && (
           <div role="status" className="border-l-4 border-saffron-600 py-1 pl-4 text-base text-navy-900">
@@ -412,10 +434,16 @@ export function PlannerForm({
           )}
         </Ask>
 
-        <Ask title="Budget and bags">
+        <Ask title="What is your budget?">
           <Cells options={BUDGETS} value={choices.budget} onChange={(v) => set("budget", v)} label="Budget" />
-          <Cells options={LUGGAGE} value={choices.luggage} onChange={(v) => set("luggage", v)} label="Luggage" />
         </Ask>
+
+        <details className="more mt-8" open={choices.luggage === "heavy" || undefined}>
+          <summary className="flex min-h-12 w-fit cursor-pointer items-center text-lg font-semibold text-saffron-600 underline underline-offset-4">More options</summary>
+          <Ask title="What are you carrying?">
+            <Cells options={LUGGAGE} value={choices.luggage} onChange={(v) => set("luggage", v)} label="Luggage" />
+          </Ask>
+        </details>
       </div>
     </div>
   );

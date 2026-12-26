@@ -29,6 +29,7 @@ type StoreAction =
   | TripAction
   | { type: "HYDRATE"; trip: Trip | null; savedPlaceIds: string[] }
   | { type: "TOGGLE_SAVED_PLACE"; placeId: string }
+  | { type: "SET_SAVED"; placeIds: string[]; saved: boolean }
   | { type: "SET_REFERENCE_POINT"; referencePoint: ReferencePoint | null };
 
 const initialState: StoreState = { trip: null, savedPlaceIds: [], referencePoint: null, hydrated: false };
@@ -44,6 +45,10 @@ function storeReducer(state: StoreState, action: StoreAction): StoreState {
           ? state.savedPlaceIds.filter((id) => id !== action.placeId)
           : [...state.savedPlaceIds, action.placeId],
       };
+    case "SET_SAVED": {
+      const others = state.savedPlaceIds.filter((id) => !action.placeIds.includes(id));
+      return { ...state, savedPlaceIds: action.saved ? [...others, ...action.placeIds] : others };
+    }
     case "SET_REFERENCE_POINT":
       return { ...state, referencePoint: action.referencePoint };
     default:
@@ -59,6 +64,8 @@ export interface TripContextValue extends TripActions {
   hydrated: boolean;
   setReferencePoint: (referencePoint: ReferencePoint | null) => void;
   toggleSavedPlace: (placeId: string) => void;
+  /** Saves or removes several places at once. */
+  setSaved: (placeIds: string[], saved: boolean) => void;
   isSaved: (placeId: string) => boolean;
 }
 
@@ -92,6 +99,7 @@ export function TripProvider({ children }: { children: ReactNode }) {
     ...createTripActions(dispatch),
     setReferencePoint: (referencePoint) => dispatch({ type: "SET_REFERENCE_POINT", referencePoint }),
     toggleSavedPlace: (placeId) => dispatch({ type: "TOGGLE_SAVED_PLACE", placeId }),
+    setSaved: (placeIds, saved) => dispatch({ type: "SET_SAVED", placeIds, saved }),
     isSaved: (placeId) => state.savedPlaceIds.includes(placeId),
   };
 

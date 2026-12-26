@@ -4,6 +4,7 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 
 ## Contents
 
+- [0.18.0 - 2026-12-27](#0180---2026-12-27)
 - [0.17.0 - 2026-12-27](#0170---2026-12-27)
 - [0.16.0 - 2026-12-25](#0160---2026-12-25)
 - [0.15.1 - 2026-12-24](#0151---2026-12-24)
@@ -24,6 +25,23 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 - [0.3.0 - 2026-12-18](#030---2026-12-18)
 - [0.2.0 - 2026-12-18](#020---2026-12-18)
 - [0.1.0 - 2026-12-17](#010---2026-12-17)
+
+## [0.18.0] - 2026-12-27
+
+### Added
+- Undo after you remove a stop, a trip, a saved place or an emergency contact. "Delete all trips" needs a press and hold.
+- Saved places: choose several, then add them to your trip or remove them together.
+- Search can be narrowed to places, food, metro and so on, and can switch light and dark, start the tour or call 112.
+- A four-card tour, opened from the footer or from search. It never opens by itself.
+- A half-written trip request is kept if you leave the page.
+- The trip budget can also be shown in your own currency, at the European Central Bank's daily rate.
+- Names appear on icon buttons for mouse and keyboard.
+
+### Changed
+- Emergency contact boxes have visible labels, and each mistake is explained under its own box.
+- Luggage moved under "More options" on the plan page.
+- Small movements that answer a tap: sliding section tab, filling heart, menus that grow from their button, a plan button that shows progress. All are off with reduced motion.
+- Long lists skip drawing the rows you can't see yet.
 
 ## [0.17.0] - 2026-12-27
 

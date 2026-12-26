@@ -5,6 +5,8 @@ import { motion, useReducedMotion } from "framer-motion";
 import type { ItinerarySlot } from "@/types/itinerary";
 import type { Place } from "@/types/place";
 import type { UserPreferences } from "@/types/user-preferences";
+import { toast } from "@/components/ui/Toasts";
+import { closeOnLeave } from "@/components/ui/close-on-leave";
 import { useTrip } from "@/features/itinerary/trip/use-trip";
 import { PlaceImage } from "@/features/places/components/PlaceImage";
 import type { Leg } from "@/features/transport/lib/osrm";
@@ -97,11 +99,18 @@ export function EditableItinerarySlot({
   hop,
   date,
 }: EditableItinerarySlotProps) {
-  const { trip, toggleLock, removeStop, reorderStop, moveStopToDay } = useTrip();
+  const { trip, toggleLock, removeStop, reorderStop, moveStopToDay, replaceTrip } = useTrip();
+
+  function remove() {
+    const before = trip;
+    removeStop(slot.id);
+    toast(`${place?.name ?? "Stop"} removed`, { undo: before ? () => replaceTrip(before) : undefined });
+  }
+
 
   const prefersReducedMotion = useReducedMotion();
   if (!place) return null;
-  const menuItem = "w-full rounded-lg px-3 py-2 text-left text-sm text-navy-900 hover:bg-sandstone-100 disabled:opacity-40";
+  const menuItem = "w-full rounded-lg px-3 py-2.5 text-left text-sm text-navy-900 hover:bg-sandstone-100 disabled:opacity-40";
   const price = place.priceRange && place.priceRange !== "unknown" ? (place.priceRange === "free" ? "Free" : place.priceRange) : null;
 
   const color = routeColor(place);
@@ -203,14 +212,14 @@ export function EditableItinerarySlot({
         </div>
 
           {/* Every control lives in one menu, so the card stays calm. */}
-          <details className="relative shrink-0 self-start">
+          <details className="menu relative shrink-0 self-start" ref={closeOnLeave}>
             <summary
               aria-label={`Options for ${place.name}`}
-              className="flex h-8 w-8 cursor-pointer list-none items-center justify-center rounded-full text-lg leading-none text-ink-soft hover:bg-sandstone-100 [&::-webkit-details-marker]:hidden"
+              className="-mr-2 -mt-2 flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-full text-lg leading-none text-ink-soft hover:bg-sandstone-100 [&::-webkit-details-marker]:hidden"
             >
               ⋯
             </summary>
-            <div className="absolute right-0 z-20 mt-1 flex w-52 flex-col rounded-xl border border-sandstone-200 bg-white p-1.5 shadow-lift">
+            <div className="menu-body absolute right-0 z-20 mt-1 flex w-52 flex-col rounded-xl border border-sandstone-200 bg-white p-1.5 shadow-lift">
               <Link href={`/map?highlight=${place.id}`} className={menuItem}>View on map</Link>
               <button type="button" disabled={isFirst} onClick={() => reorderStop(dayNumber, slot.id, "up")} className={menuItem}>
                 ↑ Earlier in the day
@@ -239,7 +248,7 @@ export function EditableItinerarySlot({
                 {slot.locked ? "Unlock" : "Lock as must-visit"}
               </button>
               {!slot.locked && (
-                <button type="button" onClick={() => removeStop(slot.id)} className={`${menuItem} text-red-700`}>
+                <button type="button" onClick={remove} className={`${menuItem} text-red-700`}>
                   Remove
                 </button>
               )}

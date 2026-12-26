@@ -154,3 +154,20 @@ test("while Gemini is down, travellers get the fallback without waiting", async 
   assert.deepEqual(await generateJson({ prompt: "one more", userKey: "u9", schema }), { ok: false, reason: "network" });
   assert.equal(calls.length, 0);
 });
+
+test("exchange rates: kept for everyone, bad entries dropped", async () => {
+  const { GET } = await import("@/app/api/rates/route");
+  calls = [];
+  answer = () => Response.json({ date: "2026-12-24", rates: { USD: 0.011, EUR: "x", bad: 1 } });
+  const res = await GET(ask("/api/rates", "9.0.0.8"));
+  assert.deepEqual(await res.json(), { date: "2026-12-24", rates: { USD: 0.011 } });
+  await GET(ask("/api/rates", "9.0.0.9"));
+  assert.equal(calls.length, 1);
+});
+
+test("search does things on the spot only when asked by name", async () => {
+  const { searchSite } = await import("@/features/search/search-index");
+  assert.equal(searchSite("dark mode")[0].id, "action-theme");
+  assert.ok(searchSite("park", 40).every((e) => e.kind !== "action"));
+  assert.equal(searchSite("sos")[0].id, "sos");
+});
