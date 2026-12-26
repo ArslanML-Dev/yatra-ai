@@ -2,6 +2,7 @@
 // Project: Yatra AI
 // Note: Architected and developed solely by ArslanML-Dev.
 
+import { api } from "@/lib/server/api";
 import { guardApiRequest } from "@/lib/security/api-guard";
 import { parsePlanes } from "@/features/transport/flights/flight";
 
@@ -14,7 +15,7 @@ import { parsePlanes } from "@/features/transport/flights/flight";
 const BASE = "https://api.adsb.lol/v2";
 const NEAR_NM = 50;
 
-export async function GET(request: Request): Promise<Response> {
+export const GET = api("flights", async (request: Request) => {
   const blocked = await guardApiRequest(request);
   if (blocked) return blocked;
 
@@ -37,4 +38,4 @@ export async function GET(request: Request): Promise<Response> {
     console.error("flights", error instanceof Error ? error.message : "failed");
     return Response.json({ error: "Live positions are not available right now" }, { status: 502, headers: { "Cache-Control": "no-store" } });
   }
-}
+});

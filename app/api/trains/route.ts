@@ -2,6 +2,7 @@
 // Project: Yatra AI
 // Note: Architected and developed solely by ArslanML-Dev.
 
+import { api } from "@/lib/server/api";
 import { guardApiRequest } from "@/lib/security/api-guard";
 import { parseCoaches, parseLive, type LiveAnswer } from "@/features/transport/trains/live";
 
@@ -19,7 +20,7 @@ const MISS_CACHE = "public, s-maxage=60";
 
 const answer = (body: object, cache: string) => Response.json(body, { headers: { "Cache-Control": cache } });
 
-export async function GET(request: Request): Promise<Response> {
+export const GET = api("trains", async (request: Request) => {
   const blocked = await guardApiRequest(request);
   if (blocked) return blocked;
 
@@ -53,4 +54,4 @@ export async function GET(request: Request): Promise<Response> {
   } catch {
     return say("failed");
   }
-}
+});

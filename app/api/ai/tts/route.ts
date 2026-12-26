@@ -2,6 +2,7 @@
 // Project: Yatra AI
 // Note: Architected and developed solely by ArslanML-Dev.
 
+import { api } from "@/lib/server/api";
 import { createHash } from "node:crypto";
 import { env } from "@/config/env";
 import { synthesize, ttsBody } from "@/lib/ai/tts";
@@ -33,7 +34,7 @@ function wav(body: Buffer): Response {
   });
 }
 
-export async function GET(request: Request): Promise<Response> {
+export const GET = api("ai/tts", async (request: Request) => {
   const blocked = await guardApiRequest(request);
   if (blocked) return blocked;
   const fail = (status: number, error: string) => Response.json({ error }, { status, headers: { "Cache-Control": "no-store" } });
@@ -73,4 +74,4 @@ export async function GET(request: Request): Promise<Response> {
     }
   }
   return fail(last === 429 ? 429 : 502, "Narrator voice unavailable");
-}
+});

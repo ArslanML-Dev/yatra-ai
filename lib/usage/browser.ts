@@ -13,6 +13,8 @@ import type { UsageEvent, UsageKind } from "./events";
 const FLUSH_MS = 15_000;
 const MAX_BATCH = 20;
 const DAY_KEY = "yatra-counted-day";
+/** Random, in memory only: a new one each time the page loads. */
+let tab = "";
 const waiting: UsageEvent[] = [];
 let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -25,11 +27,12 @@ export function flushUsage(): void {
   clearTimeout(timer);
   timer = undefined;
   if (waiting.length === 0) return;
+  tab ||= crypto.randomUUID();
   const events = waiting.splice(0, MAX_BATCH);
   void fetch("/api/count", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ events }),
+    body: JSON.stringify({ events, tab }),
     keepalive: true,
   }).catch(() => {});
 }

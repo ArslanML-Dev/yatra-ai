@@ -4,6 +4,7 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 
 ## Contents
 
+- [0.17.0 - 2026-12-27](#0170---2026-12-27)
 - [0.16.0 - 2026-12-25](#0160---2026-12-25)
 - [0.15.1 - 2026-12-24](#0151---2026-12-24)
 - [0.15.0 - 2026-12-24](#0150---2026-12-24)
@@ -23,6 +24,22 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 - [0.3.0 - 2026-12-18](#030---2026-12-18)
 - [0.2.0 - 2026-12-18](#020---2026-12-18)
 - [0.1.0 - 2026-12-17](#010---2026-12-17)
+
+## [0.17.0] - 2026-12-27
+
+### Added
+- One cache for AI answers, map search and nearby places. It uses Redis when an Upstash store is connected in Vercel, and the server's own memory until then. People who ask the same thing at the same moment share one request.
+- When Gemini or the map search keeps failing, Yatra stops asking for 30 seconds and uses its own rules at once.
+- Every API request gets an id, a timing and one log line that holds no address and nothing typed. The usage page shows the time 95 in 100 answers beat.
+- `/api/health`, and a check of the live site every half hour and after each release that opens a GitHub issue when something breaks.
+- The anonymous counts also go to PostHog, sent by our server. No PostHog script or cookie runs in the browser, and SOS is left out.
+- A firewall rule at Vercel turns away scans for WordPress, PHP and secret files.
+- Tests for the API routes, the cache, retries and the circuit breaker.
+
+### Changed
+- Trains, flights and search try again after a dropped connection, and have a "Try again" button when that fails.
+- Nearby places are looked up for the nearest 100 metres, so the exact spot stays with Yatra.
+- Next.js 16.5.3 and other small updates.
 
 ## [0.16.0] - 2026-12-25
 

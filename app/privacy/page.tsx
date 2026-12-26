@@ -44,8 +44,10 @@ export default function PrivacyPage() {
           <p>
             We keep daily totals to see whether Yatra is useful and what breaks: how many browsers opened it, which sections
             and Yatra places were opened, which Yatra places were chosen from search, how often the AI was used, and how many
-            errors happened. They are only numbers. We do not record who you are, your IP address, your device or what you
-            typed, and we can&rsquo;t follow one person from page to page. Your browser remembers the date it was last counted. If
+            errors happened. We do not record who you are, your IP address, your device or what you typed. We send the same
+            counts to PostHog, an analytics service that keeps them in the EU, with a random number that lasts only until you
+            close the page. It shows which pages follow each other in one visit, but not whose visit it was. Your SOS use is
+            never sent there. Your browser remembers the date it was last counted. If
             it asks sites not to track you, you are not counted.
           </p>
           <p>
@@ -91,7 +93,8 @@ export default function PrivacyPage() {
         <Section title="AI features">
           <p>
             Trip requests, questions you ask about a place and searches where you tap &ldquo;Ask Yatra&rdquo; are sent to Google Gemini to draft an answer. We do not send
-            your location, contacts or account details with them.
+            your location, contacts or account details with them. An answer is kept for up to an hour, so
+            the same question asked again is quick. It is filed under a scrambled code, without your name or address.
           </p>
         </Section>
 

@@ -3,6 +3,8 @@
 // Note: Architected and developed solely by ArslanML-Dev.
 
 import type { Coordinates } from "@/types/place";
+import { cached, cacheKey } from "@/lib/cache/shared-cache";
+import { createBreaker } from "@/lib/server/breaker";
 
 /**
  * Finds anything in Lucknow that OpenStreetMap knows about, through Photon,
@@ -64,14 +66,29 @@ export function readPhotonIndia(body: unknown, limit: number): CityResult[] {
   return [...out.values()];
 }
 
-async function photon(path: string, params: Record<string, string>): Promise<unknown> {
+const KEEP_SECONDS = 24 * 60 * 60;
+const breaker = createBreaker();
+
+function photon(path: string, params: Record<string, string>): Promise<unknown> {
+  return cached(cacheKey("photon", path, params), KEEP_SECONDS, () => askPhoton(path, params));
+}
+
+async function askPhoton(path: string, params: Record<string, string>): Promise<unknown> {
   const base = process.env.PHOTON_URL || "https://photon.komoot.io";
-  const res = await fetch(`${base}${path}?${new URLSearchParams({ lang: "en", ...params })}`, {
-    headers: { "User-Agent": "YatraAI/1.0 (non-commercial travel app; place search)" },
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
-  if (!res.ok) throw new Error(`Photon ${res.status}`);
-  return res.json();
+  if (!breaker.allows()) throw new Error("Photon is resting");
+  try {
+    const res = await fetch(`${base}${path}?${new URLSearchParams({ lang: "en", ...params })}`, {
+      headers: { "User-Agent": "YatraAI/1.0 (non-commercial travel app; place search)" },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!res.ok) throw new Error(`Photon ${res.status}`);
+    const body: unknown = await res.json();
+    breaker.report(true);
+    return body;
+  } catch (error) {
+    breaker.report(false);
+    throw error;
+  }
 }
 
 /** By name, spelling mistakes allowed. */

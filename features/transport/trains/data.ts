@@ -2,6 +2,7 @@
 // Project: Yatra AI
 // Note: Architected and developed solely by ArslanML-Dev.
 
+import { getJson } from "@/lib/net/get-json";
 import type { BoardRow, Station, TrainName } from "./journey";
 
 /** Raise this after rebuilding public/rail, so phones drop the saved copies. */
@@ -12,10 +13,7 @@ const cache = new Map<string, Promise<unknown>>();
 function load<T>(file: string): Promise<T> {
   let hit = cache.get(file);
   if (!hit) {
-    hit = fetch(`/rail/${file}.json?v=${VERSION}`).then((r) => {
-      if (!r.ok) throw new Error(`${file} ${r.status}`);
-      return r.json();
-    });
+    hit = getJson(`/rail/${file}.json?v=${VERSION}`, { timeoutMs: 30_000 });
     hit.catch(() => cache.delete(file));
     cache.set(file, hit);
   }

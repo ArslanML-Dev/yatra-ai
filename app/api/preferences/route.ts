@@ -2,6 +2,7 @@
 // Project: Yatra AI
 // Note: Architected and developed solely by ArslanML-Dev.
 
+import { api } from "@/lib/server/api";
 import { guardApiRequest } from "@/lib/security/api-guard";
 import { isDeviceId, readPreferences, writePreferences } from "@/lib/db/preferences-db";
 
@@ -12,7 +13,7 @@ import { isDeviceId, readPreferences, writePreferences } from "@/lib/db/preferen
 
 const MAX_BYTES = 6 * 1024;
 
-export async function GET(request: Request): Promise<Response> {
+export const GET = api("preferences", async (request: Request) => {
   const blocked = await guardApiRequest(request);
   if (blocked) return blocked;
   const device = request.headers.get("x-yatra-device") ?? new URL(request.url).searchParams.get("device");
@@ -23,9 +24,9 @@ export async function GET(request: Request): Promise<Response> {
   } catch {
     return Response.json({ error: "Database unavailable" }, { status: 503 });
   }
-}
+});
 
-export async function PUT(request: Request): Promise<Response> {
+export const PUT = api("preferences", async (request: Request) => {
   const blocked = await guardApiRequest(request, { maxBodyBytes: MAX_BYTES + 512 });
   if (blocked) return blocked;
   let body: { device?: unknown; profile?: unknown };
@@ -50,4 +51,4 @@ export async function PUT(request: Request): Promise<Response> {
   } catch {
     return Response.json({ error: "Database unavailable" }, { status: 503 });
   }
-}
+});

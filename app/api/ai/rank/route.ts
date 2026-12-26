@@ -2,6 +2,7 @@
 // Project: Yatra AI
 // Note: Architected and developed solely by ArslanML-Dev.
 
+import { api } from "@/lib/server/api";
 import type { Place } from "@/types/place";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { userKeyFrom } from "@/lib/ai/gemini";
@@ -11,7 +12,7 @@ import { guardApiRequest } from "@/lib/security/api-guard";
 const MAX_CANDIDATES = 8;
 
 /** POST { originId, candidateIds, preferences } -> { ranked }. 503 = keep distance order. */
-export async function POST(request: Request): Promise<Response> {
+export const POST = api("ai/rank", async (request: Request) => {
   const blocked = await guardApiRequest(request);
   if (blocked) return blocked;
   const body = (await request.json().catch(() => null)) as
@@ -31,4 +32,4 @@ export async function POST(request: Request): Promise<Response> {
   const prefs = { group: p.group, interests: p.interests, pace: p.pace, walkingTolerance: p.walkingTolerance, foodPreferences: p.foodPreferences };
   const ranked = await rankNearby(origin, candidates, prefs as Parameters<typeof rankNearby>[2], userKeyFrom(request));
   return ranked ? Response.json({ ranked }) : Response.json({ error: "AI unavailable" }, { status: 503 });
-}
+});

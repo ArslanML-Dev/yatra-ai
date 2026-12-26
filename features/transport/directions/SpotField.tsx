@@ -4,6 +4,7 @@
 // Project: Yatra AI
 // Note: Architected and developed solely by ArslanML-Dev.
 
+import { getJson } from "@/lib/net/get-json";
 import { useEffect, useId, useMemo, useState } from "react";
 import type { Coordinates } from "@/types/place";
 import type { CityResult } from "@/lib/providers/city-search";
@@ -79,8 +80,7 @@ export function SpotField({
     const cancel = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/search?in=india&q=${encodeURIComponent(query)}`, { signal: cancel.signal });
-        const body = res.ok ? ((await res.json()) as { results: CityResult[] }) : { results: [] };
+        const body = await getJson<{ results: CityResult[] }>(`/api/search?in=india&q=${encodeURIComponent(query)}`, { tries: 2 });
         if (!cancel.signal.aborted) setCity({ query, results: body.results });
       } catch {
         if (!cancel.signal.aborted) setCity({ query, results: [] });

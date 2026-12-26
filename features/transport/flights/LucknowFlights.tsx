@@ -4,7 +4,8 @@
 // Project: Yatra AI
 // Note: Architected and developed solely by ArslanML-Dev.
 
-import { useEffect, useState } from "react";
+import { getJson } from "@/lib/net/get-json";
+import { useCallback, useEffect, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { haversineDistanceKm } from "@/lib/geo/distance";
 import { airlineOf, flightMinutes, parseFlightNo, type Airport, type FlightNo } from "./flight";
@@ -28,13 +29,15 @@ export function LucknowFlights({ airports, onOpen }: { airports: Airport[]; onOp
   const [city, setCity] = useState("DEL");
   const [all, setAll] = useState(false);
 
-  useEffect(() => {
-    fetch("/flights/lucknow.json?v=1")
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("flights"))))
-      .then(setDirect, () => setDirect("failed"));
-  }, []);
+  const load = useCallback(() => getJson<Direct>("/flights/lucknow.json?v=1", { timeoutMs: 30_000 }).then(setDirect, () => setDirect("failed")), []);
+  useEffect(() => void load(), [load]);
 
-  if (direct === "failed") return <p role="status" className="mt-4 text-ink-soft">The flight list didn&rsquo;t load. Check your connection and reload the page.</p>;
+  if (direct === "failed") return (
+    <p role="status" className="mt-4 text-ink-soft">
+      The flight list didn&rsquo;t load. Check your connection.{" "}
+      <button type="button" onClick={load} className={`min-h-11 ${outside}`}>Try again</button>
+    </p>
+  );
   const home = airports.find((a) => a.iata === "LKO");
   const there = airports.find((a) => a.iata === city);
   if (!direct || !home || !there) return <p role="status" className="mt-4 text-ink-soft">Loading flights…</p>;

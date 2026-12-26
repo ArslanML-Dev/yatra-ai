@@ -2,6 +2,7 @@
 // Project: Yatra AI
 // Note: Architected and developed solely by ArslanML-Dev.
 
+import { api } from "@/lib/server/api";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { userKeyFrom } from "@/lib/ai/gemini";
 import { askAboutPlace, fallbackStory, storyForPlace, type ChatTurn, type PlaceStory, type PlaceSurroundings } from "@/lib/ai/place-guide";
@@ -59,7 +60,7 @@ function readHistory(raw: unknown): ChatTurn[] {
  * POST { placeId, story: true, lang? } -> { en, hi, local? }
  * Always 200 with a usable body; `fallback: true` when Gemini wasn't used.
  */
-export async function POST(request: Request): Promise<Response> {
+export const POST = api("ai/place", async (request: Request) => {
   const blocked = await guardApiRequest(request, { maxBodyBytes: 16 * 1024 });
   if (blocked) return blocked;
   const body = (await request.json().catch(() => null)) as { placeId?: unknown; question?: unknown; story?: unknown; history?: unknown; lang?: unknown } | null;
@@ -80,7 +81,7 @@ export async function POST(request: Request): Promise<Response> {
     language: lang?.name,
   });
   return Response.json(answer ?? { ...factAnswer(place, question), fallback: true });
-}
+});
 
 /**
  * GET ?placeId=…&lang=… -> the place's story, cached at the CDN for a day.
@@ -88,7 +89,7 @@ export async function POST(request: Request): Promise<Response> {
  * costs one Gemini call per place, not one per person. A fallback story
  * (AI busy or off) is cached for five minutes only.
  */
-export async function GET(request: Request): Promise<Response> {
+export const GET = api("ai/place", async (request: Request) => {
   const blocked = await guardApiRequest(request);
   if (blocked) return blocked;
   const params = new URL(request.url).searchParams;
@@ -101,4 +102,4 @@ export async function GET(request: Request): Promise<Response> {
   const story = await storyOf(place, userKeyFrom(request), extra);
   const maxAge = story.fallback ? 300 : 86_400;
   return Response.json(story, { headers: { "Cache-Control": `public, max-age=${maxAge}, s-maxage=${maxAge}, stale-while-revalidate=${maxAge}` } });
-}
+});
