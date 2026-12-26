@@ -173,7 +173,7 @@ export function EssentialsExplorer({ initialCategory }: { initialCategory?: Esse
                     {reach > SEARCH_RADIUS_KM && `Nothing within ${SEARCH_RADIUS_KM} km, so these are from further out. `}
                     {results.length > shown.length ? `The nearest ${shown.length} of ${results.length} within ${reach} km.` : `${results.length} within ${reach} km.`}
                   </p>
-                  <ol className="mt-2">
+                  <ol className="long-list mt-2">
                     {shown.map((poi, i) => (
                       <EssentialCard key={poi.id} poi={poi} origin={anchor} number={i + 1} />
                     ))}

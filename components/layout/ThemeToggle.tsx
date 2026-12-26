@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useSyncExternalStore } from "react";
 
+const SQUASH = [{ transform: "scale(1)" }, { transform: "scale(1.2, 0.7)" }, { transform: "scale(0.9, 1.12)" }, { transform: "scale(1)" }];
 type Theme = "light" | "dark";
 
 /** The saved choice, or the device's own setting. Same rule as the inline script. */
@@ -35,7 +36,9 @@ export function ThemeToggle() {
   }, []);
   const next: Theme = theme === "dark" ? "light" : "dark";
 
-  function toggle() {
+  function toggle(event: React.MouseEvent<HTMLButtonElement>) {
+    // Keyboard users get the change at once; a tap squashes the icon first.
+    if (event.detail > 0) event.currentTarget.querySelector("svg")?.animate?.(SQUASH, { duration: 240, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
     document.documentElement.dataset.theme = next;
     try {
       localStorage.setItem("yatra-theme", next);
@@ -49,6 +52,8 @@ export function ThemeToggle() {
       type="button"
       onClick={toggle}
       aria-label={`Switch to ${next} mode`}
+      data-theme-toggle
+      data-tip={next === "dark" ? "Dark mode" : "Light mode"}
       className="flex h-11 w-11 items-center justify-center rounded-full text-navy-900 transition-colors hover:bg-sandstone-100"
     >
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="h-5 w-5" aria-hidden="true">

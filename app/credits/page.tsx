@@ -36,7 +36,7 @@ export default async function CreditsPage() {
         Train routes and station positions: DataMeet&rsquo;s Indian Railways data (CC0, collected in 2016). Live train details: RailRadar. Airports: OurAirports (public domain). Usual flight routes: Virtual Radar Server standing data (CC0). Live aircraft: adsb.lol contributors (ODbL).
       </p>
       <h2 className="mt-10 text-2xl text-navy-900">On the homepage</h2>
-      <ul className="mt-2 flex flex-col divide-y divide-sandstone-300/60">
+      <ul className="long-list mt-2 flex flex-col divide-y divide-sandstone-300/60">
         {HOME_PHOTOS.map((p) => (
           <li key={p.file} className="py-3 text-sm text-ink-soft">
             <a href={`https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p.file.replaceAll(" ", "_"))}`} target="_blank" rel="noopener noreferrer" className="text-saffron-600 hover:underline">
@@ -48,7 +48,7 @@ export default async function CreditsPage() {
       </ul>
       <p className="mt-4 text-sm text-ink-soft">The Urdu lettering is drawn from Gulzar by Borna Izadpanah (SIL Open Font License).</p>
       <h2 className="mt-10 text-2xl text-navy-900">Dishes</h2>
-      <ul className="mt-2 flex flex-col divide-y divide-sandstone-300/60">
+      <ul className="long-list mt-2 flex flex-col divide-y divide-sandstone-300/60">
         {LUCKNOW_DISHES.flatMap((d) => (d.credit ? [{ name: d.name, ...d.credit }] : [])).map((d) => (
           <li key={d.file} className="py-3 text-sm text-ink-soft">
             {d.name}:{" "}
@@ -60,7 +60,7 @@ export default async function CreditsPage() {
         ))}
       </ul>
       <h2 className="mt-10 text-2xl text-navy-900">Places</h2>
-      <ul className="mt-2 flex flex-col divide-y divide-sandstone-300/60">
+      <ul className="long-list mt-2 flex flex-col divide-y divide-sandstone-300/60">
         {rows.map(({ place, img }) => (
           <li key={img.url} className="py-3 text-sm">
             <Link href={`/place/${place.id}`} className="font-medium text-navy-900 hover:underline">

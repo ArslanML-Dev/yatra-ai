@@ -11,8 +11,10 @@ import type { Place } from "@/types/place";
 import type { Trip } from "@/types/trip";
 import { PlaceImage } from "@/features/places/components/PlaceImage";
 import { Button } from "@/components/ui/Button";
+import { HoldButton } from "@/components/ui/HoldButton";
+import { toast } from "@/components/ui/Toasts";
 import { useTrip } from "../trip/use-trip";
-import { forgetTrip, tripsStore } from "../trip/trip-catalog";
+import { forgetTrip, tripsStore, upsertTrip } from "../trip/trip-catalog";
 
 const day = (iso: string) => new Date(iso.length === 10 ? `${iso}T00:00:00` : iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
@@ -29,8 +31,20 @@ export function TripCatalog({ places, limit }: { places: Place[]; limit?: number
   }
 
   function remove(trip: Trip) {
-    if (trip.id === current?.id) clearTrip();
+    const open = trip.id === current?.id;
+    if (open) clearTrip();
     forgetTrip(trip.id);
+    toast("Trip deleted", {
+      undo: () => {
+        tripsStore.set(upsertTrip(tripsStore.get(), trip));
+        if (open) startTrip(trip);
+      },
+    });
+  }
+
+  function removeAll() {
+    clearTrip();
+    tripsStore.set([]);
   }
 
   if (!trips.length) {
@@ -78,6 +92,11 @@ export function TripCatalog({ places, limit }: { places: Place[]; limit?: number
           );
         })}
       </ul>
+      {!limit && trips.length > 1 && (
+        <HoldButton onHeld={removeAll} label={`Delete all ${trips.length} trips`} className="mt-8 min-h-12 rounded-lg border border-red-700 px-5 font-semibold text-red-700">
+          Delete all {trips.length} trips
+        </HoldButton>
+      )}
       {limit && trips.length > limit && (
         <Link href="/trips" className="mt-4 inline-flex min-h-11 items-center font-semibold text-saffron-600 underline-offset-2 hover:underline">See all {trips.length} trips</Link>
       )}

@@ -11,3 +11,54 @@
   /* The fill shows how long is left, so it stays. */
   .hold-button[data-holding] .hold-fill { transition-duration: 1100ms !important; }
 }
+
+/* The bar under the section tabs slides to the open page. */
+.tab-bar { transition: transform 260ms var(--out); }
+
+/* A saved heart fills from the bottom, with a small swell at the top. */
+.heart, .heart > svg, .heart-fill > svg { display: block; }
+.heart-fill { clip-path: ellipse(75% 0% at 50% 110%); transition: clip-path 200ms var(--out); }
+.heart[data-full] .heart-fill { clip-path: ellipse(150% 150% at 50% 110%); transition-duration: 300ms; }
+
+/* A menu grows out of the button that opened it. */
+.menu[open] > .menu-body { transform-origin: top right; animation: menu-in 180ms var(--out); }
+@keyframes menu-in { from { opacity: 0; transform: scale(0.95); } }
+
+/* Search and the tour open downward, like a cloth. */
+.unroll[open] { animation: unroll 260ms var(--out); }
+@keyframes unroll { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+
+/* What replaces a skeleton fades in where the skeleton stood. */
+.handoff { animation: handoff 200ms var(--out); }
+@keyframes handoff { from { opacity: 0; } }
+
+/* The plan button turns into its own progress bar. It nears the end and waits there for the answer. */
+.planner-build { position: relative; overflow: hidden; }
+.planner-build > span { position: relative; }
+.planner-build[data-busy]::before { content: ""; position: absolute; inset: 0; background: var(--color-saffron-400); transform-origin: left; animation: build 12s cubic-bezier(0.1, 0.7, 0.3, 1) forwards; }
+@keyframes build { from { transform: scaleX(0); } to { transform: scaleX(0.94); } }
+
+.more > summary { list-style: none; }
+.more > summary::-webkit-details-marker { display: none; }
+
+/* A press is felt at once. */
+@media (prefers-reduced-motion: no-preference) {
+  button:not(.hold-button, [disabled], [aria-disabled="true"]) { transition-property: color, background-color, border-color, box-shadow, transform, opacity; transition-duration: 160ms; }
+  button:not(.hold-button, [disabled], [aria-disabled="true"]):active { transform: scale(0.97); }
+}
+
+/* Names for buttons that show only an icon. Mouse and keyboard only; phones have no hover. */
+[data-tip] { position: relative; }
+@media (hover: hover) {
+  [data-tip]::after { content: attr(data-tip); position: absolute; top: calc(100% + 4px); left: 50%; z-index: 60; transform: translateX(-50%); padding: 0.25rem 0.6rem; border-radius: 0.4rem; background: var(--color-navy-900); color: var(--color-ivory); font-size: 0.85rem; font-weight: 600; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 120ms linear; }
+  [data-tip]:hover::after { opacity: 1; transition-delay: 400ms; }
+  [data-tip]:focus-visible::after { opacity: 1; }
+}
+
+/* Rows far below the screen are skipped until they come near it. */
+.long-list > * { content-visibility: auto; contain-intrinsic-size: auto 88px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .toast, .menu-body, .unroll[open], .handoff { animation: none !important; }
+  .tab-bar, .heart-fill { transition: none !important; }
+}

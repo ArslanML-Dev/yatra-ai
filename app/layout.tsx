@@ -16,6 +16,7 @@ import { SectionTabs } from "@/components/layout/SectionTabs";
 import { NextSteps } from "@/components/layout/NextSteps";
 import { SiteMotion } from "@/components/motion/SiteMotion";
 import { Passage } from "@/components/motion/Passage";
+import { Tour } from "@/features/tour/Tour";
 import { Toaster } from "@/components/ui/Toasts";
 import { ACTIVE_CITY } from "@/lib/theme/city-themes";
 import { BottomNav } from "@/components/layout/BottomNav";
@@ -97,6 +98,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <CookieNotice />
           <SignInModal />
           <Toaster />
+          <Tour />
         </AppProviders>
         <ServiceWorkerRegistrar />
         <UsageCounter />
