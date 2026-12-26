@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description: "What Yatra AI stores, why, who it is shared with and how to delete it.",
 };
 
-const UPDATED = "24 December 2026";
+const UPDATED = "27 December 2026";
 const CONTACT = "https://github.com/ArslanML-Dev/yatra-ai/issues";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -66,6 +66,12 @@ export default function PrivacyPage() {
             While you are signed in we save your trip, saved places, travel preferences, the page you were on, and your
             emergency contacts and SOS name, so you can continue on another device. Passwords are stored only as a secure
             hash. This data is stored with our database provider, Supabase.
+          </p>
+          <p>
+            Signing in sets one cookie, used only to keep you signed in. For your security we list the devices signed in to
+            your account by browser and system, such as &ldquo;Chrome on Android&rdquo;, and keep a record of logins, sign-outs and
+            wrong passwords. You can see both under Your account. We do not record the IP address there. A nightly copy
+            of account data is kept for seven days so we can undo mistakes.
           </p>
         </Section>
 

@@ -170,8 +170,11 @@ export function ProfilePanel() {
             </div>
 
             {!hydrated ? null : (
-              <form onSubmit={handleSubmit} className="flex flex-1 flex-col gap-6 px-6 py-6">
+              <>
+              <div className="px-6 pt-6">
                 <AccountSection />
+              </div>
+              <form onSubmit={handleSubmit} className="flex flex-1 flex-col gap-6 px-6 py-6">
                 <h3 className="font-display text-h4 text-navy-900">Travel preferences</h3>
                 <p className="-mt-4 text-body-sm text-ink-soft">
                   Your next plan starts from these choices. Changes save automatically.
@@ -339,6 +342,7 @@ export function ProfilePanel() {
                   </div>
                 </div>
               </form>
+              </>
             )}
           </motion.div>
         </motion.div>

@@ -4,19 +4,24 @@
 
 import { api } from "@/lib/server/api";
 import { guardApiRequest } from "@/lib/security/api-guard";
-import { isDeviceId, readProgress, writeProgress } from "@/lib/db/preferences-db";
+import { readKept, saveKept, sessionCookie, sessionToken } from "@/lib/db/sessions";
 
-/** GET with the header x-yatra-device: <uuid> -> { progress } and PUT { device, progress } -> 204. */
+/** For the signed-in account (session cookie): GET -> { progress, preferences } and PUT { progress } -> 204. */
 
 const MAX_BYTES = 120 * 1024;
+const signedOut = () =>
+  Response.json({ error: "Please log in again." }, { status: 401, headers: { "Cache-Control": "no-store", "Set-Cookie": sessionCookie(null) } });
 
 export const GET = api("progress", async (request: Request) => {
   const blocked = await guardApiRequest(request);
   if (blocked) return blocked;
-  const device = request.headers.get("x-yatra-device") ?? new URL(request.url).searchParams.get("device");
-  if (!isDeviceId(device)) return Response.json({ error: "Bad device id" }, { status: 400 });
+  const token = sessionToken(request);
+  if (!token) return signedOut();
   try {
-    return Response.json({ progress: await readProgress(device) }, { headers: { "Cache-Control": "no-store" } });
+    const kept = await readKept(token);
+    if (!kept) return signedOut();
+    const headers = { "Cache-Control": "no-store", ...(kept.token ? { "Set-Cookie": sessionCookie(kept.token) } : {}) };
+    return Response.json({ progress: kept.progress, preferences: kept.preferences }, { headers });
   } catch {
     return Response.json({ error: "Database unavailable" }, { status: 503 });
   }
@@ -25,19 +30,15 @@ export const GET = api("progress", async (request: Request) => {
 export const PUT = api("progress", async (request: Request) => {
   const blocked = await guardApiRequest(request, { maxBodyBytes: MAX_BYTES + 512 });
   if (blocked) return blocked;
-  let body: { device?: unknown; progress?: unknown };
-  try {
-    body = await request.json();
-  } catch {
-    return Response.json({ error: "Bad JSON" }, { status: 400 });
-  }
-  const progress = body.progress;
-  if (!isDeviceId(body.device) || !progress || typeof progress !== "object" || Array.isArray(progress) || JSON.stringify(progress).length > MAX_BYTES) {
+  const token = sessionToken(request);
+  if (!token) return signedOut();
+  const body = (await request.json().catch(() => null)) as { progress?: unknown } | null;
+  const progress = body?.progress;
+  if (!progress || typeof progress !== "object" || Array.isArray(progress) || JSON.stringify(progress).length > MAX_BYTES) {
     return Response.json({ error: "Bad request" }, { status: 400 });
   }
   try {
-    await writeProgress(body.device, progress);
-    return new Response(null, { status: 204 });
+    return (await saveKept(token, { progress })) ? new Response(null, { status: 204 }) : signedOut();
   } catch {
     return Response.json({ error: "Database unavailable" }, { status: 503 });
   }

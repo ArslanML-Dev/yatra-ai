@@ -2,11 +2,15 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { emailFromToken, finishAdminSignIn, finishSignIn } from "../lib/supabase-auth";
+import { linkAccount } from "../lib/account";
+import { emailFromToken, finishAdminSignIn } from "../lib/supabase-auth";
+import { CodeForm } from "./CodeForm";
 
 /** Where Google sign-in and email confirmation links land. */
 export function AuthCallback() {
   const [error, setError] = useState<string | null>(null);
+  /** Held while the account asks for its second step; never stored. */
+  const [waiting, setWaiting] = useState<string | null>(null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.hash.slice(1));
@@ -18,9 +22,22 @@ export function AuthCallback() {
     }
     history.replaceState(null, "", window.location.pathname);
     if (finishAdminSignIn(token)) return;
-    void finishSignIn(token, emailFromToken(token)).then((e) => e && setError(e));
+    void linkAccount(token, emailFromToken(token)).then((e) => {
+      if (e?.needsCode) setWaiting(token);
+      else if (e) setError(e.error);
+    });
   }, []);
 
+  if (waiting) {
+    return (
+      <>
+        <h1 className="font-display text-h3 text-navy-900">One more step</h1>
+        <div className="mt-4 text-left">
+          <CodeForm onCode={async (code) => (await linkAccount(waiting, emailFromToken(waiting), code))?.error ?? null} />
+        </div>
+      </>
+    );
+  }
   if (error) {
     return (
       <>

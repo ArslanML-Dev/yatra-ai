@@ -3,13 +3,12 @@
 // Note: Architected and developed solely by ArslanML-Dev.
 
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/db/supabase-public";
-import { deviceId } from "@/features/profile/lib/cloud-sync";
-import { adoptAccount } from "./account";
+import { linkAccount, type SignInFailure } from "./account";
 
 /**
  * Sign in with Google or with email and password, through Supabase Auth's
  * REST API (no extra library). After sign-in, the user's token links them
- * to their sync key (link_auth_account), and their saved progress loads.
+ * to their Yatra account (/api/account), and their saved progress loads.
  */
 
 const headers = { apikey: SUPABASE_KEY, "Content-Type": "application/json" };
@@ -56,6 +55,8 @@ export type UsageReport = {
   /** How many days it covers. */
   range: number;
   since: string;
+  /** False when the security record was altered. */
+  recordWhole?: boolean;
   accounts: number;
   days: { day: string; hits: number }[];
   totals: { kind: string; label: string; hits: number }[];
@@ -94,50 +95,32 @@ interface Session {
   error?: string;
 }
 
-function authError(body: Session): string {
+/** One text for every failed login, so it never says whether an email has an account. */
+const WRONG = "Those details don't match, or the email isn't confirmed yet. Check your inbox and try again.";
+
+function authError(mode: "signup" | "login", body: Session): string {
+  if (mode === "login") return WRONG;
   const raw = body.error_description || body.msg || body.error || "";
-  if (/invalid login/i.test(raw)) return "Wrong email or password.";
-  if (/not confirmed/i.test(raw)) return "Please confirm your email first: open the link we sent you.";
-  if (/already registered/i.test(raw)) return "That email already has an account. Log in instead.";
   if (/password/i.test(raw)) return "Use a password of at least 8 characters.";
-  return raw || "Something went wrong. Try again.";
+  return "We couldn't create that account. Check the email, or log in if you already have one.";
 }
 
 /** Signs up or logs in with email. Returns an error or a notice for the screen, or null once signed in. */
-export async function emailAuth(mode: "signup" | "login", email: string, password: string): Promise<{ error?: string; notice?: string } | null> {
+export async function emailAuth(mode: "signup" | "login", email: string, password: string, code = ""): Promise<(Partial<SignInFailure> & { notice?: string }) | null> {
   const url =
     mode === "signup"
       ? `${SUPABASE_URL}/auth/v1/signup?redirect_to=${encodeURIComponent(callbackUrl())}`
       : `${SUPABASE_URL}/auth/v1/token?grant_type=password`;
   let body: Session;
   try {
-    const res = await fetch(url, { method: "POST", headers, body: JSON.stringify({ email, password }) });
+    const res = await fetch(url, { method: "POST", headers, body: JSON.stringify({ email, password }), signal: AbortSignal.timeout(15_000) });
     body = (await res.json()) as Session;
-    if (!res.ok) return { error: authError(body) };
+    if (!res.ok) return { error: authError(mode, body) };
   } catch {
     return { error: "You seem to be offline. Try again when you have signal." };
   }
   if (!body.access_token) return { notice: `Check ${email} for a confirmation link, then come back and log in.` };
-  const failed = await finishSignIn(body.access_token, body.user?.email ?? email);
-  return failed ? { error: failed } : null;
-}
-
-/** Links the signed-in user to their saved progress and loads it. Returns an error message, or null. */
-export async function finishSignIn(accessToken: string, label: string): Promise<string | null> {
-  try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/link_auth_account`, {
-      method: "POST",
-      headers: { ...headers, Authorization: `Bearer ${accessToken}` },
-      body: JSON.stringify({ p_device_id: deviceId() }),
-    });
-    const key = (await res.json()) as unknown;
-    if (!res.ok || typeof key !== "string") return "Couldn't load your account. Try again.";
-    localStorage.setItem("yatra-auth", JSON.stringify({ email: label }));
-    await adoptAccount(key, label);
-    return null;
-  } catch {
-    return "Couldn't reach your account. Check your connection and try again.";
-  }
+  return linkAccount(body.access_token, body.user?.email ?? email, code);
 }
 
 /** Reads the email from a Supabase access token (its payload), for the account label. */
