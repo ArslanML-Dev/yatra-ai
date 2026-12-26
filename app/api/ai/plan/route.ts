@@ -2,6 +2,7 @@
 // Project: Yatra AI
 // Note: Architected and developed solely by ArslanML-Dev.
 
+import { api } from "@/lib/server/api";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { ruleBasedAIProvider } from "@/lib/providers/rule-based-ai-provider";
 import { planTripWithGemini } from "@/lib/ai/plan-trip";
@@ -17,7 +18,7 @@ const MAX_TEXT_LENGTH = 1000;
  * plans the trip when configured; otherwise (or on any AI failure) the
  * rule-based engine does, so this route always returns a usable plan.
  */
-export async function POST(request: Request): Promise<Response> {
+export const POST = api("ai/plan", async (request: Request) => {
   const blocked = await guardApiRequest(request);
   if (blocked) return blocked;
   const body: unknown = await request.json().catch(() => null);
@@ -32,4 +33,4 @@ export async function POST(request: Request): Promise<Response> {
     (await planTripWithGemini(clipped, places, userKeyFrom(request), chosen)) ??
     (await ruleBasedAIProvider.planTrip(clipped, places, chosen));
   return Response.json(plan);
-}
+});

@@ -2,6 +2,7 @@
 // Project: Yatra AI
 // Note: Architected and developed solely by ArslanML-Dev.
 
+import { api } from "@/lib/server/api";
 import { guardApiRequest } from "@/lib/security/api-guard";
 import { sanitizeSearchQuery } from "@/lib/security/input";
 import { searchCityByKind, searchCityByName, searchIndiaByName } from "@/lib/providers/city-search";
@@ -15,7 +16,7 @@ const CACHE = { "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-wh
  * the guide itself doesn't have. Cached at the CDN for a day.
  * GET ?in=india&q=... also looks across the country, for the route map.
  */
-export async function GET(request: Request): Promise<Response> {
+export const GET = api("search", async (request: Request) => {
   const blocked = await guardApiRequest(request);
   if (blocked) return blocked;
   const params = new URL(request.url).searchParams;
@@ -39,4 +40,4 @@ export async function GET(request: Request): Promise<Response> {
   } catch {
     return Response.json({ error: "Map search unavailable" }, { status: 502 });
   }
-}
+});

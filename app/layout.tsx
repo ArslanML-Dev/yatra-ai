@@ -9,12 +9,14 @@ import "./worlds.css";
 import "./lucknow.css";
 import "./passages.css";
 import "./reel.css";
+import "./controls.css";
 import { NavBar } from "@/components/layout/NavBar";
 import { Footer } from "@/components/layout/Footer";
 import { SectionTabs } from "@/components/layout/SectionTabs";
 import { NextSteps } from "@/components/layout/NextSteps";
 import { SiteMotion } from "@/components/motion/SiteMotion";
 import { Passage } from "@/components/motion/Passage";
+import { Toaster } from "@/components/ui/Toasts";
 import { ACTIVE_CITY } from "@/lib/theme/city-themes";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { CookieNotice } from "@/components/layout/CookieNotice";
@@ -94,6 +96,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <BottomNav />
           <CookieNotice />
           <SignInModal />
+          <Toaster />
         </AppProviders>
         <ServiceWorkerRegistrar />
         <UsageCounter />

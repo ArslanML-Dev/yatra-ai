@@ -2,6 +2,7 @@
 // Project: Yatra AI
 // Note: Architected and developed solely by ArslanML-Dev.
 
+import { api } from "@/lib/server/api";
 import { clientIp, guardApiRequest } from "@/lib/security/api-guard";
 import { normalizeIndianMobile } from "@/lib/security/input";
 import { takeSharedSlot } from "@/lib/security/shared-limit";
@@ -31,13 +32,13 @@ function allow(ip: string, now = Date.now()): boolean {
 
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
 
-export async function GET(request: Request): Promise<Response> {
+export const GET = api("sos/alert", async (request: Request) => {
   const blocked = await guardApiRequest(request);
   if (blocked) return blocked;
   return Response.json({ channels: enabledChannels() });
-}
+});
 
-export async function POST(request: Request): Promise<Response> {
+export const POST = api("sos/alert", async (request: Request) => {
   const blocked = await guardApiRequest(request, { maxBodyBytes: 4096 });
   if (blocked) return blocked;
   if (enabledChannels().length === 0) return Response.json({ sent: 0, byChannel: {} });
@@ -56,4 +57,4 @@ export async function POST(request: Request): Promise<Response> {
   const byChannel = await sendAlert(target, subject, message);
   const sent = Object.values(byChannel).reduce((a, n) => a + n, 0);
   return Response.json({ sent, byChannel });
-}
+});

@@ -2,6 +2,7 @@
 // Project: Yatra AI
 // Note: Architected and developed solely by ArslanML-Dev.
 
+import { api } from "@/lib/server/api";
 import { guardApiRequest } from "@/lib/security/api-guard";
 
 /**
@@ -46,7 +47,7 @@ async function ask(mirror: string, query: string): Promise<unknown> {
   return body;
 }
 
-export async function POST(request: Request): Promise<Response> {
+export const POST = api("overpass", async (request: Request) => {
   const blocked = await guardApiRequest(request, { maxBodyBytes: 4096 });
   if (blocked) return blocked;
 
@@ -62,4 +63,4 @@ export async function POST(request: Request): Promise<Response> {
   } catch {
     return Response.json({ error: "All Overpass mirrors failed" }, { status: 502 });
   }
-}
+});

@@ -18,6 +18,7 @@ function findFile(base) {
 registerHooks({
   resolve(specifier, context, nextResolve) {
     if (specifier === "server-only") return { url: "data:text/javascript,", shortCircuit: true };
+    if (specifier === "next/server") return nextResolve("next/server.js", context);
     let base = null;
     if (specifier.startsWith("@/")) base = path.join(root, specifier.slice(2));
     else if (/^\.\.?\//.test(specifier) && context.parentURL?.startsWith("file:")) {

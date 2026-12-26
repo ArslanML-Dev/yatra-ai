@@ -7,7 +7,7 @@
  * labels on the fixed lists in allowed.ts, so nothing a traveller types, and nothing about them, can end up
  * in a count. The privacy page describes this; keep the two in step.
  */
-export type UsageKind = "visit" | "page" | "place" | "search" | "ai" | "error";
+export type UsageKind = "visit" | "page" | "place" | "search" | "ai" | "error" | "speed";
 export interface UsageEvent {
   kind: UsageKind;
   label: string;

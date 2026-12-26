@@ -2,6 +2,7 @@
 // Project: Yatra AI
 // Note: Architected and developed solely by ArslanML-Dev.
 
+import { api } from "@/lib/server/api";
 import { guardApiRequest } from "@/lib/security/api-guard";
 import { isDeviceId, logIn, signUp } from "@/lib/db/preferences-db";
 
@@ -20,7 +21,7 @@ const MESSAGES = {
   down: "Accounts are unavailable right now. Your progress is still saved on this device.",
 } as const;
 
-export async function POST(request: Request): Promise<Response> {
+export const POST = api("account", async (request: Request) => {
   const blocked = await guardApiRequest(request, { maxBodyBytes: 1024 });
   if (blocked) return blocked;
   let body: { action?: unknown; username?: unknown; password?: unknown; device?: unknown };
@@ -52,4 +53,4 @@ export async function POST(request: Request): Promise<Response> {
   if ("key" in result) return Response.json({ key: result.key, username }, { headers: { "Cache-Control": "no-store" } });
   const status = result.error === "down" ? 503 : result.error === "locked" ? 429 : result.error === "wrong" ? 401 : 400;
   return Response.json({ error: MESSAGES[result.error] }, { status, headers: { "Cache-Control": "no-store" } });
-}
+});

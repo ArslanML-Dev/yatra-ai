@@ -2,6 +2,7 @@
 // Project: Yatra AI
 // Note: Architected and developed solely by ArslanML-Dev.
 
+import { api } from "@/lib/server/api";
 import { guardApiRequest } from "@/lib/security/api-guard";
 import { isDeviceId, readSosTrack, writeSosTrack } from "@/lib/db/preferences-db";
 
@@ -10,7 +11,7 @@ const OWN = { scope: "sos-track", max: 90 };
 
 /** GET ?id=<uuid> -> { track } for the /track page; POST updates the live position. */
 
-export async function GET(request: Request): Promise<Response> {
+export const GET = api("sos/track", async (request: Request) => {
   const blocked = await guardApiRequest(request, { own: OWN });
   if (blocked) return blocked;
   const id = new URL(request.url).searchParams.get("id");
@@ -20,9 +21,9 @@ export async function GET(request: Request): Promise<Response> {
   } catch {
     return Response.json({ error: "Unavailable" }, { status: 503 });
   }
-}
+});
 
-export async function POST(request: Request): Promise<Response> {
+export const POST = api("sos/track", async (request: Request) => {
   const blocked = await guardApiRequest(request, { maxBodyBytes: 1024, own: OWN });
   if (blocked) return blocked;
   const b = (await request.json().catch(() => null)) as Record<string, unknown> | null;
@@ -45,4 +46,4 @@ export async function POST(request: Request): Promise<Response> {
   } catch {
     return Response.json({ error: "Unavailable" }, { status: 503 });
   }
-}
+});

@@ -4,6 +4,7 @@
 // Project: Yatra AI
 // Note: Architected and developed solely by ArslanML-Dev.
 
+import { getJson } from "@/lib/net/get-json";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
@@ -23,18 +24,15 @@ const PASSING_FT = 15_000;
 const airportsOnce = (() => {
   let hit: Promise<Airport[]> | null = null;
   return () => {
-    hit ??= fetch("/flights/airports.json?v=1")
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("airports"))))
-      .then((rows: [string, string, string, number, number, string][]) => rows.map(([iata, city, name, lat, lng, country]) => ({ iata, city, name, at: { lat, lng }, country })));
+    hit ??= getJson<[string, string, string, number, number, string][]>("/flights/airports.json?v=1", { timeoutMs: 30_000 }).then((rows) => rows.map(([iata, city, name, lat, lng, country]) => ({ iata, city, name, at: { lat, lng }, country })));
     hit.catch(() => (hit = null));
     return hit;
   };
 })();
 
 const usualRoute = (f: FlightNo): Promise<string | null> =>
-  fetch(`/flights/routes/${f.icao}.json?v=1`)
-    .then((r) => (r.ok ? r.json() : {}))
-    .then((all: Record<string, string>) => all[f.number] ?? null)
+  getJson<Record<string, string>>(`/flights/routes/${f.icao}.json?v=1`)
+    .then((all) => all[f.number] ?? null)
     .catch(() => null);
 
 /** Repeats `job` while the page is visible, and gives the time for "12 s ago". */
@@ -69,7 +67,7 @@ function Flight({ flight, airports }: { flight: FlightNo; airports: Airport[] })
   }, [flight, airports]);
 
   const job = useCallback(async () => {
-    const body = await fetch(`/api/flights?callsign=${callsign}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const body = await getJson<{ planes: Plane[] }>(`/api/flights?callsign=${callsign}`, { tries: 2 }).catch(() => null);
     // Keep the last known position on a failed refresh: its age is on screen.
     setPlanes((old) => (body ? body.planes : Array.isArray(old) && old.length > 0 ? old : "failed"));
   }, [callsign]);
@@ -142,7 +140,7 @@ function Flight({ flight, airports }: { flight: FlightNo; airports: Airport[] })
 function Nearby({ airport, onOpen }: { airport: Airport; onOpen: (f: FlightNo) => void }) {
   const [planes, setPlanes] = useState<Plane[] | "failed" | null>(null);
   const job = useCallback(async () => {
-    const body = await fetch(`/api/flights?lat=${airport.at.lat}&lng=${airport.at.lng}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const body = await getJson<{ planes: Plane[] }>(`/api/flights?lat=${airport.at.lat}&lng=${airport.at.lng}`, { tries: 2 }).catch(() => null);
     setPlanes((old) => (body ? body.planes : Array.isArray(old) ? old : "failed"));
   }, [airport]);
   const now = useLive(job);

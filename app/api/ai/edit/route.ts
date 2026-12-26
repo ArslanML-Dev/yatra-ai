@@ -2,6 +2,7 @@
 // Project: Yatra AI
 // Note: Architected and developed solely by ArslanML-Dev.
 
+import { api } from "@/lib/server/api";
 import type { Trip } from "@/types/trip";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { userKeyFrom } from "@/lib/ai/gemini";
@@ -19,7 +20,7 @@ function looksLikeTrip(value: unknown): value is Trip {
  * POST { text, trip } -> { intents, reply }. 503 when Gemini is
  * unavailable — the client then uses the regex intent router.
  */
-export async function POST(request: Request): Promise<Response> {
+export const POST = api("ai/edit", async (request: Request) => {
   const blocked = await guardApiRequest(request);
   if (blocked) return blocked;
   const body = (await request.json().catch(() => null)) as { text?: unknown; trip?: unknown } | null;
@@ -29,4 +30,4 @@ export async function POST(request: Request): Promise<Response> {
   const places = await getPlaceProvider("lucknow").getTripPlaces("lucknow");
   const result = await editTripWithGemini(text, body.trip, places, userKeyFrom(request));
   return result ? Response.json(result) : Response.json({ error: "AI unavailable" }, { status: 503 });
-}
+});

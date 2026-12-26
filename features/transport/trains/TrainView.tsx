@@ -4,6 +4,7 @@
 // Project: Yatra AI
 // Note: Architected and developed solely by ArslanML-Dev.
 
+import { getJson } from "@/lib/net/get-json";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/Button";
@@ -28,9 +29,7 @@ const WHY_NOT_LIVE: Record<Exclude<LiveAnswer["state"], "live">, string> = {
 };
 
 const askLive = (no: string): Promise<LiveAnswer> =>
-  fetch(`/api/trains?no=${no}`)
-    .then((r) => (r.ok ? r.json() : { state: "failed" }))
-    .catch(() => ({ state: "failed" }));
+  getJson<LiveAnswer>(`/api/trains?no=${no}`).catch(() => ({ state: "failed" }));
 
 const timeOf = (iso: string) => new Date(iso).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
 
@@ -53,7 +52,7 @@ function Coaches({ no, stops }: { no: string; stops: LiveStop[] }) {
 
   async function show() {
     setBusy(true);
-    const body = await fetch(`/api/trains?no=${no}&station=${code}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const body = await getJson<{ state: string; coaches: Coach[] }>(`/api/trains?no=${no}&station=${code}`).catch(() => null);
     setAnswer({ code, coaches: body?.state === "live" && body.coaches.length > 0 ? body.coaches : null });
     setBusy(false);
   }
@@ -167,6 +166,11 @@ export function TrainView({ no, rail }: { no: string; rail: RailIndex }) {
     };
   }, [no, rail, show]);
 
+  function refresh() {
+    setBusy(true);
+    void askLive(no).then(show).finally(() => setBusy(false));
+  }
+
   const live = answer?.state === "live" ? answer.train : null;
   // The live source's list of stations is today's; ours is the fallback.
   const line = useMemo(() => {
@@ -202,10 +206,7 @@ export function TrainView({ no, rail }: { no: string; rail: RailIndex }) {
           <LiveSummary
             train={live}
             busy={busy}
-            onRefresh={() => {
-              setBusy(true);
-              void askLive(no).then(show).finally(() => setBusy(false));
-            }}
+            onRefresh={refresh}
           />
         ) : (
           <div role="status" className="rounded-xl bg-white p-5">
@@ -213,6 +214,11 @@ export function TrainView({ no, rail }: { no: string; rail: RailIndex }) {
               <>
                 <h3 className="text-h4 text-navy-900">Delay and platform</h3>
                 <p className="mt-1 text-ink-soft">{WHY_NOT_LIVE[answer.state as keyof typeof WHY_NOT_LIVE]} The railway&rsquo;s own site has both, with today&rsquo;s timings.</p>
+                {answer.state === "failed" && (
+                  <button type="button" onClick={refresh} disabled={busy} className="mr-6 mt-4 min-h-12 font-semibold text-saffron-600 underline underline-offset-4 disabled:opacity-60">
+                    {busy ? "Trying…" : "Try again"}
+                  </button>
+                )}
                 <a href={NTES} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-12 items-center rounded-lg bg-navy-900 px-5 text-lg font-bold text-ivory">
                   Check on NTES ↗
                 </a>

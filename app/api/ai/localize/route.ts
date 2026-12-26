@@ -2,6 +2,7 @@
 // Project: Yatra AI
 // Note: Architected and developed solely by ArslanML-Dev.
 
+import { api } from "@/lib/server/api";
 import { userKeyFrom } from "@/lib/ai/gemini";
 import { localizeReply, translateText, translateUiStrings } from "@/lib/ai/localize";
 import { LANGUAGE_CODES, languageFor } from "@/lib/i18n/languages";
@@ -16,7 +17,7 @@ const MAX_BATCH_CHARS = 5000;
  * POST { text, lang } -> { text } in that language (for voices), or
  * POST { texts, lang } -> { texts } for site text, when the visitor opts in. 503 = keep English.
  */
-export async function POST(request: Request): Promise<Response> {
+export const POST = api("ai/localize", async (request: Request) => {
   const blocked = await guardApiRequest(request);
   if (blocked) return blocked;
   const body = (await request.json().catch(() => null)) as { text?: unknown; texts?: unknown; sample?: unknown; lang?: unknown } | null;
@@ -37,4 +38,4 @@ export async function POST(request: Request): Promise<Response> {
   if (!text || !sample) return Response.json({ error: "Missing text or sample" }, { status: 400 });
   const localized = await localizeReply(text, sample, userKeyFrom(request));
   return localized ? Response.json({ text: localized }) : Response.json({ error: "AI unavailable" }, { status: 503 });
-}
+});

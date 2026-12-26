@@ -2,6 +2,7 @@
 // Project: Yatra AI
 // Note: Architected and developed solely by ArslanML-Dev.
 
+import { api } from "@/lib/server/api";
 import { createLiveToken, userKeyFrom } from "@/lib/ai/gemini";
 import { guardApiRequest } from "@/lib/security/api-guard";
 import { languageFor } from "@/lib/i18n/languages";
@@ -20,7 +21,7 @@ const VOCABULARY = [
  * sends the microphone straight to Gemini's live transcription, and the first
  * message to send there. The mic falls back to /api/ai/transcribe without it.
  */
-export async function POST(request: Request): Promise<Response> {
+export const POST = api("ai/listen", async (request: Request) => {
   const blocked = await guardApiRequest(request);
   if (blocked) return blocked;
   const body = (await request.json().catch(() => null)) as { lang?: unknown } | null;
@@ -34,4 +35,4 @@ export async function POST(request: Request): Promise<Response> {
   const result = await createLiveToken(userKeyFrom(request), setup);
   if (!result.ok) return Response.json({ error: "Live words unavailable" }, { status: result.reason === "no-key" ? 503 : 502 });
   return Response.json({ token: result.data, setup }, { headers: { "Cache-Control": "no-store" } });
-}
+});

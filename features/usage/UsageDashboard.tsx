@@ -65,6 +65,28 @@ function Ranking({ title, rows, empty }: { title: string; rows: Total[]; empty: 
   );
 }
 
+/** "ai/plan 800" means one answer from that route took up to 800 ms. Gives the time 95 in 100 answers beat. */
+function speeds(rows: Total[]): { route: string; calls: number; p95: number }[] {
+  const byRoute = new Map<string, { step: number; hits: number }[]>();
+  for (const { label, hits } of rows) {
+    const [route, step] = label.split(" ");
+    const steps = byRoute.get(route) ?? [];
+    steps.push({ step: step === "more" ? Infinity : Number(step), hits });
+    byRoute.set(route, steps);
+  }
+  return [...byRoute]
+    .map(([route, steps]) => {
+      steps.sort((a, b) => a.step - b.step);
+      const calls = steps.reduce((n, s) => n + s.hits, 0);
+      let seen = 0;
+      const p95 = steps.find((s) => (seen += s.hits) >= calls * 0.95)!.step;
+      return { route, calls, p95 };
+    })
+    .sort((a, b) => b.p95 - a.p95);
+}
+
+const seconds = (ms: number) => (ms === Infinity ? "over 13 s" : ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`);
+
 /** The private numbers page. The database decides who may read it (usage_report). */
 export function UsageDashboard() {
   const [range, setRange] = useState(7);
@@ -162,6 +184,27 @@ export function UsageDashboard() {
         <Ranking title="Sections used" rows={of("page")} empty="No visits yet." />
         <Ranking title="Errors" rows={[...of("error"), ...of("ai").filter((t) => t.label !== "asked").map((t) => ({ ...t, label: "AI over the limit" }))]} empty="No errors. Good." />
       </div>
+      <section className="mt-4 rounded-xl border border-sandstone-200 bg-white p-4 sm:p-5">
+        <h2 className="font-display text-h4 text-navy-900">How fast the server answers</h2>
+        {of("speed").length === 0 ? (
+          <p className="mt-2 text-ink-soft">No timings yet.</p>
+        ) : (
+          <table className="mt-3 w-full text-left text-ink">
+            <thead className="text-sm text-ink-soft">
+              <tr><th scope="col" className="py-1 font-normal">Request</th><th scope="col" className="text-right font-normal">Times</th><th scope="col" className="text-right font-normal">95 in 100 within</th></tr>
+            </thead>
+            <tbody>
+              {speeds(of("speed")).map((r) => (
+                <tr key={r.route} className="border-t border-sandstone-200">
+                  <th scope="row" className="py-2 font-normal">{r.route}</th>
+                  <td className="text-right tabular-nums">{number.format(r.calls)}</td>
+                  <td className="text-right font-semibold tabular-nums">{seconds(r.p95)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
       <p className="mt-5 text-sm text-ink-soft">
         A daily visit is one browser on one day, so a person who comes back tomorrow, or uses two devices, counts twice.
         Browsers that ask not to be tracked are left out.

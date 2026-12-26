@@ -2,6 +2,7 @@
 // Project: Yatra AI
 // Note: Architected and developed solely by ArslanML-Dev.
 
+import { api } from "@/lib/server/api";
 import { generateJson, userKeyFrom, type JsonSchema } from "@/lib/ai/gemini";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { guardApiRequest } from "@/lib/security/api-guard";
@@ -23,7 +24,7 @@ const schema: JsonSchema = {
  * really questions ("somewhere quiet to read"). Gemini may only point to
  * places from our own guide; ids it makes up are dropped.
  */
-export async function POST(request: Request): Promise<Response> {
+export const POST = api("ai/search", async (request: Request) => {
   const blocked = await guardApiRequest(request, { maxBodyBytes: 2048 });
   if (blocked) return blocked;
   const body = (await request.json().catch(() => null)) as { query?: unknown } | null;
@@ -41,4 +42,4 @@ export async function POST(request: Request): Promise<Response> {
   const byId = new Map(places.map((p) => [p.id, p.name]));
   const ids = [...new Set(result.data.placeIds)].filter((id) => byId.has(id)).slice(0, MAX_PLACES);
   return Response.json({ answer: result.data.answer.trim().slice(0, 600), places: ids.map((id) => ({ id, name: byId.get(id) })) });
-}
+});

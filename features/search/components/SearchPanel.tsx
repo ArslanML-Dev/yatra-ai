@@ -1,5 +1,6 @@
 "use client";
 
+import { getJson } from "@/lib/net/get-json";
 import { useEffect, useId, useMemo, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { MicButton } from "@/components/ui/MicButton";
@@ -85,8 +86,7 @@ export function SearchPanel({ autoFocus = false, onNavigate, initialQuery = "" }
     const cancel = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/search?q=${encodeURIComponent(asked)}`, { signal: cancel.signal });
-        const body = res.ok ? ((await res.json()) as Omit<CitySearch, "query">) : { topic: null, results: [] };
+        const body = await getJson<Omit<CitySearch, "query">>(`/api/search?q=${encodeURIComponent(asked)}`, { tries: 2 });
         if (!cancel.signal.aborted) setCity({ ...body, query: asked });
       } catch {
         if (!cancel.signal.aborted) setCity({ query: asked, topic: null, results: [] });

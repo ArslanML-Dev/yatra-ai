@@ -1,0 +1,65 @@
+# Checks the live site every half hour and after every release. If a page or
+# the API is broken, it opens an issue (GitHub emails the owner) and closes it
+# once the site is well again.
+name: Watch the live site
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  deployment_status:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: watch
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.event_name != 'deployment_status' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SITE: https://yatra-ai-xi.vercel.app
+    steps:
+      - name: Ask for the pages people need most
+        id: site
+        run: |
+          failed=""
+          check() { # path, text that must be there
+            for wait in 5 15 0; do
+              if curl -fsS -m 20 -A "Mozilla/5.0 YatraWatch" "$SITE$1" | grep -q "$2"; then return; fi
+              sleep "$wait"
+            done
+            failed="$failed $1"
+          }
+          check / "Yatra"
+          check /plan "Yatra"
+          check /sos "112"
+          check /trains "Yatra"
+          check /api/health '"ok":true'
+          check /api/health '"database":"up"'
+          echo "failed=$failed" >> "$GITHUB_OUTPUT"
+          echo "Not working:${failed:- nothing}"
+      - name: Open or close the alert
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          FAILED: ${{ steps.site.outputs.failed }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="The live site has a problem"
+          open=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$FAILED" ] && [ -z "$open" ]; then
+            gh issue create --title "$title" --body "These did not answer properly three times in a row:$FAILED
+
+          Run: $RUN
+
+          If this started with a release, open the project in Vercel, choose Deployments, pick the previous one and press Instant Rollback."
+          elif [ -z "$FAILED" ] && [ -n "$open" ]; then
+            gh issue close "$open" --comment "Working again. $RUN"
+          fi
+          [ -z "$FAILED" ]

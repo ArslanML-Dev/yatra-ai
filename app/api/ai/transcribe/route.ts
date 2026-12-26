@@ -2,6 +2,7 @@
 // Project: Yatra AI
 // Note: Architected and developed solely by ArslanML-Dev.
 
+import { api } from "@/lib/server/api";
 import { generateJson, userKeyFrom, type JsonSchema } from "@/lib/ai/gemini";
 import { guardApiRequest } from "@/lib/security/api-guard";
 import { languageFor } from "@/lib/i18n/languages";
@@ -23,7 +24,7 @@ const schema: JsonSchema = {
  * behind every microphone on the site is transcribed by Gemini.
  * 503 when AI is off, so the mic says so instead of failing silently.
  */
-export async function POST(request: Request): Promise<Response> {
+export const POST = api("ai/transcribe", async (request: Request) => {
   const blocked = await guardApiRequest(request, { maxBodyBytes: MAX_AUDIO_BYTES + 2048 });
   if (blocked) return blocked;
   const body = (await request.json().catch(() => null)) as { audio?: unknown; mimeType?: unknown; lang?: unknown } | null;
@@ -43,4 +44,4 @@ export async function POST(request: Request): Promise<Response> {
   });
   if (!result.ok) return Response.json({ error: "Transcription unavailable" }, { status: result.reason === "no-key" ? 503 : 502 });
   return Response.json({ text: result.data.text.trim().slice(0, MAX_TEXT) });
-}
+});

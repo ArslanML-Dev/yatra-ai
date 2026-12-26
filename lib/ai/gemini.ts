@@ -3,10 +3,11 @@
 // Note: Architected and developed solely by ArslanML-Dev.
 
 import "server-only";
-import { createHash } from "node:crypto";
 import { env } from "@/config/env";
 import { countUsage } from "@/lib/usage/record";
 import { takeSharedSlot } from "@/lib/security/shared-limit";
+import { cacheGet, cacheKey, cacheSet, once } from "@/lib/cache/shared-cache";
+import { createBreaker } from "@/lib/server/breaker";
 
 /**
  * The ONE place the app talks to Gemini. Every call gets: a schema
@@ -64,8 +65,9 @@ interface CallOptions {
 const DEFAULT_MODEL = "gemini-3.1-flash-lite";
 const DEFAULT_BASE_URL = "https://generativelanguage.googleapis.com/v1beta";
 const DEFAULT_TIMEOUT_MS = 15_000;
-const CACHE_TTL_MS = 60 * 60 * 1000;
-const CACHE_MAX_ENTRIES = 200;
+const CACHE_SECONDS = 60 * 60;
+/** Gemini's own passing trouble, worth one more try. */
+const PASSING = new Set([500, 502, 503]);
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_CALLS = 20;
 // Backstop when the per-user key is spoofed or rotated: caps total paid
@@ -75,8 +77,8 @@ const GLOBAL_KEY = "*";
 
 // The cache is per server. The limits are kept here and in the counter all
 // servers share (lib/security/shared-limit.ts).
-const cache = new Map<string, { value: unknown; expiresAt: number }>();
 const callLog = new Map<string, number[]>();
+const breaker = createBreaker();
 
 /** Recursively checks a parsed value against our schema subset. */
 export function matchesSchema(value: unknown, schema: JsonSchema): boolean {
@@ -131,22 +133,6 @@ export function userKeyFrom(request: Request): string {
   return ip?.trim() || "anonymous";
 }
 
-function readCache(key: string): unknown {
-  const hit = cache.get(key);
-  if (!hit) return undefined;
-  if (hit.expiresAt < Date.now()) {
-    cache.delete(key);
-    return undefined;
-  }
-  return hit.value;
-}
-
-function writeCache(key: string, value: unknown): void {
-  // Map keeps insertion order, so the first key is the oldest.
-  if (cache.size >= CACHE_MAX_ENTRIES) cache.delete(cache.keys().next().value!);
-  cache.set(key, { value, expiresAt: Date.now() + CACHE_TTL_MS });
-}
-
 /** Calls by `key` inside the current window (also prunes old entries). */
 function recentCalls(key: string, now: number): number[] {
   const recent = (callLog.get(key) ?? []).filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
@@ -187,9 +173,9 @@ function partsText(parts: Part[]): string {
 }
 
 /**
- * Shared core: cache lookup, rate limit, POST with timeout, then
- * `parse` turns the raw response into the result (or a failure). Only
- * successful results are cached.
+ * Shared core: cache lookup, then one call to Gemini however many people are
+ * waiting for the same answer. Only successful results are cached. Voice and
+ * pictures never leave this server's memory.
  */
 async function postGenerate<T>(
   options: CallOptions,
@@ -200,32 +186,57 @@ async function postGenerate<T>(
   if (!apiKey) return { ok: false, reason: "no-key" };
 
   const model = env.GEMINI_MODEL || DEFAULT_MODEL;
-  const cacheKey = createHash("sha256")
-    .update(JSON.stringify([model, options.prompt, extraBody, options.media?.data ?? ""]))
-    .digest("hex");
-  const cached = readCache(cacheKey);
-  if (cached !== undefined) return { ok: true, data: cached as T, cached: true };
+  const key = cacheKey("ai", model, options.prompt, extraBody, options.media?.data ?? "");
+  const ownOnly = options.media !== undefined;
+  const kept = await cacheGet<T>(key, ownOnly);
+  if (kept !== undefined) return { ok: true, data: kept, cached: true };
 
-  if (!(await takeRateLimitSlot(options.userKey))) return { ok: false, reason: "rate-limited" };
+  return once(key, async () => {
+    // While Gemini is down, answer from the rules at once and don't use up anyone's allowance.
+    if (!breaker.allows()) return { ok: false, reason: "network" };
+    if (!(await takeRateLimitSlot(options.userKey))) return { ok: false, reason: "rate-limited" };
+    const result = await askGemini(model, apiKey, options, extraBody, parse);
+    if (result.ok) await cacheSet(key, result.data, CACHE_SECONDS, ownOnly);
+    return result;
+  });
+}
 
+/** POST with timeout, then `parse` turns the reply into the result (or a failure). */
+async function askGemini<T>(
+  model: string,
+  apiKey: string,
+  options: CallOptions,
+  extraBody: Record<string, unknown>,
+  parse: (body: unknown) => GeminiResult<T>,
+): Promise<GeminiResult<T>> {
   const baseUrl = env.GEMINI_BASE_URL || DEFAULT_BASE_URL;
-  let res: Response;
-  try {
-    res = await fetch(`${baseUrl}/models/${model}:generateContent`, {
+  const signal = AbortSignal.timeout(options.timeoutMs ?? DEFAULT_TIMEOUT_MS);
+  const send = () =>
+    fetch(`${baseUrl}/models/${model}:generateContent`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
       body: JSON.stringify({
         contents: [{ role: "user", parts: [{ text: options.prompt }, ...(options.media ? [{ inlineData: options.media }] : [])] }],
         ...extraBody,
       }),
-      signal: AbortSignal.timeout(options.timeoutMs ?? DEFAULT_TIMEOUT_MS),
+      signal,
     });
+  let res: Response;
+  try {
+    res = await send();
+    if (PASSING.has(res.status)) {
+      await new Promise((done) => setTimeout(done, 300 + Math.random() * 400));
+      res = await send();
+    }
   } catch (error) {
+    breaker.report(false);
     const timedOut = error instanceof Error && error.name === "TimeoutError";
     console.warn(`[gemini] request failed: ${timedOut ? "timeout" : "network"}`);
     await countUsage("error", timedOut ? "ai timeout" : "ai network");
     return { ok: false, reason: timedOut ? "timeout" : "network" };
   }
+  // 429 is Google's own limit: resting is the right answer to that too.
+  breaker.report(res.status < 500 && res.status !== 429);
 
   if (!res.ok) {
     // Log status only — never the request (it carries the key header).
@@ -241,8 +252,7 @@ async function postGenerate<T>(
     return { ok: false, reason: "bad-json" };
   }
   const result = parse(body);
-  if (result.ok) writeCache(cacheKey, result.data);
-  else await countUsage("error", `ai ${result.reason}`);
+  if (!result.ok) await countUsage("error", `ai ${result.reason}`);
   return result;
 }
 

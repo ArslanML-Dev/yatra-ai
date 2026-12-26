@@ -2,6 +2,9 @@
 // Project: Yatra AI
 // Note: Architected and developed solely by ArslanML-Dev.
 
+import { cached, cacheKey } from "@/lib/cache/shared-cache";
+import { haversineDistanceKm } from "@/lib/geo/distance";
+import { api } from "@/lib/server/api";
 import { NextResponse } from "next/server";
 import type { EssentialCategory, EssentialPOI } from "@/types/essentials";
 import { env } from "@/config/env";
@@ -55,6 +58,9 @@ interface LocationIQResult {
   address?: { name?: string; road?: string; house_number?: string };
   distance?: number;
 }
+
+/** Shops and hospitals rarely move. */
+const KEEP_SECONDS = 6 * 60 * 60;
 
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -126,7 +132,7 @@ async function queryCategory(
     .filter((poi): poi is EssentialPOI => poi !== null);
 }
 
-export async function GET(request: Request): Promise<Response> {
+export const GET = api("nearby-essentials", async (request: Request) => {
   const blocked = await guardApiRequest(request);
   if (blocked) return blocked;
   const apiKey = env.LOCATIONIQ_API_KEY;
@@ -159,11 +165,17 @@ export async function GET(request: Request): Promise<Response> {
 
   try {
     const results: EssentialPOI[] = [];
+    let asked = 0;
     // Sequential with a small gap, not Promise.all — the free tier caps
     // at 2 requests/second and up to 6 categories can be active at once.
     for (let i = 0; i < categories.length; i++) {
-      if (i > 0) await delay(550);
-      results.push(...(await queryCategory(apiKey, lat, lon, radiusMeters, categories[i])));
+      // Asked for the nearest 100 m, so neighbours share an answer and the exact spot stays with us.
+      const at = [Number(lat.toFixed(3)), Number(lon.toFixed(3))] as const;
+      const found = await cached(cacheKey("near", ...at, radiusMeters, categories[i]), KEEP_SECONDS, async () => {
+        if (asked++ > 0) await delay(550);
+        return queryCategory(apiKey, ...at, radiusMeters, categories[i]);
+      });
+      results.push(...found.map((poi) => ({ ...poi, distanceKm: haversineDistanceKm({ lat, lng: lon }, poi.coordinates) })));
     }
     results.sort((a, b) => a.distanceKm - b.distanceKm);
     return NextResponse.json({ results });
@@ -173,4 +185,4 @@ export async function GET(request: Request): Promise<Response> {
       { status: 502 },
     );
   }
-}
+});
