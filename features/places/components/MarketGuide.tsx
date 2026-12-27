@@ -5,7 +5,8 @@
 // Note: Architected and developed solely by ArslanML-Dev.
 
 import { useId, useState } from "react";
-import { ASK_HANDWORK, BARGAINING, findsAt, judgePrice, LUCKNOW_FINDS, MARKET_WARNINGS, WARNINGS_SOURCE, type Find } from "@/lib/data/lucknow-finds";
+import { CheatedHelp } from "@/components/layout/CheatedHelp";
+import { ASK_HANDWORK, BARGAINING, findsAt, judgePrice, LUCKNOW_FINDS, MAKERS, MARKET_WARNINGS, WARNINGS_SOURCE, type Find } from "@/lib/data/lucknow-finds";
 
 const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 const sourceLink = "underline underline-offset-4";
@@ -41,6 +42,18 @@ export function MarketGuide({ marketId }: { marketId?: string }) {
 
       {priced.length > 0 && <PriceCheck finds={priced} />}
 
+      {finds.some((f) => f.id === MAKERS.findId) && (
+        <div>
+          <h3 className="font-display text-xl text-navy-900">Buy from the women who stitch it</h3>
+          <p className="mt-2">{MAKERS.about}</p>
+          <p className="mt-1">{MAKERS.where} <a href={`tel:${MAKERS.phone}`} className={`inline-flex min-h-11 items-center font-semibold text-saffron-600 ${sourceLink}`}>Call {MAKERS.phoneLabel}</a></p>
+          <p className="text-ink-soft">{MAKERS.caution}</p>
+          <a href={MAKERS.source.url} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 items-center text-sm text-ink-soft ${sourceLink}`}>
+            Source: {MAKERS.source.name}
+          </a>
+        </div>
+      )}
+
       <div>
         <h3 className="font-display text-xl text-navy-900">Watch out for</h3>
         <ul className="mt-2 flex list-disc flex-col gap-2 pl-5">
@@ -57,6 +70,8 @@ export function MarketGuide({ marketId }: { marketId?: string }) {
           <span className="block text-ink-soft">“{ASK_HANDWORK.say}” means “{ASK_HANDWORK.en}”</span>
         </p>
       </div>
+
+      <CheatedHelp keep="Keep the bill, the shop's name and a photo of what you bought. Ask the shop for a refund first." />
     </div>
   );
 }

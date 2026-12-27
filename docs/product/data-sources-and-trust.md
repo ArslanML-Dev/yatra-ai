@@ -22,10 +22,11 @@ rather than stated as settled fact.
 
 ## Deliberately omitted
 
-- **SEWA Chikankari** was researched and dropped entirely. Two similarly-named
+- **SEWA Chikankari** has no place entry or map pin. Two similarly-named
   entities exist (the original women-artisans' NGO vs. a commercially-reviewed
   "Seva Chikan" store), and no single current, verifiable address could be confirmed
-  for the genuine outlet. Rather than publish a guessed pin, it was left out.
+  for the genuine outlet. Since 27 Dec 2026 the market guide names its office and phone
+  number, which two craft directories agree on, and tells visitors to call first.
 - **Opening hours, ticket prices, and event schedules** are not shown anywhere in this
   build. Every place they were mentioned in secondary sources, those sources
   disagreed with each other (e.g. Gomti Riverfront Park's hours) or came from a single

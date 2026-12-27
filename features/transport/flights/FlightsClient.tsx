@@ -12,6 +12,7 @@ import { Icon } from "@/components/ui/Icon";
 import { SuggestBox } from "@/features/transport/components/SuggestBox";
 import { suggest } from "@/features/transport/trains/journey";
 import { haversineDistanceKm } from "@/lib/geo/distance";
+import { FlightPlanB } from "@/features/transport/plan-b/PlanB";
 import { AIRPORT_BOARD, LucknowFlights } from "./LucknowFlights";
 import { airlineOf, currentLeg, parseFlightNo, phase, ticketNo, type Airport, type FlightNo, type Plane } from "./flight";
 
@@ -208,7 +209,7 @@ export function FlightsClient({ landing }: { landing: ReactNode }) {
   return (
     <div>
       <nav aria-label="On this page" className="flex flex-wrap gap-x-6 text-lg font-semibold">
-        {[["direct", "Direct flights"], ["track", "Follow a flight"], ["landing", "When you land"], ["near", "Planes around an airport"]].map(([id, label]) => (
+        {[["direct", "Direct flights"], ["track", "Follow a flight"], ["plan-b", "Delayed or cancelled"], ["landing", "When you land"], ["near", "Planes around an airport"]].map(([id, label]) => (
           <a key={id} href={`#${id}`} className="flex min-h-11 items-center text-navy-900 underline decoration-saffron-600 underline-offset-8">{label}</a>
         ))}
       </nav>
@@ -239,6 +240,12 @@ export function FlightsClient({ landing }: { landing: ReactNode }) {
       </form>
 
       {flight && airports.length > 0 && <Flight key={flight.icao + flight.number} flight={flight} airports={airports} />}
+      </section>
+
+      <section id="plan-b" aria-labelledby="plan-b-h" className="mt-14 scroll-mt-24">
+        <h2 id="plan-b-h" className="text-h3 text-navy-900">Flight delayed or cancelled?</h2>
+        <p className="mt-1 max-w-2xl text-ink-soft">What the airline must give you, before you accept less.</p>
+        <FlightPlanB />
       </section>
 
       <section id="landing" aria-labelledby="landing-h" className="mt-14 scroll-mt-24">

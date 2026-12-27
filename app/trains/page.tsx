@@ -4,6 +4,7 @@
 
 import type { Metadata } from "next";
 import { WorldHead } from "@/components/world/WorldHead";
+import { TrainPlanB } from "@/features/transport/plan-b/PlanB";
 import { TrainsClient } from "@/features/transport/trains/TrainsClient";
 
 export const metadata: Metadata = {
@@ -19,6 +20,7 @@ export default function TrainsPage() {
       </WorldHead>
       <div className="mx-auto max-w-5xl px-6 py-8 md:py-14">
         <TrainsClient />
+        <TrainPlanB />
       </div>
     </>
   );
