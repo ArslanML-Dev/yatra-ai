@@ -11,6 +11,7 @@ import { MetroCompare } from "@/features/transport/components/MetroCompare";
 import { wikipediaPages } from "@/lib/ai/wikipedia";
 import { Icon } from "@/components/ui/Icon";
 import type { IconName } from "@/components/ui/icon-paths";
+import { CheatedHelp } from "@/components/layout/CheatedHelp";
 import { CultureNotes } from "@/components/culture/CultureNotes";
 import { WorldHead } from "@/components/world/WorldHead";
 
@@ -137,6 +138,9 @@ export default async function TransportPage() {
                 </li>
               ))}
             </ul>
+          </div>
+          <div className="mt-6">
+            <CheatedHelp keep="Note the vehicle number, the time and what you paid. For an app cab, complain in the app first." />
           </div>
         </section>
 

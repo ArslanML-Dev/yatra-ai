@@ -4,6 +4,7 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 
 ## Contents
 
+- [0.20.0 - 2026-12-27](#0200---2026-12-27)
 - [0.19.0 - 2026-12-27](#0190---2026-12-27)
 - [0.18.0 - 2026-12-27](#0180---2026-12-27)
 - [0.17.0 - 2026-12-27](#0170---2026-12-27)
@@ -26,6 +27,13 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 - [0.3.0 - 2026-12-18](#030---2026-12-18)
 - [0.2.0 - 2026-12-18](#020---2026-12-18)
 - [0.1.0 - 2026-12-17](#010---2026-12-17)
+
+## [0.20.0] - 2026-12-27
+
+### Added
+- Trains and Flights: what to do when yours is late, cancelled or overbooked, what you are owed, and other ways to go. The train part works offline.
+- Six of the busiest places suggest a quieter one, and can swap it into your trip.
+- Market guide: how to buy from the embroiderers' own association, and who to call if you were cheated. The same numbers are on the fares page.
 
 ## [0.19.0] - 2026-12-27
 

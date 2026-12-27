@@ -77,6 +77,17 @@ export const LUCKNOW_FINDS: Find[] = [
   },
 ];
 
+/** The embroiderers' own organisation, so more of the price reaches them. */
+export const MAKERS = {
+  findId: "chikankari",
+  about: "SEWA Lucknow is an association of chikan workers, registered in 1984. It sells its members' work without middlemen.",
+  where: "Its office is in Brahm Nagar, Sitapur Road.",
+  phone: "+915222743259",
+  phoneLabel: "0522 274 3259",
+  caution: "Call before you go, because these details come from craft directories. Shops named “Seva” or “Sewa Chikan” may be a different business.",
+  source: { name: "Grace's List, a directory of craft groups", url: "https://lucknow.graceslist.org/directory/listing/sewa-lucknow" },
+};
+
 /** What goes wrong for visitors in these markets, and what to do about it. */
 export const MARKET_WARNINGS: string[] = [
   "A driver offers to take you to the “best chikan shop”. The shop often pays the driver, and that is added to your price. Choose the shop yourself.",

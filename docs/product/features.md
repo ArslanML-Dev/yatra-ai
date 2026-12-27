@@ -86,12 +86,15 @@ From anywhere in India to anywhere in India: up to three road routes, walking an
 
 `/trains` finds trains between stations, lists every stop, and on board uses GPS to show the next stop and sound an alarm before yours. Live delays need `RAILRADAR_API_KEY`. `/flights` lists direct flights to and from Lucknow by city and airline, follows a plane's live position and says what to do after landing. The flight list comes from route records, so it is not a timetable.
 
+Both pages answer "it's late or cancelled": what to do first, what you are owed and by when, and other ways to go. The rules are the railway's and DGCA's, kept in one file with the date they were checked.
+
 - Code: `features/transport/trains/`, `features/transport/flights/`
+- Late or cancelled: `features/transport/plan-b/`, `tests/real-problems.test.ts`
 - Data: `scripts/build-travel-data.mjs`, `scripts/lucknow-flights.mjs`
 
 ## Places and audio guide
 
-Place pages with history, best time, directions and a spoken story.
+Place pages with history, best time, directions and a spoken story. Six of the busiest places suggest a quieter one, which can be swapped into the trip (`lib/data/quieter-places.ts`).
 
 - Code: `features/places/`, `features/audio-guide/`
 

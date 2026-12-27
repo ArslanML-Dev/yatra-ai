@@ -13,6 +13,7 @@ import { SavedToggle } from "./SavedToggle";
 import { PlaceImage } from "./PlaceImage";
 import { findsAt } from "@/lib/data/lucknow-finds";
 import { MarketGuide } from "./MarketGuide";
+import { QuieterChoice } from "./QuieterChoice";
 import { AskAboutPlace } from "./AskAboutPlace";
 
 export function PlaceDetail({ place, allPlaces }: { place: Place; allPlaces: Place[] }) {
@@ -84,6 +85,8 @@ export function PlaceDetail({ place, allPlaces }: { place: Place; allPlaces: Pla
               </ul>
             </section>
           )}
+
+          <QuieterChoice place={place} allPlaces={allPlaces} />
 
           {findsAt(place.id).length > 0 && (
             <section>
