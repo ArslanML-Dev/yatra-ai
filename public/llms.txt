@@ -1,0 +1,27 @@
+# Yatra AI
+
+> A personalised AI travel companion for India, starting with Lucknow. Write one sentence about your trip and get a day-by-day plan you can change.
+
+Made by Arslan Khan (https://arslan-portfolio-dusky.vercel.app). Free to use, no account needed. Fares and hotel prices are typical figures, so check them before you pay.
+
+## Plan
+- [Plan a trip](https://yatra-ai-xi.vercel.app/plan): a plan from your time, mood, food and budget
+- [Hotels](https://yatra-ai-xi.vercel.app/hotels): where to stay by area or near a monument
+- [With kids](https://yatra-ai-xi.vercel.app/kids): parks, pools, the zoo and family sights
+
+## Explore Lucknow
+- [All places](https://yatra-ai-xi.vercel.app/explore): heritage, food, shopping, parks and culture
+- [Heritage](https://yatra-ai-xi.vercel.app/explore/heritage)
+- [Food](https://yatra-ai-xi.vercel.app/explore/food)
+- [Map](https://yatra-ai-xi.vercel.app/map): every place on one map
+
+## Get around
+- [Getting around](https://yatra-ai-xi.vercel.app/transport): reaching the city and fair auto and cab fares
+- [Metro tours](https://yatra-ai-xi.vercel.app/metro): walks from Red Line stations
+- [Trains](https://yatra-ai-xi.vercel.app/trains): trains between stations and every stop
+- [Flights](https://yatra-ai-xi.vercel.app/flights): direct flights to and from Lucknow
+
+## Help
+- [Nearby essentials](https://yatra-ai-xi.vercel.app/essentials): medical stores, hospitals and shops near you
+- [Emergency SOS](https://yatra-ai-xi.vercel.app/sos): alert family and call the right service
+- [Privacy](https://yatra-ai-xi.vercel.app/privacy)
