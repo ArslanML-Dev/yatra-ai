@@ -92,6 +92,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </clipPath>
         </svg>
         <AppProviders>
+          <a
+            href="#main"
+            className="fixed left-4 top-3 z-[2000] -translate-y-24 rounded-lg bg-navy-900 px-4 py-3 font-semibold text-ivory focus:translate-y-0"
+          >
+            Skip to content
+          </a>
           <NavBar />
           <SectionTabs />
           <SiteMotion />

@@ -4,6 +4,7 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 
 ## Contents
 
+- [0.21.0 - 2026-12-27](#0210---2026-12-27)
 - [0.20.0 - 2026-12-27](#0200---2026-12-27)
 - [0.19.0 - 2026-12-27](#0190---2026-12-27)
 - [0.18.0 - 2026-12-27](#0180---2026-12-27)
@@ -27,6 +28,12 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 - [0.3.0 - 2026-12-18](#030---2026-12-18)
 - [0.2.0 - 2026-12-18](#020---2026-12-18)
 - [0.1.0 - 2026-12-17](#010---2026-12-17)
+
+## [0.21.0] - 2026-12-27
+
+### Added
+- Forgot password, for accounts made with an email: a link that works once sets a new password and signs out your other devices.
+- Keyboard users can skip the menu and go straight to the page.
 
 ## [0.20.0] - 2026-12-27
 

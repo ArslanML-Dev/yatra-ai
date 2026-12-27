@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import { accountStore, authenticate, signOut, type SignInFailure } from "../lib/account";
-import { emailAuth, googleSignInEnabled, signInWithGoogle } from "../lib/supabase-auth";
+import { emailAuth, googleSignInEnabled, sendResetLink, signInWithGoogle } from "../lib/supabase-auth";
 import { AccountSecurity } from "./AccountSecurity";
 import { CodeForm } from "./CodeForm";
 import { Icon } from "@/components/ui/Icon";
@@ -45,6 +45,19 @@ export function AccountSection({ compact = false }: { compact?: boolean } = {}) 
     setBusy(true);
     await enter();
     setBusy(false);
+  }
+
+  async function forgot() {
+    setNotice(null);
+    if (!/^\S+@\S+\.\S+$/.test(username.trim())) {
+      setFailed({ error: "Type your email above first, then tap Forgot password.", field: "username" });
+      return;
+    }
+    setBusy(true);
+    const { error, notice } = await sendResetLink(username.trim());
+    setBusy(false);
+    setFailed(error ? { error } : null);
+    setNotice(notice ?? null);
   }
 
   if (account) {
@@ -177,6 +190,11 @@ export function AccountSection({ compact = false }: { compact?: boolean } = {}) 
         <button type="submit" disabled={busy} className="min-h-12 rounded-xl bg-navy-900 font-semibold text-ivory disabled:opacity-60">
           {busy ? "Please wait…" : signup ? "Create account" : "Log in"}
         </button>
+        {!signup && method === "email" && (
+          <button type="button" disabled={busy} onClick={() => void forgot()} className="min-h-11 text-sm font-semibold text-saffron-600 underline-offset-2 hover:underline">
+            Forgot password?
+          </button>
+        )}
       </form>
         </>
       ) : (
