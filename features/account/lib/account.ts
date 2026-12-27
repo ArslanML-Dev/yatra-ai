@@ -82,10 +82,14 @@ export async function authenticate(action: "signup" | "login", username: string,
   return null;
 }
 
-/** Turns a Google or email sign-in (Supabase token) into a Yatra session. */
-export async function linkAccount(accessToken: string, label: string, code = ""): Promise<SignInFailure | null> {
+/**
+ * Turns a Google or email sign-in (Supabase token) into a Yatra session.
+ * After a password reset, `closeOthers` signs out every other device.
+ */
+export async function linkAccount(accessToken: string, label: string, code = "", closeOthers = false): Promise<SignInFailure | null> {
   const res = await post({ action: "link", accessToken, code, device: deviceId() });
   if (!res.ok) return failure(res.body);
+  if (closeOthers) await closeDevices({ others: true });
   await adoptAccount(label);
   return null;
 }

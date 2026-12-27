@@ -123,6 +123,45 @@ export async function emailAuth(mode: "signup" | "login", email: string, passwor
   return linkAccount(body.access_token, body.user?.email ?? email, code);
 }
 
+/**
+ * Emails a link that sets a new password. It works once and expires. The answer is the same
+ * for every address, so it never says who has an account; only a lost connection is an error.
+ */
+export async function sendResetLink(email: string): Promise<{ error?: string; notice?: string }> {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/recover?redirect_to=${encodeURIComponent(callbackUrl())}`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ email }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (res.status >= 500) return { error: "We couldn't send a link right now. Try again in a few minutes." };
+  } catch {
+    return { error: "You seem to be offline. Try again when you have signal." };
+  }
+  return { notice: `If ${email} has an account, a link to set a new password is on its way. It works once. If nothing arrives in a few minutes, check spam, or use Google if this is a Google address.` };
+}
+
+/** Sets the new password with the token from the emailed link. Returns what went wrong, or null. */
+export async function setNewPassword(accessToken: string, password: string): Promise<string | null> {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+      method: "PUT",
+      headers: { ...headers, Authorization: `Bearer ${accessToken}` },
+      body: JSON.stringify({ password }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (res.ok) return null;
+    const body = (await res.json().catch(() => ({}))) as { error_code?: string };
+    if (body.error_code === "same_password") return "That is already your password. Choose a different one.";
+    if (body.error_code === "weak_password" || res.status === 422) return "Choose a stronger password of at least 8 characters.";
+    if (res.status === 401 || res.status === 403) return "This link has expired. Ask for a new one from the log-in screen.";
+    return "We couldn't save that password. Try again in a minute.";
+  } catch {
+    return "You seem to be offline. Try again when you have signal.";
+  }
+}
+
 /** Reads the email from a Supabase access token (its payload), for the account label. */
 export function emailFromToken(token: string): string {
   try {

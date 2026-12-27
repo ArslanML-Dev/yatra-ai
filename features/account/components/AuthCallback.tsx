@@ -3,14 +3,18 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { linkAccount } from "../lib/account";
-import { emailFromToken, finishAdminSignIn } from "../lib/supabase-auth";
+import { emailFromToken, finishAdminSignIn, setNewPassword } from "../lib/supabase-auth";
 import { CodeForm } from "./CodeForm";
+import { NewPasswordForm } from "./NewPasswordForm";
 
-/** Where Google sign-in and email confirmation links land. */
+/** Where Google sign-in, email confirmation and password reset links land. */
 export function AuthCallback() {
   const [error, setError] = useState<string | null>(null);
   /** Held while the account asks for its second step; never stored. */
   const [waiting, setWaiting] = useState<string | null>(null);
+  /** The token from a password reset link, until the new password is saved. */
+  const [resetting, setResetting] = useState<string | null>(null);
+  const [wasReset, setWasReset] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.hash.slice(1));
@@ -21,6 +25,10 @@ export function AuthCallback() {
       return;
     }
     history.replaceState(null, "", window.location.pathname);
+    if (params.get("type") === "recovery") {
+      queueMicrotask(() => setResetting(token));
+      return;
+    }
     if (finishAdminSignIn(token)) return;
     void linkAccount(token, emailFromToken(token)).then((e) => {
       if (e?.needsCode) setWaiting(token);
@@ -28,12 +36,24 @@ export function AuthCallback() {
     });
   }, []);
 
+  async function saveNewPassword(token: string, password: string): Promise<string | null> {
+    const problem = await setNewPassword(token, password);
+    if (problem) return problem;
+    setWasReset(true);
+    setResetting(null);
+    const e = await linkAccount(token, emailFromToken(token), "", true);
+    if (e?.needsCode) setWaiting(token);
+    else if (e) setError("Your new password is saved. Go back and log in with it.");
+    return null;
+  }
+
+  if (resetting) return <NewPasswordForm email={emailFromToken(resetting)} onSave={(password) => saveNewPassword(resetting, password)} />;
   if (waiting) {
     return (
       <>
         <h1 className="font-display text-h3 text-navy-900">One more step</h1>
         <div className="mt-4 text-left">
-          <CodeForm onCode={async (code) => (await linkAccount(waiting, emailFromToken(waiting), code))?.error ?? null} />
+          <CodeForm onCode={async (code) => (await linkAccount(waiting, emailFromToken(waiting), code, wasReset))?.error ?? null} />
         </div>
       </>
     );
