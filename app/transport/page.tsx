@@ -8,7 +8,6 @@ import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { PlaceCard } from "@/features/places/components/PlaceCard";
 import { FareEstimator } from "@/features/transport/components/FareEstimator";
 import { MetroCompare } from "@/features/transport/components/MetroCompare";
-import { wikipediaPages } from "@/lib/ai/wikipedia";
 import { Icon } from "@/components/ui/Icon";
 import type { IconName } from "@/components/ui/icon-paths";
 import { CheatedHelp } from "@/components/layout/CheatedHelp";
@@ -62,11 +61,11 @@ const ARRIVE = [
 ];
 
 const AROUND = [
-  { icon: "metro" as IconName, title: "Metro", wiki: "Lucknow Metro", body: "One line (Red Line) from the airport through Charbagh, Hazratganj and up to Munshi Pulia. Fares about ₹10–60, clean and air-conditioned. Best for long north–south trips." },
-  { icon: "auto" as IconName, title: "Auto-rickshaw", wiki: "Auto rickshaw", body: "Everywhere, for short and medium hops. Meters are rarely used: agree the price first. Shared autos on main roads cost far less." },
-  { icon: "auto" as IconName, title: "E-rickshaw", wiki: "Electric rickshaw", body: "Cheap shared rides on fixed routes, perfect for the old city (Chowk, Aminabad, Imambaras). Pay per seat." },
-  { icon: "car" as IconName, title: "App cabs and bike taxis", wiki: "Taxicabs of India", body: "Uber, Ola and Rapido work across the city. The app price is a good honest reference even if you then take an auto." },
-  { icon: "walk" as IconName, title: "On foot", wiki: "Husainabad Clock Tower", body: "Old Lucknow is best walked: Bara Imambara, Rumi Darwaza, Chota Imambara and the clock tower are a short stroll apart." },
+  { icon: "metro" as IconName, title: "Metro", body: "One line (Red Line) from the airport through Charbagh, Hazratganj and up to Munshi Pulia. Fares about ₹10–60, clean and air-conditioned. Best for long north–south trips." },
+  { icon: "auto" as IconName, title: "Auto-rickshaw", body: "Everywhere, for short and medium hops. Meters are rarely used: agree the price first. Shared autos on main roads cost far less." },
+  { icon: "auto" as IconName, title: "E-rickshaw", body: "Cheap shared rides on fixed routes, perfect for the old city (Chowk, Aminabad, Imambaras). Pay per seat." },
+  { icon: "car" as IconName, title: "App cabs and bike taxis", body: "Uber, Ola and Rapido work across the city. The app price is a good honest reference even if you then take an auto." },
+  { icon: "walk" as IconName, title: "On foot", body: "Old Lucknow is best walked: Bara Imambara, Rumi Darwaza, Chota Imambara and the clock tower are a short stroll apart." },
 ];
 
 const SCAM_TIPS = [
@@ -81,7 +80,6 @@ const SCAM_TIPS = [
 export default async function TransportPage() {
   const provider = getPlaceProvider("lucknow");
   const [hubs, all] = await Promise.all([provider.getPlacesByCategory("lucknow", "transport"), provider.getAllPlaces("lucknow")]);
-  const photos = await wikipediaPages(AROUND.map((m) => m.wiki));
   const spots = [...hubs, ...all.filter((p) => p.category !== "transport")].map((p) => ({ id: p.id, name: p.name, coordinates: p.coordinates }));
 
   return (
@@ -149,11 +147,6 @@ export default async function TransportPage() {
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {AROUND.map((m) => (
               <div key={m.title} className="overflow-hidden rounded-2xl border border-sandstone-200 bg-white">
-                {photos.get(m.wiki)?.image && (
-                  // Wikipedia's free-licensed lead photo for this mode of transport.
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={photos.get(m.wiki)!.image} alt={m.title} loading="lazy" className="h-36 w-full object-cover" />
-                )}
                 <div className="p-5">
                 <p className="flex items-center gap-2 font-display text-lg text-navy-900">
                   <Icon name={m.icon} className="h-6 w-6 text-saffron-600" />

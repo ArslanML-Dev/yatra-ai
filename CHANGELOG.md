@@ -47,6 +47,7 @@ Ready for more visitors.
 - A tab left open during a release reloads itself once instead of showing an error.
 - iPhones no longer zoom the page when a small text field is tapped.
 - The Gomti Riverfront photo is now credited.
+- Rides and fares no longer shows photos picked by Wikipedia; one of them was from Manila, not Lucknow.
 
 ## [0.21.0] - 2026-12-27
 
