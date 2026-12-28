@@ -22,7 +22,6 @@ import android.telephony.SmsManager;
 import android.view.WindowManager;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import androidx.core.content.ContextCompat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -87,7 +86,8 @@ public class SosActivity extends Activity {
         places = (LocationManager) getSystemService(LOCATION_SERVICE);
         IntentFilter filter = new IntentFilter(SENT);
         filter.addDataScheme("sos");
-        ContextCompat.registerReceiver(this, onSent, filter, ContextCompat.RECEIVER_NOT_EXPORTED);
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(onSent, filter, Context.RECEIVER_NOT_EXPORTED);
+        else registerReceiver(onSent, filter);
         setup = SosStore.read(this);
         readWhat(getIntent());
 
