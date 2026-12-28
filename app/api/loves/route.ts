@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import { api } from "@/lib/server/api";
@@ -8,7 +8,7 @@ import { sessionToken } from "@/lib/db/sessions";
 import { setLoves } from "@/lib/db/picks-db";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
 
-/** POST { places: string[], on } counts the signed-in traveller's hearts on Yatra's own places. Always 204: saving works without it. */
+/** POST { places: string[], on } counts the signed-in traveller's hearts on Yatranama's own places. Always 204: saving works without it. */
 export const POST = api("loves", async (request: Request) => {
   const blocked = await guardApiRequest(request, { maxBodyBytes: 8192 });
   if (blocked) return blocked;

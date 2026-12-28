@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 "use client";
@@ -258,7 +258,7 @@ export function ExpenseSplitter({ tripId }: { tripId: string }) {
               </a>
             </div>
             <p className="mt-2 text-xs text-ink-soft">
-              &quot;Pay with UPI&quot; opens your UPI app with the amount filled in. You confirm the payment there; Yatra AI never touches money.
+              &quot;Pay with UPI&quot; opens your UPI app with the amount filled in. You confirm the payment there; Yatranama never touches money.
             </p>
           </div>
         </>

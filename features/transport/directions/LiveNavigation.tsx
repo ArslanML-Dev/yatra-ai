@@ -1,7 +1,7 @@
 "use client";
 
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
@@ -106,7 +106,7 @@ function useClock(on: boolean, minutes: number): string {
 }
 
 /**
- * Turn-by-turn navigation on Yatra's own map. Follows live GPS, moves the
+ * Turn-by-turn navigation on Yatranama's own map. Follows live GPS, moves the
  * arrow, shows the next turn with its distance, speaks it, and re-plans
  * the route if you go off it. "Preview" drives the route on screen, for
  * trying it before you leave (or demoing it indoors).

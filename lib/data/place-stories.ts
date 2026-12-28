@@ -1,10 +1,10 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 /**
  * The story of every place, in English and Hindi, from the facts in the place
- * data. Each one is recorded in Yatra's voices under public/voice, so it plays
+ * data. Each one is recorded in Yatranama's voices under public/voice, so it plays
  * at once, at any hour, with no AI quota. After changing a text, run
  * scripts/voice/record.py: a story without a recording falls back to the
  * online narrator.

@@ -1,9 +1,10 @@
 # Changelog
 
-All notable changes to Yatra AI. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
+All notable changes to Yatranama, called Yatra AI until 0.26. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
 ## Contents
 
+- [0.27.0 - 2026-12-28](#0270---2026-12-28)
 - [0.26.0 - 2026-12-28](#0260---2026-12-28)
 - [0.25.0 - 2026-12-28](#0250---2026-12-28)
 - [0.24.0 - 2026-12-28](#0240---2026-12-28)
@@ -33,6 +34,12 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 - [0.3.0 - 2026-12-18](#030---2026-12-18)
 - [0.2.0 - 2026-12-18](#020---2026-12-18)
 - [0.1.0 - 2026-12-17](#010---2026-12-17)
+
+## [0.27.0] - 2026-12-28
+
+### Changed
+- Yatra AI is now Yatranama. A "nama" is a chronicle, as in Akbarnama, so the name means the chronicle of a journey. The link, saved trips and accounts stay as they were.
+- A logo: the pillar between two cusped arches makes a Y and holds up a gold dome. It is in the header, the browser tab, share pictures and the app icon.
 
 ## [0.26.0] - 2026-12-28
 

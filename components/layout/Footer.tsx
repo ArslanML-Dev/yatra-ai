@@ -25,6 +25,7 @@ export function Footer() {
         <div>
           <span className="text-ivory"><Wordmark /></span>
           <p className="mt-5 font-semibold text-ivory">Your personalised AI travel companion</p>
+          <p translate="no" className="mt-1 text-body-sm">Formerly Yatra AI</p>
           <p className="mt-3 max-w-sm text-body-sm">
             Everything you need to explore India, in one place. Discover the city, find a hotel,
             plan days that fit your time, ride at fair prices, and get help fast if something goes wrong.
@@ -73,7 +74,7 @@ export function Footer() {
               <li key={href}><Link href={href} className="inline-flex min-h-10 items-center hover:text-ivory">{label}</Link></li>
             ))}
           </ul>
-          <p>© 2026 Yatra AI. All rights reserved. Made in India</p>
+          <p>© 2026 Yatranama. All rights reserved. Made in India</p>
           <p className="text-ivory/50">
             Designed and built in Lucknow by ArslanML-Dev · Maps ©{" "}
             <a href="https://www.openstreetmap.org/copyright" className="underline-offset-2 hover:underline" target="_blank" rel="noopener noreferrer">

@@ -162,7 +162,7 @@ export function SearchPanel({ autoFocus = false, onNavigate, initialQuery = "" }
       <div className="flex items-center gap-2 rounded-2xl border border-sandstone-200 bg-white pl-4 pr-1 focus-within:border-saffron-500">
         <SearchIcon className="h-5 w-5 shrink-0 text-ink-soft" />
         <label htmlFor={`${listId}-input`} className="sr-only">
-          Search Yatra AI
+          Search Yatranama
         </label>
         <input
           id={`${listId}-input`}
@@ -270,12 +270,12 @@ export function SearchPanel({ autoFocus = false, onNavigate, initialQuery = "" }
             ? `Results: ${results.length + cityResults.length}`
             : !cityReady && asked.length >= 3
               ? "Looking across the city…"
-              : "No place by that name. Ask Yatra below, it understands whole questions."}
+              : "No place by that name. Ask Yatranama below, it understands whole questions."}
         </p>
 
         {answer?.query === query ? (
           <div className="rounded-xl border border-sandstone-200 bg-white p-4" aria-live="polite">
-            <p className="text-ink">{answer.text ?? "Yatra couldn't answer just now. Try the map link below."}</p>
+            <p className="text-ink">{answer.text ?? "Yatranama couldn't answer just now. Try the map link below."}</p>
             {answer.places.length > 0 && (
               <ul className="mt-3 flex flex-wrap gap-2">
                 {answer.places.map((p) => (
@@ -296,7 +296,7 @@ export function SearchPanel({ autoFocus = false, onNavigate, initialQuery = "" }
             disabled={asking}
             className="min-h-12 rounded-lg bg-navy-900 px-4 py-2.5 text-left font-semibold text-ivory disabled:opacity-70"
           >
-            {asking ? "Thinking…" : <>Ask Yatra: &ldquo;{query.trim()}&rdquo;</>}
+            {asking ? "Thinking…" : <>Ask Yatranama: &ldquo;{query.trim()}&rdquo;</>}
           </button>
         )}
         <a

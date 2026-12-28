@@ -1,4 +1,4 @@
-// Yatra AI microphone tap: turns the browser's audio into 16 kHz mono
+// Yatranama microphone tap: turns the browser's audio into 16 kHz mono
 // 16-bit pieces of 64 ms, the format live transcription reads.
 // Author: ArslanML-Dev
 const RATE = 16000;

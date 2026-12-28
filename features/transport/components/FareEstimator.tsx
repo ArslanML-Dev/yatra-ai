@@ -72,7 +72,7 @@ export function FareEstimator({ spots }: { spots: Spot[] }) {
       ) : (
         <p className="mt-4 text-sm text-ink-soft">Choose two different places.</p>
       )}
-      <p className="mt-3 text-xs text-ink-soft">Typical 2026 prices estimated by Yatra AI, not an official tariff. Night rides (after 11 pm) can cost up to 25% more.</p>
+      <p className="mt-3 text-xs text-ink-soft">Typical 2026 prices estimated by Yatranama, not an official tariff. Night rides (after 11 pm) can cost up to 25% more.</p>
     </div>
   );
 }

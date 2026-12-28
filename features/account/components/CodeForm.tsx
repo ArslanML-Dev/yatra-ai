@@ -1,7 +1,7 @@
 "use client";
 
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import { useId, useState, type FormEvent } from "react";

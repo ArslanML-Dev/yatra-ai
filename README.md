@@ -2,7 +2,7 @@
   <a href="https://yatra-ai-xi.vercel.app">
     <picture>
       <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/hero.jpg">
-      <img src="docs/assets/hero.webp" width="100%" alt="Yatra AI: Lucknow, from one sentence. Rumi Darwaza in lights, while the sky goes from evening to night, dawn and day">
+      <img src="docs/assets/hero.webp" width="100%" alt="Yatranama: India, starting with Lucknow. Rumi Darwaza in lights, while the sky goes from evening to night, dawn and day">
     </picture>
   </a>
 </p>
@@ -15,7 +15,7 @@
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
-I live in Lucknow. If you don't, planning a trip here means hours of tabs before you even know which places are near each other. Yatra AI is your personalised AI travel companion: you write one sentence, the way you'd text a friend, and get a day-by-day plan you can change. An early version was built for Smart India Hackathon 2026, and I'm still building it.
+I live in Lucknow. If you don't, planning a trip here means hours of tabs before you even know which places are near each other. Yatranama (formerly Yatra AI) is a personalised AI travel companion for India, starting with Lucknow: you write one sentence, the way you'd text a friend, and get a day-by-day plan you can change. An early version was built for Smart India Hackathon 2026, and I'm still building it.
 
 <h3 align="center">
   <picture>

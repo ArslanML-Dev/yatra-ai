@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 export const REMOVE_VERBS = ["remove", "drop", "delete", "cut", "skip"];

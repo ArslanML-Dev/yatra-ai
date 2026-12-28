@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import { languageFor } from "@/lib/i18n/languages";
@@ -33,7 +33,7 @@ function noteFallback(lang: string) {
 
 /**
  * Speaks `english` in the chosen language: `localized` text when given, else
- * a Gemini translation. Yatra's narrator reads it (the device voice for
+ * a Gemini translation. Yatranama's narrator reads it (the device voice for
  * `quick` prompts); when neither can speak the language, it reads the
  * English with a note.
  */

@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import type { Metadata } from "next";
@@ -15,7 +15,7 @@ import { CultureNotes } from "@/components/culture/CultureNotes";
 import { WorldHead } from "@/components/world/WorldHead";
 
 export const metadata: Metadata = {
-  title: "Getting Around Lucknow — Yatra AI",
+  title: "Getting Around Lucknow — Yatranama",
   description: "How to reach Lucknow by air, train, bus or road, how to move around the city, and what a fair auto or cab fare is.",
 };
 

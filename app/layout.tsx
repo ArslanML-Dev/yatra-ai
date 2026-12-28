@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import type { Metadata, Viewport } from "next";
@@ -54,13 +54,13 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://yatra-ai-xi.vercel.app"),
   // Each page is its own main address, so older copies of the site do not compete with it in search.
   alternates: { canonical: "./" },
-  openGraph: { type: "website", siteName: "Yatra AI", locale: "en_IN", url: "./" },
+  openGraph: { type: "website", siteName: "Yatranama", locale: "en_IN", url: "./" },
   twitter: { card: "summary_large_image" },
-  title: "Yatra AI — Your personalised AI travel companion",
+  title: "Yatranama — Your personalised AI travel companion",
   description:
-    "Yatra AI is your personalised AI travel companion for India, starting with Lucknow: explore the city, pick a hotel, get a plan made for you, ride at fair prices and get help fast in an emergency.",
-  applicationName: "Yatra AI",
-  appleWebApp: { capable: true, title: "Yatra AI", statusBarStyle: "black-translucent" },
+    "Yatranama (formerly Yatra AI) is your personalised AI travel companion for India, starting with Lucknow: explore the city, pick a hotel, get a plan made for you, ride at fair prices and get help fast in an emergency.",
+  applicationName: "Yatranama",
+  appleWebApp: { capable: true, title: "Yatranama", statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = {

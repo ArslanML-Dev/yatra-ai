@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import type { Itinerary } from "@/types/itinerary";
@@ -66,10 +66,10 @@ export function itineraryToIcs(
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Yatra AI//Trip planner//EN",
+    "PRODID:-//Yatranama//Trip planner//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
-    "X-WR-CALNAME:Lucknow trip (Yatra AI)",
+    "X-WR-CALNAME:Lucknow trip (Yatranama)",
   ];
   for (const day of itinerary.days) {
     const date = addDays(startDate, day.dayNumber - 1);

@@ -1,6 +1,6 @@
 # Architecture
 
-How Yatra AI is put together, where each piece lives, and how data moves through it.
+How Yatranama is put together, where each piece lives, and how data moves through it.
 
 ## Contents
 
@@ -14,7 +14,7 @@ How Yatra AI is put together, where each piece lives, and how data moves through
 
 ## Overview
 
-Yatra AI is a Next.js 16 App Router app deployed on Vercel. Almost everything runs in the browser: the curated Lucknow data ships with the app, the itinerary engine and search run on the device, and the trip, saved places and emergency contacts live in `localStorage`. The server side is the route handlers in `app/api/`: Gemini (so the key never reaches the browser), live trains and flights, place search, SOS alerts and optional accounts.
+Yatranama is a Next.js 16 App Router app deployed on Vercel. Almost everything runs in the browser: the curated Lucknow data ships with the app, the itinerary engine and search run on the device, and the trip, saved places and emergency contacts live in `localStorage`. The server side is the route handlers in `app/api/`: Gemini (so the key never reaches the browser), live trains and flights, place search, SOS alerts and optional accounts.
 
 The database is Supabase (`supabase/migrations`). It keeps traveller preferences, accounts with their synced trips, and live SOS positions. The app works without it: with no account, the trip stays on the device.
 
@@ -89,7 +89,7 @@ tests/                   node:test suites, run with `npm test`
 
 ## Offline and caching
 
-Yatra AI is online-first by design. The service worker in `public/sw.js`:
+Yatranama is online-first by design. The service worker in `public/sw.js`:
 
 - precaches `/sos` and `/offline` with the scripts and styles they use, and refreshes them whenever they are opened online;
 - serves `/offline` (which shows the SOS tools) for any other page opened without a connection;

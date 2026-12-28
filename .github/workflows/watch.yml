@@ -36,10 +36,10 @@ jobs:
             done
             failed="$failed $1"
           }
-          check / "Yatra"
-          check /plan "Yatra"
+          check / "Yatranama"
+          check /plan "Yatranama"
           check /sos "112"
-          check /trains "Yatra"
+          check /trains "Yatranama"
           check /api/health '"ok":true'
           check /api/health '"database":"up"'
           echo "failed=$failed" >> "$GITHUB_OUTPUT"

@@ -390,6 +390,10 @@ input[role="combobox"]:focus-visible {
 .gods-pin.is-active .gods-pin-dot { transform: scale(1.35); background: #ffffff; box-shadow: 0 0 0 8px rgba(242, 165, 65, 0.35), 0 10px 24px rgba(20, 23, 26, 0.5); }
 
 /* 2D map (features/map/components/MapView.tsx) */
+/* The dome in the logo: brass on light pages, lamplight on dark ones and in the footer. */
+.logo-dome { fill: #a8762a; }
+:is([data-theme="dark"], footer) .logo-dome { fill: #e0b25e; }
+
 .yatra-badge {
   display: flex; align-items: center; justify-content: center; border-radius: 999px; border: 3px solid #ffffff;
   box-shadow: 0 6px 16px rgba(8, 20, 40, 0.35); cursor: pointer; line-height: 1; color: #ffffff; font-size: 0.875rem; font-weight: 700;

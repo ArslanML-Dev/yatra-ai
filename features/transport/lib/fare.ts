@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import { AUTO_FARE } from "@/config/fares";
@@ -20,7 +20,7 @@ export interface FareRange {
 
 /**
  * Typical fair prices in Lucknow for a road distance, as ranges. These are
- * Yatra's own estimates from common 2026 rates (app quotes and posted
+ * Yatranama's own estimates from common 2026 rates (app quotes and posted
  * auto rates), not an official tariff, so the screen says so. A quote far
  * above `high` is the warning sign.
  */

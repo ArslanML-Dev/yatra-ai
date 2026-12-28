@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 /** The three-letter pieces of a word, with its edges marked: "chai" -> "  c", " ch", "cha", "hai", "ai ". */

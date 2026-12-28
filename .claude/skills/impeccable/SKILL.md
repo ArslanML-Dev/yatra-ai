@@ -1,6 +1,6 @@
 ---
 name: impeccable
-description: Finish a screen properly - clearer interface words, edge cases and errors, phone and desktop layouts, calmer visuals. Use for the last pass on a Yatra page before it ships.
+description: Finish a screen properly - clearer interface words, edge cases and errors, phone and desktop layouts, calmer visuals. Use for the last pass on a Yatranama page before it ships.
 license: Apache-2.0
 ---
 

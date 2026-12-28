@@ -1,11 +1,11 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import type { Metadata } from "next";
 import { UsageDashboard } from "@/features/usage/UsageDashboard";
 
-export const metadata: Metadata = { title: "Usage — Yatra AI", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Usage — Yatranama", robots: { index: false, follow: false } };
 
 export default function AdminPage() {
   return (

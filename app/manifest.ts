@@ -1,15 +1,15 @@
 import type { MetadataRoute } from "next";
 
 /**
- * Installs Yatra AI as an app on phones, tablets and laptops (Chrome, Edge,
+ * Installs Yatranama as an app on phones, tablets and laptops (Chrome, Edge,
  * Safari "Add to Home Screen"). The same manifest feeds the Android
  * Play Store build in android/ (a Trusted Web Activity). Offline: public/sw.js.
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "Yatra AI — Your personalised AI travel companion",
-    short_name: "Yatra AI",
+    name: "Yatranama — Your personalised AI travel companion",
+    short_name: "Yatranama",
     description: "Explore cities, pick hotels, get a plan made for you, ride at fair prices and get help fast. Starting with Lucknow.",
     start_url: "/?source=app",
     scope: "/",

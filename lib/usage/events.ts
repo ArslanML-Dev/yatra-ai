@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 /**
@@ -32,7 +32,7 @@ export function placeOf(path: string): string | null {
   return section === "place" && id ? id : null;
 }
 
-/** What to count when a search result is opened: a Yatra place by name, anything else by type only. */
+/** What to count when a search result is opened: a Yatranama place by name, anything else by type only. */
 export function searchLabel(entry: { id: string; kind: string }): string {
   const id = entry.id.replace(/^[a-z]+-/, "");
   if (entry.kind === "place") return id;

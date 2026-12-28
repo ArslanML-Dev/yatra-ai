@@ -1,6 +1,6 @@
-# Yatra AI
+# Yatranama
 
-> A personalised AI travel companion for India, starting with Lucknow. Write one sentence about your trip and get a day-by-day plan you can change.
+> Formerly Yatra AI. A personalised AI travel companion for India, starting with Lucknow. Write one sentence about your trip and get a day-by-day plan you can change.
 
 Made by Arslan Khan (https://arslan-portfolio-dusky.vercel.app). Free to use, no account needed. Fares and hotel prices are typical figures, so check them before you pay.
 

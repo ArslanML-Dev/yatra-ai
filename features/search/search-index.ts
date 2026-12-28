@@ -43,7 +43,7 @@ const FEATURES: SearchEntry[] = [
 
 const ACTIONS: SearchEntry[] = [
   { id: "action-theme", kind: "action", title: "Switch light and dark", subtitle: "Changes the colours now", href: "action:theme", keywords: "dark light mode theme night colour color" },
-  { id: "action-tour", kind: "action", title: "Show me around", subtitle: "Yatra in four cards", href: "action:tour", keywords: "tour guide help how to use start introduction" },
+  { id: "action-tour", kind: "action", title: "Show me around", subtitle: "Yatranama in four cards", href: "action:tour", keywords: "tour guide help how to use start introduction" },
   { id: "action-call", kind: "action", title: "Call 112", subtitle: "Police, fire and ambulance, anywhere in India", href: "action:call", keywords: "call 112 emergency police ambulance fire" },
 ];
 

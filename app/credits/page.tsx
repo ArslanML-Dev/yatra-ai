@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import type { Metadata } from "next";
@@ -9,8 +9,8 @@ import { LUCKNOW_DISHES } from "@/lib/data/lucknow-dishes";
 import { PageHead } from "@/components/brand/PageHead";
 
 export const metadata: Metadata = {
-  title: "Photo credits — Yatra AI",
-  description: "Where every photo on Yatra AI comes from, and its licence.",
+  title: "Photo credits — Yatranama",
+  description: "Where every photo on Yatranama comes from, and its licence.",
 };
 
 /** Photos stored with the site for the homepage. All are resized; `change` says what else was done. */

@@ -1,7 +1,7 @@
 "use client";
 
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import { getJson } from "@/lib/net/get-json";
@@ -22,7 +22,7 @@ const MAX_REFRESHES = 6;
 const LUCKNOW = new Set(["LKO", "LJN", "LC", "GTNR", "BNZ", "ASH", "DAL", "AMG"]);
 
 const WHY_NOT_LIVE: Record<Exclude<LiveAnswer["state"], "live">, string> = {
-  off: "Yatra can't show live delays and platforms yet.",
+  off: "Yatranama can't show live delays and platforms yet.",
   limit: "This month's live lookups are used up.",
   unknown: "The live source doesn't know this train number.",
   failed: "Live details aren't loading just now. The stops below still work; please try again in a minute.",

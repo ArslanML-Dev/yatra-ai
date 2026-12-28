@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/db/supabase-public";
@@ -9,7 +9,7 @@ import { linkAccount, type SignInFailure } from "./account";
 /**
  * Sign in with Google or with email and password, through Supabase Auth's
  * REST API (no extra library). After sign-in, the user's token links them
- * to their Yatra account (/api/account), and their saved progress loads.
+ * to their Yatranama account (/api/account), and their saved progress loads.
  */
 
 const headers = { apikey: SUPABASE_KEY, "Content-Type": "application/json" };

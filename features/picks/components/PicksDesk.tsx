@@ -1,7 +1,7 @@
 "use client";
 
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import { useCallback, useEffect, useState } from "react";
@@ -51,7 +51,7 @@ export function PicksDesk() {
                   <a href={`https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lng}#map=18/${p.lat}/${p.lng}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-saffron-600 underline">See the spot on a map</a>
                   {p.reports.length > 0 && <p className="font-semibold text-red-700">Reported by {p.reports.length}: {reasonText(p.reports)}</p>}
                   <div className="mt-2 flex flex-wrap gap-3">
-                    <button type="button" onClick={() => void decide(p.id, true, `${p.name} is on Yatra`)} className={KEEP}>{p.reports.length ? "Keep it" : "Approve"}</button>
+                    <button type="button" onClick={() => void decide(p.id, true, `${p.name} is on Yatranama`)} className={KEEP}>{p.reports.length ? "Keep it" : "Approve"}</button>
                     <HoldButton label={`Remove ${p.name}`} onHeld={() => void decide(p.id, false, `${p.name} is removed`)} className={REMOVE}>Remove</HoldButton>
                   </div>
                 </div>
@@ -71,7 +71,7 @@ export function PicksDesk() {
           </ul>
           {queue.live.length > 0 && (
             <details className="mt-3 border-t border-sandstone-200 pt-2">
-              <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-navy-900">On Yatra now ({queue.live.length})</summary>
+              <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-navy-900">On Yatranama now ({queue.live.length})</summary>
               <ul className="divide-y divide-sandstone-200">
                 {queue.live.map((p) => (
                   <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 py-2">

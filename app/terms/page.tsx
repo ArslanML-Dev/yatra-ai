@@ -3,8 +3,8 @@ import Link from "next/link";
 import { PageHead } from "@/components/brand/PageHead";
 
 export const metadata: Metadata = {
-  title: "Terms of Service — Yatra AI",
-  description: "The terms for using Yatra AI, your personalised AI travel companion.",
+  title: "Terms of Service — Yatranama",
+  description: "The terms for using Yatranama, your personalised AI travel companion.",
 };
 
 const UPDATED = "28 December 2026";
@@ -27,13 +27,13 @@ export default function TermsPage() {
       </PageHead>
       <div className="mt-8 flex flex-col gap-8 text-body text-ink-soft">
         <p>
-          These terms apply to Yatra AI, the website at yatra-ai-xi.vercel.app and the Yatra AI Android app, built by
-          ArslanML-Dev. By using Yatra AI you agree to them.
+          These terms apply to Yatranama, the website at yatra-ai-xi.vercel.app and the Yatranama Android app, built by
+          ArslanML-Dev. By using Yatranama you agree to them.
         </p>
 
-        <Section title="What Yatra AI is">
+        <Section title="What Yatranama is">
           <p>
-            Yatra AI helps you explore a city, plan days, find a hotel area, get around at fair prices and get help in an
+            Yatranama helps you explore a city, plan days, find a hotel area, get around at fair prices and get help in an
             emergency. It is free to use. It is a planning aid: always check opening hours, prices and safety on the spot.
           </p>
         </Section>
@@ -48,20 +48,20 @@ export default function TermsPage() {
         <Section title="Emergencies">
           <p>
             SOS features help you alert your contacts and call the right service, but they depend on your phone, network and
-            the services involved. Yatra AI is not an emergency service. In danger, call 112.
+            the services involved. Yatranama is not an emergency service. In danger, call 112.
           </p>
         </Section>
 
         <Section title="Your account">
           <p>
             Keep your sign-in details safe and give correct contact numbers. You are responsible for messages you send
-            through the app. You can stop using Yatra AI and ask us to delete your account at any time.
+            through the app. You can stop using Yatranama and ask us to delete your account at any time.
           </p>
         </Section>
 
         <Section title="Fair use">
           <p>
-            Do not misuse Yatra AI: no false SOS alerts, no attempts to break, overload or scrape the service, and no use
+            Do not misuse Yatranama: no false SOS alerts, no attempts to break, overload or scrape the service, and no use
             that breaks the law.
           </p>
         </Section>
@@ -69,7 +69,7 @@ export default function TermsPage() {
         <Section title="Places and reviews you add">
           <p>
             Add only photos you took, of places you have been to, and make sure anyone clearly seen is happy to be shown. The photo
-            stays yours. You allow Yatra AI to show it, resized, with your words, until you delete it. Say so if you own the place
+            stays yours. You allow Yatranama to show it, resized, with your words, until you delete it. Say so if you own the place
             or work there. No fake likes or reviews, adverts, links, phone numbers or anything rude.
           </p>
           <p>
@@ -86,9 +86,9 @@ export default function TermsPage() {
           </p>
         </Section>
 
-        <Section title="Copying Yatra AI">
+        <Section title="Copying Yatranama">
           <p>
-            The Yatra AI name, design, writing and code belong to ArslanML-Dev. You are welcome to share links and
+            The Yatranama name, design, writing and code belong to ArslanML-Dev. You are welcome to share links and
             screenshots. Please don&rsquo;t copy, republish or sell the site, its code or its guide, in whole or in part,
             without written permission. Open source parts, maps and photos stay under their own licences.
           </p>
@@ -96,7 +96,7 @@ export default function TermsPage() {
 
         <Section title="No warranty">
           <p>
-            Yatra AI is provided as it is, without warranties. To the extent the law allows, we are not liable for losses
+            Yatranama is provided as it is, without warranties. To the extent the law allows, we are not liable for losses
             from relying on it.
           </p>
         </Section>

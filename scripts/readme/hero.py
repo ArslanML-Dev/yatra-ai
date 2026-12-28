@@ -1,10 +1,10 @@
 # Author: ArslanML-Dev
-# Project: Yatra AI
+# Project: Yatranama
 """Records hero.html as docs/assets/hero.webp, a still (hero.jpg) and the social preview.
 
     npm i --no-save @fontsource/cormorant-garamond
     pip install playwright pillow && playwright install chromium
-    python scripts/readme/hero.py "Yatra AI"
+    python scripts/readme/hero.py "Yatranama"
 
 If the app is ever renamed, pass the new name.
 """
@@ -20,7 +20,7 @@ from playwright.sync_api import sync_playwright
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parents[1] / "docs" / "assets"
 FRAMES = 96  # one day; it rests on evening, night, dawn and day
-name = sys.argv[1] if len(sys.argv) > 1 else "Yatra AI"
+name = sys.argv[1] if len(sys.argv) > 1 else "Yatranama"
 
 
 def shot(page) -> Image.Image:

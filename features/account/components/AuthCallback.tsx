@@ -63,7 +63,7 @@ export function AuthCallback() {
       <>
         <h1 className="font-display text-h3 text-navy-900">Sign-in didn&rsquo;t finish</h1>
         <p className="mt-3 text-ink-soft">{error}</p>
-        <Link href="/" className="mt-6 inline-flex min-h-12 items-center rounded-xl bg-navy-900 px-6 font-semibold text-ivory">Back to Yatra AI</Link>
+        <Link href="/" className="mt-6 inline-flex min-h-12 items-center rounded-xl bg-navy-900 px-6 font-semibold text-ivory">Back to Yatranama</Link>
       </>
     );
   }

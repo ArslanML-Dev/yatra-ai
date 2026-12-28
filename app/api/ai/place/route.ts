@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import { api } from "@/lib/server/api";
@@ -35,7 +35,7 @@ async function surroundingsOf(place: Place): Promise<PlaceSurroundings> {
 }
 
 /**
- * The place's own written story, which is also recorded in Yatra's voices.
+ * The place's own written story, which is also recorded in Yatranama's voices.
  * Gemini is asked only for another language, or for a place without a story.
  */
 async function storyOf(place: Place, userKey: string, extra?: string): Promise<PlaceStory> {

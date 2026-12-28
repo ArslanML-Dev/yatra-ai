@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import type { Metadata } from "next";
@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { WorldHead } from "@/components/world/WorldHead";
 
 export const metadata: Metadata = {
-  title: "My Trips — Yatra AI",
+  title: "My Trips — Yatranama",
   description: "Every Lucknow trip you've planned on this device, ready to open again.",
 };
 

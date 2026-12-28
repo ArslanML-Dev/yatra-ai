@@ -1,7 +1,7 @@
 "use client";
 
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import { useEffect, useMemo, useState } from "react";
@@ -44,7 +44,7 @@ export function groupKids(pois: EssentialPOI[]): Map<string, EssentialPOI[]> {
  * Every water park, pool, amusement park, play zone and playground
  * OpenStreetMap knows in Lucknow, nearest first, from the city snapshot
  * (instant). Each card has a photo or street-map thumbnail and opens
- * navigation on Yatra's own map.
+ * navigation on Yatranama's own map.
  */
 export function KidsNearby() {
   const geo = useGeolocation();

@@ -3,8 +3,8 @@ import Link from "next/link";
 import { PageHead } from "@/components/brand/PageHead";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy — Yatra AI",
-  description: "What Yatra AI stores, why, who it is shared with and how to delete it.",
+  title: "Privacy Policy — Yatranama",
+  description: "What Yatranama stores, why, who it is shared with and how to delete it.",
 };
 
 const UPDATED = "28 December 2026";
@@ -27,7 +27,7 @@ export default function PrivacyPage() {
       </PageHead>
       <div className="mt-8 flex flex-col gap-8 text-body text-ink-soft">
         <p>
-          Yatra AI (yatra-ai-xi.vercel.app and the Yatra AI Android app) is a personalised AI travel companion for India, built by
+          Yatranama (yatra-ai-xi.vercel.app and the Yatranama Android app) is a personalised AI travel companion for India, built by
           ArslanML-Dev. This page explains what we collect, why, and how you stay in control. We do not sell your data and
           we do not use advertising or tracking cookies.
         </p>
@@ -42,8 +42,8 @@ export default function PrivacyPage() {
 
         <Section title="Counting visits">
           <p>
-            We keep daily totals to see whether Yatra is useful and what breaks: how many browsers opened it, which sections
-            and Yatra places were opened, which Yatra places were chosen from search, how often the AI was used, and how many
+            We keep daily totals to see whether Yatranama is useful and what breaks: how many browsers opened it, which sections
+            and Yatranama places were opened, which Yatranama places were chosen from search, how often the AI was used, and how many
             errors happened. We do not record who you are, your IP address, your device or what you typed. We send the same
             counts to PostHog, an analytics service that keeps them in the EU, with a random number that lasts only until you
             close the page. It shows which pages follow each other in one visit, but not whose visit it was. Your SOS use is
@@ -119,7 +119,7 @@ export default function PrivacyPage() {
 
         <Section title="AI features">
           <p>
-            Trip requests, questions you ask about a place and searches where you tap &ldquo;Ask Yatra&rdquo; are sent to Google Gemini to draft an answer. We do not send
+            Trip requests, questions you ask about a place and searches where you tap &ldquo;Ask Yatranama&rdquo; are sent to Google Gemini to draft an answer. We do not send
             your location, contacts or account details with them. An answer is kept for up to an hour, so
             the same question asked again is quick. It is filed under a scrambled code, without your name or address.
           </p>
@@ -141,7 +141,7 @@ export default function PrivacyPage() {
           </p>
           <p>
             We follow the purpose limitation and data minimisation principles of India&rsquo;s Digital Personal Data
-            Protection Act, 2023. Yatra AI is not meant for children under 13.
+            Protection Act, 2023. Yatranama is not meant for children under 13.
           </p>
         </Section>
 

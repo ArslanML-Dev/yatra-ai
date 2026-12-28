@@ -4,8 +4,8 @@ import { sanitizeSearchQuery } from "@/lib/security/input";
 import { PageHead } from "@/components/brand/PageHead";
 
 export const metadata: Metadata = {
-  title: "Search — Yatra AI",
-  description: "Find any place, food spot, hospital, metro station or feature in Yatra AI.",
+  title: "Search — Yatranama",
+  description: "Find any place, food spot, hospital, metro station or feature in Yatranama.",
 };
 
 export default async function SearchPage({ searchParams }: PageProps<"/search">) {

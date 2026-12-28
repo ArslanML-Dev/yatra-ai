@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import type { Metadata } from "next";
@@ -13,7 +13,7 @@ import { MetroCompare } from "@/features/transport/components/MetroCompare";
 import { MetroToursClient, type TourView } from "@/features/transport/metro/MetroToursClient";
 
 export const metadata: Metadata = {
-  title: "Metro tours of Lucknow — Yatra AI",
+  title: "Metro tours of Lucknow — Yatranama",
   description: "Walks that start at Lucknow Metro Red Line stations, with distances, time, fares and a 3D flyover.",
 };
 

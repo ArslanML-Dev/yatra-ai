@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import type { Metadata } from "next";
@@ -11,7 +11,7 @@ import { generateItinerary } from "@/features/itinerary/engine/generate-itinerar
 import { ItineraryPageClient } from "@/features/itinerary/components/ItineraryPageClient";
 
 export const metadata: Metadata = {
-  title: "Your Lucknow Trip — Yatra AI",
+  title: "Your Lucknow Trip — Yatranama",
 };
 
 const VALID_GROUPS: GroupType[] = ["solo", "couple", "family", "friends", "business"];

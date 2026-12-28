@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import { Suspense } from "react";
@@ -11,7 +11,7 @@ import { DirectionsView } from "@/features/transport/directions/DirectionsView";
 import type { Spot } from "@/features/transport/directions/SpotField";
 
 export const metadata: Metadata = {
-  title: "Route map — Yatra AI",
+  title: "Route map — Yatranama",
   description: "Find the way between any two places in India and navigate live. In Lucknow, compare road, metro and walking with fair fares.",
   robots: { index: false },
 };

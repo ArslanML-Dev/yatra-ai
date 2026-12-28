@@ -118,7 +118,7 @@ export function HotelFinder({ places }: { places: Place[] }) {
       )}
       {!trip && (
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-navy-900 p-5 text-ivory">
-          <p className="max-w-xl">Plan a trip and Yatra picks the hotel for you, close to the places in your plan. You can still change it.</p>
+          <p className="max-w-xl">Plan a trip and Yatranama picks the hotel for you, close to the places in your plan. You can still change it.</p>
           <Link href="/plan" className="flex min-h-11 items-center rounded-xl bg-[#ffffff] px-5 font-semibold text-[#14171a]">Plan my trip</Link>
         </div>
       )}
@@ -202,7 +202,7 @@ export function HotelFinder({ places }: { places: Place[] }) {
             </button>
           ))}
         </div>
-        <p className="mt-2 text-xs text-ink-soft">Typical per-night prices estimated by Yatra AI. Check live prices for your dates below.</p>
+        <p className="mt-2 text-xs text-ink-soft">Typical per-night prices estimated by Yatranama. Check live prices for your dates below.</p>
       </section>
 
       <section aria-labelledby="hotels-in" className="flex flex-col gap-4">

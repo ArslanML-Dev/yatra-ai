@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import type { Itinerary } from "@/types/itinerary";
@@ -161,7 +161,7 @@ export async function renderPoster(
   ctx.fillStyle = COLOURS.ink;
   ctx.font = `600 30px ${fonts.body}`;
   const more = content.more ? `+${content.more} more days in the app  ·  ` : "";
-  ctx.fillText(`${more}Planned with Yatra AI`, POSTER_W / 2, POSTER_H - 90);
+  ctx.fillText(`${more}Planned with Yatranama`, POSTER_W / 2, POSTER_H - 90);
 
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("toBlob failed"))), "image/png"));
 }

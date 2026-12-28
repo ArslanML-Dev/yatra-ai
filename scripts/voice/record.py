@@ -1,4 +1,4 @@
-"""Records Yatra's built-in voices with Kokoro-82M (Apache 2.0), an open speech model.
+"""Records Yatranama's built-in voices with Kokoro-82M (Apache 2.0), an open speech model.
 
 The app plays these files directly, so its voices work at any hour with no
 speech service, key or quota. Run it again after changing a story or a
@@ -23,7 +23,7 @@ from sound import mp3
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "public" / "voice"
 KEYS = ROOT / "features" / "audio-guide" / "lib" / "recorded-keys.json"
-# Yatra's voice -> Kokoro's voice, its language, and a comfortable speed.
+# Yatranama's voice -> Kokoro's voice, its language, and a comfortable speed.
 VOICES = {
     "en-f": ("af_heart", "en-us", 0.95),
     "en-m": ("am_michael", "en-us", 0.95),

@@ -7,7 +7,7 @@ The idea is a bazaar: people come for the bazaar and pass every small shop in it
 
 1. **Waiting.** `/picks/add` sends a photo, a name, a kind, a few words and a pin. Only its author can see it.
 2. **On show as new.** The owner approves it on `/admin`. It appears on `/picks` under "New from travellers".
-3. **Listed.** At 5 likes and 3 reviews averaging 4 stars it also appears on Yatra's own food, shopping, sights or
+3. **Listed.** At 5 likes and 3 reviews averaging 4 stars it also appears on Yatranama's own food, shopping, sights or
    hotels page, in a section of its own that says travellers added it.
 
 Nothing stores "listed". It is counted each time from the likes and reviews, so a pick drops out again when support does.
@@ -36,7 +36,7 @@ Each pick stores its city, worked out from the pin, and the city stores its stat
 `traveller_pick_cities` with its name, state and edges, and pass its id to `PicksStrip` on that city's pages. The add
 page's map and the "Is it this one?" check still start from Lucknow's own guide.
 
-## Hearts on Yatra's own places
+## Hearts on Yatranama's own places
 
 The heart that saves a place is also its star: signed in, it counts once per account (`place_loves`). No second button was
 added. A count shows only from five, so a new place never looks unwanted, and the most loved come first in each category.

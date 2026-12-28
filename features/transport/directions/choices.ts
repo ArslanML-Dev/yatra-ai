@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import type { Coordinates } from "@/types/place";
@@ -41,7 +41,7 @@ export interface RouteChoice {
   headTo: { name: string | null; coordinates: Coordinates };
   legs?: TripLeg[];
   estimated: boolean;
-  /** Outside Lucknow, where Yatra has no fares to quote. */
+  /** Outside Lucknow, where Yatranama has no fares to quote. */
   noFare?: boolean;
 }
 
@@ -49,7 +49,7 @@ export interface RouteChoice {
 const RUPEES_PER_MIN = 8;
 
 /**
- * The router assumes clear roads, about 45 km/h across Lucknow. This is Yatra's
+ * The router assumes clear roads, about 45 km/h across Lucknow. This is Yatranama's
  * own allowance for city traffic by hour of the day: airport to Hazratganj
  * comes to about 40 minutes at rush hour. An estimate, and the screen says so.
  */

@@ -1,4 +1,4 @@
-// Yatra AI for Android: a Trusted Web Activity. It opens
+// Yatranama for Android: a Trusted Web Activity. It opens
 // https://yatra-ai-xi.vercel.app full screen in Chrome's engine, so the
 // app is always the latest website, with the browser's speed and security.
 // Release signing comes from environment variables set by CI
@@ -23,7 +23,7 @@ android {
         manifestPlaceholders = [
             hostName         : host,
             defaultUrl       : "https://" + host + "/?source=android",
-            launcherName     : "Yatra AI",
+            launcherName     : "Yatranama",
             themeColor       : "#0b1626",
             backgroundColor  : "#0b1626",
         ]

@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import "server-only";
@@ -49,7 +49,7 @@ const keptList = unstable_cache(freshList, ["picks-list"], { revalidate: 120 });
 
 const keptLoves = unstable_cache(() => call<Record<string, number>>("loves_list", {}, 4000), ["place-loves"], { revalidate: 300 });
 
-/** How many travellers hearted each of Yatra's own places, from five up. Empty when the database can't be reached. */
+/** How many travellers hearted each of Yatranama's own places, from five up. Empty when the database can't be reached. */
 export const readLoves = () => keptLoves().catch((): Record<string, number> => ({}));
 
 export const setLoves = (token: string, places: string[], on: boolean) => call<boolean>("loves_set", { p_token: token, p_places: places, p_on: on });

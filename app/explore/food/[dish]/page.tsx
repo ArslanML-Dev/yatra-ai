@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import type { Metadata } from "next";
@@ -26,7 +26,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: DishPageProps): Promise<Metadata> {
   const dish = getDish(CITY, (await params).dish);
   if (!dish) return {};
-  return { title: `${dish.name} in Lucknow — Yatra AI`, description: `${dish.note} How to order it and where to eat it.`, alternates: { canonical: dishHref(dish) } };
+  return { title: `${dish.name} in Lucknow — Yatranama`, description: `${dish.note} How to order it and where to eat it.`, alternates: { canonical: dishHref(dish) } };
 }
 
 /** One dish: what it is, how to order it, and where to eat it. Nothing here sends the traveller to another map. */

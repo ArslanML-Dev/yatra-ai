@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { AuthCallback } from "@/features/account/components/AuthCallback";
 
-export const metadata: Metadata = { title: "Signing you in — Yatra AI", robots: { index: false } };
+export const metadata: Metadata = { title: "Signing you in — Yatranama", robots: { index: false } };
 
 export default function AuthCallbackPage() {
   return (

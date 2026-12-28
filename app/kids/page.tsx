@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import type { Metadata } from "next";
@@ -11,7 +11,7 @@ import { CultureNotes } from "@/components/culture/CultureNotes";
 import { WorldHead } from "@/components/world/WorldHead";
 
 export const metadata: Metadata = {
-  title: "Lucknow with kids — Yatra AI",
+  title: "Lucknow with kids — Yatranama",
   description: "Water parks, swimming pools, amusement parks, play zones, the zoo and family-friendly sights in Lucknow.",
 };
 

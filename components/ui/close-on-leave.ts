@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 /** Ref for a <details> used as a menu: a tap elsewhere or Escape closes it, and Escape gives focus back. */

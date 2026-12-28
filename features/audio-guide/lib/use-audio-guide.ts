@@ -1,7 +1,7 @@
 "use client";
 
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -13,7 +13,7 @@ export type AudioStatus = "idle" | "preparing" | "playing" | "paused";
 const canSpeak = () => typeof window !== "undefined" && (typeof Audio !== "undefined" || "speechSynthesis" in window);
 const noChange = () => () => {};
 
-/** Reads text aloud with Yatra's narrator, or the device's own voice when offline. */
+/** Reads text aloud with Yatranama's narrator, or the device's own voice when offline. */
 export function useAudioGuide() {
   const supported = useSyncExternalStore(noChange, canSpeak, () => false);
   const [status, setStatus] = useState<AudioStatus>("idle");

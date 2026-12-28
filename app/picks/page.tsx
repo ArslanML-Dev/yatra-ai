@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import type { Metadata } from "next";
@@ -10,14 +10,14 @@ import { MyPicks } from "@/features/picks/components/MyPicks";
 import { PICK_GRID, PickTile } from "@/features/picks/components/PickTile";
 
 export const metadata: Metadata = {
-  title: "Traveller picks — Yatra AI",
+  title: "Traveller picks — Yatranama",
   description: "Small shops, food stalls, stays and corners that travellers liked and added themselves. Add yours with a photo.",
 };
 
 const STEPS = [
   { title: "Add it", text: "A photo, its name, what you liked and where it is. It takes about a minute." },
   { title: "We look at it", text: "A person looks at every new place first, to keep out anything rude, private or fake." },
-  { title: "Travellers decide", text: "With 5 likes and 3 good reviews it moves into Yatra's main listings. If people stop liking it, it moves back." },
+  { title: "Travellers decide", text: "With 5 likes and 3 good reviews it moves into Yatranama's main listings. If people stop liking it, it moves back." },
 ];
 
 export default async function PicksPage() {
@@ -46,7 +46,7 @@ export default async function PicksPage() {
           <h2 id="fresh" className="text-[clamp(1.9rem,5vw,2.8rem)] leading-[1.05] text-navy-900">New from travellers</h2>
           {fresh.length > 0 ? (
             <>
-              <p className="mt-2 text-lg text-ink-soft">Yatra has not checked the details of these. Been to one? Like it or write a review.</p>
+              <p className="mt-2 text-lg text-ink-soft">Yatranama has not checked the details of these. Been to one? Like it or write a review.</p>
               <ul className={`mt-6 ${PICK_GRID}`}>{fresh.map((p) => <PickTile key={p.id} pick={p} />)}</ul>
             </>
           ) : (
@@ -74,7 +74,7 @@ export default async function PicksPage() {
         <section aria-labelledby="owners" className="mt-16 max-w-2xl">
           <h2 id="owners" className="text-[clamp(1.9rem,5vw,2.8rem)] leading-[1.05] text-navy-900">Do you run a small place?</h2>
           <p className="mt-3 text-lg leading-relaxed text-ink">
-            A bazaar brings people past every shop in it. Yatra can do that for a stall with no website. Add your place, tick that it is yours, and let your customers speak for it. It is free, and likes can&rsquo;t be bought.
+            A bazaar brings people past every shop in it. Yatranama can do that for a stall with no website. Add your place, tick that it is yours, and let your customers speak for it. It is free, and likes can&rsquo;t be bought.
           </p>
         </section>
       </div>

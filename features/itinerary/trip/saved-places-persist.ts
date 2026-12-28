@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 const SAVED_PLACES_KEY = "yatra-ai:saved-places:v1";

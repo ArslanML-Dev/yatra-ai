@@ -1,7 +1,7 @@
-// Yatra AI service worker. No library; offline is for emergencies and trains.
+// Yatranama service worker. No library; offline is for emergencies and trains.
 // Author: ArslanML-Dev
 //
-// Yatra AI is online-first by design: plans, maps, search and essentials
+// Yatranama is online-first by design: plans, maps, search and essentials
 // always come from the network, like YouTube. Only the emergency tools
 // and the train tracker, used where there is no signal, work offline:
 // - /sos, /offline and /trains are precached with the scripts and styles they use,
@@ -16,7 +16,7 @@
 //
 // Bump VERSION to drop old caches after changing this file.
 
-const VERSION = "v7";
+const VERSION = "v8";
 const PAGES = `yatra-pages-${VERSION}`;
 const STATIC = `yatra-static-${VERSION}`;
 const MAX_STATIC = 300;

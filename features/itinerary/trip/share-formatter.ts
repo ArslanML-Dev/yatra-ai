@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import type { Itinerary } from "@/types/itinerary";
@@ -27,7 +27,7 @@ export function formatTripAsText(
   summary?: ShareSummary | null,
 ): string {
   const lines: string[] = [];
-  lines.push(`*${itinerary.days.length}-Day Lucknow Trip* · Yatra AI`);
+  lines.push(`*${itinerary.days.length}-Day Lucknow Trip* · Yatranama`);
   if (summary?.intro) lines.push(summary.intro);
   lines.push("");
 
@@ -49,7 +49,7 @@ export function formatTripAsText(
 
   if (itinerary.disclaimer) lines.push(itinerary.disclaimer);
   lines.push("");
-  lines.push("Planned with Yatra AI — yatra-ai-xi.vercel.app");
+  lines.push("Planned with Yatranama — yatra-ai-xi.vercel.app");
 
   return lines.join("\n");
 }

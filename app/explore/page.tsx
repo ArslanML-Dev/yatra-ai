@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import type { Metadata } from "next";
@@ -13,7 +13,7 @@ import { LUCKNOW_REEL } from "@/features/explore/lucknow-reel";
 import { Niche } from "@/components/world/Niche";
 
 export const metadata: Metadata = {
-  title: "Explore Lucknow — Yatra AI",
+  title: "Explore Lucknow — Yatranama",
   description: "Heritage, food, shopping, parks and more, organized by category.",
 };
 

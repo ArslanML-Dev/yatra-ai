@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import { env } from "@/config/env";
@@ -8,7 +8,7 @@ import { rpc } from "@/lib/db/preferences-db";
 import { api } from "@/lib/server/api";
 
 /**
- * GET -> is Yatra itself working, for the uptime check in
+ * GET -> is Yatranama itself working, for the uptime check in
  * .github/workflows/watch.yml. Kept for 30 seconds at the CDN, so asking often
  * never reaches the database more than twice a minute. The site works without
  * the database or AI, so only the word changes, not the status.

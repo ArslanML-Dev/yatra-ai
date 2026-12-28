@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { LiveTrack } from "@/features/emergency/components/LiveTrack";
 
 export const metadata: Metadata = {
-  title: "Live SOS location — Yatra AI",
+  title: "Live SOS location — Yatranama",
   robots: { index: false, follow: false },
 };
 

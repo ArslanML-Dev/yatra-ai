@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import { trigrams } from "@/lib/algo/trigram";
@@ -76,11 +76,11 @@ export const PROBLEMS: Record<string, string> = {
   "signed-out": "Please log in again.",
   text: "Check the words. Leave out links, email addresses and phone numbers.",
   photo: "That photo couldn't be used. Try another one.",
-  "same-photo": "That photo is already on Yatra. Use one you took yourself.",
-  area: "Yatra covers Lucknow for now, and that spot is outside it.",
+  "same-photo": "That photo is already on Yatranama. Use one you took yourself.",
+  area: "Yatranama covers Lucknow for now, and that spot is outside it.",
   many: "That's the most for one day. Come back tomorrow.",
   full: "We have a lot to check right now. Please try again in a few days.",
-  gone: "This place isn't on Yatra any more.",
+  gone: "This place isn't on Yatranama any more.",
   own: "You added this one, so others get to judge it.",
 };
 
