@@ -53,6 +53,7 @@ export function EmergencyPanel() {
   const lastPush = useRef(0);
   const actionsRef = useRef<HTMLDivElement>(null);
   const mode = useOneTap(contacts);
+  const [fromApp, setFromApp] = useState(false);
 
   useEffect(() => () => {
     if (watchId.current !== null) navigator.geolocation.clearWatch(watchId.current);
@@ -61,7 +62,11 @@ export function EmergencyPanel() {
   // Have the location ready before the button is pressed, if the visitor already allowed it.
   const prime = useEffectEvent(() => startLive());
   // The app opens /sos?sent=1 after its texts, to add live tracking.
-  const afterTexts = useEffectEvent(() => choose(NO_TIME));
+  const afterTexts = useEffectEvent(() => {
+    setFromApp(true);
+    setSituation(NO_TIME);
+    startLive();
+  });
   useEffect(() => {
     const sent = new URLSearchParams(window.location.search).get("sent") === "1";
     rememberApp(window.location.search);
@@ -164,7 +169,12 @@ export function EmergencyPanel() {
 
   return (
     <div className="flex flex-col gap-8">
-      <OneTapButton
+      {fromApp && (
+        <p className="rounded-2xl border-2 border-red-600 bg-white p-4 text-lg text-ink">
+          The app&rsquo;s SOS screen shows who was texted. Here you can add a live map, so your people can follow you.
+        </p>
+      )}
+      {!fromApp && <OneTapButton
         contacts={contacts}
         sender={sender}
         mode={mode}
@@ -174,9 +184,9 @@ export function EmergencyPanel() {
           setSituation(NO_TIME);
           startLive();
         }}
-      />
+      />}
 
-      <section aria-labelledby="sos-what" className="rounded-2xl border-2 border-red-600/30 bg-white p-5">
+      {!fromApp && <section aria-labelledby="sos-what" className="rounded-2xl border-2 border-red-600/30 bg-white p-5">
         <h2 id="sos-what" className="font-display text-h4 text-navy-900">
           Have a moment? Say what&rsquo;s happening
         </h2>
@@ -205,7 +215,7 @@ export function EmergencyPanel() {
             No time? Call 112 now
           </a>
         )}
-      </section>
+      </section>}
 
       {situation && service && (
         <div ref={actionsRef} className="flex scroll-mt-24 flex-col gap-4 animate-rise">

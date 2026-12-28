@@ -34,6 +34,10 @@ export function SpotMap({ at, label, small = false }: { at: Coordinates; label: 
               height={256}
               className="absolute max-w-none"
               style={{ left: dx * 256, top: dy * 256 }}
+              // A tile can fail before React wakes up, when onError is not listening yet.
+              ref={(img) => {
+                if (img?.complete && !img.naturalWidth) img.style.visibility = "hidden";
+              }}
               onError={(e) => (e.currentTarget.style.visibility = "hidden")}
             />
           )),

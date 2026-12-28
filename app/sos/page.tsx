@@ -11,7 +11,7 @@ export default function SosPage() {
   return (
     <>
       <WorldHead world="sos" title="Get help now" hi="आपातकाल">
-        The red button writes to your people. Call 112 for the police.
+        The SOS button writes to your people. Call 112 for the police.
       </WorldHead>
       <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
         <div>
