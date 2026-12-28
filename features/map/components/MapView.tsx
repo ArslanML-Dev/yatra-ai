@@ -10,6 +10,7 @@ import { formatCategoryLabel, formatEssentialCategoryLabel } from "@/lib/utils/f
 import { buildDirectionsHref } from "@/lib/geo/directions-url";
 import type { IconName } from "@/components/ui/icon-paths";
 import { ICON_PATHS } from "@/components/ui/icon-paths";
+import { Icon } from "@/components/ui/Icon";
 
 /**
  * The app's 2D map: MapLibre with OpenFreeMap's free vector styles (crisp
@@ -22,6 +23,26 @@ const STYLE = {
   light: "https://tiles.openfreemap.org/styles/liberty",
   dark: "https://tiles.openfreemap.org/styles/dark",
 };
+
+/** The dark style draws roads almost black on black. These colours lift them so streets and names can be read. */
+const DARK_PAINT: [layers: string[], property: string, color: string][] = [
+  [["background"], "background-color", "#171c26"],
+  [["landuse_residential"], "fill-color", "#1b212c"],
+  [["building"], "fill-color", "#252c39"],
+  [["landcover_wood", "landuse_park"], "fill-color", "#1c2f2a"],
+  [["water"], "fill-color", "#1b3a52"],
+  [["waterway"], "line-color", "#1b3a52"],
+  [["highway_path"], "line-color", "#3a4354"],
+  [["highway_minor"], "line-color", "#46506a"],
+  [["highway_major_inner", "highway_major_subtle"], "line-color", "#5d6982"],
+  [["highway_motorway_inner", "highway_motorway_subtle"], "line-color", "#76809a"],
+  [["highway_name_other", "highway_name_motorway"], "text-color", "#c9d1de"],
+  [["place_other", "place_suburb", "place_village", "place_town", "place_city", "place_city_large"], "text-color", "#e3e8f0"],
+];
+
+function liftDark(map: MlMap): void {
+  for (const [layers, property, color] of DARK_PAINT) for (const id of layers) if (map.getLayer(id)) map.setPaintProperty(id, property, color);
+}
 
 const PLACE_BADGE: Record<PlaceCategory, { color: string; icon: IconName }> = {
   heritage: { color: "#b5651d", icon: "monument" },
@@ -92,7 +113,40 @@ interface MapViewProps {
    * turns to `heading` (the way you travel); the arrow to `facing` (the way
    * the phone points) when that is known.
    */
-  follow?: { coordinates: Coordinates; heading: number | null; facing?: number | null };
+  follow?: {
+    coordinates: Coordinates;
+    heading: number | null;
+    facing?: number | null;
+    /** How close to look; the traveller's own zoom wins until they re-centre. */
+    zoom?: number;
+    /** The road through the next turn: drawn as an arrow on the route. */
+    turnLine?: [number, number][];
+    /** The part of the route behind you, drawn in grey. */
+    passed?: [number, number][];
+  };
+}
+
+/** How far down the map the traveller sits while navigating: more of the road ahead shows. */
+const LOOK_AHEAD = 0.36;
+const ROAD_ARROW = "road-arrow";
+
+/** The white arrowhead at the end of a turn, pointing up. */
+function arrowHead(): ImageData {
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  const g = c.getContext("2d")!;
+  g.beginPath();
+  g.moveTo(32, 6);
+  g.lineTo(58, 52);
+  g.lineTo(6, 52);
+  g.closePath();
+  g.lineJoin = "round";
+  g.lineWidth = 8;
+  g.strokeStyle = "#0f1730";
+  g.stroke();
+  g.fillStyle = "#ffffff";
+  g.fill();
+  return g.getImageData(0, 0, 64, 64);
 }
 
 /** The moving "you are here" arrow used during live navigation. */
@@ -204,6 +258,9 @@ export function MapView({ places, center, highlightPlaceId, essentials, numbered
         map.addControl(new lib.NavigationControl({ showCompass: true }), "top-right");
         map.addControl(new lib.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: true }), "top-right");
         map.addControl(new lib.FullscreenControl(), "top-right");
+        map.on("style.load", () => {
+          if (map && getTheme() === "dark") liftDark(map);
+        });
         map.on("load", () => {
           if (cancelled) return;
           mapRef.current = map;
@@ -329,7 +386,7 @@ export function MapView({ places, center, highlightPlaceId, essentials, numbered
     const data: GeoJSON.FeatureCollection<GeoJSON.LineString> = {
       type: "FeatureCollection",
       features: routes.flatMap((r) =>
-        r.parts.map((p) => ({ type: "Feature" as const, properties: { id: r.id, kind: p.kind, on: r.id === chosen }, geometry: { type: "LineString" as const, coordinates: p.line } })),
+        r.parts.map((p) => ({ type: "Feature" as const, properties: { id: r.id, kind: p.kind, on: r.id === chosen, nav: isFollowing }, geometry: { type: "LineString" as const, coordinates: p.line } })),
       ),
     };
     const draw = () => {
@@ -339,14 +396,14 @@ export function MapView({ places, center, highlightPlaceId, essentials, numbered
       const layout = { "line-cap": "round", "line-join": "round" } as const;
       map.addLayer({ id: "other-casing", type: "line", source: "routes", filter: ["!", ["get", "on"]], layout, paint: { "line-color": "#ffffff", "line-width": 8 } });
       map.addLayer({ id: "other-line", type: "line", source: "routes", filter: ["!", ["get", "on"]], layout, paint: { "line-color": "#8a949d", "line-width": 5 } });
-      map.addLayer({ id: "route-casing", type: "line", source: "routes", filter: ["get", "on"], layout, paint: { "line-color": "#ffffff", "line-width": 10 } });
+      map.addLayer({ id: "route-casing", type: "line", source: "routes", filter: ["get", "on"], layout, paint: { "line-color": "#ffffff", "line-width": ["case", ["get", "nav"], 15, 10] } });
       map.addLayer({
         id: "route-line",
         type: "line",
         source: "routes",
         filter: ["all", ["get", "on"], ["!=", ["get", "kind"], "walk"]],
         layout,
-        paint: { "line-color": ["match", ["get", "kind"], "metro", "#c4161c", "#0b4fa8"], "line-width": 6 },
+        paint: { "line-color": ["match", ["get", "kind"], "metro", "#c4161c", "#0b4fa8"], "line-width": ["case", ["get", "nav"], 11, 6] },
       });
       map.addLayer({ id: "route-walk", type: "line", source: "routes", filter: ["all", ["get", "on"], ["==", ["get", "kind"], "walk"]], layout, paint: { "line-color": "#0b4fa8", "line-width": 6, "line-dasharray": [0, 1.7] } });
     };
@@ -359,7 +416,60 @@ export function MapView({ places, center, highlightPlaceId, essentials, numbered
     return () => {
       map.off("style.load", draw);
     };
-  }, [ready, routes, chosen]);
+  }, [ready, routes, chosen, isFollowing]);
+
+  // While navigating: the road behind you in grey, and the next turn as a white arrow on the road.
+  const passed = follow?.passed;
+  const turnLine = follow?.turnLine;
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map || !isFollowing) return;
+    const lineOf = (points: [number, number][] = [], part: string): GeoJSON.Feature[] =>
+      points.length < 2 ? [] : [{ type: "Feature", properties: { part }, geometry: { type: "LineString", coordinates: points } }];
+    const tip = turnLine?.at(-1);
+    const before = turnLine?.at(-2);
+    const features = [...lineOf(passed, "passed"), ...lineOf(turnLine, "turn")];
+    if (tip && before) {
+      const angle = (Math.atan2((tip[0] - before[0]) * Math.cos((tip[1] * Math.PI) / 180), tip[1] - before[1]) * 180) / Math.PI;
+      features.push({ type: "Feature", properties: { part: "tip", angle }, geometry: { type: "Point", coordinates: tip } });
+    }
+    const data: GeoJSON.FeatureCollection = { type: "FeatureCollection", features };
+    const draw = () => {
+      const source = map.getSource("nav") as import("maplibre-gl").GeoJSONSource | undefined;
+      if (source) return source.setData(data);
+      // The route comes first, so these lie on top of it.
+      if (!map.getLayer("route-walk")) return;
+      if (!map.hasImage(ROAD_ARROW)) map.addImage(ROAD_ARROW, arrowHead(), { pixelRatio: 2 });
+      map.addSource("nav", { type: "geojson", data });
+      const layout = { "line-cap": "round", "line-join": "round" } as const;
+      const only = (part: string): import("maplibre-gl").FilterSpecification => ["==", ["get", "part"], part];
+      map.addLayer({ id: "nav-passed", type: "line", source: "nav", filter: only("passed"), layout, paint: { "line-color": "#8a949d", "line-width": 11 } });
+      map.addLayer({ id: "nav-turn-edge", type: "line", source: "nav", filter: only("turn"), layout, paint: { "line-color": "#0f1730", "line-width": 12 } });
+      map.addLayer({ id: "nav-turn", type: "line", source: "nav", filter: only("turn"), layout, paint: { "line-color": "#ffffff", "line-width": 7 } });
+      map.addLayer({
+        id: "nav-turn-tip",
+        type: "symbol",
+        source: "nav",
+        filter: only("tip"),
+        layout: { "icon-image": ROAD_ARROW, "icon-rotate": ["get", "angle"], "icon-rotation-alignment": "map", "icon-pitch-alignment": "map", "icon-allow-overlap": true, "icon-ignore-placement": true },
+      });
+    };
+    try {
+      draw();
+    } catch {
+      // The style is still loading: "style.load" draws it.
+    }
+    map.on("style.load", draw);
+    return () => {
+      map.off("style.load", draw);
+    };
+  }, [ready, isFollowing, passed, turnLine]);
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map || isFollowing || !map.getSource("nav")) return;
+    for (const id of ["nav-turn-tip", "nav-turn", "nav-turn-edge", "nav-passed"]) if (map.getLayer(id)) map.removeLayer(id);
+    map.removeSource("nav");
+  }, [ready, isFollowing]);
 
   // Each route's time, in a bubble that also chooses it.
   useEffect(() => {
@@ -428,6 +538,8 @@ export function MapView({ places, center, highlightPlaceId, essentials, numbered
 
   // Show the whole journey when an end changes, or when a route runs off the screen.
   const fitted = useRef("");
+  /** The traveller zoomed with the buttons: keep it until they re-centre. */
+  const ownZoom = useRef(false);
   useEffect(() => {
     const map = mapRef.current;
     const lib = libRef.current;
@@ -435,9 +547,12 @@ export function MapView({ places, center, highlightPlaceId, essentials, numbered
     if (isFollowing) {
       // While navigating, the camera follows the traveller instead.
       fitted.current = "";
+      ownZoom.current = false;
       return;
     }
     const points = [ends.from, ends.to].flatMap((p): [number, number][] => (p ? [[p.coordinates.lng, p.coordinates.lat]] : []));
+    // The space kept free above the traveller is only for navigating.
+    map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 });
     if (points.length === 0) return;
     const key = points.join(";");
     if (points.length === 1) {
@@ -461,6 +576,7 @@ export function MapView({ places, center, highlightPlaceId, essentials, numbered
   const followLng = follow?.coordinates.lng;
   const heading = follow?.heading ?? null;
   const facing = follow?.facing ?? null;
+  const lookFrom = follow?.zoom ?? 17;
   const facingRef = useRef<number | null>(null);
   const glide = useRef<{ lng: number; lat: number; bearing: number; lastFix: number; frame: number; settled: boolean } | null>(null);
   useEffect(() => {
@@ -485,6 +601,12 @@ export function MapView({ places, center, highlightPlaceId, essentials, numbered
       start = null;
     };
     const wheel = () => setLoose(true);
+    // Only the + and - buttons (and keys) zoom with an event of their own while the camera follows.
+    const map = mapRef.current;
+    const zoomed = (e: { originalEvent?: unknown }) => {
+      if (e.originalEvent) ownZoom.current = true;
+    };
+    map?.on("zoomstart", zoomed);
     el.addEventListener("pointerdown", down);
     el.addEventListener("wheel", wheel, { passive: true });
     window.addEventListener("pointermove", move);
@@ -493,6 +615,7 @@ export function MapView({ places, center, highlightPlaceId, essentials, numbered
     return () => {
       up();
       setLoose(false);
+      map?.off("zoomstart", zoomed);
       el.removeEventListener("pointerdown", down);
       el.removeEventListener("wheel", wheel);
       window.removeEventListener("pointermove", move);
@@ -516,8 +639,8 @@ export function MapView({ places, center, highlightPlaceId, essentials, numbered
     arrow.current ??= new lib.Marker({ element: navArrow(), rotationAlignment: "map", pitchAlignment: "map" }).setLngLat([g.lng, g.lat]).addTo(map);
     cancelAnimationFrame(g.frame);
     const from = { lng: g.lng, lat: g.lat, bearing: g.bearing, zoom: map.getZoom(), pitch: map.getPitch() };
-    // Zoom in once; after that, the zoom the traveller picks is kept.
-    const toZoom = g.settled ? from.zoom : 17;
+    const toZoom = ownZoom.current ? from.zoom : g.settled ? from.zoom + Math.max(-0.35, Math.min(0.35, lookFrom - from.zoom)) : lookFrom;
+    const ahead = map.getContainer().clientHeight * LOOK_AHEAD;
     const toBearing = heading ?? g.bearing;
     // Shortest way round: 350° -> 10° turns 20°, not 340°.
     const turn = ((toBearing - from.bearing + 540) % 360) - 180;
@@ -531,13 +654,13 @@ export function MapView({ places, center, highlightPlaceId, essentials, numbered
       g.bearing = (from.bearing + turn * ease(t) + 360) % 360;
       arrow.current?.setLngLat([g.lng, g.lat]).setRotation(facingRef.current ?? g.bearing);
       if (!loose && !held.current) {
-        map.jumpTo({ center: [g.lng, g.lat], bearing: g.bearing, zoom: from.zoom + (toZoom - from.zoom) * ease(t), pitch: from.pitch + (50 - from.pitch) * ease(t) });
+        map.jumpTo({ center: [g.lng, g.lat], bearing: g.bearing, zoom: from.zoom + (toZoom - from.zoom) * ease(t), pitch: from.pitch + (50 - from.pitch) * ease(t), padding: { top: ahead, bottom: 0, left: 0, right: 0 } });
         if (t === 1) g.settled = true;
       }
       if (t < 1) g.frame = requestAnimationFrame(step);
     };
     g.frame = requestAnimationFrame(step);
-  }, [ready, followLat, followLng, heading, loose]);
+  }, [ready, followLat, followLng, heading, loose, lookFrom]);
 
   useEffect(
     () => () => {
@@ -548,14 +671,32 @@ export function MapView({ places, center, highlightPlaceId, essentials, numbered
     [],
   );
 
+  /** The whole journey from above; "Re-centre" goes back to following. */
+  function showAll() {
+    const map = mapRef.current;
+    const lib = libRef.current;
+    if (!map || !lib) return;
+    const bounds = new lib.LngLatBounds();
+    for (const r of routes ?? []) for (const part of r.parts) for (const p of part.line) bounds.extend(p);
+    if (bounds.isEmpty()) return;
+    setLoose(true);
+    map.fitBounds(bounds, { padding: { top: 40 - map.getPadding().top!, bottom: 70, left: 40, right: 60 }, duration: 700, bearing: 0, pitch: 0 });
+  }
+
   return (
     <div className="relative h-full w-full">
-      <div ref={box} className="yatra-map h-full w-full" />
+      <div ref={box} className="yatra-map h-full w-full" data-nav={isFollowing || undefined} />
+      {isFollowing && !loose && ready && (
+        <button type="button" onClick={showAll} className="absolute bottom-12 right-3 flex min-h-11 items-center gap-2 rounded-lg bg-white px-3 font-semibold text-navy-900 shadow-lift">
+          <Icon name="map" /> Whole route
+        </button>
+      )}
       {isFollowing && loose && (
         <button
           type="button"
           onClick={() => {
             if (glide.current) glide.current.settled = false;
+            ownZoom.current = false;
             setLoose(false);
           }}
           className="absolute bottom-4 left-1/2 min-h-11 -translate-x-1/2 rounded-lg bg-navy-900 px-5 font-semibold text-ivory shadow-lift"

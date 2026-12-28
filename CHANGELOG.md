@@ -4,6 +4,7 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 
 ## Contents
 
+- [0.25.0 - 2026-12-28](#0250---2026-12-28)
 - [0.24.0 - 2026-12-28](#0240---2026-12-28)
 - [0.23.0 - 2026-12-28](#0230---2026-12-28)
 - [0.22.0 - 2026-12-28](#0220---2026-12-28)
@@ -31,6 +32,23 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 - [0.3.0 - 2026-12-18](#030---2026-12-18)
 - [0.2.0 - 2026-12-18](#020---2026-12-18)
 - [0.1.0 - 2026-12-17](#010---2026-12-17)
+
+## [0.25.0] - 2026-12-28
+
+### Added
+- Navigation shows the next turn on a green highway board: arrows for turns, forks and U-turns, and roundabouts drawn with the way round and the exit number. A turn right after it is shown too.
+- The same turn is painted on the road as a white arrow, and the road behind you turns grey.
+- Arrival time, your speed (when the phone measures it), the list of all turns, and the whole route at a tap.
+
+### Changed
+- The preview drives at a real pace near turns, with a button to skip to the next one. The map looks further ahead and zooms in for each turn.
+- "Now" is said about seven seconds before a turn, so earlier on a fast road.
+- Streets and their names can be read on the dark map.
+
+### Fixed
+- The voice no longer breaks off: each instruction used to stop the one before it, and now waits for it.
+- A roundabout's instruction stays up until you leave it.
+- After End, the page comes back to the map.
 
 ## [0.24.0] - 2026-12-28
 

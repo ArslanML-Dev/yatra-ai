@@ -26,8 +26,7 @@ export const ICON_PATHS = {
   map: "M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20V6.5ZM9 4v13.5M15 6.5V20",
   flag: "M5 21V4M5 5c5-3 8 3 14 0v9c-6 3-9-3-14 0",
   up: "M12 20V4M6 10l6-6 6 6",
-  roundabout: "M12 12a4 4 0 1 1 3.5-2M12 21v-9M16 5.5V10h-4.5",
-  uturn: "M17 20V9a5 5 0 0 0-10 0v8M3.5 13.5 7 17l3.5-3.5",
+  list: "M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01",
   // everyday places
   hospital: "M5 4h14v17H5V4ZM12 8v6M9 11h6M10 21v-3h4v3",
   pill: "M10 20.5a5 5 0 0 1-7-7l7-7a5 5 0 0 1 7 7l-7 7ZM6.5 10l7 7",

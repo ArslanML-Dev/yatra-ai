@@ -92,8 +92,9 @@ guidance (old-city walking vs. modern-area cabs) — deliberately not live traff
 
 **Route map** (`/directions`) — Two fields and a map. Every way to go is drawn at once: the chosen one in
 coach blue (metro red, walking dotted), the rest grey, each with its time in a small bubble. Best first in
-the list below, with the reason in one line. Times are labelled as estimates. While navigating, only the
-next turn and the map stay on a phone's screen.
+the list below, with the reason in one line. Times are labelled as estimates. While navigating, a phone shows
+only the next turn, the map and a bar with the time left. The turn sits on a green board with a white edge, like the
+ones over India's highways, in light and dark alike.
 
 ## Responsive & accessibility
 
