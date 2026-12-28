@@ -12,10 +12,16 @@ import { postAi } from "@/lib/ai/client";
 import { createLocalStore } from "@/lib/utils/local-store";
 import { formatRupees } from "@/lib/utils/format";
 import { STAY_AREAS } from "@/features/hotels/lib/areas";
+import { stopCoordinates } from "@/features/hotels/lib/auto-pick";
+import { classLabel, hotelClass } from "@/features/hotels/lib/hotel-class";
+import { useHotels } from "@/features/hotels/lib/use-hotel-picks";
+import { HotelPicker } from "@/features/hotels/components/HotelPicker";
 import type { Swap } from "@/features/itinerary/trip/cheaper-swaps";
 import {
   buildBudgetPlan,
   budgetLevers,
+  classRate,
+  nearestArea,
   CATEGORY_LABEL,
   COST_CATEGORIES,
   defaultSettings,
@@ -30,6 +36,7 @@ import {
 import { OwnMoney } from "./OwnMoney";
 import { DirectionsButton } from "./DirectionsButton";
 import { Icon } from "@/components/ui/Icon";
+import { toast } from "@/components/ui/Toasts";
 import type { IconName } from "@/components/ui/icon-paths";
 
 const COLOR: Record<CostCategory, string> = {
@@ -63,6 +70,10 @@ function parseSaved(raw: unknown): Saved | null {
       stayBooked: Boolean(s.stayBooked),
       areaId: STAY_AREAS.some((a) => a.id === s.areaId) ? s.areaId : STAY_AREAS[0].id,
       budget: typeof s.budget === "number" && s.budget > 0 ? Math.min(10_000_000, Math.round(s.budget)) : null,
+      roomPrice:
+        typeof s.roomPrice?.hotel === "string" && s.roomPrice.amount > 0
+          ? { hotel: s.roomPrice.hotel.slice(0, 80), amount: Math.min(500_000, Math.round(s.roomPrice.amount)) }
+          : null,
     },
   };
 }
@@ -80,15 +91,26 @@ const pill = (on: boolean) =>
  * rides, stay, or the stops themselves) and the total moves at once.
  */
 export function BudgetPlanner({ itinerary, placesById }: { itinerary: Itinerary; placesById: Map<string, Place> }) {
-  const { trip, replaceStop } = useTrip();
+  const { trip, replaceStop, setAccommodationLocation } = useTrip();
   const saved = useSyncExternalStore(budgetStore.subscribe, budgetStore.get, budgetStore.getServer);
   const stayAt = trip?.accommodationLocation?.coordinates ?? null;
   const tripId = trip?.id ?? "draft";
   const settings = saved?.tripId === tripId ? saved.settings : defaultSettings({ itinerary, stayAt });
   const update = (patch: Partial<BudgetSettings>) => budgetStore.set({ tripId, settings: { ...settings, ...patch } });
 
-  const plan = useMemo(() => buildBudgetPlan({ itinerary, placesById, settings, stayAt }), [itinerary, placesById, settings, stayAt]);
-  const levers = useMemo(() => budgetLevers({ itinerary, placesById, plan, stayAt }), [itinerary, placesById, plan, stayAt]);
+  const hotels = useHotels();
+  const stayName = trip?.accommodationLocation?.label;
+  const hotel = useMemo(() => {
+    if (!stayName) return null;
+    const known = hotels?.hotels.find((h) => h.name === stayName);
+    return { name: stayName, stars: hotelClass(stayName, known?.stars, known?.kind).stars };
+  }, [stayName, hotels]);
+  const stops = useMemo(() => stopCoordinates(itinerary, placesById), [itinerary, placesById]);
+
+  const plan = useMemo(() => buildBudgetPlan({ itinerary, placesById, settings, stayAt, hotel }), [itinerary, placesById, settings, stayAt, hotel]);
+  const levers = useMemo(() => budgetLevers({ itinerary, placesById, plan, stayAt, hotel }), [itinerary, placesById, plan, stayAt, hotel]);
+  const realPrice = hotel && settings.roomPrice?.hotel === hotel.name ? settings.roomPrice.amount : null;
+  const [choosing, setChoosing] = useState(false);
   const [view, setView] = useState<View>("trip");
   const [openDay, setOpenDay] = useState<number | null>(null);
   const [swaps, setSwaps] = useState<Swap[] | null>(null);
@@ -188,6 +210,72 @@ export function BudgetPlanner({ itinerary, placesById }: { itinerary: Itinerary;
 
       <StopRoutes itinerary={itinerary} placesById={placesById} />
 
+      {/* The hotel: choose or change it here, and its class sets the room price. */}
+      <section aria-labelledby="budget-stay" className="mt-5 rounded-xl bg-sandstone-100/60 p-4">
+        <h3 id="budget-stay" className="font-display text-xl text-navy-900">Your hotel</h3>
+        <p className="mt-1 font-semibold text-navy-900" translate="no">{hotel ? hotel.name : "No hotel chosen yet"}</p>
+        <p className="text-ink-soft">
+          {hotel && `${classLabel(hotel.stars)}. `}
+          {settings.nights === 0
+            ? "No nights to pay for."
+            : settings.stayBooked
+              ? "Already booked, so it isn't added to the total."
+              : `${plan.rooms} room${plan.rooms > 1 ? "s" : ""} × ${settings.nights} night${settings.nights > 1 ? "s" : ""}, about ${formatRupees(plan.nightly)} a room each night${realPrice ? " (the price you entered)" : " (our estimate)"}.`}
+        </p>
+        <button type="button" aria-expanded={choosing} onClick={() => setChoosing((v) => !v)} className="mt-3 min-h-11 rounded-lg bg-navy-900 px-5 font-semibold text-ivory hover:bg-navy-800">
+          {choosing ? "Close the list" : hotel ? "Change hotel" : "Choose a hotel"}
+        </button>
+        {choosing && (
+          <HotelPicker
+            list={hotels}
+            stops={stops}
+            chosen={hotel?.name}
+            priceOf={(h, stars) => (stars ? classRate(nearestArea(h.coordinates), stars) : null)}
+            onChoose={(h) => {
+              setAccommodationLocation({ label: h.name, coordinates: h.coordinates, source: "user-stated", capturedAt: new Date().toISOString() });
+              update({ roomPrice: null, nights: settings.nights || Math.max(1, itinerary.days.length - 1), stayBooked: false });
+              setChoosing(false);
+              toast(`${h.name} is your hotel now. The budget is updated.`);
+            }}
+          />
+        )}
+        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <span className="flex items-center gap-2 text-ink-soft">
+            <Stepper value={settings.nights} min={0} max={30} onChange={(nights) => update({ nights })} label="nights" /> nights
+          </span>
+          <button type="button" aria-pressed={settings.stayBooked} onClick={() => update({ stayBooked: !settings.stayBooked })} className={`${pill(settings.stayBooked)} min-h-11`}>
+            {settings.stayBooked ? "Already booked" : "Already booked?"}
+          </button>
+          {hotel && !settings.stayBooked && settings.nights > 0 && (
+            <label className="flex items-center gap-2 text-ink-soft">
+              Real price per night ₹
+              <input
+                type="number"
+                inputMode="numeric"
+                min={0}
+                step={100}
+                placeholder={String(plan.nightly)}
+                value={realPrice ?? ""}
+                onChange={(e) => update({ roomPrice: Number(e.target.value) > 0 ? { hotel: hotel.name, amount: Math.round(Number(e.target.value)) } : null })}
+                className="min-h-11 w-28 rounded-lg border border-sandstone-300 bg-white px-3 font-semibold text-navy-900"
+              />
+            </label>
+          )}
+          {!hotel && !settings.stayBooked && (
+            <label className="flex items-center gap-2 text-ink-soft">
+              Area
+              <select value={plan.area.id} onChange={(e) => update({ areaId: e.target.value })} className="min-h-11 max-w-56 rounded-lg border border-sandstone-300 bg-white px-3 text-navy-900">
+                {STAY_AREAS.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
+      </section>
+
       {/* Settings: each one re-prices the whole trip. */}
       <div className="mt-5 flex flex-col gap-3 rounded-xl bg-sandstone-100/60 p-3">
         <Row label="Style">
@@ -204,32 +292,6 @@ export function BudgetPlanner({ itinerary, placesById }: { itinerary: Itinerary;
             </button>
           ))}
         </Row>
-        <Row label="Stay">
-          <select
-            aria-label="Stay area"
-            value={plan.area.id}
-            disabled={settings.stayBooked}
-            onChange={(e) => update({ areaId: e.target.value })}
-            className="rounded-lg border border-sandstone-200 bg-white px-3 py-1.5 text-xs text-navy-900 disabled:opacity-50"
-          >
-            {STAY_AREAS.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.name}
-              </option>
-            ))}
-          </select>
-          <span className="flex items-center gap-1 text-xs text-ink-soft">
-            <Stepper value={settings.nights} min={0} max={30} onChange={(nights) => update({ nights })} label="nights" small /> nights
-          </span>
-          <button type="button" aria-pressed={settings.stayBooked} onClick={() => update({ stayBooked: !settings.stayBooked })} className={pill(settings.stayBooked)}>
-            {settings.stayBooked ? "Already booked" : "Already booked?"}
-          </button>
-        </Row>
-        {!settings.stayBooked && settings.nights > 0 && (
-          <p className="text-xs text-ink-soft">
-            {plan.rooms} room{plan.rooms > 1 ? "s" : ""} × {formatRupees(plan.nightly)} a night, typical for this area and style.
-          </p>
-        )}
       </div>
 
       {/* Three ways to read the same numbers. */}
@@ -417,14 +479,14 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   );
 }
 
-function Stepper({ value, min, max, onChange, label, small = false }: { value: number; min: number; max: number; onChange: (v: number) => void; label: string; small?: boolean }) {
-  const btn = `${small ? "px-2 py-0.5" : "px-3 py-1"} text-ink-soft hover:text-navy-900 disabled:opacity-30`;
+function Stepper({ value, min, max, onChange, label }: { value: number; min: number; max: number; onChange: (v: number) => void; label: string }) {
+  const btn = "px-3 py-1 text-ink-soft hover:text-navy-900 disabled:opacity-30";
   return (
     <span className="inline-flex items-center rounded-full border border-sandstone-200 bg-white">
       <button type="button" aria-label={`Fewer ${label}`} disabled={value <= min} onClick={() => onChange(value - 1)} className={btn}>
         −
       </button>
-      <span className={`text-center font-semibold text-navy-900 ${small ? "w-5 text-xs" : "w-7 text-sm"}`}>{value}</span>
+      <span className="w-7 text-center text-sm font-semibold text-navy-900">{value}</span>
       <button type="button" aria-label={`More ${label}`} disabled={value >= max} onClick={() => onChange(value + 1)} className={btn}>
         +
       </button>

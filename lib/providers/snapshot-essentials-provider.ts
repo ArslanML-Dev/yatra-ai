@@ -13,6 +13,8 @@ import { categoryFallbackName } from "./overpass-essentials-provider";
 type Row = [string, string, number, number, string?, ...string[]];
 export interface Snapshot {
   bbox: string;
+  /** When it was read from OpenStreetMap (every Monday, .github/workflows/osm-snapshot.yml). */
+  generatedAt?: string;
   cats: Partial<Record<EssentialCategory, Row[]>>;
   /** OSM id -> a Wikimedia photo of the place, when OSM links one. */
   photos?: Record<string, string>;

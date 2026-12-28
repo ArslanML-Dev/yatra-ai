@@ -93,3 +93,6 @@ export function bookingLinks(query: string, dates: StayDates = {}): { label: str
     { label: "MakeMyTrip", href: "https://www.makemytrip.com/hotels/lucknow-hotels.html" },
   ];
 }
+
+/** One hotel on Google: today's prices, photos and reviews. */
+export const hotelOnGoogle = (name: string) => `https://www.google.com/travel/search?q=${encodeURIComponent(`${name} Lucknow`)}`;

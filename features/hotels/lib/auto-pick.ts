@@ -52,6 +52,9 @@ export function stopCoordinates(itinerary: Itinerary, placesById: Map<string, Pl
   }));
 }
 
+/** Average straight-line distance to the trip's stops. */
+export const avgKmTo = (from: Coordinates, stops: Coordinates[]) => stops.reduce((sum, s) => sum + haversineDistanceKm(from, s), 0) / stops.length;
+
 /**
  * The best hotels for a plan: close to its stops and right for the budget.
  * A heap keeps the best few without sorting the whole city.
@@ -61,7 +64,7 @@ export function rankHotels(hotels: HotelOption[], stops: Coordinates[], wanted: 
   const heap = new MinHeap<HotelPick>((p) => p.score);
   for (const hotel of hotels) {
     const { stars } = hotelClass(hotel.name, hotel.stars, hotel.kind);
-    const avgKm = stops.reduce((sum, s) => sum + haversineDistanceKm(hotel.coordinates, s), 0) / stops.length;
+    const avgKm = avgKmTo(hotel.coordinates, stops);
     const misfit = stars === null ? UNKNOWN_CLASS_KM : Math.abs(stars - wanted) * KM_PER_STAR;
     heap.push({ hotel, stars, avgKm, score: avgKm + misfit });
   }

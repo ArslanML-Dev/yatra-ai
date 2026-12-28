@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parseOsrmLegs, straightLineLegs } from "@/features/transport/lib/osrm";
 import { estimateAutoFare } from "@/features/transport/lib/fare";
-import { olaLink, uberLink } from "@/features/transport/lib/ride-links";
+import { olaLink, uberAppLink, uberWebLink } from "@/features/transport/lib/ride-links";
 import { buildDirectionsHref, parseLatLng } from "@/lib/geo/directions-url";
 
 const a = { lat: 26.86917, lng: 80.91278 };
@@ -43,17 +43,29 @@ test("auto fare: per-km after the base distance, rounded up to ₹10", () => {
 });
 
 // --- Ride links -------------------------------------------------------------
-test("Uber link uses the documented setPickup universal link with a named drop", () => {
-  const url = new URL(uberLink(b, "Rumi Darwaza"));
+const drop = { name: "Rumi Darwaza", coordinates: b };
+const start = { name: "Hazratganj", coordinates: a };
+
+test("Uber's phone link carries pickup and drop, or the phone's own location", () => {
+  const url = new URL(uberAppLink(drop, start));
   assert.equal(url.origin + url.pathname, "https://m.uber.com/ul/");
   assert.equal(url.searchParams.get("action"), "setPickup");
-  assert.equal(url.searchParams.get("pickup"), "my_location");
+  assert.equal(url.searchParams.get("pickup[latitude]"), String(a.lat));
   assert.equal(url.searchParams.get("dropoff[latitude]"), String(b.lat));
   assert.equal(url.searchParams.get("dropoff[nickname]"), "Rumi Darwaza");
+  assert.equal(new URL(uberAppLink(drop)).searchParams.get("pickup"), "my_location");
+});
+
+test("Uber's computer link carries both ends as JSON", () => {
+  const url = new URL(uberWebLink(drop, start));
+  assert.equal(url.origin + url.pathname, "https://m.uber.com/looking");
+  assert.equal(JSON.parse(url.searchParams.get("pickup")!).latitude, a.lat);
+  assert.equal(JSON.parse(url.searchParams.get("drop[0]")!).longitude, b.lng);
+  assert.equal(new URL(uberWebLink(drop)).searchParams.get("pickup"), null);
 });
 
 test("Ola link uses the documented web deep link with pickup and drop", () => {
-  const url = new URL(olaLink(b, "Rumi Darwaza", a));
+  const url = new URL(olaLink(drop, start));
   assert.equal(url.origin, "https://book.olacabs.com");
   assert.equal(url.searchParams.get("drop_lat"), String(b.lat));
   assert.equal(url.searchParams.get("lat"), String(a.lat));

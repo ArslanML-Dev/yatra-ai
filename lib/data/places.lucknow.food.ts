@@ -1300,7 +1300,16 @@ export const foodPlaces: Place[] = [
     area: "gomti-nagar-modern",
     coordinates: { lat: 26.85888, lng: 80.99463 },
     address: "Vivek Khand, Gomti Nagar, Lucknow",
-    images: [],
+    images: [
+      {
+        url: "/places/baati-chokha.webp",
+        alt: "Roasted wheat balls with chokha and curd on a plate",
+        source: "Wikimedia Commons",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Litti_Chokha.jpg",
+        license: "CC BY-SA 4.0",
+        dishOnly: true,
+      },
+    ],
     priceRange: "unknown",
     knownFor: ["Baati with chokha and ghee"],
     tags: ["food"],

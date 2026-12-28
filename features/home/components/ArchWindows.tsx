@@ -44,7 +44,7 @@ export function ArchWindows({ places }: { places: Place[] }) {
             <div className="group relative">
               <Link href={`/place/${place.id}`} className="block">
                 <span className="relative block aspect-[3/4] overflow-hidden bg-dusk [clip-path:url(#scalloped-arch)]">
-                  <PlaceImage place={place} sizes="(min-width: 640px) 368px, 74vw" priority={i === 0} tone="dark" />
+                  <PlaceImage place={place} sizes="(min-width: 640px) 368px, 74vw" priority={i === 0} />
                 </span>
                 <span className="mt-4 block font-display text-2xl leading-tight text-navy-900 underline-offset-4 group-hover:underline">{place.name}</span>
                 {place.estimatedVisitMinutes > 0 && <span className="block text-base text-ink-soft">{formatMinutes(place.estimatedVisitMinutes)} to see it well</span>}

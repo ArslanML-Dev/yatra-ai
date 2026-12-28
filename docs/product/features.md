@@ -27,11 +27,14 @@ Always in the header, and a tab in the phone's bottom bar. Finds features, curat
 
 ## Emergency SOS
 
+One tap texts every trusted contact from the Android app: a three-second countdown, then an SMS with the location, no internet needed (`SosActivity`, a home-screen widget and an app shortcut; contacts are handed over once through `yatranama://sos-setup`). A website may not send a text, so there the same button opens the message app with everyone and the location filled in. It never contacts 112 by itself.
+
 A big Call 112 button, location sharing (once or live while the screen is open) by SMS to trusted contacts, WhatsApp or the share sheet, up to five trusted contacts, and every India-wide helpline. This is the only part of the app that works offline: the page is precached and its data lives on the device.
 
 - Code: `features/emergency/`
 - Page: `/sos` (and `/offline`, served by the service worker)
-- Tests: `tests/emergency-storage.test.ts`, `tests/service-worker.test.ts`, `tests/input-validation.test.ts`
+- Android: `android/app/src/main/java/app/yatraai/twa/Sos*.java`, tested on an emulator by `scripts/android-sos-test.sh`
+- Tests: `tests/one-tap.test.ts`, `tests/emergency-storage.test.ts`, `tests/service-worker.test.ts`, `tests/input-validation.test.ts`
 
 ## Nearby essentials
 

@@ -161,7 +161,15 @@ export const parkPlaces: Place[] = [
     area: "gomti-nagar-modern",
     coordinates: { lat: 26.90902, lng: 80.98544 },
     address: "Kukrail, near Indira Nagar, Lucknow",
-    images: [],
+    images: [
+      {
+        url: "/places/kukrail-forest.webp",
+        alt: "A fallen tree among the trees of Kukrail forest",
+        source: "Wikimedia Commons",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Fallen_tree_Kukrail_Forest_Lucknow_2025_01.jpg",
+        license: "CC BY-SA 4.0",
+      },
+    ],
     priceRange: "unknown",
     tags: ["parks"],
     nearbyIds: ["ambedkar-memorial-park", "janeshwar-mishra-park"],

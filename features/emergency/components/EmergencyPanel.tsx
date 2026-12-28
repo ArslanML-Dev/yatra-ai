@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 import { HELPLINES, HELPLINES_CHECKED_ON } from "../lib/helplines";
 import { SERVICES, SITUATIONS, alertMessage, type Situation } from "../lib/situations";
 import {
@@ -11,6 +11,8 @@ import {
   whatsappLink,
   type LastKnownLocation,
 } from "../lib/emergency-storage";
+import { NO_TIME, rememberApp, smsAlert } from "../lib/one-tap";
+import { OneTapButton, oneTapHref, useOneTap } from "./OneTapButton";
 import { TrustedContacts } from "./TrustedContacts";
 import { InstallAppCard } from "@/components/pwa/InstallAppCard";
 import { Icon } from "@/components/ui/Icon";
@@ -31,10 +33,10 @@ function toLastKnown(position: GeolocationPosition): LastKnownLocation {
 }
 
 /**
- * The SOS screen. Pick what is happening, then one tap alerts your people
- * (automatically where the server can, and a prefilled WhatsApp or SMS
- * otherwise) with a live-tracking link, and one more tap calls the one
- * service that situation needs. Calls, SMS and GPS work with no data;
+ * The SOS screen. The big button texts your people at once: by itself in the
+ * Android app, through the phone's message app elsewhere. Or pick what is
+ * happening for the right message, a live-tracking link and the one service
+ * that situation needs. Calls, SMS and GPS work with no data;
  * the service worker keeps this page offline (public/sw.js).
  */
 export function EmergencyPanel() {
@@ -50,9 +52,27 @@ export function EmergencyPanel() {
   const watchId = useRef<number | null>(null);
   const lastPush = useRef(0);
   const actionsRef = useRef<HTMLDivElement>(null);
+  const mode = useOneTap(contacts);
+  const [fromApp, setFromApp] = useState(false);
 
   useEffect(() => () => {
     if (watchId.current !== null) navigator.geolocation.clearWatch(watchId.current);
+  }, []);
+
+  // Have the location ready before the button is pressed, if the visitor already allowed it.
+  const prime = useEffectEvent(() => startLive());
+  // The app opens /sos?sent=1 after its texts, to add live tracking.
+  const afterTexts = useEffectEvent(() => {
+    setFromApp(true);
+    setSituation(NO_TIME);
+    startLive();
+  });
+  useEffect(() => {
+    const sent = new URLSearchParams(window.location.search).get("sent") === "1";
+    rememberApp(window.location.search);
+    if (window.location.search) window.history.replaceState(null, "", "/sos");
+    if (sent) return void queueMicrotask(afterTexts);
+    navigator.permissions?.query({ name: "geolocation" }).then((p) => p.state === "granted" && prime(), () => {});
   }, []);
 
   // While an alert is live, send the newest position to the tracking page.
@@ -138,15 +158,39 @@ export function EmergencyPanel() {
     setAlert({ kind: "done", sent });
   }
 
+  /** Runs beside the link that opens the texts, so a slow network never holds them up. */
+  function onAlert(s: Situation) {
+    if (situation !== s) setSituation(s);
+    startLive();
+    void alertEveryone();
+  }
+
   const service = situation ? SERVICES[situation.service] : null;
 
   return (
     <div className="flex flex-col gap-8">
-      <section aria-labelledby="sos-what" className="rounded-2xl border-2 border-red-600/30 bg-white p-5">
+      {fromApp && (
+        <p className="rounded-2xl border-2 border-red-600 bg-white p-4 text-lg text-ink">
+          The app&rsquo;s SOS screen shows who was texted. Here you can add a live map, so your people can follow you.
+        </p>
+      )}
+      {!fromApp && <OneTapButton
+        contacts={contacts}
+        sender={sender}
+        mode={mode}
+        text={smsAlert(NO_TIME, sender, location)}
+        located={Boolean(location)}
+        onPress={() => {
+          setSituation(NO_TIME);
+          startLive();
+        }}
+      />}
+
+      {!fromApp && <section aria-labelledby="sos-what" className="rounded-2xl border-2 border-red-600/30 bg-white p-5">
         <h2 id="sos-what" className="font-display text-h4 text-navy-900">
-          What&rsquo;s happening?
+          Have a moment? Say what&rsquo;s happening
         </h2>
-        <p className="mt-1 text-sm text-ink-soft">Tap one. We&rsquo;ll get your location and ready your alert.</p>
+        <p className="mt-1 text-sm text-ink-soft">Tap one. The message says it for you, and you see who to call.</p>
         <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
           {SITUATIONS.map((s) => (
             <button
@@ -171,7 +215,7 @@ export function EmergencyPanel() {
             No time? Call 112 now
           </a>
         )}
-      </section>
+      </section>}
 
       {situation && service && (
         <div ref={actionsRef} className="flex scroll-mt-24 flex-col gap-4 animate-rise">
@@ -185,20 +229,33 @@ export function EmergencyPanel() {
                 Add a parent, sibling or friend below first. Until then, use WhatsApp or Share to send your location to anyone.
               </p>
             ) : (
-              <button
-                type="button"
-                onClick={alertEveryone}
-                disabled={!location || alert.kind === "sending"}
-                className="mt-4 min-h-16 w-full rounded-xl bg-white text-lg font-extrabold text-red-700 shadow-lg transition-transform active:scale-[0.98] disabled:opacity-60"
-              >
-                {!location ? "Finding your location…" : alert.kind === "sending" ? "Sending alert…" : `Send SOS to ${contacts.length === 1 ? contacts[0].name : `all ${contacts.length} contacts`}`}
-              </button>
+              <>
+                {(mode === "app" || mode === "phone" || mode === "app-off") && (
+                  <a
+                    href={oneTapHref(mode, contacts, situation, smsAlert(situation, sender, location, trackUrl))}
+                    onClick={() => onAlert(situation)}
+                    className="mt-4 flex min-h-16 w-full items-center justify-center rounded-xl bg-white px-4 text-center text-lg font-extrabold text-red-700 active:bg-red-50"
+                  >
+                    {mode === "app" ? "Text everyone now" : "Write a text to everyone, then press Send"}
+                  </a>
+                )}
+                {!trackId && (
+                  <button
+                    type="button"
+                    onClick={alertEveryone}
+                    disabled={!location || alert.kind === "sending"}
+                    className="mt-2 min-h-14 w-full rounded-xl border-2 border-white px-4 font-bold disabled:opacity-60"
+                  >
+                    {!location ? "Finding your location…" : "Start a live map they can follow"}
+                  </button>
+                )}
+              </>
             )}
             {alert.kind === "done" && (
-              <p role="status" className="mt-3 rounded-xl bg-white/15 p-3 text-sm font-semibold">
+              <p role="status" className="mt-3 rounded-xl bg-white/15 p-3 font-semibold">
                 {alert.sent > 0
-                  ? `Alert delivered automatically to ${alert.sent} ${alert.sent === 1 ? "contact" : "contacts"}. Also tap WhatsApp below so they see it fast.`
-                  : "Now tap WhatsApp for each person below. Your message is already written; just press Send."}
+                  ? `Alert sent by email or message to ${alert.sent} ${alert.sent === 1 ? "contact" : "contacts"}. Tap WhatsApp below too.`
+                  : "The live map is on. Tap WhatsApp for each person: the message is written, you press Send."}
               </p>
             )}
             {facts && (
@@ -216,9 +273,9 @@ export function EmergencyPanel() {
                   </a>
                 ))}
                 <div className="grid grid-cols-2 gap-2">
-                  {contacts.length > 0 && (
+                  {contacts.length > 0 && mode === "app" && (
                     <a href={smsLink(contacts.map((c) => c.phone), groupMessage)} className="flex min-h-12 items-center justify-center rounded-xl border-2 border-white/60 px-3 text-center font-semibold">
-                      SMS all (no internet needed)
+                      Write the text myself
                     </a>
                   )}
                   <ShareButton text={groupMessage} />

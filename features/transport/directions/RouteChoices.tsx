@@ -6,7 +6,7 @@
 
 import type { TripLeg } from "@/features/transport/lib/multimodal";
 import { fareRanges } from "@/features/transport/lib/fare";
-import { olaLink, uberLink } from "@/features/transport/lib/ride-links";
+import { RideButtons } from "@/features/transport/components/RideButtons";
 import { Icon } from "@/components/ui/Icon";
 import type { IconName } from "@/components/ui/icon-paths";
 import { choiceTags, stationLabel, whyBest, type RouteChoice } from "./choices";
@@ -93,7 +93,6 @@ export function RouteChoices({
 }
 
 function Fares({ km, from, to }: { km: number; from: Spot; to: Spot }) {
-  const link = "inline-flex min-h-11 items-center rounded-lg bg-sandstone-100 px-4 font-semibold text-navy-900 hover:bg-sandstone-200";
   return (
     <>
       <ul className="mt-1 flex flex-col divide-y divide-sandstone-100">
@@ -108,16 +107,8 @@ function Fares({ km, from, to }: { km: number; from: Spot; to: Spot }) {
         ))}
       </ul>
       <p className="text-sm text-ink-soft">Fair prices, by Yatranama&rsquo;s estimate. If a quote is far above the range, ask another driver.</p>
-      <div className="mt-3 flex flex-wrap gap-2">
-        <a className={link} target="_blank" rel="noopener noreferrer" href={olaLink(to.coordinates, to.name, from.coordinates)}>
-          Book on Ola
-        </a>
-        {/* Uber's link always picks up from where the phone is. */}
-        {from.mine && (
-          <a className={link} target="_blank" rel="noopener noreferrer" href={uberLink(to.coordinates, to.name)}>
-            Book on Uber
-          </a>
-        )}
+      <div className="mt-3">
+        <RideButtons to={to} from={from} />
       </div>
     </>
   );

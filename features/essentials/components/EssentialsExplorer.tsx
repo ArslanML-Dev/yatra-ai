@@ -18,6 +18,7 @@ import { EssentialsPicker } from "./EssentialsPicker";
 import { EssentialCard } from "./EssentialCard";
 import { StartPoint } from "./StartPoint";
 import { MapErrorBoundary } from "@/features/map/components/MapErrorBoundary";
+import { MapDataDate } from "@/components/ui/MapDataDate";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
 
@@ -183,6 +184,7 @@ export function EssentialsExplorer({ initialCategory }: { initialCategory?: Esse
                       Show {Math.min(PAGE, results.length - shown.length)} more
                     </button>
                   )}
+                  <div className="mt-4"><MapDataDate /></div>
                 </>
               )}
             </div>

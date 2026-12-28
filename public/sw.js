@@ -16,7 +16,7 @@
 //
 // Bump VERSION to drop old caches after changing this file.
 
-const VERSION = "v9";
+const VERSION = "v10";
 const PAGES = `yatra-pages-${VERSION}`;
 const STATIC = `yatra-static-${VERSION}`;
 const MAX_STATIC = 300;
@@ -91,14 +91,16 @@ self.addEventListener("fetch", (event) => {
 async function networkFirstPage(event) {
   const { request } = event;
   const cache = await caches.open(PAGES);
+  // These pages are the same whatever follows the "?" (the Android app opens /sos?sent=1).
+  const { pathname } = new URL(request.url);
   const network = fetch(request).then((response) => {
     if (response.ok) {
       const copy = response.clone();
-      keepAlive(event, cache.put(request, copy));
+      keepAlive(event, cache.put(pathname, copy));
     }
     return response;
   });
-  const saved = cache.match(request);
+  const saved = cache.match(pathname);
   let timer;
   const stalled = new Promise((resolve) => {
     timer = setTimeout(() => saved.then((hit) => hit && resolve(hit)), NAV_TIMEOUT_MS);

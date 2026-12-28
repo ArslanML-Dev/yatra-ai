@@ -22,7 +22,7 @@ android {
 
         manifestPlaceholders = [
             hostName         : host,
-            defaultUrl       : "https://" + host + "/?source=android",
+            defaultUrl       : "https://" + host + "/?source=android&app=2",
             launcherName     : "Yatranama",
             themeColor       : "#0b1626",
             backgroundColor  : "#0b1626",

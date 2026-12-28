@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sos">SOS</string>
+    <string name="sos_long">SOS: text my people</string>
+    <string name="sos_widget_label">SOS: text my people after 3 seconds</string>
+</resources>

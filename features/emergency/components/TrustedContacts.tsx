@@ -76,7 +76,7 @@ export function TrustedContacts({ contacts, sender }: { contacts: TrustedContact
 
   return (
     <section aria-labelledby="sos-contacts" className="rounded-2xl border border-sandstone-200 bg-white p-5">
-      <h2 id="sos-contacts" className="font-display text-h4 text-navy-900">
+      <h2 id="sos-contacts" className="scroll-mt-28 font-display text-h4 text-navy-900">
         My emergency contacts
       </h2>
       <p className="mt-1 text-sm text-ink-soft">Parents, siblings or close friends. Saved on this phone, and in your account if you&rsquo;re signed in.</p>

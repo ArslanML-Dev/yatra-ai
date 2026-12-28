@@ -7,6 +7,7 @@ import type { Coordinates, Place, PriceRange } from "@/types/place";
 import type { GroupType } from "@/types/user-preferences";
 import type { BudgetTier as ProfileBudgetTier } from "@/types/profile";
 import { STAY_AREAS, type StayArea } from "@/features/hotels/lib/areas";
+import type { HotelClass } from "@/features/hotels/lib/hotel-class";
 import { fareRanges, roadKm } from "@/features/transport/lib/fare";
 import { chooseRide, RIDE_NAME, travellerFrom } from "@/features/transport/lib/choose-ride";
 import { PHASE_REPRESENTATIVE_HOUR } from "@/features/itinerary/engine/day-rhythm";
@@ -55,6 +56,8 @@ export interface BudgetSettings {
   stayBooked: boolean;
   /** Stay area id from STAY_AREAS. */
   areaId: string;
+  /** A room price the traveller found for this hotel, used instead of our estimate. */
+  roomPrice?: { hotel: string; amount: number } | null;
   /** The traveller's total budget for the whole group, or null. */
   budget: number | null;
 }
@@ -128,6 +131,27 @@ export function nightlyRate(area: StayArea, style: BudgetStyle): number {
   return round10((band.low + band.high) / 2);
 }
 
+/** Used where an area has no hotels of a tier in our bands. */
+const CITY_BAND: Record<StayArea["prices"][number]["tier"], { low: number; high: number }> = {
+  Budget: { low: 900, high: 2800 },
+  "Mid-range": { low: 3000, high: 7000 },
+  Luxury: { low: 8000, high: 16000 },
+};
+/** Where each hotel class usually sits: its price tier, and how far up it (0 to 1). */
+const CLASS_BAND: Record<HotelClass, [StayArea["prices"][number]["tier"], number]> = {
+  2: ["Budget", 0.5],
+  3: ["Mid-range", 0.25],
+  4: ["Mid-range", 0.8],
+  5: ["Luxury", 0.25],
+};
+
+/** Typical nightly room rate for a hotel class in an area. An estimate, never a live price. */
+export function classRate(area: StayArea, stars: HotelClass): number {
+  const [tier, at] = CLASS_BAND[stars];
+  const { low, high } = area.prices.find((p) => p.tier === tier) ?? CITY_BAND[tier];
+  return round10(low + (high - low) * at);
+}
+
 function styleOfTier(tier: StayArea["prices"][number]["tier"]): BudgetStyle {
   return tier === "Budget" ? "budget" : tier === "Luxury" ? "premium" : "moderate";
 }
@@ -188,15 +212,19 @@ export function buildBudgetPlan(params: {
   placesById: Map<string, Place>;
   settings: BudgetSettings;
   stayAt?: Coordinates | null;
+  /** The hotel on the trip. Its class sets the room price; its spot sets the area. */
+  hotel?: { name: string; stars: HotelClass | null } | null;
 }): BudgetPlan {
   const { itinerary, placesById, settings } = params;
   const people = Math.max(1, settings.people);
   const style = settings.style;
   const walkKm = travellerFrom(itinerary.preferences).maxWalkKm;
-  const area = STAY_AREAS.find((a) => a.id === settings.areaId) ?? nearestArea(params.stayAt);
+  const { hotel } = params;
+  const area = hotel && params.stayAt ? nearestArea(params.stayAt) : STAY_AREAS.find((a) => a.id === settings.areaId) ?? nearestArea(params.stayAt);
   const home = params.stayAt ?? area.center;
   const rooms = Math.ceil(people / 2);
-  const nightly = nightlyRate(area, style);
+  const found = hotel && settings.roomPrice?.hotel === hotel.name ? settings.roomPrice.amount : null;
+  const nightly = found ?? (hotel?.stars ? classRate(area, hotel.stars) : nightlyRate(area, style));
 
   const days: DayCost[] = itinerary.days.map((day) => {
     const lines: CostLine[] = [];
@@ -207,7 +235,7 @@ export function buildBudgetPlan(params: {
     if (!settings.stayBooked && day.dayNumber <= settings.nights) {
       lines.push({
         category: "stay",
-        label: `${rooms} room${rooms > 1 ? "s" : ""} in ${area.name.split(" (")[0]}`,
+        label: `${rooms} room${rooms > 1 ? "s" : ""} ${hotel ? `at ${hotel.name}` : `in ${area.name.split(" (")[0]}`}`,
         amount: nightly * rooms,
         verified: false,
       });
@@ -326,6 +354,7 @@ export function budgetLevers(params: {
   placesById: Map<string, Place>;
   plan: BudgetPlan;
   stayAt?: Coordinates | null;
+  hotel?: { name: string; stars: HotelClass | null } | null;
 }): BudgetLever[] {
   const { plan } = params;
   const s = plan.settings;
@@ -347,14 +376,14 @@ export function budgetLevers(params: {
   if (s.ride === "cab") levers.push(priced("ride-auto", "Take autos instead of cabs", "Agree the fare before you sit.", { ...s, ride: "auto" }));
   if (s.style !== "budget") {
     const down: BudgetStyle = s.style === "premium" ? "moderate" : "budget";
-    levers.push(priced(`style-${down}`, `Switch to ${STYLE_LABEL[down]} style`, "Simpler rooms and local eateries; same stops.", { ...s, style: down }));
+    levers.push(priced(`style-${down}`, `Switch to ${STYLE_LABEL[down]} style`, params.hotel ? "Local eateries and simpler shopping; same stops and hotel." : "Simpler rooms and local eateries; same stops.", { ...s, style: down }));
   }
   if (!s.stayBooked && s.nights > 0) {
     const cheapest = [...STAY_AREAS]
       .filter((a) => a.id !== s.areaId)
       .map((a) => ({ a, rate: nightlyRate(a, s.style) }))
       .sort((x, y) => x.rate - y.rate)[0];
-    if (cheapest && cheapest.rate < plan.nightly) {
+    if (!params.hotel && cheapest && cheapest.rate < plan.nightly) {
       levers.push(
         priced(`area-${cheapest.a.id}`, `Stay in ${cheapest.a.name.split(" (")[0]}`, cheapest.a.goodFor + ".", { ...s, areaId: cheapest.a.id }),
       );
