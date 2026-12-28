@@ -42,7 +42,7 @@ const PHRASES: Record<string, { en: string; hi: string }> = {
   arrived: { en: "You have arrived.", hi: "आप अपनी मंज़िल पर पहुँच गए हैं।" },
   reroute: { en: "Finding a new route.", hi: "नया रास्ता ढूँढ रहे हैं।" },
   "turn back": { en: "You are going the wrong way. Turn around when it is safe.", hi: "आप ग़लत दिशा में जा रहे हैं। सुरक्षित जगह देखकर वापस मुड़ें।" },
-  hello: { en: "Namaste. Welcome to Yatra.", hi: "नमस्ते। यात्रा में आपका स्वागत है।" },
+  hello: { en: "Namaste. Welcome to Yatranama.", hi: "नमस्ते। यात्रानामा में आपका स्वागत है।" },
 };
 
 function distancePhrase(m: number): { en: string; hi: string } {
