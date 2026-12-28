@@ -13,6 +13,7 @@ Made by Arslan Khan (https://arslan-portfolio-dusky.vercel.app). Free to use, no
 - [All places](https://yatra-ai-xi.vercel.app/explore): heritage, food, shopping, parks and culture
 - [Heritage](https://yatra-ai-xi.vercel.app/explore/heritage)
 - [Food](https://yatra-ai-xi.vercel.app/explore/food)
+- [Traveller picks](https://yatra-ai-xi.vercel.app/picks): small shops, food and stays added by travellers
 - [Map](https://yatra-ai-xi.vercel.app/map): every place on one map
 
 ## Get around

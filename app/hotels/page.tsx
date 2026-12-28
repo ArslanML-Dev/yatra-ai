@@ -5,6 +5,7 @@
 import type { Metadata } from "next";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { HotelFinder } from "@/features/hotels/components/HotelFinder";
+import { PicksStrip } from "@/features/picks/components/PicksStrip";
 import { WorldHead } from "@/components/world/WorldHead";
 
 export const metadata: Metadata = {
@@ -25,6 +26,7 @@ export default async function HotelsPage() {
           <HotelFinder places={places} />
         </div>
       </div>
+      <PicksStrip kind="stay" />
     </>
   );
 }

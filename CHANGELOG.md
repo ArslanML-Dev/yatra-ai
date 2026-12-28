@@ -4,6 +4,7 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 
 ## Contents
 
+- [0.25.0 - 2026-12-28](#0250---2026-12-28)
 - [0.24.0 - 2026-12-28](#0240---2026-12-28)
 - [0.23.0 - 2026-12-28](#0230---2026-12-28)
 - [0.22.0 - 2026-12-28](#0220---2026-12-28)
@@ -32,7 +33,7 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 - [0.2.0 - 2026-12-18](#020---2026-12-18)
 - [0.1.0 - 2026-12-17](#010---2026-12-17)
 
-## [0.24.0] - 2026-12-28
+## [0.25.0] - 2026-12-28
 
 ### Added
 - Navigation shows the next turn on a green highway board: arrows for turns, forks and U-turns, and roundabouts drawn with the way round and the exit number. A turn right after it is shown too.
@@ -48,6 +49,15 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 - The voice no longer breaks off: each instruction used to stop the one before it, and now waits for it.
 - A roundabout's instruction stays up until you leave it.
 - After End, the page comes back to the map.
+
+## [0.24.0] - 2026-12-28
+
+### Added
+- Traveller picks (`/picks`): signed-in travellers add a food place, shop, stay or sight with a photo, a few words and a pin. The owner approves each one on `/admin`, then others like and review it. At 5 likes and 3 good reviews it joins the food, shopping, sights or hotels page, marked as added by travellers.
+- One like and one review per account, never for your own pick. Likes count towards the listings only from accounts with Google or a confirmed email, at least a day old.
+- Reports: three hide an entry until the owner has looked.
+- Hidden photo details, such as the location, are removed on the phone. The database refuses photos that still have them, and words with links or phone numbers.
+- Signing in from a page now brings you back to that page.
 
 ## [0.23.0] - 2026-12-28
 

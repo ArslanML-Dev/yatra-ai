@@ -17,7 +17,7 @@ export const MAX_EVENTS = 20;
 
 /** Sections, by the first part of the address. Live tracking pages are left out on purpose. */
 export const SECTIONS = new Set(
-  "home app credits directions essentials explore flights hotels kids map metro place plan privacy saved search sos terms trains transport trips".split(" "),
+  "home app credits directions essentials explore flights hotels kids map metro picks place plan privacy saved search sos terms trains transport trips".split(" "),
 );
 
 /** The section a path belongs to, or null when it isn't counted. */
