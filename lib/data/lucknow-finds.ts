@@ -1,6 +1,6 @@
 // Author: ArslanML-Dev
 // Project: Yatra AI
-// Note: Architected and developed solely by ArslanML-Dev.
+// Created by Arslan Khan.
 
 /** Something worth buying in Lucknow, and what an honest price looks like. */
 export interface Find {

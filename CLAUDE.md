@@ -8,11 +8,7 @@
 - Line endings: CRLF (configure Git autocrlf)
 
 ## Git commits
-- Never add a `Co-Authored-By: Claude ...` trailer (or any AI co-author
-  trailer) to commit messages in this repo. This repo's authorship is
-  attributed solely to ArslanML-Dev — see LICENSE and the README
-  authorship banner. Commit messages should contain only the actual
-  change description.
+- Commit messages contain only the description of the change. The README says that AI tools helped.
 
 ## Project
 Personalised AI travel companion (Lucknow pilot; never describe the product as a "planner"), live at https://yatra-ai-xi.vercel.app. Runs almost fully client-side.

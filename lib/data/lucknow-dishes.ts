@@ -1,6 +1,6 @@
 // Author: ArslanML-Dev
 // Project: Yatra AI
-// Note: Architected and developed solely by ArslanML-Dev.
+// Created by Arslan Khan.
 
 /** A dish Lucknow is known for. Shown on the food page. `veg` decides whether a veg
  * traveller sees it. */

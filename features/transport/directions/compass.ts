@@ -1,6 +1,6 @@
 // Author: ArslanML-Dev
 // Project: Yatra AI
-// Note: Architected and developed solely by ArslanML-Dev.
+// Created by Arslan Khan.
 
 /** The part of a DeviceOrientationEvent the compass reads (iOS adds webkitCompassHeading). */
 export interface OrientationReading {

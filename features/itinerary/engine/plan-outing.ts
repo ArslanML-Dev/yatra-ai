@@ -1,6 +1,6 @@
 // Author: ArslanML-Dev
 // Project: Yatra AI
-// Note: Architected and developed solely by ArslanML-Dev.
+// Created by Arslan Khan.
 
 import type { Itinerary, ItinerarySlot } from "@/types/itinerary";
 import type { Place, PlaceCategory, PriceRange, TimeOfDaySuitability } from "@/types/place";

@@ -2,7 +2,7 @@
 
 // Author: ArslanML-Dev
 // Project: Yatra AI
-// Note: Architected and developed solely by ArslanML-Dev.
+// Created by Arslan Khan.
 
 import { useId, useState } from "react";
 import { LUCKNOW_METRO_RED_LINE } from "@/lib/data/metro-stations.lucknow";

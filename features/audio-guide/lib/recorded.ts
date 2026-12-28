@@ -1,6 +1,6 @@
 // Author: ArslanML-Dev
 // Project: Yatra AI
-// Note: Architected and developed solely by ArslanML-Dev.
+// Created by Arslan Khan.
 
 import { PHRASE_LANGUAGES, hasTwoVoices } from "@/lib/i18n/languages";
 import { voiceKindFor } from "@/lib/i18n/voice-language";

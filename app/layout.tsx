@@ -1,6 +1,6 @@
 // Author: ArslanML-Dev
 // Project: Yatra AI
-// Note: Architected and developed solely by ArslanML-Dev.
+// Created by Arslan Khan.
 
 import type { Metadata, Viewport } from "next";
 import { Anek_Devanagari, Anek_Latin, Marcellus, Tiro_Devanagari_Hindi } from "next/font/google";

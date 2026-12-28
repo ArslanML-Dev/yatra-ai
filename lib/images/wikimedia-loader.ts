@@ -1,6 +1,6 @@
 // Author: ArslanML-Dev
 // Project: Yatra AI
-// Note: Architected and developed solely by ArslanML-Dev.
+// Created by Arslan Khan.
 
 // Wikimedia serves these thumbnail widths straight from its global CDN.
 const WIDTHS = [330, 500, 960, 1280];

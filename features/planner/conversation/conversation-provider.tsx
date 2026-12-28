@@ -2,7 +2,7 @@
 
 // Author: ArslanML-Dev
 // Project: Yatra AI
-// Note: Architected and developed solely by ArslanML-Dev.
+// Created by Arslan Khan.
 
 
 import { createContext, useReducer, useState, type ReactNode } from "react";

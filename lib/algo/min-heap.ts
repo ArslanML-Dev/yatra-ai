@@ -1,6 +1,6 @@
 // Author: ArslanML-Dev
 // Project: Yatra AI
-// Note: Architected and developed solely by ArslanML-Dev.
+// Created by Arslan Khan.
 
 /** Binary min-heap: push and pop in O(log n). `score` gives an item's priority. */
 export class MinHeap<T> {

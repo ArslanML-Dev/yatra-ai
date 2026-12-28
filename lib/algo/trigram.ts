@@ -1,6 +1,6 @@
 // Author: ArslanML-Dev
 // Project: Yatra AI
-// Note: Architected and developed solely by ArslanML-Dev.
+// Created by Arslan Khan.
 
 /** The three-letter pieces of a word, with its edges marked: "chai" -> "  c", " ch", "cha", "hai", "ai ". */
 export function trigrams(word: string): Set<string> {

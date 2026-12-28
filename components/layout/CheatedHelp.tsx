@@ -1,6 +1,6 @@
 // Author: ArslanML-Dev
 // Project: Yatra AI
-// Note: Architected and developed solely by ArslanML-Dev.
+// Created by Arslan Khan.
 
 /** Padding, not height, gives a 44 px tap target without stretching the lines of text around it. */
 const link = "-my-2.5 inline-block py-2.5 font-semibold text-saffron-600 underline underline-offset-4";

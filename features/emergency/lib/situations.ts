@@ -1,6 +1,6 @@
 // Author: ArslanML-Dev
 // Project: Yatra AI
-// Note: Architected and developed solely by ArslanML-Dev.
+// Created by Arslan Khan.
 
 import { absoluteDirectionsUrl } from "@/lib/geo/directions-url";
 import type { IconName } from "@/components/ui/icon-paths";

@@ -1,6 +1,6 @@
 // Author: ArslanML-Dev
 // Project: Yatra AI
-// Note: Architected and developed solely by ArslanML-Dev.
+// Created by Arslan Khan.
 
 import { cached, cacheKey } from "@/lib/cache/shared-cache";
 import { haversineDistanceKm } from "@/lib/geo/distance";

@@ -93,7 +93,7 @@ flowchart LR
   </picture>
 </h2>
 
-- **Split the kharcha.** Log who paid for the kebabs and the auto. It works out the fewest payments to settle up and can open a UPI app with the amount filled in. Money is counted in paise, so ₹100 between three still adds up. [`expense-split.ts`](features/itinerary/trip/expense-split.ts)
+- **Split the kharcha.** Log who paid for the kebabs and the auto. It works out a short list of payments to settle up and can open a UPI app with the amount filled in. Money is counted in paise, so ₹100 between three still adds up. [`expense-split.ts`](features/itinerary/trip/expense-split.ts)
 - **Add to calendar** saves the plan as an `.ics` file with a map link and a reminder for each stop. [`calendar-export.ts`](features/itinerary/trip/calendar-export.ts)
 - **Trip poster** draws a story-size picture of the trip in the browser. [`trip-poster.ts`](features/itinerary/trip/trip-poster.ts)
 
@@ -141,5 +141,5 @@ It only guides you around Lucknow. Gemini can misread you, which is why the answ
 
 ---
 
-Designed and built by <a href="https://github.com/ArslanML-Dev">Arslan Khan</a> · <a href="LICENSE">License</a> · <a href="CONTRIBUTING.md">Contributing</a><br>
+Designed and built by <a href="https://github.com/ArslanML-Dev">Arslan Khan</a>, with help from AI tools · <a href="LICENSE">License</a> · <a href="CONTRIBUTING.md">Contributing</a><br>
 Rumi Darwaza photo: <a href="https://commons.wikimedia.org/wiki/File:Rumi_Darwaza_at_Night.JPG">Kthankbye, CC BY-SA 4.0</a>, sky replaced. All photos: <a href="https://yatra-ai-xi.vercel.app/credits">credits</a>.

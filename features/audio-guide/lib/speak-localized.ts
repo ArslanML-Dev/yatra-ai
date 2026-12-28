@@ -1,6 +1,6 @@
 // Author: ArslanML-Dev
 // Project: Yatra AI
-// Note: Architected and developed solely by ArslanML-Dev.
+// Created by Arslan Khan.
 
 import { languageFor } from "@/lib/i18n/languages";
 import { VOICE_FALLBACK_EVENT } from "@/lib/i18n/voice-language";
