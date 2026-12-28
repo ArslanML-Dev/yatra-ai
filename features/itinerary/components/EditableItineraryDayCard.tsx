@@ -95,7 +95,7 @@ export function EditableItineraryDayCard({
           <p className="text-lg font-semibold text-saffron-600">Day {day.dayNumber}</p>
           <h2 id={`day-${day.dayNumber}-title`} className="text-[clamp(1.6rem,5vw,2.3rem)] leading-[1.1] text-navy-900">{day.theme ?? "Your day"}</h2>
           {day.about && <p className="mt-2 text-base leading-relaxed text-ink-soft">{day.about}</p>}
-          <button type="button" onClick={handleRegenerate} className="mt-2 min-h-11 text-base font-semibold text-navy-900 underline decoration-sandstone-300 underline-offset-4 hover:decoration-current">
+          <button type="button" onClick={handleRegenerate} className="mt-2 min-h-11 text-left text-base font-semibold text-navy-900 underline decoration-sandstone-300 underline-offset-4 hover:decoration-current">
             Swap this day for another
           </button>
         </div>
@@ -154,7 +154,7 @@ export function EditableItineraryDayCard({
 
       {lastPlace && (
         <details className="border-t border-sandstone-200 pt-4" onToggle={(e) => setNextOpen(e.currentTarget.open)}>
-          <summary className="cursor-pointer text-base font-semibold text-navy-900">
+          <summary className="cursor-pointer py-2 text-base font-semibold text-navy-900">
             More places near your last stop
           </summary>
           {/* Mounted only once opened: each mount may ask Gemini to rank. */}

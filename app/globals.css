@@ -276,7 +276,7 @@ table, dl, time, .tabular-nums {
 /* The homepage gate. The picture keeps its 3:2 shape and always covers the
    stage; the lettering sits between its two layers. */
 .gate-hero { position: relative; margin-top: -4.25rem; background: #0a1022; color: #fff; overflow: hidden; }
-.gate-stage { position: relative; height: 58svh; min-height: 25rem; max-height: 34rem; overflow: hidden; background: #3f5f8d; }
+.gate-stage { position: relative; height: 50svh; min-height: 21rem; max-height: 34rem; overflow: hidden; background: #3f5f8d; }
 .gate-picture { position: absolute; aspect-ratio: 3 / 2; width: auto; height: 92%; top: 17%; left: 50%; --gate-x: -62%; transform: translateX(var(--gate-x)); }
 @media (min-width: 640px) { .gate-picture { height: auto; width: 100%; --gate-x: -50%; } }
 .gate-picture > img:first-child { -webkit-mask: linear-gradient(transparent, #000 16%); mask: linear-gradient(transparent, #000 16%); }
@@ -317,10 +317,14 @@ table, dl, time, .tabular-nums {
 /* Real chikankari (Lucknow, 1800s, LACMA). By day the muslin, by night the same cloth dyed indigo. */
 .chikan { background: url("/lucknow/chikan-muslin.webp") 40% 40% / cover; }
 [data-theme="dark"] .chikan { background-image: url("/lucknow/chikan-indigo.webp"); }
+@media (max-width: 767px) {
+  .chikan { background-image: url("/lucknow/chikan-muslin-800.webp"); }
+  [data-theme="dark"] .chikan { background-image: url("/lucknow/chikan-indigo-800.webp"); }
+}
 [data-theme="dark"] .maze-photo { filter: brightness(0.62) sepia(0.25) hue-rotate(180deg) saturate(0.9); }
 
 /* A hem of the same cloth, above the footer. */
-.platform-edge { height: 44px; background: url("/lucknow/chikan-indigo.webp") 0 62% / 900px auto; }
+.platform-edge { height: 44px; background: url("/lucknow/chikan-hem.webp") 0 50% / 900px auto; }
 @media (max-width: 1023px) { .closing-words { margin-top: -1px; padding-top: 1.5rem; } }
 
 .trip-ask input:focus-visible { outline: none; }
@@ -390,6 +394,8 @@ input[role="combobox"]:focus-visible {
 .yatra-popup-title { font-family: var(--font-display); font-size: 17px; line-height: 1.25; color: #0f1730; margin-bottom: 4px; }
 .yatra-popup a { font-size: 14px; font-weight: 600; color: #943f0e; text-decoration: underline; text-underline-offset: 2px; }
 .yatra-map .maplibregl-ctrl-attrib { font-size: 10px; }
+/* Fingers need bigger map buttons than a mouse does. */
+@media (pointer: coarse) { .yatra-map .maplibregl-ctrl-group button { width: 44px; height: 44px; } }
 @media (prefers-reduced-motion: reduce) { .yatra-pulse { animation: none; } }
 
 /* Explore: cinematic city intro (features/explore/CityIntro.tsx) */

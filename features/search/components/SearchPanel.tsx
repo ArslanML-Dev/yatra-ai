@@ -178,7 +178,7 @@ export function SearchPanel({ autoFocus = false, onNavigate, initialQuery = "" }
           value={query}
           onChange={(e) => applyQuery(e.target.value)}
           onKeyDown={onKeyDown}
-          placeholder="Places, food, hospital, metro…"
+          placeholder="Search places or food"
           className="min-h-14 w-full bg-transparent text-lg text-ink outline-none placeholder:text-ink-soft"
         />
         <MicButton label="Search by voice" onText={applyQuery} />

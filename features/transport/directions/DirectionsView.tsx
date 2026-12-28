@@ -323,7 +323,7 @@ export function DirectionsView({ to: givenTo, from: givenFrom, mode, spots }: { 
             </p>
           )}
           {!navigating && chosen?.route.estimated && (
-            <p role="alert" className="text-ink">The road router didn&apos;t answer, so navigation can&apos;t start yet. Check your connection and choose the destination again.</p>
+            <p role="alert" className="text-ink">Turn-by-turn directions are busy just now. The times and fares below still work; choose the destination again in a minute.</p>
           )}
           {key && !choices && !navigating && (
             <div role="status" aria-label="Finding routes" className="flex flex-col gap-2">

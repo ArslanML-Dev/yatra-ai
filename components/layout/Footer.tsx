@@ -73,7 +73,7 @@ export function Footer() {
               <li key={href}><Link href={href} className="inline-flex min-h-10 items-center hover:text-ivory">{label}</Link></li>
             ))}
           </ul>
-          <p>© 2026 Yatra AI · Travel India like a local · Made in India</p>
+          <p>© 2026 Yatra AI. All rights reserved. Made in India</p>
           <p className="text-ivory/50">
             Designed and built in Lucknow by ArslanML-Dev · Maps ©{" "}
             <a href="https://www.openstreetmap.org/copyright" className="underline-offset-2 hover:underline" target="_blank" rel="noopener noreferrer">

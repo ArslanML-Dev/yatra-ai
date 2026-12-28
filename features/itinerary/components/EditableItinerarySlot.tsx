@@ -181,7 +181,8 @@ export function EditableItinerarySlot({
         )}
       </span>
 
-      <div className="flex min-w-0 gap-3 pb-6">
+      <div className="min-w-0 pb-6">
+      <div className="flex gap-3">
         <div className="min-w-0 flex-1">
           {/* On phones the time sits above the name, freeing the width. */}
           <p className="mb-0.5 text-sm font-semibold tabular-nums text-saffron-600 sm:hidden">
@@ -201,13 +202,9 @@ export function EditableItinerarySlot({
             )}
             {meta.join(" · ")}
           </p>
-          {slot.reason && <p className="mt-1 line-clamp-1 text-xs text-ink-soft">{slot.reason}</p>}
-          {/* The day starts wherever the traveller is; after that, from the stop before. */}
-          <DirectionsButton quiet to={place} from={previousPlace} className="mt-3 w-full sm:w-fit" />
-          <StopDetails place={place} date={date} previousPlace={previousPlace} />
         </div>
 
-        <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-sandstone-100 sm:h-20 sm:w-20">
+        <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-sandstone-100 sm:h-16 sm:w-16">
           <PlaceImage place={place} sizes="64px" iconSize="sm" className="object-cover" />
         </div>
 
@@ -254,6 +251,12 @@ export function EditableItinerarySlot({
               )}
             </div>
           </details>
+      </div>
+        {/* Under the photo, so the words get the whole width of a phone. */}
+        {slot.reason && <p className="mt-1.5 text-sm leading-snug text-ink-soft sm:max-w-xl">{slot.reason}</p>}
+        {/* The day starts wherever the traveller is; after that, from the stop before. */}
+        <DirectionsButton quiet to={place} from={previousPlace} className="mt-3 w-full sm:w-fit" />
+        <StopDetails place={place} date={date} previousPlace={previousPlace} />
       </div>
     </motion.li>
   );

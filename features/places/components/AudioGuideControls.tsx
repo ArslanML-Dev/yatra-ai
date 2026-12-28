@@ -57,7 +57,7 @@ export function AudioGuideControls({ text, lang, english }: { text: string; lang
       </div>
       {failed && (
         <p role="status" className="mt-2 text-xs text-ink-soft">
-          This couldn&rsquo;t be read aloud just now. Check your connection and try again.
+          This can&rsquo;t be read aloud just now. Please try again in a minute.
         </p>
       )}
     </div>

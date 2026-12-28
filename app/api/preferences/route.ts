@@ -14,9 +14,11 @@ import { readKept, saveKept, sessionCookie, sessionToken } from "@/lib/db/sessio
  */
 
 const MAX_BYTES = 6 * 1024;
+/** Called on every page load, and a hostel or a mobile network shares one address, so it must not use up the AI allowance. */
+const OWN = { scope: "preferences", max: 120 };
 
 export const GET = api("preferences", async (request: Request) => {
-  const blocked = await guardApiRequest(request);
+  const blocked = await guardApiRequest(request, { own: OWN });
   if (blocked) return blocked;
   const device = request.headers.get("x-yatra-device");
   if (!isDeviceId(device)) return Response.json({ error: "Bad device id" }, { status: 400 });
@@ -35,7 +37,7 @@ export const GET = api("preferences", async (request: Request) => {
 });
 
 export const PUT = api("preferences", async (request: Request) => {
-  const blocked = await guardApiRequest(request, { maxBodyBytes: MAX_BYTES + 512 });
+  const blocked = await guardApiRequest(request, { maxBodyBytes: MAX_BYTES + 512, own: OWN });
   if (blocked) return blocked;
   let body: { device?: unknown; profile?: unknown };
   try {

@@ -51,7 +51,7 @@ export function AskAboutPlace({ placeId, placeName }: { placeId: string; placeNa
       ...prev.slice(0, -1),
       {
         question: q,
-        answer: res?.answer ?? "Couldn't reach the guide — check your connection and try again.",
+        answer: res?.answer ?? (navigator.onLine ? "The guide is busy just now. Ask again in a minute. Timings, history and how to get there are on this page meanwhile." : "You're offline. Ask again when you have internet."),
         inData: res?.inData ?? false,
         followUps: res?.followUps,
       },
@@ -159,7 +159,7 @@ export function AskAboutPlace({ placeId, placeName }: { placeId: string; placeNa
           </button>
         ) : null}
         {!story && storyFailed && (
-          <p className="mt-2 text-xs text-ink-soft">Couldn&rsquo;t load the story — check your connection and try again.</p>
+          <p className="mt-2 text-xs text-ink-soft">The story isn&rsquo;t ready just now. Please try again in a minute.</p>
         )}
         {story && (
           <div>

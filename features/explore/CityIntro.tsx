@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { useReducedMotion } from "@/lib/hooks/use-reduced-motion";
-import wikimediaLoader from "@/lib/images/wikimedia-loader";
 
 export interface IntroScene {
   image: string;
@@ -49,7 +48,7 @@ export function CityIntro({ scenes, city, tagline, heading = "h1" }: { scenes: I
         <img
           key={s.image}
           src={s.image}
-          srcSet={[500, 960, 1280].map((w) => `${wikimediaLoader({ src: s.image, width: w })} ${w}w`).join(", ")}
+          srcSet={`${s.image.replace("-1280.", "-720.")} 720w, ${s.image} 1280w`}
           sizes="100vw"
           alt={i === index ? s.alt : ""}
           aria-hidden={i !== index}

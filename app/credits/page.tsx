@@ -21,6 +21,7 @@ const HOME_PHOTOS = [
   { file: "Lucknowi Mutton Matka Dum Biriyani.jpg", by: "Kalesh", license: "CC BY-SA 4.0" },
   { file: "Malai pan.JPG", by: "Pranaykuma12", license: "CC BY-SA 4.0" },
   { file: "Woman's Wrapped Garment (Sari) LACMA M.83.105.27 (19 of 21).jpg", by: "Los Angeles County Museum of Art", license: "Public domain", change: "tinted indigo in dark mode" },
+  { file: "Gomti Riverfront, Lucknow, India.jpg", by: "Nvsamit", license: "CC BY-SA 4.0" },
 ];
 
 /** Lists every place photo with its source and licence (CC BY-SA needs this). */
@@ -35,7 +36,7 @@ export default async function CreditsPage() {
       <p className="mt-6 text-ink-soft">
         Train routes and station positions: DataMeet&rsquo;s Indian Railways data (CC0, collected in 2016). Live train details: RailRadar. Airports: OurAirports (public domain). Usual flight routes: Virtual Radar Server standing data (CC0). Live aircraft: adsb.lol contributors (ODbL).
       </p>
-      <h2 className="mt-10 text-2xl text-navy-900">On the homepage</h2>
+      <h2 className="mt-10 text-2xl text-navy-900">On the homepage and Explore</h2>
       <ul className="long-list mt-2 flex flex-col divide-y divide-sandstone-300/60">
         {HOME_PHOTOS.map((p) => (
           <li key={p.file} className="py-3 text-sm text-ink-soft">

@@ -11,7 +11,7 @@ export default function OfflinePage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
       <div role="status" className="rounded-2xl border border-sandstone-300 bg-sandstone-100 px-5 py-4">
-        <p className="font-semibold text-navy-900">You&rsquo;re offline</p>
+        <h1 className="font-body text-lg font-semibold text-navy-900">You&rsquo;re offline</h1>
         <p className="mt-1 text-sm text-ink-soft">
           Plans, maps and search need a connection. Emergency tools below still work.
         </p>

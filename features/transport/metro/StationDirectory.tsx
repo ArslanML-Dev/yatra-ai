@@ -53,10 +53,10 @@ export function StationDirectory({ guide }: { guide: StationGuide[] }) {
           <div className="mt-4">
             <p className="text-xs font-semibold text-leaf-600">Walk from here</p>
             {g.walk.length > 0 ? (
-              <ul className="mt-1 space-y-1">
+              <ul className="mt-1">
                 {g.walk.map((w) => (
-                  <li key={w.place.id} className="flex justify-between gap-3 text-sm">
-                    <Link href={`/place/${w.place.id}`} className="truncate text-navy-900 hover:underline">
+                  <li key={w.place.id} className="flex items-center justify-between gap-3 text-sm">
+                    <Link href={`/place/${w.place.id}`} className="flex min-h-10 min-w-0 flex-wrap items-center gap-x-1 text-navy-900 hover:underline">
                       {w.place.name} <span className="text-ink-soft">· {formatCategoryLabel(w.place.category)}</span>
                     </Link>
                     <span className="shrink-0 text-ink-soft">{w.km.toFixed(1)} km</span>
@@ -71,10 +71,10 @@ export function StationDirectory({ guide }: { guide: StationGuide[] }) {
           {g.ride.length > 0 && (
             <div className="mt-3">
               <p className="text-xs font-semibold text-saffron-600">Short e-rickshaw or auto ride</p>
-              <ul className="mt-1 space-y-1">
+              <ul className="mt-1">
                 {g.ride.map((r) => (
-                  <li key={r.place.id} className="flex justify-between gap-3 text-sm">
-                    <Link href={`/place/${r.place.id}`} className="truncate text-navy-900 hover:underline">
+                  <li key={r.place.id} className="flex items-center justify-between gap-3 text-sm">
+                    <Link href={`/place/${r.place.id}`} className="flex min-h-10 min-w-0 flex-wrap items-center gap-x-1 text-navy-900 hover:underline">
                       {r.place.name}
                     </Link>
                     <span className="shrink-0 text-ink-soft">{r.km.toFixed(1)} km</span>
