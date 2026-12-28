@@ -70,7 +70,8 @@
 .world-scene, .scene { position: relative; }
 .world-scene { grid-row: 2; height: 12.5rem; }
 /* On pages with a tool to use, the scene stays small on a phone. */
-:is([data-world="travel"], [data-world="stay"], [data-world="nearby"], [data-world="kids"]) .world-scene { height: 7.5rem; }
+:is([data-world="stay"], [data-world="nearby"], [data-world="kids"]) .world-scene { height: 7.5rem; }
+[data-world="travel"] .world-scene { height: 10rem; }
 .scene, .scene > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 @media (min-width: 640px) { .world-title { padding-inline: 1.5rem; } }
 @media (min-width: 1024px) {
@@ -155,11 +156,13 @@
 .window-leaf:nth-child(even) .window-photo { border-radius: 10% 72% 10% 72% / 10% 52% 10% 52%; }
 @media (min-width: 1024px) { .window-leaf { height: 62%; margin-top: 6rem; } .window-leaf:nth-child(2) { margin-top: 1rem; } .scene-parks .window:nth-child(3) { margin-top: 8rem; } }
 
-/* Riverfront: the drawing fills the whole top, so the title sits in the sky. */
+/* Riverfront: the drawing fills the whole top, so the title sits in the sky, clear of the bridge. */
 @media (min-width: 1024px) {
-  :is([data-world="river"], [data-world="travel"]) { min-height: 29rem; }
-  :is([data-world="river"], [data-world="travel"]) .world-title { align-self: start; padding-top: 2.25rem; }
-  :is([data-world="river"], [data-world="travel"]) .world-title > * { max-width: 46rem; }
+  [data-world="river"] { min-height: 32rem; }
+  [data-world="river"] .world-title { align-self: start; padding-top: 1.75rem; }
+  [data-world="river"] .world-title > * { max-width: 46rem; }
+  [data-world="river"] .world-verse { margin-top: 0.4rem; }
+  [data-world="river"] .world-title > div { margin-top: 0.35rem; }
 }
 
 .night-fish { display: none; fill: none; stroke: #f6cf98; stroke-width: 2; stroke-linecap: round; opacity: 0.55; }
@@ -182,11 +185,9 @@
 .window-frame:nth-child(2) { height: 92%; }
 @media (min-width: 1024px) { .window-frame { height: 46%; } .window-frame:nth-child(2) { height: 62%; } }
 
-/* Travel: Charbagh, further and paler with every row of domes. */
-[data-world="travel"] { background: linear-gradient(#cfd9df, #e7dfd2); color: #1b2b3a; }
-.fog-sun { fill: #fbe3b4; } .fog-far { fill: #bccad3; } .fog-mid { fill: #94a8b6; } .fog-near { fill: #8c4a40; } .fog-band { fill: #eadfce; } .fog-lamp { fill: #f6dcae; }
-[data-theme="dark"] [data-world="travel"] { background: linear-gradient(#17212d, #35404b); color: #eef3f6; }
-[data-theme="dark"] .fog-sun { fill: #e9ecdf; } [data-theme="dark"] .fog-far { fill: #2c3946; } [data-theme="dark"] .fog-mid { fill: #212c38; } [data-theme="dark"] .fog-near { fill: #131a22; } [data-theme="dark"] .fog-band { fill: #2f3a45; } [data-theme="dark"] .fog-lamp { fill: #f2b765; }
+/* Travel: a night-blue wall, and the station, airport or street seen through its arches (baradari.css). */
+[data-world="travel"] { background: radial-gradient(90% 120% at 78% 30%, #45617a, #22374b 62%, #1a2c3e); }
+[data-theme="dark"] [data-world="travel"] { background: radial-gradient(90% 120% at 78% 30%, #2c4256, #162533 62%, #111d29); }
 
 /* Kids: an open sky, for kites. */
 [data-world="kids"] { background: linear-gradient(#17567f, #2f7ba6); }
@@ -203,11 +204,11 @@
 }
 
 /* Trip: the page's name on real chikankari: white by day, indigo by night. */
-[data-world="trip"] { background: linear-gradient(90deg, #eef0ef 30%, #eef0efe0 48%, #eef0ef00 74%), url("/lucknow/chikan-muslin.webp") 40% 40% / cover; color: #17213f; }
+[data-world="trip"] { background: linear-gradient(90deg, #f3eee4 30%, #f3eee4e0 48%, #f3eee400 74%), url("/lucknow/chikan-muslin.webp") 40% 40% / cover; color: #17213f; }
 [data-theme="dark"] [data-world="trip"] { background: linear-gradient(90deg, #0f1730 30%, #0f1730d9 48%, #0f173000 74%), url("/lucknow/chikan-indigo.webp") 40% 40% / cover; color: #fff; }
 [data-world="trip"] .world-scene { display: none; }
 @media (max-width: 639px) {
-  [data-world="trip"] { background: linear-gradient(#eef0ef00, #eef0ef 5.5rem), url("/lucknow/chikan-muslin-800.webp") 40% 0 / 640px auto; }
+  [data-world="trip"] { background: linear-gradient(#f3eee400, #f3eee4 5.5rem), url("/lucknow/chikan-muslin-800.webp") 40% 0 / 640px auto; }
   [data-theme="dark"] [data-world="trip"] { background: linear-gradient(#0f173000, #0f1730 5.5rem), url("/lucknow/chikan-indigo-800.webp") 40% 0 / 640px auto; }
   [data-world="trip"] .world-title { padding-top: 5rem; }
 }

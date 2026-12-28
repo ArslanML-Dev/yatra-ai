@@ -2,10 +2,11 @@
 // Project: Yatra AI
 // Created by Arslan Khan.
 
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import { parseLatLng } from "@/lib/geo/directions-url";
 import { LUCKNOW_METRO_RED_LINE } from "@/lib/data/metro-stations.lucknow";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
+import { DirectionsFromLink } from "@/features/transport/directions/DirectionsFromLink";
 import { DirectionsView } from "@/features/transport/directions/DirectionsView";
 import type { Spot } from "@/features/transport/directions/SpotField";
 
@@ -15,19 +16,8 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
-const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
-
-function spotFrom(at: string | undefined, name: string | undefined, fallback: string): Spot | null {
-  const coordinates = parseLatLng(at);
-  return coordinates && { name: (name || fallback).slice(0, 80), coordinates };
-}
-
-export default async function DirectionsPage({ searchParams }: Props) {
-  const params = await searchParams;
-  const to = spotFrom(one(params.to), one(params.name), "Your destination");
-  const from = spotFrom(one(params.from), one(params.fromName), "Your previous stop");
-  const mode = one(params.mode) === "walk" ? "walk" : "drive";
+/** Built ahead of time, so the tab opens on the page itself. The browser reads what the link carries. */
+export default async function DirectionsPage() {
   const places = await getPlaceProvider("lucknow").getAllPlaces("lucknow");
   const spots: Spot[] = [
     ...places.map((p) => ({ name: p.name, coordinates: p.coordinates })),
@@ -36,7 +26,9 @@ export default async function DirectionsPage({ searchParams }: Props) {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 md:py-10">
       <span hidden data-world="travel" />
-      <DirectionsView key={JSON.stringify([to, from, mode])} to={to} from={from} mode={mode} spots={spots} />
+      <Suspense fallback={<DirectionsView to={null} from={null} mode="drive" spots={spots} />}>
+        <DirectionsFromLink spots={spots} />
+      </Suspense>
     </div>
   );
 }

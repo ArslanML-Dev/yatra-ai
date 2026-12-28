@@ -23,3 +23,11 @@ test("a path that only starts the same way is a different page", () => {
 test("every section's first page is covered", () => {
   for (const s of SECTIONS) assert.ok(passageTo(s.pages[0].href), s.id);
 });
+
+test("tabs of one section turn towards the side the tab is on", () => {
+  assert.equal(passageTo("/flights", "/trains"), "turn-next");
+  assert.equal(passageTo("/trains", "/metro"), "turn-back");
+  assert.equal(passageTo("/trains", "/plan"), "train");
+  assert.equal(passageTo("/plan/itinerary", "/plan"), "shutters");
+  assert.equal(passageTo("/sos", "/trains"), "none");
+});

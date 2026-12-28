@@ -6,13 +6,14 @@ import type { World } from "@/lib/theme/worlds";
 import type { Place } from "@/types/place";
 import { SCALLOPED_ARCH } from "@/features/home/lucknow-shapes";
 import { MOTIF } from "@/components/culture/motifs";
+import { Baradari } from "./Baradari";
 import { PlaceImage } from "@/features/places/components/PlaceImage";
 
 /** Rounds so the server and the browser print the same path. */
 const r = (n: number) => Math.round(n * 10) / 10;
 
 /** The picture behind a page's title. Decoration only: screen readers skip it. */
-export function WorldScene({ world, places }: { world: World; places: Place[] }) {
+export function WorldScene({ world, places, view = "/lucknow/view-charbagh.webp" }: { world: World; places: Place[]; view?: string }) {
   return (
     <div className={`scene scene-${world}`} aria-hidden="true">
       {world === "heritage" && <Windows places={places} shape="arch" />}
@@ -27,7 +28,7 @@ export function WorldScene({ world, places }: { world: World; places: Place[] })
       )}
       {world === "shopping" && <ClothLine />}
       {world === "river" && <Gomti />}
-      {world === "travel" && <Charbagh />}
+      {world === "travel" && <Baradari views={[{ src: view }]} />}
       {world === "kids" && <Kites />}
       {world === "stay" && <Haveli />}
       {world === "nearby" && <Awnings />}
@@ -204,30 +205,6 @@ function Gomti() {
         <use href="#g-bank" transform="matrix(1 0 0 -1 0 602)" />
         <ellipse cx="820" cy="392" rx="30" ry="80" fill="#ffe9c2" />
       </g>
-    </svg>
-  );
-}
-
-/* ---------- Travel: Charbagh station's domes in winter fog ---------- */
-
-function skyline(base: number, spots: [number, number][], wall: number) {
-  return spots.map(([x, w]) => chhatri(x, base, w)).join("") + `M0 ${base - wall}H1440V520H0Z`;
-}
-const FAR = skyline(330, [[130, 30], [230, 44], [330, 30], [520, 34], [900, 36], [1090, 34], [1230, 50], [1340, 34]], 6);
-const MID = skyline(396, [[70, 44], [180, 60], [290, 44], [620, 40], [1150, 46], [1260, 66], [1370, 46]], 14);
-const NEAR = skyline(462, [[560, 50], [640, 76], [724, 50], [800, 58], [880, 100], [960, 58], [1036, 50], [1120, 76], [1200, 50]], 30);
-
-function Charbagh() {
-  return (
-    <svg viewBox="0 0 1440 520" preserveAspectRatio="xMaxYMax slice" className="fog">
-      <circle cx="1130" cy="190" r="46" className="fog-sun" />
-      <path d={FAR} className="fog-far" />
-      <path d={MID} className="fog-mid" />
-      <path d={NEAR} className="fog-near" />
-      <path d="M0 438H1440v5H0ZM0 452H1440v2H0Z" className="fog-band" />
-      {Array.from({ length: 27 }, (_, i) => (
-        <path key={i} d={`M${2 + i * 54} 520V486q0-16 18-23q18 7 18 23v34Z`} className="fog-lamp" />
-      ))}
     </svg>
   );
 }

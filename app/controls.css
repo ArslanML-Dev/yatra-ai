@@ -14,6 +14,15 @@
 
 /* The bar under the section tabs slides to the open page. */
 .tab-bar { transition: transform 260ms var(--out); }
+/* The same bar over the phone's tabs, one fifth of the row wide. */
+.nav-bar { position: absolute; left: 0; top: 0; width: 20%; height: 3px; background: var(--color-saffron-600); transition: transform 320ms var(--out), opacity 160ms linear; }
+/* A trip's own tabs: one pill slides behind the words, and the panel comes in from that side. */
+.tab-pill { position: absolute; inset-block: 0.25rem; left: 0.25rem; width: calc((100% - 1.25rem) / 4); transition: transform 300ms var(--out); }
+[role="tab"].tab-on { color: var(--color-ivory); }
+[data-turn] > [role="tabpanel"]:not([hidden]) { animation: panel-in 280ms var(--out); }
+[data-turn="next"] { --from: 2.5rem; }
+[data-turn="back"] { --from: -2.5rem; }
+@keyframes panel-in { from { opacity: 0; transform: translateX(var(--from)); } }
 .tab-row { scrollbar-width: none; }
 /* More tabs to the side: the row fades out instead of cutting a word in half. */
 .tab-row[data-more~="right"] { -webkit-mask: linear-gradient(90deg, #000 calc(100% - 3.5rem), transparent); mask: linear-gradient(90deg, #000 calc(100% - 3.5rem), transparent); }
@@ -67,6 +76,6 @@
 .long-list > * { content-visibility: auto; contain-intrinsic-size: auto 88px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .toast, .menu-body, .unroll[open], .handoff { animation: none !important; }
-  .tab-bar, .heart-fill { transition: none !important; }
+  .toast, .menu-body, .unroll[open], .handoff, [data-turn] > [role="tabpanel"] { animation: none !important; }
+  .tab-bar, .nav-bar, .tab-pill, .heart-fill { transition: none !important; }
 }

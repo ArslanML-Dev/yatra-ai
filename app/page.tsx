@@ -4,14 +4,12 @@
 
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { selectMonumentHighlights } from "@/lib/data/select-homepage-highlights";
-import { OpeningReel } from "@/features/home/components/OpeningReel";
 import { GateHero } from "@/features/home/components/GateHero";
 import { QuickTasks } from "@/features/home/components/QuickTasks";
 import { ArchWindows } from "@/features/home/components/ArchWindows";
 import { StitchedPlan } from "@/features/home/components/StitchedPlan";
 import { FoodSpread } from "@/features/home/components/FoodSpread";
 import { MoodGrid } from "@/features/home/components/MoodGrid";
-import { EveryPage } from "@/features/home/components/EveryPage";
 import { PlainTalk } from "@/features/home/components/PlainTalk";
 import { TripCatalog } from "@/features/itinerary/components/TripCatalog";
 import { Button } from "@/components/ui/Button";
@@ -24,7 +22,6 @@ export default async function Home() {
 
   return (
     <div>
-      <OpeningReel />
       <GateHero />
       <QuickTasks />
       <div className="mx-auto max-w-7xl px-4 empty:hidden sm:px-6">
@@ -34,7 +31,6 @@ export default async function Home() {
       <StitchedPlan />
       <MoodGrid places={places} />
       <FoodSpread />
-      <EveryPage />
       <PlainTalk />
 
       {/* The line painted on Lucknow's own welcome signs. */}

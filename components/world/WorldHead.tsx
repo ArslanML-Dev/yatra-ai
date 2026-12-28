@@ -17,18 +17,20 @@ interface WorldHeadProps {
   children?: ReactNode;
   /** Real photos for the scene's windows, plates or frames. */
   places?: Place[];
+  /** Travel pages: the picture seen through the arches. */
+  view?: string;
 }
 
 /**
  * The top of a page: its name, inside its own corner of Lucknow.
  * `data-world` also colours the rest of the page, header included.
  */
-export function WorldHead({ world, title, hi, children, places = [] }: WorldHeadProps) {
+export function WorldHead({ world, title, hi, children, places = [], view }: WorldHeadProps) {
   return (
     <section data-world={world} className="world-head">
       <ViewTransition name={`world-${world}`} share="world-morph" default="none">
         <div className="world-scene">
-          <WorldScene world={world} places={places} />
+          <WorldScene world={world} places={places} view={view} />
         </div>
       </ViewTransition>
       <div className="world-title">

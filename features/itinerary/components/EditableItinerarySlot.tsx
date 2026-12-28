@@ -255,7 +255,7 @@ export function EditableItinerarySlot({
         {/* Under the photo, so the words get the whole width of a phone. */}
         {slot.reason && <p className="mt-1.5 text-sm leading-snug text-ink-soft sm:max-w-xl">{slot.reason}</p>}
         {/* The day starts wherever the traveller is; after that, from the stop before. */}
-        <DirectionsButton quiet to={place} from={previousPlace} className="mt-3 w-full sm:w-fit" />
+        <DirectionsButton quiet to={place} from={previousPlace} className="mt-2.5 w-fit" />
         <StopDetails place={place} date={date} previousPlace={previousPlace} />
       </div>
     </motion.li>

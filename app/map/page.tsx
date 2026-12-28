@@ -2,9 +2,11 @@
 // Project: Yatra AI
 // Created by Arslan Khan.
 
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getMapProvider, getPlaceProvider } from "@/lib/providers/provider-registry";
-import { MapExplorer } from "@/features/map/components/MapExplorer";
+import { MapFromLink } from "@/features/map/components/MapFromLink";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { PageHead } from "@/components/brand/PageHead";
 
 export const metadata: Metadata = {
@@ -12,15 +14,8 @@ export const metadata: Metadata = {
   description: "Every curated Lucknow place, on one interactive map.",
 };
 
-type MapPageProps = {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-};
-
-export default async function MapPage({ searchParams }: MapPageProps) {
-  const params = await searchParams;
-  const highlightRaw = params.highlight;
-  const highlightPlaceId = Array.isArray(highlightRaw) ? highlightRaw[0] : highlightRaw;
-
+/** Built ahead of time, so the tab opens on the page itself. The browser reads what the link carries. */
+export default async function MapPage() {
   const placeProvider = getPlaceProvider("lucknow");
   const mapProvider = getMapProvider();
   const places = await placeProvider.getAllPlaces("lucknow");
@@ -32,7 +27,9 @@ export default async function MapPage({ searchParams }: MapPageProps) {
         Toggle a category to see just what you care about. Everything shown here has a curated, sourced location.
       </PageHead>
       <div className="mt-10">
-        <MapExplorer places={places} center={center} highlightPlaceId={highlightPlaceId} />
+        <Suspense fallback={<Skeleton className="h-[70vh] w-full" />}>
+          <MapFromLink places={places} center={center} />
+        </Suspense>
       </div>
     </div>
   );
