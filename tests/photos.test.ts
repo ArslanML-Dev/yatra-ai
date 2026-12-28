@@ -14,7 +14,9 @@ test("every place and dish photo is stored with the site, so no other server can
 });
 
 test("only places without a free photo show the plain tile", () => {
-  assert.deepEqual(places.filter((p) => !p.images.length).map((p) => p.id).sort(), ["dewa-sharif", "phoenix-united-mall", "wave-mall-lucknow"]);
+  assert.deepEqual(places.filter((p) => !p.images.length).map((p) => p.id).sort(), [
+    "baati-chokha", "dewa-sharif", "husainabad-picture-gallery", "kudiya-ghat", "kukrail-forest", "nadan-mahal", "nakhas-market", "nbri-botanical-garden", "phoenix-united-mall", "sheroes-hangout", "wahid-biryani", "wave-mall-lucknow",
+  ]);
 });
 
 test("echoes point at real places from another category", () => {

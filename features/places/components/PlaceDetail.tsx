@@ -15,6 +15,7 @@ import { findsAt } from "@/lib/data/lucknow-finds";
 import { MarketGuide } from "./MarketGuide";
 import { QuieterChoice } from "./QuieterChoice";
 import { AskAboutPlace } from "./AskAboutPlace";
+import { PlaceSource } from "./PlaceSource";
 
 export function PlaceDetail({ place, allPlaces, loves }: { place: Place; allPlaces: Place[]; loves?: number }) {
   const world = CATEGORY_WORLD[place.category];
@@ -105,7 +106,18 @@ export function PlaceDetail({ place, allPlaces, loves }: { place: Place; allPlac
             </section>
           )}
 
+          {place.visitingNorms && (
+            <section>
+              <h2 className="font-display text-xl text-navy-900">Before you go in</h2>
+              <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-ink-soft">
+                {place.visitingNorms.map((n) => <li key={n}>{n}</li>)}
+              </ul>
+            </section>
+          )}
+
           <AskAboutPlace placeId={place.id} placeName={place.name} />
+
+          <PlaceSource place={place} />
         </div>
 
         <aside className="flex flex-col gap-6 rounded-2xl border border-sandstone-200/70 bg-white p-6 h-fit">

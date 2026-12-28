@@ -274,4 +274,108 @@ export const PLACE_STORIES: Record<string, { en: string; hi: string }> = {
     en: "Chandrika Devi Temple stands on the bank of the Gomti at Bakshi Ka Talab. It is dedicated to Durga and has nine idols of the goddess. She is said to have appeared in the hollow of an old neem tree.",
     hi: "चंद्रिका देवी मंदिर बख्शी का तालाब में गोमती के किनारे है। यह दुर्गा का मंदिर है, और यहाँ देवी की नौ प्रतिमाएँ हैं। कहा जाता है कि देवी एक पुराने नीम के पेड़ के खोखल में प्रकट हुई थीं।",
   },
+  "chauraha-1090": {
+    en: "You are near the 1090 crossing in Gomti Nagar. After sunset, food stalls light up here and students and families gather. Look for tandoori momos, soya chaap, pav bhaji and smoky tandoori tea.",
+    hi: "आप गोमती नगर के 1090 चौराहे के पास हैं। शाम ढलते ही यहाँ खाने के ठेले सज जाते हैं और छात्र और परिवार जुटने लगते हैं। तंदूरी मोमो, सोया चाप, पाव भाजी और तंदूरी चाय ज़रूर देखिए।",
+  },
+  "gol-darwaza-makhan-malai": {
+    en: "Near Gol Darwaza, winter mornings begin with makhan malai. It is whipped milk foam with saffron and nuts, so light that it melts at once. Come before ten, and only in the cold months.",
+    hi: "गोल दरवाज़े के पास सर्दियों की सुबह मक्खन मलाई से शुरू होती है। यह दूध का झाग है, केसर और मेवे के साथ, इतना हल्का कि मुँह में रखते ही घुल जाए। दस बजे से पहले आइए, और सिर्फ़ सर्दियों में।",
+  },
+  mubeens: {
+    en: "Mubeen's is a busy kitchen near Akbari Gate. People come for pasanda, and for nihari with hot kulcha.",
+    hi: "मुबीन्स अकबरी गेट के पास एक चहल पहल वाली रसोई है। लोग यहाँ पसंदे के लिए आते हैं, और गरम कुल्चे के साथ निहारी के लिए।",
+  },
+  "wahid-biryani": {
+    en: "Wahid Biryani is one of Lucknow's best known biryani shops, in the lanes of Aminabad. The place is simple, and the rice is the reason to come.",
+    hi: "वाहिद बिरयानी लखनऊ की सबसे मशहूर बिरयानी की दुकानों में से एक है, अमीनाबाद की गलियों में। जगह सादी है, और यहाँ आने की वजह बिरयानी है।",
+  },
+  "lalla-biryani": {
+    en: "Lalla Biryani is a small shop at Chaupatia crossing. The neighbourhood buys its biryani here, so come before the pot is empty.",
+    hi: "लल्ला बिरयानी चौपटिया चौराहे की एक छोटी दुकान है। मोहल्ले के लोग यहीं से बिरयानी लेते हैं, इसलिए देग ख़ाली होने से पहले आइए।",
+  },
+  sakhawat: {
+    en: "Sakhawat is a small kebab kitchen behind the Oudh Gymkhana Club in Kaiserbagh. Ask for the shami kebab.",
+    hi: "सख़ावत क़ैसरबाग़ में अवध जिमख़ाना क्लब के पीछे कबाब की एक छोटी रसोई है। यहाँ का शामी कबाब माँगिए।",
+  },
+  naushijaan: {
+    en: "Naushijaan is an Awadhi restaurant in Lalbagh, near Hazratganj. It is known for the kakori kebab, a very soft kebab cooked on a skewer.",
+    hi: "नौशीजान लालबाग़ में हज़रतगंज के पास एक अवधी रेस्तराँ है। यह काकोरी कबाब के लिए जाना जाता है, जो सींक पर पकने वाला बहुत नरम कबाब है।",
+  },
+  "raja-thandai": {
+    en: "This is a thandai shop in Chowk. Cold milk is ground with nuts, fennel and saffron while you wait. Ask for it plain, because a version with bhang is also sold.",
+    hi: "यह चौक की ठंडाई की दुकान है। ठंडे दूध में मेवे, सौंफ़ और केसर आपके सामने मिलाए जाते हैं। सादी ठंडाई माँगिए, क्योंकि यहाँ भाँग वाली भी मिलती है।",
+  },
+  "radhey-lal-chowk": {
+    en: "Radhey Lal Parampara Sweets stands at Gol Darwaza in Chowk. Try one malai gilori, a sweet of thin cream folded like a paan.",
+    hi: "राधे लाल परंपरा स्वीट्स चौक के गोल दरवाज़े पर है। एक मलाई गिलौरी चखिए, जो मलाई की पतली परत को पान की तरह मोड़कर बनती है।",
+  },
+  "durga-khasta": {
+    en: "Durga Khasta Corner is a breakfast counter. Crush the crisp kachori into the spiced potato, eat standing up, and come before noon.",
+    hi: "दुर्गा ख़स्ता कॉर्नर सुबह के नाश्ते की दुकान है। ख़स्ता कचौड़ी को मसालेदार आलू में तोड़िए और खड़े खड़े खाइए। दोपहर से पहले आइए।",
+  },
+  "baati-chokha": {
+    en: "Baati Chokha serves the food of eastern Uttar Pradesh. Baati is a ball of wheat baked over coals. Chokha is a smoky mash of aubergine and potato.",
+    hi: "बाटी चोखा पूर्वी उत्तर प्रदेश का खाना परोसता है। बाटी आटे का गोला है जो अंगारों पर सिकता है, और चोखा भुने बैंगन और आलू का भर्ता है।",
+  },
+  "sheroes-hangout": {
+    en: "Sheroes Hangout is a café run by women who survived acid attacks. It stands opposite Ambedkar Park. Your bill here supports the women who run it.",
+    hi: "शीरोज़ हैंगआउट वह कैफ़े है जिसे एसिड हमले से उबरी महिलाएँ चलाती हैं। यह अंबेडकर पार्क के सामने है। यहाँ आपका बिल इन्हीं महिलाओं का सहारा बनता है।",
+  },
+  "saadat-ali-khan-tomb": {
+    en: "This is the tomb of Nawab Saadat Ali Khan, who ruled Awadh from 1798 to 1814. The second domed tomb beside it belongs to his wife, Khurshid Zadi.",
+    hi: "यह नवाब सआदत अली ख़ान का मक़बरा है, जिन्होंने 1798 से 1814 तक अवध पर राज किया। इसके पास का दूसरा गुंबद वाला मक़बरा उनकी बेगम ख़ुर्शीद ज़ादी का है।",
+  },
+  satkhanda: {
+    en: "Satkhanda means seven storeys, but only four were built. Nawab Muhammad Ali Shah began this watchtower. Work stopped after his death in 1842, and nobody finished it.",
+    hi: "सतखंडा का मतलब है सात मंज़िलें, पर बनीं सिर्फ़ चार। यह मीनार नवाब मुहम्मद अली शाह ने शुरू करवाई थी। 1842 में उनके देहांत के बाद काम रुक गया और फिर कभी पूरा नहीं हुआ।",
+  },
+  "husainabad-picture-gallery": {
+    en: "The Picture Gallery stands by the Husainabad pond. Muhammad Ali Shah built it in 1838 as a summer hall. Inside are life-size portraits of the Nawabs of Awadh.",
+    hi: "पिक्चर गैलरी हुसैनाबाद के तालाब के किनारे है। मुहम्मद अली शाह ने इसे 1838 में बारादरी के रूप में बनवाया था। अंदर अवध के नवाबों की आदमक़द तस्वीरें हैं।",
+  },
+  "teele-wali-masjid": {
+    en: "Teele Wali Masjid stands on a mound near Bara Imambara. It dates from the Mughal period, before the Nawabs. Buildings around it were pulled down after 1857, but the mosque was left standing.",
+    hi: "टीले वाली मस्जिद बड़े इमामबाड़े के पास एक टीले पर है। यह मुग़ल दौर की है, नवाबों से भी पहले की। 1857 के बाद आसपास की इमारतें गिरा दी गईं, पर मस्जिद बची रही।",
+  },
+  "nadan-mahal": {
+    en: "Nadan Mahal is one of the oldest buildings in Lucknow. This small Mughal tomb holds the grave of the Sufi saint Sheikh Ibrahim, and of Sheikh Abdur Rahim, who served under Akbar.",
+    hi: "नादान महल लखनऊ की सबसे पुरानी इमारतों में से एक है। इस छोटे मुग़ल मक़बरे में सूफ़ी संत शेख़ इब्राहीम और अकबर के दौर के शेख़ अब्दुर्रहीम की क़ब्रें हैं।",
+  },
+  "musa-bagh": {
+    en: "Musa Bagh was a country house of Nawab Saadat Ali Khan, built in 1803 and 1804. In the uprising of 1857 it became a stronghold of Begum Hazrat Mahal. Broken walls in open fields are what remain.",
+    hi: "मूसा बाग़ नवाब सआदत अली ख़ान की कोठी थी, जो 1803 और 1804 में बनी। 1857 के संग्राम में यह बेगम हज़रत महल का गढ़ बनी। अब खुले खेतों में इसकी टूटी दीवारें बची हैं।",
+  },
+  "kukrail-forest": {
+    en: "Kukrail is a planted forest on the edge of the city. Its centre raises gharials, the rare crocodiles with long, thin snouts. Check at the gate which parts are open.",
+    hi: "कुकरैल शहर के किनारे लगाया गया जंगल है। यहाँ के केंद्र में घड़ियाल पाले जाते हैं, लंबे पतले मुँह वाले दुर्लभ मगरमच्छ। कौन सा हिस्सा खुला है, यह गेट पर पूछ लीजिए।",
+  },
+  "nbri-botanical-garden": {
+    en: "This is the garden of the National Botanical Research Institute. Walk under old trees and palms, close to Hazratganj. Early morning is the best time.",
+    hi: "यह राष्ट्रीय वनस्पति अनुसंधान संस्थान का बाग़ है। हज़रतगंज के पास पुराने पेड़ों और ताड़ के नीचे टहलिए। सुबह का समय सबसे अच्छा है।",
+  },
+  "kudiya-ghat": {
+    en: "Kudiya Ghat is a flight of steps down to the Gomti, behind Bara Imambara. Come near sunset and watch the light go from the river side of old Lucknow.",
+    hi: "कुड़िया घाट बड़े इमामबाड़े के पीछे गोमती तक उतरती सीढ़ियाँ हैं। शाम को आइए और पुराने लखनऊ को नदी की तरफ़ से देखिए।",
+  },
+  "hanumant-dham": {
+    en: "Hanumant Dham is a large Hanuman temple on the bank of the Gomti. Walk through its long brick colonnade, and look up at the golden lattice of the domes.",
+    hi: "हनुमंत धाम गोमती के किनारे हनुमान जी का बड़ा मंदिर है। ईंट के लंबे बरामदे से गुज़रिए, और गुंबदों की सुनहरी जाली को देखिए।",
+  },
+  "indira-gandhi-planetarium": {
+    en: "The Indira Gandhi Planetarium is shaped like the planet Saturn, with its rings. Check the show times before you come.",
+    hi: "इंदिरा गांधी तारामंडल शनि ग्रह के आकार का है, छल्लों के साथ। आने से पहले शो का समय पता कर लीजिए।",
+  },
+  "avadh-shilpgram": {
+    en: "Avadh Shilpgram is a craft village on Shaheed Path. Makers from across Uttar Pradesh sell chikan, wood, brass and pottery here. It is liveliest when a craft fair is on.",
+    hi: "अवध शिल्पग्राम शहीद पथ पर कारीगरों का गाँव है। पूरे उत्तर प्रदेश के कारीगर यहाँ चिकन, लकड़ी, पीतल और मिट्टी का काम बेचते हैं। मेले के दिनों में यहाँ सबसे ज़्यादा रौनक़ होती है।",
+  },
+  "nakhas-market": {
+    en: "Nakhas is an old bazaar beside Chowk. On Sundays it spreads along the road with second-hand goods, tools, clothes and old curios.",
+    hi: "नख़ास चौक के पास का पुराना बाज़ार है। इतवार को यह सड़क के किनारे तक फैल जाता है, पुराने सामान, औज़ार, कपड़े और अनोखी चीज़ों के साथ।",
+  },
+  "janpath-market": {
+    en: "Janpath Market is a lane of small shops behind an arched gate in Hazratganj. Many of them sell chikan, so it is easy to compare.",
+    hi: "जनपथ मार्केट हज़रतगंज में मेहराबदार दरवाज़े के पीछे छोटी दुकानों की गली है। कई दुकानें चिकन बेचती हैं, इसलिए यहाँ दाम मिलाना आसान है।",
+  },
 };

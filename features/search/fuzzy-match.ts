@@ -80,7 +80,7 @@ export function allowedTypos(word: string, loose = false): number {
 function scoreWord(query: string, word: string, loose = false): number {
   if (word === query) return 10;
   if (word.startsWith(query)) return 8;
-  if (query.length >= 3 && word.includes(query)) return 5;
+  const inside = query.length >= 3 && word.includes(query) ? 5 : 0;
   if (query.length >= 3) {
     const pq = phoneticKey(query);
     const pw = phoneticKey(word);
@@ -88,11 +88,11 @@ function scoreWord(query: string, word: string, loose = false): number {
     if (pq.length >= 3 && pw.startsWith(pq)) return 6;
   }
   const typos = allowedTypos(query, loose);
-  if (typos === 0) return 0;
+  if (typos === 0) return inside;
   if (editDistance(query, word, typos) <= typos) return 6;
   const prefix = word.slice(0, query.length);
-  if (editDistance(query, prefix, typos) <= typos) return 4;
-  return 0;
+  if (editDistance(query, prefix, typos) <= typos) return Math.max(4, inside);
+  return inside;
 }
 
 /**

@@ -16,9 +16,15 @@ to add one.
    [`lib/providers/provider-registry.ts`](../../lib/providers/provider-registry.ts)
    currently always returns `lucknowCuratedProvider` regardless of id; this is
    the branch point for a second city's provider.
-4. **Map center** — no action needed: `LeafletMapProvider.getDefaultCenter()`
+4. **Dishes and city list** — add the city's dishes to
+   [`lib/data/dishes.ts`](../../lib/data/dishes.ts). Run
+   `scripts/city-places.py` with the city's box and `OUT` file set at the top to make
+   `public/data/<city>-places.json`, and add it to `FILES` in
+   [`lib/data/city-places.ts`](../../lib/data/city-places.ts). `FoodMenu` and
+   `CityList` already take the city's data, so they need no change.
+5. **Map center** — no action needed: `LeafletMapProvider.getDefaultCenter()`
    already reads the center from `getDestination(destinationId)`.
-5. **Routes** — the app's routes (`/explore`, `/map`, `/plan`, `/place/[id]`)
+6. **Routes** — the app's routes (`/explore`, `/map`, `/plan`, `/place/[id]`)
    are not yet city-scoped in the URL; adding a second city today means
    deciding how routing should change (e.g. a `[city]` segment) as a
    deliberate, separate change, not a side effect of adding data.

@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { getDishes, dishHref } from "@/lib/data/dishes";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
 
 const SITE_URL = "https://yatra-ai-xi.vercel.app";
@@ -41,5 +42,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: place.retrievedAt,
   }));
 
-  return [...staticEntries, ...placeEntries];
+  const dishEntries: MetadataRoute.Sitemap = getDishes("lucknow").map((dish) => ({ url: `${SITE_URL}${dishHref(dish)}` }));
+
+  return [...staticEntries, ...dishEntries, ...placeEntries];
 }

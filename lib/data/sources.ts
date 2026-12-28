@@ -26,6 +26,11 @@ export const sources: Source[] = [
     label: "Incredible India (Official)",
     url: "https://www.incredibleindia.gov.in",
   },
+  { id: "overture", label: "Overture Maps, open map data", url: "https://overturemaps.org" },
+  { id: "tornos", label: "Tornos India", url: "https://tornos.in" },
+  { id: "ramaarya", label: "Rama Arya's notes on Lucknow's old precinct", url: "https://ramaarya.blog" },
+  { id: "knocksense", label: "Knocksense Lucknow", url: "https://www.knocksense.com" },
+  { id: "shilpgram", label: "Archohm, the architects of Shilpgram", url: "https://www.gooood.cn" },
   {
     id: "team-research",
     label: "Team field research",

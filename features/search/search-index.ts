@@ -6,6 +6,7 @@ import { topK } from "@/lib/algo/top-k";
 import { getDirectionsLink } from "@/lib/geo/directions-url";
 import { loadSnapshot, type Snapshot } from "@/lib/providers/snapshot-essentials-provider";
 import { LUCKNOW_DISHES } from "@/lib/data/lucknow-dishes";
+import { dishHref } from "@/lib/data/dishes";
 import { normalizeText } from "./fuzzy-match";
 import { meaningfulWords, SpellingGuide } from "./spelling";
 import { SEARCH_TOPICS, topicFor } from "./topics";
@@ -94,8 +95,8 @@ function buildIndex(): SearchEntry[] {
     kind: "dish",
     title: dish.name,
     subtitle: dish.note,
-    href: "/explore/food",
-    keywords: dish.veg ? `${dish.kind} veg vegetarian` : `${dish.kind} non veg meat`,
+    href: dishHref(dish),
+    keywords: dish.veg ? `${dish.kind} veg vegetarian ${dish.hi}` : `${dish.kind} non veg meat ${dish.hi}`,
   }));
 
   return [...FEATURES, ...ACTIONS, ...nearby, ...places, ...stations, ...dishes];

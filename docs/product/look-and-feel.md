@@ -36,6 +36,8 @@ nothing extra to download, and the trip box works from the first moment.
 
 **The baradari** (`components/world/Baradari.tsx`) is a row of scalloped arches edged in gold thread. The travel pages look
 through it at Charbagh, the airport and Hazratganj; a finished trip has one of its own stops in each arch.
+**The niche** (`components/world/Niche.tsx`) is one picture in a scalloped arch, like the wall niches of an imambara.
+Explore's sections and the dishes stand in rows of them (`.niche-wall`), with centred headings (`.section-title`).
 Gold thread is an accent: arches, the hem of a turning page and a divider or two, never everywhere.
 
 **Pace.** The site moves the way a slow song is sung, without playing or naming one: things glide on a bent path,

@@ -11,7 +11,7 @@ export function CultureNotes({ world }: { world: World }) {
   const notes = CULTURE_NOTES[world];
   if (!notes) return null;
   return (
-    <aside aria-label="Lucknow's culture" className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
+    <aside aria-label="Lucknow's culture" className="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
       <div className="flex flex-col gap-12 border-t border-sandstone-300 pt-12">
         {notes.map((n) => (
           <section key={n.title} className="grid items-center gap-5 sm:grid-cols-[9rem_1fr] sm:gap-10">

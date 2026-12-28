@@ -16,8 +16,8 @@ export function Echoes({ category, places }: { category: PlaceCategory; places: 
   });
   if (!echoes.length) return null;
   return (
-    <section aria-labelledby="echoes-title" className="mx-auto max-w-6xl px-4 pb-14 pt-4 sm:px-6">
-      <h2 id="echoes-title" className="text-[clamp(1.9rem,5vw,2.75rem)] leading-tight text-navy-900">Places that rhyme with these</h2>
+    <section aria-labelledby="echoes-title" className="mx-auto max-w-7xl px-4 pb-14 pt-4 sm:px-6">
+      <h2 id="echoes-title" className="section-title">Places that rhyme with these</h2>
       <ol className="mt-4">
         {echoes.map(({ place, line }) => (
           <li key={place.id} data-reveal className="border-b border-sandstone-300 last:border-0">

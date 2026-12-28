@@ -3,9 +3,10 @@
 // Created by Arslan Khan.
 
 import Link from "next/link";
+import { dishHref } from "@/lib/data/dishes";
 import { LUCKNOW_DISHES } from "@/lib/data/lucknow-dishes";
 
-const NAMES = ["Awadhi biryani", "Malai gilori", "Galouti kebab", "Sheermal", "Basket (tokri) chaat", "Nihari kulcha"];
+const NAMES = ["Awadhi biryani", "Makhan malai (nimish)", "Galouti kebab", "Sheermal", "Basket (tokri) chaat", "Nihari kulcha"];
 
 /** Lucknow's food, close enough to smell: two real dishes, then the names to ask for. */
 export function FoodSpread() {
@@ -26,9 +27,9 @@ export function FoodSpread() {
           <p className="mt-3 text-lg text-white/80">The fire is low, the lid is sealed, and the spices are telling each other secrets.</p>
           <ul className="mt-6">
             {dishes.map((d) => (
-              <li key={d.name} className="border-b border-white/15 py-3">
+              <li key={d.name} className="border-b border-white/15 py-2">
                 <p className="flex items-center gap-2 font-display text-2xl leading-tight">
-                  {d.name}
+                  <Link href={dishHref(d)} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{d.name}</Link>
                   {/* The square mark on every Indian food packet: green is veg, brown is not. */}
                   <span role="img" aria-label={d.veg ? "Vegetarian" : "Not vegetarian"} className={`grid h-4 w-4 shrink-0 place-items-center border-[1.5px] ${d.veg ? "border-[#5fbf7f] text-[#5fbf7f]" : "border-[#e0836a] text-[#e0836a]"}`}>
                     <span className="h-1.5 w-1.5 rounded-full bg-current" />

@@ -4,6 +4,7 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 
 ## Contents
 
+- [0.26.0 - 2026-12-28](#0260---2026-12-28)
 - [0.25.0 - 2026-12-28](#0250---2026-12-28)
 - [0.24.0 - 2026-12-28](#0240---2026-12-28)
 - [0.23.0 - 2026-12-28](#0230---2026-12-28)
@@ -32,6 +33,22 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 - [0.3.0 - 2026-12-18](#030---2026-12-18)
 - [0.2.0 - 2026-12-18](#020---2026-12-18)
 - [0.1.0 - 2026-12-17](#010---2026-12-17)
+
+## [0.26.0] - 2026-12-28
+
+More of Lucknow's food and makers, and a calmer Explore.
+
+### Added
+- 41 dishes, makhan malai among them, each with its own page: what it is, how to order it, when to go and where to eat it. They used to open Google Maps.
+- 26 more places, such as 1090 Chauraha, Mubeen's, Satkhanda, Kudiya Ghat and Avadh Shilpgram, with stories in Hindi and English.
+- A city-wide list of 1,055 places to eat and 92 craft shops from Overture Maps, with filters, a search box and nearest first. Yatra has not visited them, and the page says so.
+- Every place says where its details come from, when they were last checked, and that nobody from Yatra has been there yet.
+
+### Changed
+- Explore, food and shopping share one centred layout, with pictures in scalloped arches edged in gold thread.
+- Search finds dishes, and a small typing mistake no longer hides the right one.
+- Shopping lists the old bazaars and Avadh Shilpgram before the malls.
+- Dishes and city lists are stored per city, ready for the next one.
 
 ## [0.25.0] - 2026-12-28
 
