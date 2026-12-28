@@ -144,18 +144,24 @@ public class SosActivity extends Activity {
         SosUi.button(page, "Open the SOS page", false, v -> { SosUi.openSite(this, "/sos"); finish(); });
     }
 
-    private void count(int left) {
+    private void count(int from) {
+        counting = true;
+        LinearLayout page = SosUi.screen(this);
+        TextView title = SosUi.text(page, "", 32);
+        SosUi.text(page, names(), 20);
+        SosUi.button(page, "Send now", true, v -> { stopCounting(); send(); });
+        SosUi.button(page, "Cancel", false, v -> { stopCounting(); showStopped(); });
+        tick(title, from);
+    }
+
+    /** Changes only the number: rebuilding the buttons each second could swallow a press on Cancel. */
+    private void tick(TextView title, int left) {
         if (left == 0) {
             send();
             return;
         }
-        counting = true;
-        LinearLayout page = SosUi.screen(this);
-        SosUi.text(page, "Texting your people in " + left, 32);
-        SosUi.text(page, names(), 20);
-        SosUi.button(page, "Send now", true, v -> { stopCounting(); send(); });
-        SosUi.button(page, "Cancel", false, v -> { stopCounting(); showStopped(); });
-        clock.postAtTime(() -> count(left - 1), "count", SystemClock.uptimeMillis() + 1000);
+        title.setText("Texting your people in " + left);
+        clock.postAtTime(() -> tick(title, left - 1), "count", SystemClock.uptimeMillis() + 1000);
     }
 
     private void stopCounting() {

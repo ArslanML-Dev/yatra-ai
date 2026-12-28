@@ -44,7 +44,7 @@ adb shell input keyevent HOME; sleep 1
 
 echo "3. Cancel sends nothing"
 # Finding a button by its name takes longer than the countdown, so tap where Cancel is on this 1080 px wide screen.
-sos "Medical emergency"; adb shell input tap 540 770; sleep 5; shot 4-cancel
+sos "Medical emergency"; sleep 1; adb shell input tap 540 770; sleep 5; shot 4-cancel
 must grep -q 'No text was sent' <(adb shell uiautomator dump /sdcard/ui.xml >/dev/null; adb shell cat /sdcard/ui.xml)
 must test "$(count)" = 0
 adb shell am force-stop $PKG
