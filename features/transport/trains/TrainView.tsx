@@ -25,7 +25,7 @@ const WHY_NOT_LIVE: Record<Exclude<LiveAnswer["state"], "live">, string> = {
   off: "Yatra can't show live delays and platforms yet.",
   limit: "This month's live lookups are used up.",
   unknown: "The live source doesn't know this train number.",
-  failed: "Live details didn't load. Check your connection and try again.",
+  failed: "Live details aren't loading just now. The stops below still work; please try again in a minute.",
 };
 
 const askLive = (no: string): Promise<LiveAnswer> =>

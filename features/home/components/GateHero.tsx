@@ -50,6 +50,7 @@ export function GateHero() {
 
       <div className="gate-front">
         <h1 className="text-[clamp(2.35rem,6.2vw,4.9rem)] leading-[1.02] text-white">Pehle aap. Tell us your Lucknow trip.</h1>
+        <p className="mt-2 text-lg leading-snug lg:mt-3 text-white/90">Real places, fair fares and the way to each stop. Free, no sign-up.</p>
         <form onSubmit={onSubmit} className="trip-ask mt-5 flex flex-col gap-2 rounded-xl border border-white/45 bg-[#0a1022]/45 p-1.5 backdrop-blur-md transition-colors focus-within:border-white/80 focus-within:bg-[#0a1022]/75 sm:flex-row sm:items-center md:mt-7">
           <label htmlFor="hero-trip" className="sr-only">
             Describe your trip

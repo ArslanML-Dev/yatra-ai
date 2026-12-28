@@ -67,23 +67,21 @@ export function CookieNotice() {
       role="dialog"
       aria-modal="false"
       aria-labelledby="yatra-privacy-choice"
-      className="animate-rise fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-50 rounded-xl border border-sandstone-300 bg-white p-3 shadow-lift lg:inset-x-auto lg:bottom-4 lg:left-4 lg:flex lg:max-w-2xl lg:items-center lg:gap-5"
+      className="animate-rise fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-50 flex items-center gap-3 rounded-xl border border-sandstone-300 bg-white p-3 shadow-lift sm:max-w-xl lg:inset-x-auto lg:bottom-4 lg:left-4 lg:gap-5"
     >
       <p id="yatra-privacy-choice" className="text-sm leading-snug text-ink">
-        Yatra remembers your trip, saved places and settings in this browser, and in your account if you sign in. No advertising, only anonymous counts of what gets used.{" "}
+        Your trip is saved on this device, or in your account. No ads, only anonymous counts.{" "}
         <Link href="/privacy" className="font-semibold text-saffron-700 underline underline-offset-2">
           What we keep
         </Link>
       </p>
-      <div className="mt-2 flex shrink-0 gap-2 lg:mt-0">
-        <button
-          type="button"
-          onClick={accept}
-          className="min-h-11 flex-1 rounded-xl bg-navy-900 px-8 whitespace-nowrap text-sm font-semibold text-ivory transition hover:bg-navy-800 active:scale-[0.98]"
-        >
-          Accept
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={accept}
+        className="min-h-11 shrink-0 rounded-xl bg-navy-900 px-5 text-sm font-semibold text-ivory transition hover:bg-navy-800 active:scale-[0.98]"
+      >
+        Got it
+      </button>
     </div>
   );
 }

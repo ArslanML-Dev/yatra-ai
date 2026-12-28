@@ -38,16 +38,16 @@ export function TripEditChat({ allPlaces }: { allPlaces: Place[] }) {
   const recentTurns = turns.slice(-RECENT_TURNS_SHOWN);
 
   return (
-    <div className="rounded-card border border-sandstone-200/70 bg-white p-6 shadow-soft">
+    <div className="rounded-card border border-sandstone-200/70 bg-white p-4 shadow-soft sm:p-6">
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="text-h4 font-display text-navy-900">Adapt my trip</h2>
         <AiStatusBadge />
       </div>
       <p className="mt-1 text-body-sm text-ink-soft">
-        Tell it what to change, in English or Hindi — e.g. &ldquo;swap day 2 lunch for something veg&rdquo; or &ldquo;
+        Tell it what to change, in English or Hindi. Try &ldquo;swap day 2 lunch for something veg&rdquo; or &ldquo;
         {EDIT_COMMAND_EXAMPLES[3]}&rdquo;.
       </p>
-      <form onSubmit={handleSubmit} className="mt-4 flex gap-2">
+      <form onSubmit={handleSubmit} className="mt-4 flex flex-wrap gap-2 sm:flex-nowrap">
         <label htmlFor="trip-edit-input" className="sr-only">
           Describe a change to your trip
         </label>
@@ -57,14 +57,14 @@ export function TripEditChat({ allPlaces }: { allPlaces: Place[] }) {
           autoComplete="off"
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Remove shopping, keep Tunday Kababi..."
-          className="min-w-0 flex-1 rounded-lg border border-sandstone-200 px-4 py-2.5 text-sm outline-none focus-visible:border-saffron-500"
+          placeholder="What should change?"
+          className="min-h-11 w-full min-w-0 rounded-lg border border-sandstone-200 px-4 sm:w-auto sm:flex-1 py-2.5 text-sm outline-none focus-visible:border-saffron-500"
         />
         <MicButton label="Say what to change" onText={setText} />
         <button
           type="submit"
           disabled={pending !== null}
-          className="rounded-lg bg-navy-900 px-5 py-2.5 text-sm font-medium text-ivory transition-colors hover:bg-navy-800 disabled:cursor-wait disabled:opacity-60"
+          className="min-h-11 flex-1 rounded-lg bg-navy-900 px-5 sm:flex-none py-2.5 text-sm font-medium text-ivory transition-colors hover:bg-navy-800 disabled:cursor-wait disabled:opacity-60"
         >
           {pending ? "Working…" : "Apply"}
         </button>

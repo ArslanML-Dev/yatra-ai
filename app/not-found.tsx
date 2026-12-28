@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHead } from "@/components/brand/PageHead";
 import { SearchPanel } from "@/features/search/components/SearchPanel";
+
+export const metadata: Metadata = { title: "Page not found — Yatra AI" };
 
 export default function NotFound() {
   return (

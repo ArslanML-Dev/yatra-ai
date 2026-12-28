@@ -4,7 +4,8 @@
 
 import type { IntroScene } from "./CityIntro";
 
-const thumb = (path: string, file: string, width = 1280) => `https://thumb.wikimedia.org/wikipedia/commons/thumb/${path}/${file}/${width}px-${file}`;
+/** Kept on our own server (public/explore, 1280 and 720 wide): Wikimedia turns away visitors who share a busy address. */
+const photo = (name: string) => `/explore/${name}-1280.webp`;
 
 /**
  * The Lucknow reel on the homepage and the Explore intro: the city's most
@@ -13,66 +14,66 @@ const thumb = (path: string, file: string, width = 1280) => `https://thumb.wikim
  */
 export const LUCKNOW_REEL: IntroScene[] = [
   {
-    image: thumb("d/d6", "Night_View_of_the_Ambedkar_Memorial_at_Lucknow.jpg"),
+    image: photo("ambedkar-night"),
     alt: "Ambedkar Memorial Park lit up in gold at night, Lucknow",
     kicker: "Stone and light",
     title: "Ambedkar Park at night",
     credit: "Wikimedia Commons",
   },
   {
-    image: thumb("f/f0", "Bara_Imambara_Lucknow.jpg"),
+    image: photo("bara-imambara"),
     alt: "Bara Imambara, the grand Nawabi hall of Lucknow",
     kicker: "1784",
     title: "Bara Imambara",
     credit: "Wikimedia Commons, GFDL 1.2",
   },
   {
-    image: thumb("a/a9", "Rumi_Darwaza_-_DSC2797-01.jpg"),
+    image: photo("rumi-darwaza"),
     alt: "Rumi Darwaza, the 18-metre Awadhi gateway of Lucknow",
     kicker: "The gateway",
     title: "Rumi Darwaza",
     credit: "Wikimedia Commons",
   },
   {
-    image: thumb("e/ed", "Husainabad_Clock_Tower_on_a_clear_evening_%28May_2017%29.jpg"),
+    image: photo("clock-tower"),
     alt: "Husainabad Clock Tower across the Satkhanda tank on a clear evening",
     kicker: "Old Lucknow",
     title: "Husainabad Clock Tower",
     credit: "Wikimedia Commons, CC BY-SA 4.0",
   },
   {
-    image: thumb("d/d9", "Galouti_Kabab_from_Tunday_Kababi_Lucknow_2009-01-06.jpg", 960),
+    image: photo("galouti"),
     alt: "Galouti kebabs with roomali roti at Tunday Kababi",
     kicker: "Melt-in-the-mouth",
     title: "Galouti kebabs",
     credit: "Wikimedia Commons, CC BY-SA 3.0",
   },
   {
-    image: thumb("9/99", "Basket_chaat.png", 960),
+    image: photo("basket-chaat"),
     alt: "Basket chaat, Lucknow's famous street-food bowl",
     kicker: "Hazratganj favourite",
     title: "Basket chaat",
     credit: "Wikimedia Commons, CC BY-SA 4.0",
   },
   {
-    image: thumb("6/63", "Chikan_embroidery%2C_Lucknow.jpg"),
+    image: photo("chikankari"),
     alt: "Close-up of white chikankari hand embroidery from Lucknow",
     kicker: "Hand-stitched",
     title: "Chikankari",
     credit: "Wikimedia Commons",
   },
   {
-    image: thumb("f/fd", "Chhota_imambara_Lucknow.jpg"),
+    image: photo("chhota-imambara"),
     alt: "Chhota Imambara's gilded dome and courtyard",
     kicker: "Palace of lights",
     title: "Chhota Imambara",
     credit: "Wikimedia Commons",
   },
   {
-    image: thumb("e/ed", "Gomti_Riverfront%2C_Lucknow%2C_India.jpg"),
+    image: photo("gomti"),
     alt: "The Gomti Riverfront promenade at dusk",
     kicker: "Golden hour",
     title: "Gomti Riverfront",
-    credit: "Wikimedia Commons",
+    credit: "Nvsamit, Wikimedia Commons, CC BY-SA 4.0",
   },
 ];

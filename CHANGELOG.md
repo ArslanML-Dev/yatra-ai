@@ -4,6 +4,7 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 
 ## Contents
 
+- [0.22.0 - 2026-12-28](#0220---2026-12-28)
 - [0.21.0 - 2026-12-27](#0210---2026-12-27)
 - [0.20.0 - 2026-12-27](#0200---2026-12-27)
 - [0.19.0 - 2026-12-27](#0190---2026-12-27)
@@ -28,6 +29,24 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 - [0.3.0 - 2026-12-18](#030---2026-12-18)
 - [0.2.0 - 2026-12-18](#020---2026-12-18)
 - [0.1.0 - 2026-12-17](#010---2026-12-17)
+
+## [0.22.0] - 2026-12-28
+
+Ready for more visitors.
+
+### Changed
+- Pages are 1.2 to 1.5 MB lighter on a phone: the Hindi font lost an unused width axis (726 KB to 258 KB), the cloth pictures have phone sizes, and the Explore photos come from this site instead of Wikimedia.
+- Trip stops use the full width of a phone, so the reason to go is no longer cut off.
+- The privacy notice is smaller, section tabs scroll to the open page and fade instead of cutting a word, and map buttons are 44 px on touch screens.
+- The homepage says what Yatra gives you, and that nobody pays to be listed.
+- Terms: a clear "Copying Yatra AI" section.
+
+### Fixed
+- When a free service is busy, messages say so instead of blaming the visitor's connection.
+- Loading saved preferences no longer uses up the AI allowance of people who share one internet address.
+- A tab left open during a release reloads itself once instead of showing an error.
+- iPhones no longer zoom the page when a small text field is tapped.
+- The Gomti Riverfront photo is now credited.
 
 ## [0.21.0] - 2026-12-27
 

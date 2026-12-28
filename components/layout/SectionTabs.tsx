@@ -27,18 +27,35 @@ export function SectionTabs() {
       const x = tab.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft;
       bar.current.style.transform = `translateX(${x}px) scaleX(${tab.offsetWidth / 100})`;
     };
-    place();
-    const watch = new ResizeObserver(place);
+    // Which sides have more tabs, so that side can fade (controls.css).
+    const edges = () => {
+      const left = row.scrollLeft > 4;
+      const right = row.scrollLeft + row.clientWidth < row.scrollWidth - 4;
+      row.dataset.more = [left && "left", right && "right"].filter(Boolean).join(" ");
+    };
+    // The open page's tab is always in sight, even when it is the last one.
+    const tab = row.querySelector<HTMLElement>("[aria-current=page]");
+    if (tab) row.scrollLeft += tab.getBoundingClientRect().left - (row.clientWidth - tab.offsetWidth) / 2;
+    const update = () => {
+      place();
+      edges();
+    };
+    update();
+    row.addEventListener("scroll", edges, { passive: true });
+    const watch = new ResizeObserver(update);
     watch.observe(row);
-    return () => watch.disconnect();
+    return () => {
+      row.removeEventListener("scroll", edges);
+      watch.disconnect();
+    };
   }, [active?.href, section?.id]);
 
   if (!section || !active || section.pages.length < 2) return null;
 
   return (
     <nav aria-label={`${section.label} pages`} className="border-b border-sandstone-200 bg-white">
-      <div ref={list} key={section.id} className="relative mx-auto max-w-7xl overflow-x-auto">
-        <ul className="flex w-max gap-1 px-3 sm:px-6">
+      <div ref={list} key={section.id} className="tab-row relative mx-auto max-w-7xl overflow-x-auto">
+        <ul className="flex w-max px-2 sm:gap-1 sm:px-6">
         {section.pages.map((page) => {
           const on = page.href === active.href;
           return (

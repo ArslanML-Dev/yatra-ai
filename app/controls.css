@@ -14,6 +14,14 @@
 
 /* The bar under the section tabs slides to the open page. */
 .tab-bar { transition: transform 260ms var(--out); }
+.tab-row { scrollbar-width: none; }
+/* More tabs to the side: the row fades out instead of cutting a word in half. */
+.tab-row[data-more~="right"] { -webkit-mask: linear-gradient(90deg, #000 calc(100% - 3.5rem), transparent); mask: linear-gradient(90deg, #000 calc(100% - 3.5rem), transparent); }
+.tab-row[data-more~="left"] { -webkit-mask: linear-gradient(90deg, transparent, #000 3.5rem); mask: linear-gradient(90deg, transparent, #000 3.5rem); }
+.tab-row[data-more="left right"] { -webkit-mask: linear-gradient(90deg, transparent, #000 3.5rem calc(100% - 3.5rem), transparent); mask: linear-gradient(90deg, transparent, #000 3.5rem calc(100% - 3.5rem), transparent); }
+
+/* iPhones zoom the whole page into any field with text under 16px. */
+@media (pointer: coarse) { :is(input, textarea, select).text-sm, :is(input, textarea, select).text-xs { font-size: 1rem; } }
 
 /* A saved heart fills from the bottom, with a small swell at the top. */
 .heart, .heart > svg, .heart-fill > svg { display: block; }

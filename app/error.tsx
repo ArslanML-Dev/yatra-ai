@@ -14,6 +14,20 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
+    // A tab left open while a new version went live asks for files that are gone.
+    // One reload fetches the new version; the note in sessionStorage stops a loop.
+    if (error.name === "ChunkLoadError" || /failed to load chunk/i.test(error.message)) {
+      try {
+        const last = Number(sessionStorage.getItem("yatra-reloaded"));
+        if (Date.now() - last > 60_000) {
+          sessionStorage.setItem("yatra-reloaded", String(Date.now()));
+          window.location.reload();
+          return;
+        }
+      } catch {
+        // Storage blocked: show the message below instead.
+      }
+    }
     console.error(error);
     const section = sectionOf(window.location.pathname);
     if (section) count("error", `page ${section}`);

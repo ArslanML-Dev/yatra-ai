@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description: "The terms for using Yatra AI, your personalised AI travel companion.",
 };
 
-const UPDATED = "19 December 2026";
+const UPDATED = "28 December 2026";
 const CONTACT = "https://github.com/ArslanML-Dev/yatra-ai/issues";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -69,7 +69,15 @@ export default function TermsPage() {
         <Section title="Content and credits">
           <p>
             Map data &copy; OpenStreetMap contributors (ODbL). Photos come from Wikimedia Commons under their own licences,
-            credited where shown. The Yatra AI name, design and code belong to ArslanML-Dev.
+            credited where shown.
+          </p>
+        </Section>
+
+        <Section title="Copying Yatra AI">
+          <p>
+            The Yatra AI name, design, writing and code belong to ArslanML-Dev. You are welcome to share links and
+            screenshots. Please don&rsquo;t copy, republish or sell the site, its code or its guide, in whole or in part,
+            without written permission. Open source parts, maps and photos stay under their own licences.
           </p>
         </Section>
 

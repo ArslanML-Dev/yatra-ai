@@ -104,7 +104,7 @@
       repeating-linear-gradient(#b3315c 0 14px, transparent 14px 23px) calc(100% - 26px) 0 / 3px 100% no-repeat,
       linear-gradient(90deg, rgb(90 20 50 / 0.3), transparent 30% 60%, rgb(90 20 50 / 0.18) 76%, transparent 84%),
       linear-gradient(rgb(255 246 244 / 0.62) 0 0),
-      url("/lucknow/chikan-muslin.webp") 40% 40% / 380px auto;
+      url("/lucknow/chikan-muslin-800.webp") 40% 40% / 380px auto;
     -webkit-mask: linear-gradient(#000 0 0) left / calc(100% - 14px) 100% no-repeat, radial-gradient(circle at 0 50%, #000 14px, transparent 14.5px) top right / 14px 28px repeat-y;
     mask: linear-gradient(#000 0 0) left / calc(100% - 14px) 100% no-repeat, radial-gradient(circle at 0 50%, #000 14px, transparent 14.5px) top right / 14px 28px repeat-y;
     animation: p-seam var(--t) var(--cut) var(--glide) both;

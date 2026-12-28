@@ -30,18 +30,16 @@ import { ServiceWorkerRegistrar } from "@/components/pwa/ServiceWorkerRegistrar"
 
 // Anek, by the Indian foundry Ek Type, is drawn for Indian scripts and Latin
 // together, so a sentence reads as one hand in Hindi and English. Both are
-// variable fonts (weight and width), one file each. Only Latin is preloaded.
+// variable in weight only: the width axis was never used and tripled the Hindi file.
 const anek = Anek_Latin({
   variable: "--font-anek",
   subsets: ["latin"],
-  axes: ["wdth"],
   display: "swap",
 });
 
 const anekHindi = Anek_Devanagari({
   variable: "--font-anek-hi",
   subsets: ["devanagari"],
-  axes: ["wdth"],
   display: "swap",
   preload: false,
 });

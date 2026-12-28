@@ -68,7 +68,7 @@ export function StopDetails({ place, date, previousPlace }: { place: Place; date
           if (e.currentTarget.open) void loadEssentials();
         }}
       >
-        <summary className="cursor-pointer font-medium text-navy-900">Visit info &amp; rides</summary>
+        <summary className="cursor-pointer py-2.5 text-sm font-medium text-navy-900">Visit info &amp; rides</summary>
         <p className="mt-1.5">Hours: {hours ?? "not verified"}</p>
         <p>Ticket price: {price ?? "not verified"}</p>
         <div className="mt-2 flex flex-wrap gap-1.5">

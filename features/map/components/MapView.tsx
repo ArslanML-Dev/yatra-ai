@@ -565,7 +565,7 @@ export function MapView({ places, center, highlightPlaceId, essentials, numbered
       )}
       {failed && (
         <div className="absolute inset-0 flex items-center justify-center bg-sandstone-100 p-6 text-center text-sm text-ink-soft">
-          The map couldn&rsquo;t load. Check your connection and refresh.
+          The map isn&rsquo;t loading just now. Everything else here still works; refresh to try again.
         </div>
       )}
     </div>
