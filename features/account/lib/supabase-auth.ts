@@ -3,6 +3,7 @@
 // Created by Arslan Khan.
 
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/db/supabase-public";
+import type { Pick } from "@/features/picks/lib/pick";
 import { linkAccount, type SignInFailure } from "./account";
 
 /**
@@ -82,6 +83,35 @@ export async function readUsageReport(days: number): Promise<UsageReport | "sign
     return "down";
   }
 }
+
+export interface PickQueue {
+  /** How many are waiting in all; `picks` holds the ten oldest. */
+  waiting: number;
+  picks: (Pick & { state: "waiting" | "live"; photo: string | null; reports: string[] })[];
+  reviews: { id: string; pick: string; name: string; stars: number; words: string; by: string; hidden: boolean; reports: string[] }[];
+  live: Pick[];
+}
+
+/** One of the owner's functions; the database checks who is asking. */
+async function askAsOwner(fn: string, args: object): Promise<Response | null> {
+  const token = sessionStorage.getItem(ADMIN_TOKEN);
+  if (!token) return null;
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+    method: "POST",
+    headers: { ...headers, Authorization: `Bearer ${token}` },
+    body: JSON.stringify(args),
+  }).catch(() => null);
+  return res?.ok ? res : null;
+}
+
+export async function readPickQueue(): Promise<PickQueue | null> {
+  const res = await askAsOwner("picks_queue", {});
+  return res ? ((await res.json()) as PickQueue) : null;
+}
+
+/** Keeps or removes a pick, or one of its reviews. True when saved. */
+export const decideOnPick = async (id: string, keep: boolean, review?: string): Promise<boolean> =>
+  (await askAsOwner("picks_decide", { p_id: id, p_review: review ?? null, p_keep: keep })) !== null;
 
 export function signOutOfAdmin(): void {
   sessionStorage.removeItem(ADMIN_TOKEN);

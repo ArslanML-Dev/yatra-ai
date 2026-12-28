@@ -36,6 +36,8 @@ nothing extra to download, and the trip box works from the first moment.
 
 **The baradari** (`components/world/Baradari.tsx`) is a row of scalloped arches edged in gold thread. The travel pages look
 through it at Charbagh, the airport and Hazratganj; a finished trip has one of its own stops in each arch.
+**The niche** (`components/world/Niche.tsx`) is one picture in a scalloped arch, like the wall niches of an imambara.
+Explore's sections and the dishes stand in rows of them (`.niche-wall`), with centred headings (`.section-title`).
 Gold thread is an accent: arches, the hem of a turning page and a divider or two, never everywhere.
 
 **Pace.** The site moves the way a slow song is sung, without playing or naming one: things glide on a bent path,
@@ -92,8 +94,9 @@ guidance (old-city walking vs. modern-area cabs) — deliberately not live traff
 
 **Route map** (`/directions`) — Two fields and a map. Every way to go is drawn at once: the chosen one in
 coach blue (metro red, walking dotted), the rest grey, each with its time in a small bubble. Best first in
-the list below, with the reason in one line. Times are labelled as estimates. While navigating, only the
-next turn and the map stay on a phone's screen.
+the list below, with the reason in one line. Times are labelled as estimates. While navigating, a phone shows
+only the next turn, the map and a bar with the time left. The turn sits on a green board with a white edge, like the
+ones over India's highways, in light and dark alike.
 
 ## Responsive & accessibility
 

@@ -61,7 +61,7 @@ No instance keeps user state in memory, so any instance can answer any request. 
 - **Limits fail open.** Every server counts in its own memory first, then in one Postgres counter they all share (`lib/security/shared-limit.ts`, `take_api_slot`). If the database is slow or down, calls go ahead on the in-memory limit for 30 seconds. The limits are per IP address, and many phones on one mobile network can share an address, so raise them if real people start seeing 429s on `/admin`.
 - **The usage totals can be inflated.** Counting is anonymous, so someone determined could send fake visits. Labels come from fixed lists (`lib/usage/allowed.ts`), so they can't store anything else. Treat the numbers as a good estimate.
 - **The user-agent check is a speed bump, not a wall.** A determined bot can fake a browser. The real protection is that the expensive path (Gemini) is capped globally and always has a free fallback.
-- **One city, 57 places, and nine around it.** Data is bundled with the app, which is fast and free. Many cities would move place data behind `provider-registry.ts` into a JSON file per city on the CDN, loaded on demand. [`adding-a-city.md`](../guides/adding-a-city.md) has the steps.
+- **One city, 83 places, and nine around it.** Data is bundled with the app, which is fast and free. Many cities would move place data behind `provider-registry.ts` into a JSON file per city on the CDN, loaded on demand. [`adding-a-city.md`](../guides/adding-a-city.md) has the steps.
 - **Public APIs have no uptime promise.** Overpass and OSRM mirrors do go down. Nearby essentials already falls back to LocationIQ; routes fall back to straight-line distance.
 
 ## How it is checked

@@ -13,6 +13,9 @@ import { CategoryPlaces } from "@/features/places/components/CategoryPlaces";
 import { CityList } from "@/features/places/components/CityList";
 import { FoodMenu } from "@/features/places/components/FoodMenu";
 import { getDishes } from "@/lib/data/dishes";
+import { readLoves } from "@/lib/db/picks-db";
+import { lovedFirst } from "@/features/places/loves";
+import { PicksStrip } from "@/features/picks/components/PicksStrip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { CATEGORY_HINDI } from "@/lib/data/category-hindi";
 import { WorldHead } from "@/components/world/WorldHead";
@@ -55,7 +58,8 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   if (!isPlaceCategory(category)) notFound();
 
   const provider = getPlaceProvider("lucknow");
-  const places = await provider.getPlacesByCategory("lucknow", category);
+  const loves = await readLoves();
+  const places = lovedFirst(await provider.getPlacesByCategory("lucknow", category), loves);
   const allPlaces = await provider.getAllPlaces("lucknow");
 
   if (category === "food") {
@@ -63,13 +67,14 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
       <div className="menu-page">
         <TableAtThisHour places={places} title={formatCategoryLabel(category)} hi={CATEGORY_HINDI[category]} />
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 md:py-20">
-          <FoodMenu dishes={getDishes("lucknow")} places={places} />
+          <FoodMenu dishes={getDishes("lucknow")} places={places} loves={loves} />
           <section aria-labelledby="city-eats" className="mt-20 md:mt-28">
             <h2 id="city-eats" className="section-title">Every other kitchen</h2>
             <p className="mx-auto mt-3 max-w-xl text-center text-lg text-ink-soft">Small shops, dhabas and tea stalls all over the city. Tap one for the way there.</p>
             <CityList city="lucknow" list="eat" />
           </section>
         </div>
+        <PicksStrip kind="food" />
         <Echoes category={category} places={allPlaces} />
         <CultureNotes world="food" />
       </div>
@@ -95,7 +100,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
             />
           </div>
         ) : (
-          <CategoryPlaces category={category} places={places} />
+          <CategoryPlaces category={category} places={places} loves={loves} />
         )}
         {category === "shopping" && (
           <section aria-labelledby="makers" className="mt-20 md:mt-28">
@@ -111,6 +116,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           </section>
         )}
       </div>
+      {category !== "transport" && <PicksStrip kind={category === "shopping" ? "shop" : "place"} />}
       <Echoes category={category} places={allPlaces} />
       <CultureNotes world={CATEGORY_WORLD[category]} />
     </>

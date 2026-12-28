@@ -101,6 +101,13 @@ export function DirectionsView({ to: givenTo, from: givenFrom, mode, spots }: { 
     };
   }, [nearAway]);
 
+  // When the full screen closes, come back to the map, not to wherever the shorter page was scrolled.
+  useEffect(() => {
+    if (!navigating) return;
+    const box = mapBox.current;
+    return () => box?.scrollIntoView({ block: "center", behavior: "instant" });
+  }, [navigating]);
+
   function put(end: End, spot: Spot) {
     chosenAt.current[end]++;
     (end === "from" ? setFrom : setTo)(spot);
@@ -268,7 +275,7 @@ export function DirectionsView({ to: givenTo, from: givenFrom, mode, spots }: { 
       </div>
 
       {/* On a phone, navigation takes the whole screen: the next turn above, the map below. */}
-      <div className={`${navigating ? "fixed inset-0 z-[60] flex flex-col bg-ivory pt-[env(safe-area-inset-top)] lg:static lg:z-auto lg:grid lg:bg-transparent lg:pt-0" : "grid grid-cols-1 gap-4"} lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:grid-rows-[auto_1fr] lg:gap-6`}>
+      <div className={`${navigating ? "fixed inset-0 z-[60] flex flex-col gap-2 bg-ivory p-2 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:p-0 lg:pb-0 lg:static lg:z-auto lg:grid lg:bg-transparent lg:pt-0" : "grid grid-cols-1 gap-4"} lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:grid-rows-[auto_1fr] lg:gap-6`}>
         <div className={navigating ? "hidden" : "flex flex-col gap-3"}>
           <div className="flex items-center gap-2">
             <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -299,7 +306,7 @@ export function DirectionsView({ to: givenTo, from: givenFrom, mode, spots }: { 
 
         <div
           ref={mapBox}
-          className={`relative scroll-mb-24 overflow-hidden border-sandstone-200 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-[75vh] ${navigating ? "order-last min-h-0 flex-1 lg:order-none lg:flex-none lg:rounded-xl lg:border" : "h-[46vh] min-h-72 rounded-xl border"}`}
+          className={`relative scroll-mb-24 overflow-hidden border-sandstone-200 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-[75vh] ${navigating ? "order-1 min-h-0 flex-1 rounded-xl border lg:order-none lg:flex-none" : "h-[46vh] min-h-72 rounded-xl border"}`}
         >
           <MapView
             places={NO_PLACES}
@@ -312,10 +319,16 @@ export function DirectionsView({ to: givenTo, from: givenFrom, mode, spots }: { 
             onChoose={setPicked}
             follow={navFix ?? undefined}
           />
+          {navFix && typeof navFix.kmh === "number" && (
+            <p className="pointer-events-none absolute bottom-3 left-3 rounded-lg bg-white px-3 py-1.5 text-center text-xl font-bold leading-none tabular-nums text-navy-900 shadow-lift">
+              {navFix.kmh}
+              <span className="block text-xs font-normal">km/h</span>
+            </p>
+          )}
           {hint && !navigating && <p className="pointer-events-none absolute left-3 right-14 top-3 w-fit rounded-md bg-navy-950 px-3 py-2 text-sm font-semibold text-white">{hint}</p>}
         </div>
 
-        <div className={`flex min-w-0 flex-col gap-4 lg:col-start-1 ${navigating ? "p-2 lg:p-0" : ""}`}>
+        <div className={`min-w-0 flex-col gap-4 lg:col-start-1 ${navigating ? "contents lg:flex" : "flex"}`}>
           {away && !navigating && chosen && chosen.km > HIGHWAY_KM && (
             <p className="text-ink">
               That is a long way by road. You can also{" "}
@@ -332,7 +345,7 @@ export function DirectionsView({ to: givenTo, from: givenFrom, mode, spots }: { 
             </div>
           )}
           {route && !route.estimated && (nav || chosen) && (
-            <div className="flex flex-col gap-2">
+            <div className={`flex-col gap-2 ${navigating ? "contents lg:flex" : "flex"}`}>
               {!nav && chosen?.headTo.name && <p className="text-ink">Navigation takes you to {chosen.headTo.name} first.</p>}
               <LiveNavigation route={route} by={nav?.by ?? chosen!.by} destination={nav?.to ?? chosen!.headTo.coordinates} onFix={onFix} onReroute={replan} />
             </div>

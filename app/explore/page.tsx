@@ -98,6 +98,11 @@ export default async function ExplorePage() {
             ))}
           </ul>
         </section>
+
+        <Link href="/picks" className="group mx-auto mt-20 block max-w-5xl border-y-2 border-navy-900 py-8 text-center md:mt-28">
+          <h2 className="section-title underline-offset-4 group-hover:underline">Traveller picks</h2>
+          <p className="mx-auto mt-3 max-w-xl text-lg text-ink-soft">Small shops, stalls and stays that travellers liked and added themselves. See them, or add yours.</p>
+        </Link>
       </div>
     </>
   );

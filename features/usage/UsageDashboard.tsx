@@ -5,6 +5,7 @@
 // Created by Arslan Khan.
 
 import { useCallback, useEffect, useState } from "react";
+import { PicksDesk } from "@/features/picks/components/PicksDesk";
 import { readUsageReport, signInToAdmin, signOutOfAdmin, type UsageReport } from "@/features/account/lib/supabase-auth";
 
 const RANGES = [7, 30, 90];
@@ -140,6 +141,7 @@ export function UsageDashboard() {
           Sign out
         </button>
       </div>
+      <PicksDesk />
       <div role="group" aria-label="Period" className="mt-4 flex gap-2">
         {RANGES.map((r) => (
           <button

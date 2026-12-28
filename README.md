@@ -35,7 +35,7 @@ I live in Lucknow. If you don't, planning a trip here means hours of tabs before
 
 That is the live site, planning from a sentence in Hinglish. Each day gets its own theme and no place comes twice, for trips of 1 to 15 days. Every stop has a time, how long to stay, and the walk or cab from the last one. If a day isn't for you, swap that day and the rest stays.
 
-The guide holds 57 places in Lucknow and nine outside it for longer trips, such as Ayodhya and Naimisharanya. Each has a source and a link, and where I couldn't confirm something the app says so.
+The guide holds 83 places and 41 dishes in Lucknow and nine outside it for longer trips, such as Ayodhya and Naimisharanya. Each has a source and a link, and where I couldn't confirm something the app says so.
 
 <h3 align="center">
   <picture>

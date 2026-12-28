@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description: "What Yatra AI stores, why, who it is shared with and how to delete it.",
 };
 
-const UPDATED = "27 December 2026";
+const UPDATED = "28 December 2026";
 const CONTACT = "https://github.com/ArslanML-Dev/yatra-ai/issues";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -72,6 +72,27 @@ export default function PrivacyPage() {
             your account by browser and system, such as &ldquo;Chrome on Android&rdquo;, and keep a record of logins, sign-outs and
             wrong passwords. You can see both under Your account. We do not record the IP address there. A nightly copy
             of account data is kept for seven days so we can undo mistakes.
+          </p>
+        </Section>
+
+        <Section title="Places you add">
+          <p>
+            When you add a place to Traveller picks, everyone can see its photo, your words, its spot on the map and the day you
+            added it. Your account name and email are never shown. If you want a name on it, you write one yourself. The same
+            goes for reviews. Before a photo leaves your phone we remove its hidden details, such as where and when it was taken.
+          </p>
+          <p>
+            A person checks each place before it shows. You can delete what you added at any time, and the photo, likes and
+            reviews go with it. A place we don&rsquo;t accept loses its photo at once and its text after 30 days. If a photo shows
+            you and you want it gone, use &ldquo;Report this place&rdquo; on its page or our{" "}
+            <a href={CONTACT} className="font-semibold text-saffron-600 underline">contact page</a>.
+          </p>
+        </Section>
+
+        <Section title="Hearts">
+          <p>
+            The heart on a place saves it for you. While you are signed in it also adds one to that place&rsquo;s count, which
+            everyone can see from five up. Nobody can see that it was you. Take the heart off and the count goes down.
           </p>
         </Section>
 

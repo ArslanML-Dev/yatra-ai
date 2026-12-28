@@ -7,7 +7,6 @@ import { haversineDistanceKm } from "@/lib/geo/distance";
 import type { RouteStep } from "./route";
 import { NAV_PHRASES, stepPhrases, turnId } from "./nav-phrases";
 import { navDistance, navPhrase, navText } from "./nav-text";
-import type { IconName } from "@/components/ui/icon-paths";
 
 /** Further than this from the route line counts as off route. */
 export const OFF_ROUTE_M = { walk: 40, drive: 60 } as const;
@@ -25,19 +24,6 @@ export function bearing(a: Coordinates, b: Coordinates): number {
   const y = Math.sin(toRad(b.lng - a.lng)) * Math.cos(toRad(b.lat));
   const x = Math.cos(toRad(a.lat)) * Math.sin(toRad(b.lat)) - Math.sin(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.cos(toRad(b.lng - a.lng));
   return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
-}
-
-/** A big arrow for a manoeuvre. */
-export function turnArrow(step: RouteStep | undefined): { icon: IconName; rotate: number } {
-  if (!step) return { icon: "up", rotate: 0 };
-  if (step.type === "arrive") return { icon: "flag", rotate: 0 };
-  if (step.type === "roundabout" || step.type === "rotary" || step.type === "roundabout turn") return { icon: "roundabout", rotate: 0 };
-  const m = step.modifier ?? "";
-  if (m === "uturn") return { icon: "uturn", rotate: 0 };
-  const angle = m.includes("slight") ? 45 : m.includes("sharp") ? 135 : 90;
-  if (m.includes("left")) return { icon: "up", rotate: -angle };
-  if (m.includes("right")) return { icon: "up", rotate: angle };
-  return { icon: "up", rotate: 0 };
 }
 
 /** "in 350 m" / "in 1.2 km". */
@@ -91,9 +77,6 @@ export function stepTextHi(step: RouteStep): string {
   }
 }
 
-/** Distances at which a turn is called out again. The first is the "now" call. */
-export const REMIND_M = { walk: [25], drive: [90, 400, 2000] } as const;
-
 /** The full spoken line for the next turn. `now` is the short reminder just before it. */
 export function spokenStep(step: RouteStep, toTurnM: number, lang: NavVoiceLang, now = false): string {
   if (now) return lang === "hi" ? `अब ${stepTextHi(step)}` : `Now, ${step.text.charAt(0).toLowerCase()}${step.text.slice(1)}`;
@@ -111,6 +94,11 @@ export function stepIn(step: RouteStep, lang: string): { text: string; road?: st
   const text = navText(lang);
   if (text) return { text: navPhrase(text, turnId(step)), road: step.name || undefined };
   return { text: lang === "hi-IN" ? stepTextHi(step) : step.text };
+}
+
+/** A distance to show while moving: steps of 10 m near a turn, 50 m further off, so it doesn't flicker. */
+export function calmDistance(m: number): number {
+  return m >= 1000 ? m : m > 300 ? Math.min(950, Math.round(m / 50) * 50) : m;
 }
 
 /** The distance on screen: "in 350 m", or its translation. */

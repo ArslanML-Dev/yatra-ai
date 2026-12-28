@@ -24,7 +24,7 @@ const FIRST_DISHES = 10;
 const FIRST_KITCHENS = 8;
 
 /** What to eat, then where. One choice at the top filters both. */
-export function FoodMenu({ dishes, places }: { dishes: Dish[]; places: Place[] }) {
+export function FoodMenu({ dishes, places, loves }: { dishes: Dish[]; places: Place[]; loves: Record<string, number> }) {
   const { profile } = useProfile();
   const [picked, setPicked] = useState<Course | null>(null);
   const [allDishes, setAllDishes] = useState(false);
@@ -57,7 +57,7 @@ export function FoodMenu({ dishes, places }: { dishes: Dish[]; places: Place[] }
           <h2 id="kitchens-title" className="section-title">Where Lucknow eats</h2>
           <p className="mx-auto mt-3 max-w-xl text-center text-lg text-ink-soft">Picked one by one. Most photos show the dish a place is known for, not the shop itself.</p>
           <ul className="menu-list mt-6">
-            {shownKitchens.map((place) => <MenuRow key={place.id} place={place} />)}
+            {shownKitchens.map((place) => <MenuRow key={place.id} place={place} loves={loves[place.id]} />)}
           </ul>
           {kitchens.length > shownKitchens.length && <MoreButton onClick={() => setAllKitchens(true)}>Show all {kitchens.length} places</MoreButton>}
         </section>

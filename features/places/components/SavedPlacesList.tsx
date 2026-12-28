@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { toast } from "@/components/ui/Toasts";
+import { countLove } from "../loves";
 
 /**
  * `allPlaces` is fetched server-side (see app/saved/page.tsx) since the
@@ -51,8 +52,9 @@ export function SavedPlacesList({ allPlaces }: { allPlaces: Place[] }) {
   function removePicked() {
     const ids = picked.map((p) => p.id);
     setSaved(ids, false);
+    countLove(ids, false);
     setChosen(null);
-    toast(ids.length === 1 ? "1 place removed" : `${ids.length} places removed`, { undo: () => setSaved(ids, true) });
+    toast(ids.length === 1 ? "1 place removed" : `${ids.length} places removed`, { undo: () => { setSaved(ids, true); countLove(ids, true); } });
   }
 
   function addPicked() {
