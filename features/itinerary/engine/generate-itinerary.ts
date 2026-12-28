@@ -219,7 +219,8 @@ export function generateItinerary(allPlaces: Place[], requested: UserPreferences
   const preferences: UserPreferences = requested.kidsAges?.some((a) => a < 6) ? { ...requested, pace: "relaxed" } : requested;
   const locked = new Set(options.lockedPlaceIds ?? []);
   // Veg travellers never get a non-veg (or unverified) food stop, unless they locked it themselves.
-  const places = allPlaces.filter((p) => locked.has(p.id) || fitsDietary(p, preferences.foodPreferences?.dietary));
+  // Something sold only in winter is the traveller's own choice: the plan may be for June.
+  const places = allPlaces.filter((p) => locked.has(p.id) || (!p.tags.includes("winter-only") && fitsDietary(p, preferences.foodPreferences?.dietary)));
   const byId = new Map(places.map((p) => [p.id, p]));
   const sights = new Map(places.filter((p) => p.category !== "food" && p.category !== "transport").map((p) => [p.id, p]));
   const tripDays = options.tripDays ?? preferences.days;

@@ -61,7 +61,7 @@ export function TableAtThisHour({ places, title, hi }: { places: Place[]; title:
 
   return (
     <section className="hour-table">
-      <div className="mx-auto grid max-w-[90rem] grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,42%)]">
+      <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,42%)]">
         <div className="px-4 pb-10 pt-8 sm:px-6 lg:pb-14 lg:pr-14 lg:pt-12">
           <p lang="hi" className="text-xl sm:text-2xl">{hi}</p>
           <h1 className="mt-1 text-[clamp(2.6rem,7vw,5rem)] leading-none">{title}</h1>

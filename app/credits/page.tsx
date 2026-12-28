@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 /** Photos stored with the site for the homepage. All are resized; `change` says what else was done. */
-const HOME_PHOTOS = [
+const HOME_PHOTOS: { file: string; by?: string; license: string; change?: string }[] = [
   { file: "Charbagh Railway Station, Lucknow.jpg", by: "Mohit (Mohitextreme)", license: "CC BY-SA 4.0", change: "cropped and toned for the Trains page" },
   { file: "Terminal-2, Lucknow International airport.jpg", by: "ahmedfaizy", license: "CC BY-SA 2.0", change: "cropped and toned for the Flights page" },
   { file: "Harzratganj Market, Lucknow.jpg", by: "Mohit (Mohitextreme)", license: "CC BY-SA 4.0", change: "cropped and toned for the Rides page" },
@@ -23,6 +23,8 @@ const HOME_PHOTOS = [
   { file: "Lucknowi Mutton Matka Dum Biriyani.jpg", by: "Kalesh", license: "CC BY-SA 4.0" },
   { file: "Malai pan.JPG", by: "Pranaykuma12", license: "CC BY-SA 4.0" },
   { file: "Woman's Wrapped Garment (Sari) LACMA M.83.105.27 (19 of 21).jpg", by: "Los Angeles County Museum of Art", license: "Public domain", change: "tinted indigo in dark mode" },
+  { file: "Attar shop in the street of Lucknow.jpg", license: "CC BY-SA 4.0", change: "cropped" },
+  { file: "Lucknowy Chikan embroidery before making its market appearance - Flickr - Dr. Santulan Mahanta.jpg", by: "Dr. Santulan Mahanta", license: "CC BY 2.0", change: "cropped" },
   { file: "Gomti Riverfront, Lucknow, India.jpg", by: "Nvsamit", license: "CC BY-SA 4.0" },
 ];
 
@@ -33,7 +35,7 @@ export default async function CreditsPage() {
   return (
     <article className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
       <PageHead title="Photo credits" hi="तस्वीरें">
-        Place photos come from Wikimedia Commons under free licences (mostly CC BY-SA). Each one links to its file page, which names the photographer and the exact licence. Maps use OpenStreetMap data (ODbL).
+        Place photos come from Wikimedia Commons under free licences (mostly CC BY-SA). Each one links to its file page, which names the photographer and the exact licence. Maps use OpenStreetMap data (ODbL). The long lists of kitchens and shops come from Overture Maps places (CDLA-Permissive-2.0, Apache-2.0 and CC0).
       </PageHead>
       <p className="mt-6 text-ink-soft">
         Train routes and station positions: DataMeet&rsquo;s Indian Railways data (CC0, collected in 2016). Live train details: RailRadar. Airports: OurAirports (public domain). Usual flight routes: Virtual Radar Server standing data (CC0). Live aircraft: adsb.lol contributors (ODbL).
@@ -45,7 +47,7 @@ export default async function CreditsPage() {
             <a href={`https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p.file.replaceAll(" ", "_"))}`} target="_blank" rel="noopener noreferrer" className="text-saffron-600 hover:underline">
               {p.file.replace(/\.jpe?g$/i, "")}
             </a>{" "}
-            by {p.by}, {p.license}{p.change ? `; ${p.change}` : ""}
+            {p.by ? `by ${p.by}, ` : ""}{p.license}{p.change ? `; ${p.change}` : ""}
           </li>
         ))}
       </ul>

@@ -10,7 +10,7 @@ import { selectRepresentativePlace } from "@/lib/data/select-representative-plac
 import { CategoryCard } from "@/features/places/discovery/CategoryCard";
 import { CityIntro } from "@/features/explore/CityIntro";
 import { LUCKNOW_REEL } from "@/features/explore/lucknow-reel";
-import { WorldScene } from "@/components/world/WorldScene";
+import { Niche } from "@/components/world/Niche";
 
 export const metadata: Metadata = {
   title: "Explore Lucknow — Yatra AI",
@@ -34,68 +34,71 @@ const FACTS = [
   { value: "Chikan", label: "chikankari hand embroidery, famous worldwide" },
 ];
 
+const MAKERS = [
+  { name: "Chikan", line: "White thread on soft cotton, stitched by women across the old city.", photo: "/lucknow/chikan-drying.webp", href: "/explore/shopping#makers" },
+  { name: "Attar", line: "Perfume oil without alcohol, sold by the drop around Chowk.", photo: "/lucknow/attar-shop.webp", href: "/explore/shopping#makers" },
+  { name: "Avadh Shilpgram", line: "A craft village where makers run their own stalls.", photo: "/places/avadh-shilpgram.webp", href: "/place/avadh-shilpgram" },
+];
+
 export default async function ExplorePage() {
   const places = await getPlaceProvider("lucknow").getAllPlaces("lucknow");
 
   return (
     <>
       <CityIntro scenes={LUCKNOW_REEL} city="Lucknow" tagline="The City of Nawabs: grand monuments, legendary food and a famous old-world courtesy." />
-    <div className="mx-auto max-w-7xl px-6 py-8 md:py-14">
-      <section aria-labelledby="about-city" className="grid grid-cols-1 gap-10 lg:grid-cols-[1.4fr_1fr]">
-        <div>
-          <h2 id="about-city" className="font-display text-[clamp(2rem,6vw,3.25rem)] leading-[1.08] text-navy-900">
-            &ldquo;Muskuraiye, aap Lucknow mein hain.&rdquo;
-          </h2>
-          <p className="mt-2 text-ink-soft">Smile, you are in Lucknow.</p>
-          <div className="mt-6 flex flex-col gap-5 text-lg leading-relaxed text-ink">
-            <p>
-              <strong className="font-semibold text-navy-900">Lucknow is the capital of Uttar Pradesh</strong> and was once the
-              seat of the Nawabs of Awadh. They left behind domed imambaras, grand gateways and a culture of
-              politeness the city still calls <em>tehzeeb</em>.
-            </p>
-            <p>
-              Come for the <strong className="font-semibold text-navy-900">food</strong>: melt-in-the-mouth galouti kebabs,
-              fragrant biryani, basket chaat and morning puri-kachori. Stay for the <strong className="font-semibold text-navy-900">old city</strong> lanes of
-              Chowk and Aminabad, delicate <strong className="font-semibold text-navy-900">chikankari</strong> embroidery, and quiet evenings by the Gomti river.
-            </p>
-            <p>
-              Best time to visit: <strong className="font-semibold text-navy-900">October to March</strong>, when days are mild and evenings are cool.
-            </p>
-          </div>
-        </div>
-        <dl className="city-facts grid grid-cols-2 self-start">
-          {FACTS.map((f) => (
-            <div key={f.label}>
-              <dt className="sr-only">{f.label}</dt>
-              <dd className="font-display text-3xl text-navy-900">{f.value}</dd>
-              <dd className="mt-1 text-sm text-ink-soft">{f.label}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-20">
+        <section aria-labelledby="about-city" className="text-center">
+          <h2 id="about-city" className="section-title">&ldquo;Muskuraiye, aap Lucknow mein hain.&rdquo;</h2>
+          <p className="mt-2 text-lg text-ink-soft">Smile, you are in Lucknow.</p>
+          <p className="mx-auto mt-6 max-w-2xl text-xl leading-relaxed text-ink">
+            The Nawabs of Awadh left domed halls, tall gateways and a politeness the city still calls <em>tehzeeb</em>. Come between October and March, when the days are mild.
+          </p>
+          <dl className="fact-row mx-auto mt-10 max-w-5xl">
+            {FACTS.map((f) => (
+              <div key={f.label}>
+                <dt className="sr-only">{f.label}</dt>
+                <dd className="font-display text-3xl text-navy-900">{f.value}</dd>
+                <dd className="mt-1 text-base text-ink-soft">{f.label}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
-      <h2 className="mt-16 max-w-2xl font-display text-[clamp(2rem,6vw,2.75rem)] leading-[1.05] text-navy-900">
-        Pick what you love
-      </h2>
-      <p className="mt-4 max-w-xl text-lg text-ink-soft">
-        Monuments, food, markets, parks, riverfront evenings and culture, grouped the way you&rsquo;d actually plan a day.
-      </p>
-      <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
-        {CATEGORIES.map((category) => (
-          <CategoryCard key={category} category={category} place={selectRepresentativePlace(places, category)} />
-        ))}
-        <Link href="/kids" data-tint="kids" className="tile group flex min-h-48 items-center gap-5 p-5">
-          <div className="relative aspect-square w-[42%] shrink-0">
-            <WorldScene world="kids" places={[]} />
+        <section aria-labelledby="ways-in" className="mt-20 md:mt-28">
+          <h2 id="ways-in" className="section-title mb-10">Pick what you love</h2>
+          <div className="niche-wall">
+            {CATEGORIES.map((category) => (
+              <CategoryCard key={category} category={category} place={selectRepresentativePlace(places, category)} />
+            ))}
+            <Link href="/kids" className="group block">
+              <Niche>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/places/indira-gandhi-planetarium.webp" alt="" loading="lazy" />
+              </Niche>
+              <span lang="hi" className="mt-4 block text-lg leading-tight text-saffron-600">बच्चे</span>
+              <h3 className="mt-1 text-[1.45rem] leading-tight text-navy-900 underline-offset-4 group-hover:underline sm:text-[1.65rem]">Kids &amp; family</h3>
+              <p className="mt-1.5 hidden text-base leading-snug text-ink-soft sm:block">Water parks, play zones, the zoo and a planetarium.</p>
+            </Link>
           </div>
-          <div className="min-w-0">
-            <p lang="hi" className="text-lg leading-tight">बच्चे</p>
-            <h3 className="mt-1 text-[1.65rem] leading-[1.08] underline-offset-4 group-hover:underline">Kids &amp; family</h3>
-            <p className="mt-2 text-base leading-snug">Water parks, pools, amusement parks, play zones and the zoo.</p>
-          </div>
-        </Link>
+        </section>
+
+        <section aria-labelledby="makers" className="mt-20 md:mt-28">
+          <h2 id="makers" className="section-title">Made here, by hand</h2>
+          <p className="mx-auto mt-3 max-w-xl text-center text-lg text-ink-soft">Buy from the people who make it, and more of what you pay stays with them.</p>
+          <ul className="mx-auto mt-10 grid max-w-5xl grid-cols-1 gap-10 sm:grid-cols-3 sm:gap-7">
+            {MAKERS.map((m) => (
+              <li key={m.name} className="text-center">
+                <Link href={m.href} className="group block">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={m.photo} alt="" loading="lazy" className="mx-auto aspect-[4/3] w-full rounded-md object-cover sm:aspect-[5/6]" />
+                  <h3 className="mt-4 text-[1.65rem] leading-tight text-navy-900 underline-offset-4 group-hover:underline">{m.name}</h3>
+                  <p className="mt-1.5 text-base leading-snug text-ink-soft">{m.line}</p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
-    </div>
     </>
   );
 }

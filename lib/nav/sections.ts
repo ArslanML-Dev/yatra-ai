@@ -92,7 +92,7 @@ export function parentOf(path: string): string {
   if (path.startsWith("/place/")) return "/explore";
   if (path === "/plan/itinerary") return "/trips";
   const up = path.slice(0, path.lastIndexOf("/"));
-  if (up === "/explore") return up;
+  if (up === "/explore" || up.startsWith("/explore/")) return up;
   const first = sectionFor(path)?.pages[0].href;
   return first && first !== path && path !== "/sos" ? first : "/";
 }

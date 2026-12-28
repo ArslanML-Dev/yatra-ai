@@ -4,6 +4,7 @@ import type { Place, PlaceCategory } from "@/types/place";
 import { formatCategoryLabel } from "@/lib/utils/format";
 import { CATEGORY_WORLD } from "@/lib/theme/worlds";
 import { CATEGORY_HINDI } from "@/lib/data/category-hindi";
+import { Niche } from "@/components/world/Niche";
 import { PlaceImage } from "@/features/places/components/PlaceImage";
 
 export const CATEGORY_LINE: Record<PlaceCategory, string> = {
@@ -16,23 +17,16 @@ export const CATEGORY_LINE: Record<PlaceCategory, string> = {
   transport: "Getting in, out, and around the city without the guesswork.",
 };
 
-/** A category's tile on Explore: its own colour, its photo in its own shape. */
+/** A category on Explore: its photo in an arch, its name under it. */
 export function CategoryCard({ category, place }: { category: PlaceCategory; place?: Place }) {
-  const world = CATEGORY_WORLD[category];
   return (
-    <Link href={`/explore/${category}`} data-tint={world} className="tile group flex items-center gap-5 p-5">
-      <ViewTransition name={`world-${world}`} share="world-morph" default="none">
-        <div className="cut w-[42%] shrink-0">
-          <div className="cut-photo">
-            {place && <PlaceImage place={place} sizes="(min-width: 1024px) 200px, 40vw" tone="dark" iconSize="sm" />}
-          </div>
-        </div>
+    <Link href={`/explore/${category}`} className="group block">
+      <ViewTransition name={`world-${CATEGORY_WORLD[category]}`} share="world-morph" default="none">
+        <Niche>{place && <PlaceImage place={place} sizes="(min-width: 768px) 300px, 45vw" tone="dark" iconSize="sm" />}</Niche>
       </ViewTransition>
-      <div className="min-w-0">
-        <p lang="hi" className="text-lg leading-tight">{CATEGORY_HINDI[category]}</p>
-        <h3 className="mt-1 text-[1.65rem] leading-[1.08] underline-offset-4 group-hover:underline">{formatCategoryLabel(category)}</h3>
-        <p className="mt-2 text-base leading-snug">{CATEGORY_LINE[category]}</p>
-      </div>
+      <span lang="hi" className="mt-4 block text-lg leading-tight text-saffron-600">{CATEGORY_HINDI[category]}</span>
+      <h3 className="mt-1 text-[1.45rem] leading-tight text-navy-900 underline-offset-4 group-hover:underline sm:text-[1.65rem]">{formatCategoryLabel(category)}</h3>
+      <p className="mt-1.5 hidden text-base leading-snug text-ink-soft sm:block">{CATEGORY_LINE[category]}</p>
     </Link>
   );
 }

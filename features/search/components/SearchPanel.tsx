@@ -51,7 +51,7 @@ interface CitySearch {
 interface Answer {
   query: string;
   text: string | null;
-  places: { id: string; name: string }[];
+  places: { id: string; name: string; href: string }[];
 }
 
 interface SearchPanelProps {
@@ -123,7 +123,7 @@ export function SearchPanel({ autoFocus = false, onNavigate, initialQuery = "" }
   }
 
   function leaveTo(href: string, remember: string) {
-    count("search", searchLabel({ id: href.replace("/place/", "place-"), kind: href.startsWith("/place/") ? "place" : "city" }));
+    count("search", searchLabel({ id: href.replace("/place/", "place-"), kind: href.startsWith("/place/") ? "place" : href.startsWith("/explore/food/") ? "dish" : "city" }));
     saveRecentSearch(remember);
     onNavigate?.();
     router.push(href);
@@ -280,7 +280,7 @@ export function SearchPanel({ autoFocus = false, onNavigate, initialQuery = "" }
               <ul className="mt-3 flex flex-wrap gap-2">
                 {answer.places.map((p) => (
                   <li key={p.id}>
-                    <button type="button" onClick={() => leaveTo(`/place/${p.id}`, query)} className="min-h-11 rounded-lg bg-board px-4 font-semibold text-board-ink hover:bg-saffron-400">
+                    <button type="button" onClick={() => leaveTo(p.href, query)} className="min-h-11 rounded-lg bg-board px-4 font-semibold text-board-ink hover:bg-saffron-400">
                       {p.name}
                     </button>
                   </li>

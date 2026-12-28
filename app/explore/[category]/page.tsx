@@ -10,6 +10,9 @@ import { scenePhotos } from "@/lib/data/select-representative-place";
 import { formatCategoryLabel } from "@/lib/utils/format";
 import { MarketGuide } from "@/features/places/components/MarketGuide";
 import { CategoryPlaces } from "@/features/places/components/CategoryPlaces";
+import { CityList } from "@/features/places/components/CityList";
+import { FoodMenu } from "@/features/places/components/FoodMenu";
+import { getDishes } from "@/lib/data/dishes";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { CATEGORY_HINDI } from "@/lib/data/category-hindi";
 import { WorldHead } from "@/components/world/WorldHead";
@@ -59,8 +62,13 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
     return (
       <div className="menu-page">
         <TableAtThisHour places={places} title={formatCategoryLabel(category)} hi={CATEGORY_HINDI[category]} />
-        <div className="mx-auto max-w-[90rem] px-4 py-10 sm:px-6 md:py-14">
-          <CategoryPlaces category={category} places={places} />
+        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 md:py-20">
+          <FoodMenu dishes={getDishes("lucknow")} places={places} />
+          <section aria-labelledby="city-eats" className="mt-20 md:mt-28">
+            <h2 id="city-eats" className="section-title">Every other kitchen</h2>
+            <p className="mx-auto mt-3 max-w-xl text-center text-lg text-ink-soft">Small shops, dhabas and tea stalls all over the city. Tap one for the way there.</p>
+            <CityList city="lucknow" list="eat" />
+          </section>
         </div>
         <Echoes category={category} places={allPlaces} />
         <CultureNotes world="food" />
@@ -78,7 +86,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
       >
         {CATEGORY_LINE[category]}
       </WorldHead>
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-12">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 md:py-12">
         {places.length === 0 ? (
           <div className="mt-10">
             <EmptyState
@@ -90,8 +98,15 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           <CategoryPlaces category={category} places={places} />
         )}
         {category === "shopping" && (
-          <section className="mt-14 max-w-2xl">
-            <h2 className="mb-6 text-[clamp(1.9rem,5vw,2.8rem)] leading-[1.05] text-navy-900">What to buy, and fair prices</h2>
+          <section aria-labelledby="makers" className="mt-20 md:mt-28">
+            <h2 id="makers" className="section-title">The shops behind the city</h2>
+            <p className="mx-auto mt-3 max-w-xl text-center text-lg text-ink-soft">Chikan, attar, handloom and books from local shops, not malls. What you pay here stays in Lucknow.</p>
+            <CityList city="lucknow" list="shops" />
+          </section>
+        )}
+        {category === "shopping" && (
+          <section className="mx-auto mt-20 max-w-2xl md:mt-28">
+            <h2 className="section-title mb-6">What to buy, and fair prices</h2>
             <MarketGuide />
           </section>
         )}

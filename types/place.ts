@@ -121,6 +121,8 @@ export interface Place {
   source: string;
   sourceUrl?: string;
   retrievedAt: string;
+  /** The day someone from the team stood there and checked it. Absent until that has really happened. */
+  visitedOn?: string;
   verificationStatus: VerificationStatus;
   dataType: DataType;
 }
