@@ -80,11 +80,39 @@ flowchart LR
     R --> P
 ```
 
-- **Gemini can only pick places that exist.** The place ids are part of the schema, and an id it makes up is dropped. In a [recorded test of 20 requests](docs/engineering/planner-eval-results.md) from December 2026, it planned 18, and every id was real. The rule engine planned the other two.
+- **Gemini can only pick places that exist.** The place ids are part of the schema, and an id it makes up is dropped.
 - **The rule engine is plain TypeScript.** It needs no key, and [`engine/`](features/itinerary/engine) is where to read it. If you only tap your choices, or go out for a day or less, it plans the trip with no Gemini call.
 - **A place you ask for stays.** If the plan leaves it out, the code puts it back.
 
 [How planning works](docs/engineering/planner.md) follows one sentence through the files.
+
+<h3 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/headings/tested-dark.svg">
+    <img src="docs/assets/headings/tested-light.svg" width="460" alt="Tested on 20 requests">
+  </picture>
+</h3>
+
+English, Hindi, Hinglish and awkward cases such as "20 days" and gibberish, run in early December 2026. The baseline is my rule engine with no AI at all.
+
+| | Rules only | With Gemini |
+|:--|--:|--:|
+| Real places, none repeated | 20 of 20 | 20 of 20 |
+| Right number of days | 13 of 20 | **19 of 20** |
+| Budget read correctly | 16 of 20 | **20 of 20** |
+| Median time | **1 ms** | 3.7 s |
+
+Gemini planned 18 of the 20. The other two hit the 15-second limit, and the rules took over. [Every request, with its failures](docs/engineering/planner-eval-results.md)
+
+<h3 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/headings/did-not-work-dark.svg">
+    <img src="docs/assets/headings/did-not-work-light.svg" width="460" alt="What didn't work">
+  </picture>
+</h3>
+
+- **Bigger Gemini models.** They took 32 to 52 seconds to answer one word, so every plan would have timed out. Flash-Lite answers in under 2.
+- **Grouping stops only by distance.** Later days ran out of places. Now each day gets a theme first, and meals sit near that day's sights.
 
 <h3 align="center">
   <picture>
