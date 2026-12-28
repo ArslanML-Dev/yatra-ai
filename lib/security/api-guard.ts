@@ -1,6 +1,6 @@
 // Author: ArslanML-Dev
 // Project: Yatra AI
-// Note: Architected and developed solely by ArslanML-Dev.
+// Created by Arslan Khan.
 
 /**
  * The front door for every /api route, run before any work or any

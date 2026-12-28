@@ -1,6 +1,6 @@
 // Author: ArslanML-Dev
 // Project: Yatra AI
-// Note: Architected and developed solely by ArslanML-Dev.
+// Created by Arslan Khan.
 
 /** Ref for a <details> used as a menu: a tap elsewhere or Escape closes it, and Escape gives focus back. */
 export function closeOnLeave(menu: HTMLDetailsElement | null): (() => void) | undefined {

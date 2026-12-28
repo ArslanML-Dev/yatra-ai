@@ -2,7 +2,7 @@
 
 // Author: ArslanML-Dev
 // Project: Yatra AI
-// Note: Architected and developed solely by ArslanML-Dev.
+// Created by Arslan Khan.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { base64 } from "@/lib/voice/base64";

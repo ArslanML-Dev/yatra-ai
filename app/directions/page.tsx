@@ -1,6 +1,6 @@
 // Author: ArslanML-Dev
 // Project: Yatra AI
-// Note: Architected and developed solely by ArslanML-Dev.
+// Created by Arslan Khan.
 
 import type { Metadata } from "next";
 import { parseLatLng } from "@/lib/geo/directions-url";

@@ -1,6 +1,6 @@
 // Author: ArslanML-Dev
 // Project: Yatra AI
-// Note: Architected and developed solely by ArslanML-Dev.
+// Created by Arslan Khan.
 
 export const REMOVE_VERBS = ["remove", "drop", "delete", "cut", "skip"];
 export const KEEP_VERBS = ["keep", "lock", "must visit", "must-visit"];

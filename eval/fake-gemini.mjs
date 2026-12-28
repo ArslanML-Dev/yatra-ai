@@ -1,6 +1,6 @@
 // Author: ArslanML-Dev
 // Project: Yatra AI
-// Note: Architected and developed solely by ArslanML-Dev.
+// Created by Arslan Khan.
 
 // A local stand-in for Gemini's generateContent endpoint, for the eval.
 // It has no language understanding: it reads the day count and budget with

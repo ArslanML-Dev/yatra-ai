@@ -1,6 +1,6 @@
 // Author: ArslanML-Dev
 // Project: Yatra AI
-// Note: Architected and developed solely by ArslanML-Dev.
+// Created by Arslan Khan.
 
 // Lists the direct flights to and from Lucknow out of public/flights/routes:
 //   node scripts/lucknow-flights.mjs

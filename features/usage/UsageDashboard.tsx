@@ -2,7 +2,7 @@
 
 // Author: ArslanML-Dev
 // Project: Yatra AI
-// Note: Architected and developed solely by ArslanML-Dev.
+// Created by Arslan Khan.
 
 import { useCallback, useEffect, useState } from "react";
 import { readUsageReport, signInToAdmin, signOutOfAdmin, type UsageReport } from "@/features/account/lib/supabase-auth";

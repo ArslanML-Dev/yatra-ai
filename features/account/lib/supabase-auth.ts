@@ -1,6 +1,6 @@
 // Author: ArslanML-Dev
 // Project: Yatra AI
-// Note: Architected and developed solely by ArslanML-Dev.
+// Created by Arslan Khan.
 
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/db/supabase-public";
 import { linkAccount, type SignInFailure } from "./account";

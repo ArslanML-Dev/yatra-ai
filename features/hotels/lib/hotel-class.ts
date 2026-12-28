@@ -1,6 +1,6 @@
 // Author: ArslanML-Dev
 // Project: Yatra AI
-// Note: Architected and developed solely by ArslanML-Dev.
+// Created by Arslan Khan.
 
 /** Hotel class shown on cards and used by the star filter. */
 export type HotelClass = 5 | 4 | 3 | 2;

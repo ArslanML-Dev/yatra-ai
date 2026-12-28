@@ -1,6 +1,6 @@
 // Author: ArslanML-Dev
 // Project: Yatra AI
-// Note: Architected and developed solely by ArslanML-Dev.
+// Created by Arslan Khan.
 
 import { tripPlaces } from "@/lib/data";
 import { ESSENTIAL_CATEGORIES } from "@/types/essentials";

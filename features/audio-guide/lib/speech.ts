@@ -1,6 +1,6 @@
 // Author: ArslanML-Dev
 // Project: Yatra AI
-// Note: Architected and developed solely by ArslanML-Dev.
+// Created by Arslan Khan.
 
 /** Chromium cuts off long utterances, so the guide speaks in chunks. */
 export const MAX_CHUNK = 220;

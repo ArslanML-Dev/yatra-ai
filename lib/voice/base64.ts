@@ -1,6 +1,6 @@
 // Author: ArslanML-Dev
 // Project: Yatra AI
-// Note: Architected and developed solely by ArslanML-Dev.
+// Created by Arslan Khan.
 
 /** Bytes as base64, in steps so a long recording doesn't overflow the stack. */
 export function base64(bytes: Uint8Array): string {

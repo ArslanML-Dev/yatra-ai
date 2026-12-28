@@ -2,7 +2,7 @@
 
 // Author: ArslanML-Dev
 // Project: Yatra AI
-// Note: Architected and developed solely by ArslanML-Dev.
+// Created by Arslan Khan.
 
 import { useEffect, useRef } from "react";
 import { stopSpeaking } from "@/features/audio-guide/lib/speak-text";

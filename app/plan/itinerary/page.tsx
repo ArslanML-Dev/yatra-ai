@@ -1,6 +1,6 @@
 // Author: ArslanML-Dev
 // Project: Yatra AI
-// Note: Architected and developed solely by ArslanML-Dev.
+// Created by Arslan Khan.
 
 import type { Metadata } from "next";
 import { MAX_TRIP_DAYS, type Dietary, type GroupType, type Pace, type UserPreferences, type WalkingTolerance } from "@/types/user-preferences";

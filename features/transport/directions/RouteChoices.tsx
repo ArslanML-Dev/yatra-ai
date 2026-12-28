@@ -2,7 +2,7 @@
 
 // Author: ArslanML-Dev
 // Project: Yatra AI
-// Note: Architected and developed solely by ArslanML-Dev.
+// Created by Arslan Khan.
 
 import type { TripLeg } from "@/features/transport/lib/multimodal";
 import { fareRanges } from "@/features/transport/lib/fare";

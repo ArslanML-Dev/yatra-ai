@@ -1,6 +1,6 @@
 // Author: ArslanML-Dev
 // Project: Yatra AI
-// Note: Architected and developed solely by ArslanML-Dev.
+// Created by Arslan Khan.
 
 /** "Lucknow" in Urdu, as an outline, so no Urdu font is downloaded for one word.
  * Shaped from Gulzar by Borna Izadpanah (SIL Open Font License). */

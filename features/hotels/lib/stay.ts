@@ -1,6 +1,6 @@
 // Author: ArslanML-Dev
 // Project: Yatra AI
-// Note: Architected and developed solely by ArslanML-Dev.
+// Created by Arslan Khan.
 
 import { createLocalStore } from "@/lib/utils/local-store";
 import type { Coordinates } from "@/types/place";

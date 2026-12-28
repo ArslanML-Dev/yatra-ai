@@ -1,6 +1,6 @@
 // Author: ArslanML-Dev
 // Project: Yatra AI
-// Note: Architected and developed solely by ArslanML-Dev.
+// Created by Arslan Khan.
 
 import { api } from "@/lib/server/api";
 import { createLiveToken, userKeyFrom } from "@/lib/ai/gemini";
