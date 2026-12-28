@@ -66,6 +66,19 @@ export default function TermsPage() {
           </p>
         </Section>
 
+        <Section title="Places and reviews you add">
+          <p>
+            Add only photos you took, of places you have been to, and make sure anyone clearly seen is happy to be shown. The photo
+            stays yours. You allow Yatra AI to show it, resized, with your words, until you delete it. Say so if you own the place
+            or work there. No fake likes or reviews, adverts, links, phone numbers or anything rude.
+          </p>
+          <p>
+            We check places before they show and may remove any place or review. Traveller picks are travellers&rsquo; own opinions, and
+            being listed is not a promise from us about safety, price or quality. Adding a place is free, and likes and reviews
+            can&rsquo;t be bought.
+          </p>
+        </Section>
+
         <Section title="Content and credits">
           <p>
             Map data &copy; OpenStreetMap contributors (ODbL). Photos come from Wikimedia Commons under their own licences,

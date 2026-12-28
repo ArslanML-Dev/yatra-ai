@@ -30,6 +30,7 @@ export const SECTIONS: Section[] = [
     pages: [
       { href: "/explore", label: "Places", hint: "Monuments, food, markets, parks" },
       { href: "/map", label: "Map", hint: "Everything on one map" },
+      { href: "/picks", label: "Traveller picks", hint: "Places travellers liked and added" },
       { href: "/kids", label: "With kids", hint: "Water parks, zoo, play areas" },
     ],
     also: ["/place"],
@@ -92,7 +93,7 @@ export function parentOf(path: string): string {
   if (path.startsWith("/place/")) return "/explore";
   if (path === "/plan/itinerary") return "/trips";
   const up = path.slice(0, path.lastIndexOf("/"));
-  if (up === "/explore") return up;
+  if (up === "/explore" || up === "/picks") return up;
   const first = sectionFor(path)?.pages[0].href;
   return first && first !== path && path !== "/sos" ? first : "/";
 }

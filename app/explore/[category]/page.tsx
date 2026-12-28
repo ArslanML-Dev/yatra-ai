@@ -10,6 +10,7 @@ import { scenePhotos } from "@/lib/data/select-representative-place";
 import { formatCategoryLabel } from "@/lib/utils/format";
 import { MarketGuide } from "@/features/places/components/MarketGuide";
 import { CategoryPlaces } from "@/features/places/components/CategoryPlaces";
+import { PicksStrip } from "@/features/picks/components/PicksStrip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { CATEGORY_HINDI } from "@/lib/data/category-hindi";
 import { WorldHead } from "@/components/world/WorldHead";
@@ -62,6 +63,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         <div className="mx-auto max-w-[90rem] px-4 py-10 sm:px-6 md:py-14">
           <CategoryPlaces category={category} places={places} />
         </div>
+        <PicksStrip kind="food" />
         <Echoes category={category} places={allPlaces} />
         <CultureNotes world="food" />
       </div>
@@ -96,6 +98,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           </section>
         )}
       </div>
+      {category !== "transport" && <PicksStrip kind={category === "shopping" ? "shop" : "place"} />}
       <Echoes category={category} places={allPlaces} />
       <CultureNotes world={CATEGORY_WORLD[category]} />
     </>
