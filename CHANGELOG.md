@@ -40,6 +40,7 @@ All notable changes to Yatranama, called Yatra AI until 0.26. The format follows
 ### Changed
 - Yatra AI is now Yatranama. A "nama" is a chronicle, as in Akbarnama, so the name means the chronicle of a journey. The link, saved trips and accounts stay as they were.
 - A logo: the pillar between two cusped arches makes a Y and holds up a gold dome. It is in the header, the browser tab, share pictures and the app icon.
+- The spoken greeting says "Welcome to Yatranama" in every recorded language, and the English voices now pronounce "Namaste" properly.
 
 ## [0.26.0] - 2026-12-28
 
