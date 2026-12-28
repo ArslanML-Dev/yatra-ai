@@ -22,6 +22,7 @@ const STATIC_ROUTES = [
   "/metro",
   "/essentials",
   "/kids",
+  "/picks",
   "/hotels",
   "/plan",
   "/saved",

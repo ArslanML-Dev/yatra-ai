@@ -4,6 +4,7 @@
 
 import { createLocalStore } from "@/lib/utils/local-store";
 import { deviceId } from "@/features/profile/lib/cloud-sync";
+import { takeReturn } from "./return-to";
 
 /**
  * A light account. Signing in puts a session token in a cookie that page
@@ -109,7 +110,7 @@ async function adoptAccount(label: string): Promise<void> {
   if (Array.isArray(progress?.sosContacts)) localStorage.setItem(CONTACTS_KEY, JSON.stringify(progress.sosContacts));
   if (typeof progress?.sosName === "string") localStorage.setItem(SOS_NAME_KEY, JSON.stringify(progress.sosName));
   if (kept?.preferences) localStorage.setItem(PROFILE_KEY, JSON.stringify(kept.preferences));
-  window.location.assign(safePath(progress?.lastPath));
+  window.location.assign(safePath(takeReturn() ?? progress?.lastPath));
 }
 
 export interface AccountInfo {

@@ -44,6 +44,7 @@ const PASSAGES: [path: string, passage: Passage][] = [
   ["/metro", "train"],
   ["/directions", "train"],
   ["/essentials", "awning"],
+  ["/picks", "awning"],
   ["/kids", "kite"],
 ];
 

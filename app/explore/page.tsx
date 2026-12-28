@@ -95,6 +95,10 @@ export default async function ExplorePage() {
           </div>
         </Link>
       </div>
+      <Link href="/picks" className="group mt-12 block border-y-2 border-navy-900 py-6">
+        <h2 className="font-display text-[1.9rem] leading-tight text-navy-900 underline-offset-4 group-hover:underline">Traveller picks</h2>
+        <p className="mt-2 max-w-2xl text-lg text-ink-soft">Small shops, stalls and stays that travellers liked and added themselves. See them, or add yours.</p>
+      </Link>
     </div>
     </>
   );
