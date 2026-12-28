@@ -2,9 +2,12 @@
 // Project: Yatra AI
 // Created by Arslan Khan.
 
+import { sectionFor } from "./sections";
+
 /**
  * A "passage" is how you arrive at a page (app/passages.css). The page you are
- * going to decides it, never the one you are leaving.
+ * going to decides it, except between two tabs of one section: those only turn,
+ * quickly, towards the side the tab is on.
  */
 export type Passage =
   | "gate" // through the arch of Rumi Darwaza
@@ -18,6 +21,8 @@ export type Passage =
   | "shutters" // a jharokha's shutters swing open
   | "awning" // a shop's awning is let down
   | "kite" // the page climbs like a kite
+  | "turn-next" // the next tab of the same section, drawn across like a curtain
+  | "turn-back" // the same, from the other side
   | "none"; // SOS: the page is simply there
 
 const PASSAGES: [path: string, passage: Passage][] = [
@@ -42,22 +47,13 @@ const PASSAGES: [path: string, passage: Passage][] = [
   ["/kids", "kite"],
 ];
 
-/** Two photos of that side of the city (public/reel), cut in before the first passage into it. */
-export const CUTS: Record<Exclude<Passage, "none">, [string, string]> = {
-  gate: ["chikan", "martiniere"],
-  light: ["clock", "chhota"],
-  steam: ["jalebi", "chaat"],
-  thread: ["aminabad", "chikan"],
-  leaves: ["janeshwar", "lohia"],
-  river: ["janeshwar", "gomti"],
-  lamp: ["museum", "martiniere"],
-  train: ["hazratganj", "charbagh"],
-  shutters: ["clock", "najaf"],
-  awning: ["hazratganj", "aminabad"],
-  kite: ["lohia", "ekana"],
-};
-
 /** The passage into a page, or undefined for the site's usual short fade. */
-export function passageTo(path: string): Passage | undefined {
-  return PASSAGES.find(([base]) => path === base || path.startsWith(`${base}/`))?.[1];
+export function passageTo(path: string, from?: string): Passage | undefined {
+  const passage = PASSAGES.find(([base]) => path === base || path.startsWith(`${base}/`))?.[1];
+  if (!from || passage === "none") return passage;
+  const pages = sectionFor(path)?.pages ?? [];
+  const before = pages.findIndex((p) => p.href === from);
+  const after = pages.findIndex((p) => p.href === path);
+  if (before < 0 || after < 0 || before === after) return passage;
+  return after > before ? "turn-next" : "turn-back";
 }

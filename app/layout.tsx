@@ -8,7 +8,7 @@ import "./globals.css";
 import "./worlds.css";
 import "./lucknow.css";
 import "./passages.css";
-import "./reel.css";
+import "./baradari.css";
 import "./controls.css";
 import { NavBar } from "@/components/layout/NavBar";
 import { Footer } from "@/components/layout/Footer";
@@ -22,7 +22,6 @@ import { ACTIVE_CITY } from "@/lib/theme/city-themes";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { CookieNotice } from "@/components/layout/CookieNotice";
 import { SignInModal } from "@/features/account/components/SignInModal";
-import { REEL_SCRIPT } from "@/features/home/reel-script";
 import { SCALLOPED_ARCH } from "@/features/home/lucknow-shapes";
 import { UsageCounter } from "@/features/usage/UsageCounter";
 import { AppProviders } from "@/components/providers/AppProviders";
@@ -66,7 +65,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#eff1f2" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f1e7" },
     { media: "(prefers-color-scheme: dark)", color: "#0c1326" },
   ],
 };
@@ -81,7 +80,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${anek.variable} ${anekHindi.variable} ${marcellus.variable} ${tiroHindi.variable} h-full`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript + REEL_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="flex min-h-full flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] antialiased lg:pb-0">
         <svg width="0" height="0" className="absolute" aria-hidden="true">

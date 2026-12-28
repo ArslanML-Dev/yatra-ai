@@ -3,7 +3,7 @@
 Visual language: Lucknow itself. The homepage is Rumi Darwaza at dusk, and every other page belongs to one
 of the city's **worlds** (`lib/theme/worlds.ts`): heritage is lakhauri brick and scalloped arches, food is a
 dastarkhwan with copper thalis, shopping is dyed chikankari drying on a line, parks are neem leaves, the
-riverfront is the old bridge over the Gomti at dusk, culture is a gallery wall, travel is Charbagh in fog,
+riverfront is the old bridge over the Gomti at dusk, culture is a gallery wall, travel is the city seen through a baradari's arches,
 kids are kites, hotels are lamplit haveli windows, nearby is a bazaar lane, trips are white chikankari, and
 SOS is plain red.
 
@@ -25,15 +25,18 @@ day's route. A category's photo on Explore grows into the top of its page (React
 **Passages** are how one page becomes the next: `lib/nav/passages.ts` says which page gets which, `app/passages.css` draws
 them, `components/motion/Passage.tsx` is the layer that crosses the screen. Explore opens through the arch of Rumi Darwaza,
 heritage in light through a jali, food out of steam, shopping behind a seam, parks from under neem branches, trips behind a
-jharokha's shutters. The first time on a visit, two photos of that
-side of the city are cut in before it, quick as a reel (`CUTS` in the same file, pictures in `public/reel`). With them it
-takes a little over a second, without them less. SOS has none, and neither does reduced motion.
+jharokha's shutters. All of them take under a second. Two tabs of one
+section only turn: the next page is drawn across in 0.4 s behind a gold-stitched hem, from the side its tab is on. SOS has
+none, and neither does reduced motion. The main tabs are built ahead of time, so a passage never opens on an empty page.
 The browser's own Back button skips them.
 
-**The opening.** Once a day the homepage starts with three seconds of Lucknow cut like a reel
-(`features/home/components/OpeningReel.tsx`, `app/reel.css`): the city plays inside its own Urdu name, the name opens into
-full pictures, and the last cut lands on the gate the page starts with. A tap, a key or a scroll ends it, SOS stays on top of
-it, and it gives way if the photos are slow, data saver is on or motion is reduced.
+**The opening.** The gate stands unlit against the last light, then its lamps come on while the city's name is written in
+gold behind it (`.gate-unlit` in `app/globals.css`). It is the page itself, not a film in front of it: nothing to skip,
+nothing extra to download, and the trip box works from the first moment.
+
+**The baradari** (`components/world/Baradari.tsx`) is a row of scalloped arches edged in gold thread. The travel pages look
+through it at Charbagh, the airport and Hazratganj; a finished trip has one of its own stops in each arch.
+Gold thread is an accent: arches, the hem of a turning page and a divider or two, never everywhere.
 
 **Pace.** The site moves the way a slow song is sung, without playing or naming one: things glide on a bent path,
 a page starts unhurried and quickens further down, and every fifth beat is left empty. No text is

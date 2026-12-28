@@ -4,10 +4,10 @@
  * (.page-enter); these rules move and cut the two. .passage is the layer over
  * them (components/motion/Passage.tsx), with three empty <i> to draw with.
  * Pages without a passage keep the short fade in globals.css. All of it is
- * about a second, and none of it exists for reduced motion.
+ * under a second, and none of it exists for reduced motion.
  */
 
-.passage, .passage-cuts { display: none; }
+.passage { display: none; }
 ::view-transition { pointer-events: none; }
 
 /* SOS is there at once. */
@@ -25,8 +25,8 @@
   ::view-transition-old(passage) { display: none; }
   ::view-transition-new(passage) { animation: none; }
 
-  :root:has([data-passage]:not([hidden])) { --cut: 0ms; --t: 800ms; --glide: cubic-bezier(0.45, 0.05, 0.25, 1); }
-  :root:has([data-passage="gate"]:not([hidden])) { --t: 950ms; }
+  :root:has([data-passage]:not([hidden])) { --cut: 0ms; --t: 720ms; --glide: cubic-bezier(0.45, 0.05, 0.25, 1); }
+  :root:has([data-passage="gate"]:not([hidden])) { --t: 900ms; }
 
   /* Both pages stay inside the window between the top bar and the phone's tabs. */
   :root:has([data-passage]:not([hidden], [data-passage="none"])) {
@@ -38,7 +38,7 @@
   /* The photo you tapped holds still while the passage begins, then glides to its place. */
   :root:has([data-passage]:not([hidden], [data-passage="none"])) {
     &::view-transition-group(.world-morph) { z-index: 1; }
-    &::view-transition-group(.world-morph), &::view-transition-old(.world-morph), &::view-transition-new(.world-morph) { animation-delay: 220ms; animation-duration: 460ms; }
+    &::view-transition-group(.world-morph), &::view-transition-old(.world-morph), &::view-transition-new(.world-morph) { animation-delay: 160ms; animation-duration: 440ms; }
   }
   /* These two cover the whole screen, top bar included, so the old page needn't make room. */
   :root:has([data-passage="gate"]:not([hidden]))::view-transition-group(.page-exit),
@@ -218,32 +218,27 @@
   @keyframes p-kite-x { from { translate: -34vw 0; rotate: -9deg; } }
   @keyframes p-kite-y { from { transform: translateY(100vh); } }
 
-  /* The first time you go somewhere, two photos of it are cut in like clips in a reel; then the
-     passage starts from the second one. Order, bottom up: old page, photos, new page, passage. */
-  :root:has(.passage-cuts:not([hidden])):has([data-passage]:not([hidden])) {
-    --cut: 400ms;
-    &::view-transition-old(.page-exit) { animation: p-rush 120ms cubic-bezier(0.5, 0, 0.9, 0.5) both; }
-    &::view-transition-group(.page-enter) { z-index: 2; }
-    &::view-transition-old(.world-morph) { display: none; }
-    &::view-transition-group(.world-morph) { z-index: 3; animation: none; }
-    &::view-transition-new(.world-morph) { animation: p-new-under var(--t) var(--cut) linear both; }
-    &::view-transition-group(passage) { z-index: 4; }
-    &::view-transition-new(passage) { animation: p-join 120ms 300ms both; }
+  /* Between two tabs of one section: the next page is drawn across like a curtain with a gold hem,
+     from the side its tab is on. Quick, because people flip between these. */
+  :root:has([data-passage^="turn"]:not([hidden])) {
+    --t: 420ms; --glide: cubic-bezier(0.3, 0.7, 0.2, 1);
+    &::view-transition-old(.page-exit) { animation: p-turn-out var(--t) var(--glide) both; }
+    &::view-transition-new(.page-enter) { animation: p-turn-in var(--t) var(--glide) both; }
   }
-  :root:active-view-transition .passage-cuts:not([hidden]) {
-    display: block; position: fixed; inset: 0; z-index: 59; overflow: hidden; pointer-events: none; contain: strict; view-transition-name: passage-cuts;
+  :root:has([data-passage="turn-next"]) { --side: 1; }
+  :root:has([data-passage="turn-back"]) { --side: -1; }
+  @keyframes p-turn-out { to { transform: translateX(calc(var(--side) * -14vw)); } }
+  /* The page itself travels 14vw while its edge travels the whole way. */
+  @keyframes p-turn-in { from { transform: translateX(calc(var(--side) * 14vw)); clip-path: inset(0 0 0 calc(50% + var(--side) * 50%)); } to { transform: none; clip-path: inset(0); } }
+  :root:has([data-passage="turn-back"]:not([hidden]))::view-transition-new(.page-enter) { animation-name: p-turn-in-back; }
+  @keyframes p-turn-in-back { from { transform: translateX(-14vw); clip-path: inset(0 100% 0 0); } to { transform: none; clip-path: inset(0); } }
+  [data-passage^="turn"] > i:nth-child(1) {
+    inset: var(--to-top, 0) auto calc(100vh - var(--floor, 100vh)) 0; width: 1.4rem; margin-left: -0.7rem;
+    background: repeating-linear-gradient(#e8c37a 0 11px, transparent 11px 17px) 50% 0 / 3px 100% no-repeat, linear-gradient(90deg, transparent, rgb(20 16 40 / 0.28) 50%, transparent);
+    animation: p-hem var(--t) var(--glide) both;
   }
-  ::view-transition-group(passage-cuts) { z-index: 1; animation: none; }
-  ::view-transition-old(passage-cuts) { display: none; }
-  ::view-transition-new(passage-cuts) { animation: p-photos var(--t) var(--cut) linear both; }
-  .passage-cuts > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
-  .passage-cuts > img:nth-child(1) { animation: p-cut-1 170ms 110ms cubic-bezier(0.1, 0.6, 0.6, 0.9); }
-  .passage-cuts > img:nth-child(2) { animation: p-cut-2 900ms 260ms cubic-bezier(0.08, 0.75, 0.2, 1) both; }
-  @keyframes p-join { from { opacity: 0; } }
-  @keyframes p-rush { 99% { opacity: 1; } to { opacity: 0; transform: scale(1.5); } }
-  @keyframes p-cut-1 { from { opacity: 1; transform: scale(1.5); } to { opacity: 1; transform: scale(1.12) translateX(-3%); } }
-  @keyframes p-cut-2 { 0% { opacity: 0; transform: scale(1.5) translateX(14%) skewX(-7deg); } 0.1% { opacity: 1; } to { opacity: 1; transform: scale(1.08); } }
-  @keyframes p-photos { 0%, 70% { opacity: 1; } to { opacity: 0; } }
-  :root:has(:is([data-passage="gate"], [data-passage="shutters"]):not([hidden]))::view-transition-new(passage-cuts) { animation-name: p-cut-out; }
-  :root:has([data-passage="train"]:not([hidden]))::view-transition-new(passage-cuts) { animation: p-depart var(--t) var(--cut) cubic-bezier(0.5, 0.05, 0.12, 1) both; }
+  [data-passage="turn-back"] > i:nth-child(1) { animation-name: p-hem-back; }
+  [data-passage^="turn"] > i:nth-child(n + 2) { display: none; }
+  @keyframes p-hem { 0% { transform: translateX(114vw); } 90% { opacity: 1; } to { transform: none; opacity: 0; } }
+  @keyframes p-hem-back { 0% { transform: translateX(-14vw); } 90% { opacity: 1; } to { transform: translateX(100vw); opacity: 0; } }
 }

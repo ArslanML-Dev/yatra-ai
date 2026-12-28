@@ -4,6 +4,7 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 
 ## Contents
 
+- [0.23.0 - 2026-12-28](#0230---2026-12-28)
 - [0.22.0 - 2026-12-28](#0220---2026-12-28)
 - [0.21.0 - 2026-12-27](#0210---2026-12-27)
 - [0.20.0 - 2026-12-27](#0200---2026-12-27)
@@ -29,6 +30,20 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 - [0.3.0 - 2026-12-18](#030---2026-12-18)
 - [0.2.0 - 2026-12-18](#020---2026-12-18)
 - [0.1.0 - 2026-12-17](#010---2026-12-17)
+
+## [0.23.0] - 2026-12-28
+
+### Changed
+- The homepage opens with Rumi Darwaza's own lamps coming on, in place of the three-second photo reel. Nothing to skip, nothing extra to download.
+- Switching tabs: two tabs of one section turn in 0.4 s towards the side the tab is on, behind a gold-stitched hem. Moving between sections keeps its own passage, without the quick photo cuts before it.
+- Plan, Nearby, Map and Route map are built ahead of time, so their tabs open on the page instead of a grey outline.
+- Trains, Flights and Rides look through scalloped arches at Charbagh, the airport and Hazratganj. A finished trip shows its own stops in the arches.
+- Explore's pictures are held for six seconds and melt into each other. They can be paused.
+- Pages without a colour of their own are warm muslin instead of cool grey.
+- A trip's own tabs slide, and Directions is a small button beside each stop.
+
+### Removed
+- The list of every page on the homepage. The same links are in the tabs and the footer.
 
 ## [0.22.0] - 2026-12-28
 

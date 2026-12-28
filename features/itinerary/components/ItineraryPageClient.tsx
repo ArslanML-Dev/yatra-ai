@@ -31,8 +31,7 @@ import { useHotelPicks } from "@/features/hotels/lib/use-hotel-picks";
 import type { HotelPick } from "@/features/hotels/lib/auto-pick";
 import { stayAsAccommodation, stayStore } from "@/features/hotels/lib/stay";
 import { Button } from "@/components/ui/Button";
-import { Badge } from "@/components/ui/Badge";
-import { PageHead } from "@/components/brand/PageHead";
+import { TripHead } from "./TripHead";
 
 interface ItineraryPageClientProps {
   serverItinerary: Itinerary;
@@ -91,26 +90,22 @@ export function ItineraryPageClient({
   const mustVisitCount = allSlots.filter((s) => s.locked).length;
   const firstStop = allSlots[0] ? placesById.get(allSlots[0].placeId)?.coordinates : undefined;
 
+  const facts = [
+    itinerary.plannedBy === "gemini" ? "AI-planned" : "",
+    `${itinerary.days.length} ${itinerary.days.length === 1 ? "day" : "days"}`,
+    `${destinationCount} stops`,
+    mustVisitCount ? `${mustVisitCount} must-visit` : "",
+    `${itinerary.preferences.pace[0].toUpperCase()}${itinerary.preferences.pace.slice(1)} pace`,
+  ].filter(Boolean);
+
   if (noTripYet) {
     return <p className="mx-auto max-w-3xl px-6 py-16 text-sm text-ink-soft">Opening the planner…</p>;
   }
 
   return (
-    <div className="trip-page mx-auto max-w-3xl px-4 py-10 sm:px-6 md:py-14">
-      <PageHead title="Your Lucknow trip" hi="आपकी लखनऊ यात्रा" />
-      {summary && <p className="mt-4 text-ink-soft">{summary}</p>}
-
-      <div className="mt-4 flex flex-wrap gap-2">
-        {itinerary.plannedBy === "gemini" && <Badge tone="leaf">AI-planned</Badge>}
-        <Badge tone="navy">
-          {itinerary.days.length} day{itinerary.days.length > 1 ? "s" : ""}
-        </Badge>
-        <Badge tone="sandstone">{destinationCount} destinations</Badge>
-        {mustVisitCount > 0 && <Badge tone="leaf">{mustVisitCount} must-visit</Badge>}
-        <Badge tone="sandstone" className="capitalize">
-          {itinerary.preferences.pace} pace
-        </Badge>
-      </div>
+    <>
+    <TripHead itinerary={itinerary} placesById={placesById} summary={summary} facts={facts} />
+    <div className="trip-page mx-auto max-w-3xl px-4 py-6 sm:px-6 md:py-10">
       {itinerary.disclaimer && <p className="mt-2 text-base text-ink-soft">{itinerary.disclaimer}</p>}
       {trip && (
         <label className="mt-4 flex items-center gap-3 text-sm text-ink-soft">
@@ -194,5 +189,6 @@ export function ItineraryPageClient({
         <SafetyCard compact />
       </section>
     </div>
+    </>
   );
 }

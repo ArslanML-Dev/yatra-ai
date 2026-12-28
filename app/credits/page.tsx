@@ -15,9 +15,11 @@ export const metadata: Metadata = {
 
 /** Photos stored with the site for the homepage. All are resized; `change` says what else was done. */
 const HOME_PHOTOS = [
+  { file: "Charbagh Railway Station, Lucknow.jpg", by: "Mohit (Mohitextreme)", license: "CC BY-SA 4.0", change: "cropped and toned for the Trains page" },
+  { file: "Terminal-2, Lucknow International airport.jpg", by: "ahmedfaizy", license: "CC BY-SA 2.0", change: "cropped and toned for the Flights page" },
+  { file: "Harzratganj Market, Lucknow.jpg", by: "Mohit (Mohitextreme)", license: "CC BY-SA 4.0", change: "cropped and toned for the Rides page" },
   { file: "Rumi Darwaza at Night.JPG", by: "Kthankbye", license: "CC BY-SA 4.0", change: "a second copy has the sky cut out" },
   { file: "Rumi Darwaza Evening beauty.jpg", by: "AJ12119", license: "CC BY-SA 4.0" },
-  { file: "BADA IMAMBARA.JPG", by: "SIDDHARTHGOEL", license: "CC BY-SA 3.0", change: "darkened in dark mode" },
   { file: "Lucknowi Mutton Matka Dum Biriyani.jpg", by: "Kalesh", license: "CC BY-SA 4.0" },
   { file: "Malai pan.JPG", by: "Pranaykuma12", license: "CC BY-SA 4.0" },
   { file: "Woman's Wrapped Garment (Sari) LACMA M.83.105.27 (19 of 21).jpg", by: "Los Angeles County Museum of Art", license: "Public domain", change: "tinted indigo in dark mode" },

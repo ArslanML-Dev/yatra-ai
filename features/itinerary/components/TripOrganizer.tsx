@@ -4,7 +4,7 @@
 // Project: Yatra AI
 // Created by Arslan Khan.
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import type { Coordinates } from "@/types/place";
 import type { EssentialCategory, EssentialPOI } from "@/types/essentials";
@@ -33,15 +33,24 @@ export type TripTab = (typeof TABS)[number]["id"];
 
 /** One part of the trip at a time, instead of one very long page. */
 export function TripTabs({ value, onChange }: { value: TripTab; onChange: (tab: TripTab) => void }) {
+  const at = TABS.findIndex((t) => t.id === value);
+  const list = useRef<HTMLDivElement>(null);
+  /** The panel comes in from the side its tab is on (controls.css). */
+  function open(next: TripTab) {
+    const page = list.current?.parentElement;
+    if (page && next !== value) page.dataset.turn = TABS.findIndex((t) => t.id === next) > at ? "next" : "back";
+    onChange(next);
+  }
   function onKeyDown(e: React.KeyboardEvent) {
     const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
     if (!step) return;
     const next = TABS[(TABS.findIndex((t) => t.id === value) + step + TABS.length) % TABS.length];
-    onChange(next.id);
+    open(next.id);
     document.getElementById(`tab-${next.id}`)?.focus();
   }
   return (
-    <div role="tablist" aria-label="Trip" onKeyDown={onKeyDown} className="mt-8 grid grid-cols-4 gap-1 rounded-2xl bg-sandstone-100 p-1">
+    <div ref={list} role="tablist" aria-label="Trip" onKeyDown={onKeyDown} className="relative isolate mt-8 grid grid-cols-4 gap-1 rounded-2xl bg-sandstone-100 p-1">
+      <span aria-hidden="true" className="tab-pill -z-10 rounded-xl bg-navy-900" style={{ transform: `translateX(calc(${at} * (100% + 0.25rem)))` }} />
       {TABS.map((t) => (
         <button
           key={t.id}
@@ -51,8 +60,8 @@ export function TripTabs({ value, onChange }: { value: TripTab; onChange: (tab: 
           aria-selected={t.id === value}
           aria-controls={`trip-${t.id}`}
           tabIndex={t.id === value ? 0 : -1}
-          onClick={() => onChange(t.id)}
-          className={`min-h-12 rounded-xl px-1 text-sm font-semibold leading-tight sm:px-3 ${t.id === value ? "bg-navy-900 text-ivory" : "text-navy-900 hover:bg-sandstone-200"}`}
+          onClick={() => open(t.id)}
+          className={`min-h-12 rounded-xl px-1 text-sm font-semibold leading-tight sm:px-3 ${t.id === value ? "tab-on" : "text-navy-900 hover:text-saffron-600"}`}
         >
           {t.label}
         </button>

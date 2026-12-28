@@ -19,6 +19,8 @@ const SIZES = "(min-width: 1024px) 100vw, 900px";
  * The opening: Rumi Darwaza at dusk, with the city's name in Urdu rising in
  * the sky behind it. The photo is laid twice: whole at the back, then only the
  * building in front, so the lettering really stands behind the gate.
+ * As the page opens the gate is unlit; then its lamps come on. The unlit gate
+ * is the same photo darkened in CSS (.gate-unlit), so it costs no download.
  * Below it, the one thing to do here: say or type the trip.
  */
 export function GateHero() {
@@ -40,11 +42,16 @@ export function GateHero() {
         <div className="gate-picture">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/lucknow/gate-dusk-1920.webp" srcSet={srcSet("gate-dusk")} sizes={SIZES} fetchPriority="high" alt="Rumi Darwaza in Lucknow at dusk, its great arch lit in amber" className="absolute inset-0 h-full w-full" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/lucknow/gate-dusk-1920.webp" srcSet={srcSet("gate-dusk")} sizes={SIZES} alt="" className="gate-unlit absolute inset-0 h-full w-full" />
           <svg data-gate-word viewBox={LUCKNOW_URDU.viewBox} className="gate-word" aria-hidden="true">
             <path pathLength={1} d={LUCKNOW_URDU.path} />
           </svg>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/lucknow/gate-dusk-cut-1920.webp" srcSet={srcSet("gate-dusk-cut")} sizes={SIZES} alt="" className="absolute inset-x-0 top-0 w-full" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/lucknow/gate-dusk-cut-1920.webp" srcSet={srcSet("gate-dusk-cut")} sizes={SIZES} alt="" className="gate-unlit absolute inset-x-0 top-0 w-full" />
+          <span className="gate-lamplight" aria-hidden="true" />
         </div>
       </div>
 

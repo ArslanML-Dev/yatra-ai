@@ -1,0 +1,53 @@
+/* The baradari (components/world/Baradari.tsx): the view through a row of
+ * scalloped arches, each edged with a line of gold thread like zardozi work.
+ */
+:root { --zari: #e8c37a; }
+
+.baradari { position: absolute; inset: 0 1rem; display: flex; align-items: flex-end; gap: 0.6rem; }
+.bay { position: relative; flex: 1 1 0; height: 88%; }
+/* The middle arch is the tallest, as in the real ones. */
+.bay:nth-child(2):nth-last-child(2), .bay:nth-child(3):nth-last-child(3) { height: 100%; }
+.bay-view { position: absolute; inset: 0; overflow: hidden; background: #0005; -webkit-mask: var(--arch) 0 0 / 100% 100%; mask: var(--arch) 0 0 / 100% 100%; }
+.bay-view img { position: absolute; bottom: 0; left: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+/* One scene behind all the arches: each shows its own part, the wall between hides the rest. */
+.baradari[data-shared] img { width: calc(100% * var(--arches) + 0.6rem * (var(--arches) - 1)); left: calc((100% + 0.6rem) * var(--i) * -1); }
+/* Dusk at the top, so the arch reads against a pale sky. */
+.bay-view::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(24 30 62 / 0.3), transparent 45%, rgb(12 18 36 / 0.22)); }
+.bay > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.bay path { fill: none; stroke: var(--zari); stroke-width: 2.5; stroke-dasharray: 7 4; stroke-linecap: round; }
+[data-theme="dark"] .bay-view img { filter: brightness(0.82); }
+
+@media (min-width: 1024px) {
+  .baradari { inset: 2rem max(1.5rem, calc((100vw - 80rem) / 2 + 1.5rem)) 0 auto; width: min(50vw, 44rem); gap: 1rem; }
+  .baradari[data-shared] img { width: calc(100% * var(--arches) + 1rem * (var(--arches) - 1)); left: calc((100% + 1rem) * var(--i) * -1); }
+}
+
+/* The arches fill with light one after another. */
+@media (prefers-reduced-motion: no-preference) {
+  /* A shade in front of the picture clears. */
+  .bay-view::before { content: ""; position: absolute; inset: 0; z-index: 1; background: #1a2740; opacity: 0; animation: bay-light 900ms calc(var(--i) * 110ms + 120ms) cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  @keyframes bay-light { from { opacity: 1; } }
+}
+
+/* The top of a finished trip: its own stops, one to an arch. */
+.trip-head { position: relative; isolation: isolate; overflow: hidden; background: radial-gradient(80% 120% at 76% 20%, #2c5a45, #173a2b 58%, #102c20); color: #fff; }
+[data-theme="dark"] .trip-head { background: radial-gradient(80% 120% at 76% 20%, #1d4132, #0f291e 58%, #0b1f17); }
+.trip-head h1 { color: inherit; }
+.trip-head-words { position: relative; padding: 1.75rem 1rem 1.5rem; }
+.trip-head-scene { position: relative; height: 11rem; }
+.trip-facts { display: flex; flex-wrap: wrap; margin-top: 1rem; }
+.trip-facts > li { padding-inline: 0.9rem; border-left: 2px dashed rgb(232 195 122 / 0.6); }
+.trip-facts > li:first-child { padding-left: 0; border: 0; }
+@media (min-width: 640px) { .trip-head-words { padding-inline: 1.5rem; } }
+@media (min-width: 1024px) {
+  .trip-head { display: grid; min-height: 24rem; }
+  .trip-head-words { grid-area: 1 / 1; align-self: center; width: 100%; max-width: 80rem; margin-inline: auto; }
+  .trip-head-words > * { max-width: 30rem; }
+  .trip-head-scene { grid-area: 1 / 1; height: auto; }
+}
+
+/* Four facts about the city, divided by gold stitching instead of boxes. */
+.city-facts > div { padding: 1.25rem; border: 0 dashed var(--stitch); }
+.city-facts > div:nth-child(odd) { border-right-width: 2px; padding-left: 0; }
+.city-facts > div:nth-child(-n + 2) { border-bottom-width: 2px; }
+.city-facts { --stitch: #b98a45; }

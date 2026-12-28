@@ -46,6 +46,7 @@ const CSP = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   turbopack: {
     root: path.resolve(__dirname),
   },
@@ -85,7 +86,7 @@ const nextConfig: NextConfig = {
         ],
       },
       // Place and dish photos: a month in the browser, so a second visit costs nothing.
-      { source: "/:dir(places|dishes|reel)/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=2592000" }] },
+      { source: "/:dir(places|dishes)/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=2592000" }] },
       // Recorded voices: without this the browser asks again on every visit.
       { source: "/voice/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=2592000" }] },
       // Service worker (Next PWA guide): never cached by the browser, so

@@ -63,9 +63,9 @@ export default async function ExplorePage() {
             </p>
           </div>
         </div>
-        <dl className="grid grid-cols-2 gap-3 self-start">
+        <dl className="city-facts grid grid-cols-2 self-start">
           {FACTS.map((f) => (
-            <div key={f.label} className="rounded-xl bg-white p-5">
+            <div key={f.label}>
               <dt className="sr-only">{f.label}</dt>
               <dd className="font-display text-3xl text-navy-900">{f.value}</dd>
               <dd className="mt-1 text-sm text-ink-soft">{f.label}</dd>

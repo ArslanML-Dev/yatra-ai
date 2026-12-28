@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Icon } from "@/components/ui/Icon";
 import { useReducedMotion } from "@/lib/hooks/use-reduced-motion";
 
 export interface IntroScene {
@@ -11,39 +12,41 @@ export interface IntroScene {
   credit: string;
 }
 
-const SCENE_MS = 2000;
-// A different cut for every shot, like an edited time-lapse reel.
-const CUTS = ["fx-punch", "fx-whip-l", "fx-rise", "fx-whip-r", "fx-spin", "fx-pull"];
+const SCENE_MS = 6000;
 
 /**
- * A fast, edited time-lapse reel of the city: a new shot every 2 s with
- * a different cut each time (punch-in, whip pan, rise, spin, pull), a
- * flash on every cut and quick title cards, looping like a film.
- * Built from the same Wikimedia Commons photos as the rest of the site, so
- * it costs no extra download and plays instantly on slow phones. Tap the
- * reel to pause it; photo credits live on /credits.
+ * The city in a few large pictures. Each is held long enough to be looked at,
+ * drifts slowly, and melts into the next. It can be paused, stands still for
+ * reduced motion, and fetches a picture only just before its turn.
+ * Photo credits live on /credits.
  */
-export function CityIntro({ scenes, city, tagline, heading = "h1" }: { scenes: IntroScene[]; city: string; tagline: string; heading?: "h1" | "h2" }) {
-  const Heading = heading;
+export function CityIntro({ scenes, city, tagline, heading: Heading = "h1" }: { scenes: IntroScene[]; city: string; tagline: string; heading?: "h1" | "h2" }) {
   const [index, setIndex] = useState(0);
-  const [playing, setPlaying] = useState(true);
+  const [reached, setReached] = useState(1);
+  const [paused, setPaused] = useState(false);
   const reduce = useReducedMotion();
+  const still = paused || reduce || scenes.length < 2;
+
+  // The next picture is fetched once the page has settled, not with it.
+  useEffect(() => {
+    const soon = setTimeout(() => setReached((r) => Math.max(r, index + 2)), 1500);
+    return () => clearTimeout(soon);
+  }, [index]);
 
   useEffect(() => {
-    if (!playing || reduce || scenes.length < 2) return;
-    const timer = setInterval(() => setIndex((i) => (i + 1) % scenes.length), SCENE_MS);
-    return () => clearInterval(timer);
-  }, [playing, reduce, scenes.length]);
+    if (still) return;
+    const timer = setTimeout(() => setIndex((i) => (i + 1) % scenes.length), SCENE_MS);
+    return () => clearTimeout(timer);
+  }, [still, index, scenes.length]);
 
+  const show = (i: number) => {
+    setReached((r) => Math.max(r, i + 1));
+    setIndex(i);
+  };
   const scene = scenes[index];
   return (
-    <section
-      aria-label={`${city} in pictures`}
-      onClick={(e) => {
-        if (!(e.target as HTMLElement).closest("a,button")) setPlaying((p) => !p);
-      }}
-      className="relative isolate h-[78vh] min-h-120 w-full overflow-hidden bg-navy-950 text-white [contain:paint]">
-      {scenes.map((s, i) => (
+    <section aria-label={`${city} in pictures`} data-still={still || undefined} className="city-intro relative isolate h-[78vh] min-h-120 w-full overflow-hidden bg-navy-950 text-white [contain:paint]">
+      {scenes.slice(0, reached).map((s, i) => (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           key={s.image}
@@ -52,41 +55,35 @@ export function CityIntro({ scenes, city, tagline, heading = "h1" }: { scenes: I
           sizes="100vw"
           alt={i === index ? s.alt : ""}
           aria-hidden={i !== index}
-          loading={i < 3 ? "eager" : "lazy"}
-          className={`intro-frame absolute inset-0 h-full w-full object-cover ${i === index ? `is-on ${CUTS[i % CUTS.length]}` : ""} ${i === (index + scenes.length - 1) % scenes.length ? "is-prev" : ""}`}
-          style={{ animationPlayState: playing ? "running" : "paused" }}
+          data-on={i === index || undefined}
+          fetchPriority={i === 0 ? "high" : "low"}
+          className="city-picture"
         />
       ))}
-      {playing && !reduce && <div key={`flash-${index}`} className="intro-flash pointer-events-none absolute inset-0 bg-white" aria-hidden="true" />}
-      <div className="absolute inset-0 z-[2] bg-[linear-gradient(180deg,rgba(5,12,24,0.55)_0%,rgba(5,12,24,0.1)_35%,rgba(5,12,24,0.85)_100%)]" />
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,12,28,0.4),transparent_30%,rgba(8,12,28,0.35)_55%,rgba(8,12,28,0.9))] lg:bg-[linear-gradient(75deg,rgba(8,12,28,0.88),rgba(8,12,28,0.55)_32%,transparent_62%),linear-gradient(transparent_60%,rgba(8,12,28,0.7))]" />
 
-      <div className="relative z-10 mx-auto flex h-full max-w-6xl flex-col justify-end px-6 pb-14">
-        <div className="intro-rise">
-          <p className="text-xl leading-tight">Welcome to</p>
-          <Heading className="text-[clamp(3rem,9vw,6rem)] leading-[0.95]">{city}</Heading>
-        </div>
-        <p className="intro-rise mt-4 max-w-xl text-lg text-white sm:text-xl [animation-delay:150ms]">{tagline}</p>
-        <ul className="sr-only">
-          {scenes.map((s) => (
-            <li key={s.image}>
-              {s.kicker}: {s.title}
-            </li>
-          ))}
-        </ul>
-        <div key={index} aria-hidden="true" className="intro-caption mt-6">
-          <p className="text-xs font-bold text-white/75">{scene.kicker}</p>
-          <p className="font-display text-2xl sm:text-3xl">{scene.title}</p>
-        </div>
-        <div className="mt-6 flex items-center gap-4">
-          <div className="flex flex-1 gap-1.5" aria-hidden="true">
-            {scenes.map((s, i) => (
-              <button key={s.image} type="button" tabIndex={-1} onClick={() => setIndex(i)} className="h-1 flex-1 overflow-hidden rounded-full bg-white/25">
-                <span
-                  className={`block h-full bg-white ${i < index ? "w-full" : i === index && playing && !reduce ? "intro-progress" : i === index ? "w-full" : "w-0"}`}
-                  style={i === index ? { animationDuration: `${SCENE_MS}ms` } : undefined}
-                />
+      <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-8 sm:px-6 md:pb-12">
+        <p className="text-xl leading-tight">Welcome to</p>
+        <Heading className="text-[clamp(3.4rem,9vw,6.4rem)] leading-[0.95]">{city}</Heading>
+        <p className="mt-3 max-w-xl text-lg leading-snug sm:text-xl">{tagline}</p>
+        <div className="mt-6 flex items-end justify-between gap-4 border-t-2 border-dashed border-[#e8c37a]/70 pt-3">
+          <p key={index} className="city-caption min-w-0 leading-tight">
+            <span className="block text-sm text-white/80">{scene.kicker}</span>
+            <span className="font-display text-xl sm:text-2xl">{scene.title}</span>
+          </p>
+          <div className="flex shrink-0 items-center">
+            <div className="hidden sm:flex">
+              {scenes.map((s, i) => (
+                <button key={s.image} type="button" onClick={() => show(i)} aria-label={`Show ${s.title}`} aria-current={i === index || undefined} className="group grid h-11 w-8 place-items-center">
+                  <span className="h-2.5 w-2.5 rotate-45 border border-[#e8c37a] group-aria-[current]:bg-[#e8c37a]" />
+                </button>
+              ))}
+            </div>
+            {!reduce && (
+              <button type="button" onClick={() => setPaused((p) => !p)} aria-label={paused ? "Play the pictures" : "Pause the pictures"} className="grid h-11 w-11 place-items-center rounded-full hover:bg-white/15">
+                <Icon name={paused ? "play" : "pause"} className="h-5 w-5" />
               </button>
-            ))}
+            )}
           </div>
         </div>
       </div>
