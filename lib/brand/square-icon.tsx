@@ -1,30 +1,21 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import { ImageResponse } from "next/og";
+import { DOME, IVORY, LAMP, PILLAR, TILE } from "./pillar";
 
-/** The gateway mark in yellow on black, square and unrounded (iOS and Android apply
- * their own mask). The glyph fills 2/3 of the tile, inside the maskable
- * safe zone. Used by apple-icon.tsx and the PWA install icons. */
-export function squareBrandIcon(px: number): ImageResponse {
-  const glyph = Math.round((px * 2) / 3);
+/** The logo on its indigo tile. `share` is how much of the tile the pillar
+ * fills: the default stays inside Android's maskable safe zone. iOS and Android
+ * cut their own corners, so only the browser tab asks for a `radius`. */
+export function squareBrandIcon(px: number, share = 0.58, radius = 0): ImageResponse {
+  const glyph = Math.round(px * share);
   return new ImageResponse(
     (
-      <div
-        style={{
-          width: "100%",
-          height: "100%",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          background: "#14171a",
-        }}
-      >
-        <svg width={glyph} height={glyph} viewBox="0 0 24 24" fill="none" stroke="#ffc800" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M4 21V10.5L12 4l8 6.5V21" />
-          <path d="M9 21v-6a3 3 0 0 1 6 0v6" />
-          <path d="M4 21h16" />
+      <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", background: TILE, borderRadius: radius }}>
+        <svg width={glyph} height={glyph} viewBox="0 0 100 100">
+          <path d={PILLAR} fill={IVORY} />
+          <path d={DOME} fill={LAMP} />
         </svg>
       </div>
     ),

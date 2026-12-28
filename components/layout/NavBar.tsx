@@ -31,8 +31,8 @@ export function NavBar() {
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2 sm:gap-3 sm:px-6">
         <div className="flex shrink-0 items-center gap-1">
           <BackButton />
-          <Link href="/" className="flex min-h-11 shrink-0 items-center text-navy-900" aria-label="Yatra AI home">
-            <Wordmark />
+          <Link href="/" className="flex min-h-11 shrink-0 items-center text-navy-900" aria-label="Yatranama home">
+            <Wordmark compact={path !== "/"} />
           </Link>
         </div>
 

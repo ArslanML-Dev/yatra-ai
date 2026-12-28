@@ -16,7 +16,7 @@ indigo and muslin instead.
 **Type** is Marcellus with Tiro Devanagari for titles, and Anek (Ek Type) for everything else. Photos are
 real and show the exact place; the scenes are drawn, and never pass for a photo.
 
-**The signature.** A line of running stitch whose last thread is left loose, under page titles and in the footer. The logo is the plain words "Yatra AI".
+**The signature.** A line of running stitch whose last thread is left loose, under page titles and in the footer. The logo is a pillar between two cusped arches, which makes a Y and holds up a gold dome, beside the name. It is drawn once, in `lib/brand/pillar.ts`.
 
 **Movement** lives in `components/motion/SiteMotion.tsx` (GSAP ScrollTrigger, Lenis for mouse wheels).
 One moment per page: on the homepage the lettering sinks behind the gate, on a trip a train follows the

@@ -22,12 +22,12 @@
 </style>
 <div class="sky" id="evening"></div><div class="sky" id="night"></div><div class="sky" id="dawn"></div><div class="sky" id="day"></div>
 <h1></h1>
-<p>Lucknow, from one sentence</p>
+<p>India, starting with Lucknow</p>
 <img src="../../public/lucknow/gate-dusk-cut-1920.webp" alt="">
 <div class="dust"></div>
 <div class="frame"></div>
 <script>
-  document.querySelector("h1").textContent = new URLSearchParams(location.search).get("name") || "Yatra AI";
+  document.querySelector("h1").textContent = new URLSearchParams(location.search).get("name") || "Yatranama";
   const HOURS = [["evening", 1, 1], ["night", 0.92, 0.95], ["dawn", 1.02, 0.9], ["day", 1.1, 0.85]]; // sky, gate brightness, gate colour
   /** Draws one moment of the day: u runs from 0 (evening) to 1 (the next evening). */
   window.draw = (u) => {
