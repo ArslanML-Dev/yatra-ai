@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import { createLocalStore } from "@/lib/utils/local-store";
@@ -84,7 +84,7 @@ export async function authenticate(action: "signup" | "login", username: string,
 }
 
 /**
- * Turns a Google or email sign-in (Supabase token) into a Yatra session.
+ * Turns a Google or email sign-in (Supabase token) into a Yatranama session.
  * After a password reset, `closeOthers` signs out every other device.
  */
 export async function linkAccount(accessToken: string, label: string, code = "", closeOthers = false): Promise<SignInFailure | null> {

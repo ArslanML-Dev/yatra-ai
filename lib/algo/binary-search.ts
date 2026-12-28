@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 /** Index of the first value greater than `x` in an ascending list (binary search, O(log n)). */

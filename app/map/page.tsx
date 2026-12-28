@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import { Suspense } from "react";
@@ -10,7 +10,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { PageHead } from "@/components/brand/PageHead";
 
 export const metadata: Metadata = {
-  title: "Map — Yatra AI",
+  title: "Map — Yatranama",
   description: "Every curated Lucknow place, on one interactive map.",
 };
 

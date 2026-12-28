@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Builds public/data/lucknow-osm.json: every hotel, hospital, pharmacy,
 // mall, shop, grocery, gym, ATM, police station, toilet and eatery that
 // OpenStreetMap knows inside Lucknow. The app reads this file first, so

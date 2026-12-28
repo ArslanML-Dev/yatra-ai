@@ -1,7 +1,7 @@
 # Installable app and sign-in
 
 ## Install on any device
-Yatra AI is a Progressive Web App (`app/manifest.ts`, `public/sw.js`). Chrome, Edge and
+Yatranama is a Progressive Web App (`app/manifest.ts`, `public/sw.js`). Chrome, Edge and
 Samsung Internet show an install button (header "Get the app", `/app`); on iPhone and iPad use
 Safari → Share → Add to Home Screen.
 
@@ -24,7 +24,7 @@ Three ways, all mapped to one sync key that stores trip, saved places, contacts 
 2. Sign In / Providers → Google: enable, paste the Client ID and Client secret.
 
 ### Google OAuth client (Google Cloud console)
-1. console.cloud.google.com → APIs & Services → OAuth consent screen: External, app name Yatra AI, your email.
+1. console.cloud.google.com → APIs & Services → OAuth consent screen: External, app name Yatranama, your email.
 2. Credentials → Create credentials → OAuth client ID → Web application.
 3. Authorized redirect URI: `https://yhrkfzpwckzkiwybkmxf.supabase.co/auth/v1/callback`.
 4. Copy the Client ID and secret into Supabase (step 2 above).

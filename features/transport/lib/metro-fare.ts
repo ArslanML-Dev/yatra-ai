@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import { LUCKNOW_METRO_RED_LINE } from "@/lib/data/metro-stations.lucknow";

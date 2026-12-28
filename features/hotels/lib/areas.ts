@@ -1,12 +1,12 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import type { Coordinates } from "@/types/place";
 
 /**
  * Where to stay in Lucknow. Centres are approximate neighbourhood points;
- * price bands are Yatra's typical-night estimates for 2026 (not live), so
+ * price bands are Yatranama's typical-night estimates for 2026 (not live), so
  * every card links to booking sites for the real price on your dates.
  */
 export interface StayArea {

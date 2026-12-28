@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import { notFound } from "next/navigation";
@@ -50,7 +50,7 @@ type CategoryPageProps = {
 export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
   const { category } = await params;
   if (!isPlaceCategory(category)) return {};
-  return { title: `${formatCategoryLabel(category)} — Yatra AI` };
+  return { title: `${formatCategoryLabel(category)} — Yatranama` };
 }
 
 export default async function CategoryPage({ params }: CategoryPageProps) {

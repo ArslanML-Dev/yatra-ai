@@ -1,7 +1,7 @@
 "use client";
 
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
@@ -119,7 +119,7 @@ export function DirectionsView({ to: givenTo, from: givenFrom, mode, spots }: { 
   }
 
   function pointAt(end: End, at: Coordinates) {
-    if (!inIndia(at)) return setNote("Yatra finds routes inside India. Pick a point there.");
+    if (!inIndia(at)) return setNote("Yatranama finds routes inside India. Pick a point there.");
     const near = nearby.within(at, NEAR_KM).sort((a, b) => a.distanceKm - b.distanceKm)[0]?.item;
     put(end, near ?? { name: "Pinned point", coordinates: at });
   }
@@ -141,7 +141,7 @@ export function DirectionsView({ to: givenTo, from: givenFrom, mode, spots }: { 
         if (quiet || stale()) return;
         setNote(
           e.message === "abroad"
-            ? "You seem to be outside India. Yatra finds routes inside India, so type a start or tap the map."
+            ? "You seem to be outside India. Yatranama finds routes inside India, so type a start or tap the map."
             : e.message === "denied"
             ? "Location is blocked for this site. Allow it in your browser settings, type a start, or tap the map."
             : "Your device couldn't find its location. Turn on location (GPS), type a start, or tap the map.",

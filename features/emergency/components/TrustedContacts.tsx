@@ -66,7 +66,7 @@ export function TrustedContacts({ contacts, sender }: { contacts: TrustedContact
 
   function inviteText(c: TrustedContact): string {
     return [
-      `Hi ${c.name}, I've added you as my emergency contact on Yatra AI while I travel.`,
+      `Hi ${c.name}, I've added you as my emergency contact on Yatranama while I travel.`,
       "If I ever press SOS, you'll get a message with what happened, my location and a live-tracking link. Please keep WhatsApp notifications on for me.",
       sender ? `- ${sender}` : null,
     ]

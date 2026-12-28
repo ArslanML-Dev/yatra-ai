@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import type { Metadata } from "next";
@@ -8,7 +8,7 @@ import { AfterLanding } from "@/features/transport/flights/AfterLanding";
 import { FlightsClient } from "@/features/transport/flights/FlightsClient";
 
 export const metadata: Metadata = {
-  title: "Flights — Yatra AI",
+  title: "Flights — Yatranama",
   description: "Direct flights to and from Lucknow, where your flight is right now, and how to get from the airport into the city.",
 };
 

@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import type { Metadata } from "next";
@@ -8,7 +8,7 @@ import { SavedPlacesList } from "@/features/places/components/SavedPlacesList";
 import { WorldHead } from "@/components/world/WorldHead";
 
 export const metadata: Metadata = {
-  title: "Saved places — Yatra AI",
+  title: "Saved places — Yatranama",
   description: "Places you've saved while exploring Lucknow.",
 };
 

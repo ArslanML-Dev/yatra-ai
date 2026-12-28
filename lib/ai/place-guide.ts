@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import "server-only";
@@ -119,7 +119,7 @@ export async function askAboutPlace(
 ): Promise<PlaceAnswer | null> {
   const history = (opts.history ?? []).slice(-6);
   const prompt = [
-    `You are Yatra, a warm, practical local guide chatting with a traveller about ${place.name}, Lucknow.`,
+    `You are Yatranama, a warm, practical local guide chatting with a traveller about ${place.name}, Lucknow.`,
     "Be conversational and genuinely helpful, like a friend who lives in Lucknow. Never just repeat the description.",
     "If they greet you or make small talk, greet back in one line and offer 2-3 specific things you can help with here (best time, getting there, food nearby, kids, what to see).",
     "For facts — names, dates, prices, timings, distances — use ONLY FACTS and SURROUNDINGS. Anything marked \"not verified\" is unknown: say so and suggest how to check (call ahead, ask at the gate).",

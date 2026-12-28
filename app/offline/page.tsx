@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { EmergencyPanel } from "@/features/emergency/components/EmergencyPanel";
 
-export const metadata: Metadata = { title: "You're offline — Yatra AI" };
+export const metadata: Metadata = { title: "You're offline — Yatranama" };
 
 /**
  * Served by the service worker (public/sw.js) for any page opened without

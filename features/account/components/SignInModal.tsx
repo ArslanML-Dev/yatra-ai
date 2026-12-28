@@ -1,7 +1,7 @@
 "use client";
 
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import { Wordmark } from "@/components/brand/Wordmark";
@@ -69,7 +69,7 @@ export function SignInModal() {
         ref={box}
         role="dialog"
         aria-modal="true"
-        aria-label="Sign in to Yatra AI"
+        aria-label="Sign in to Yatranama"
         className="animate-rise relative max-h-[92vh] w-full overflow-y-auto rounded-t-xl border border-sandstone-200 bg-white p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl sm:max-w-md sm:rounded-xl"
       >
         <button type="button" onClick={closeSignIn} aria-label="Close" className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full text-xl text-white hover:bg-white/15">

@@ -1,7 +1,7 @@
 "use client";
 
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 
@@ -25,7 +25,7 @@ import type { AgentIntent } from "@/types/conversation";
  * this hook rather than wiring routeMessage/executeAgentIntent itself,
  * so there is exactly one place a message turns into a Trip mutation
  * plus a conversation-state update. (A second UI surface, a global
- * "Ask Yatra" chat panel, previously called this hook too; it was
+ * "Ask Yatranama" chat panel, previously called this hook too; it was
  * removed for replying with the same generic message regardless of
  * input — this hook and the conversation-state pipeline it drives are
  * unrelated to that bug and remain the real, working edit pathway.)

@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import type { Metadata } from "next";
@@ -22,9 +22,9 @@ const find = async (params: Props["params"]) => {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const pick = await find(params).catch(() => null);
-  if (!pick) return { title: "Traveller picks — Yatra AI" };
+  if (!pick) return { title: "Traveller picks — Yatranama" };
   // Search engines get a pick once travellers have backed it.
-  return { title: `${pick.name}, ${pick.city} — Yatra AI`, description: pick.why, robots: pick.listed ? undefined : { index: false }, openGraph: { images: [photoOf(pick)] } };
+  return { title: `${pick.name}, ${pick.city} — Yatranama`, description: pick.why, robots: pick.listed ? undefined : { index: false }, openGraph: { images: [photoOf(pick)] } };
 }
 
 export default async function PickPage({ params }: Props) {
@@ -41,7 +41,7 @@ export default async function PickPage({ params }: Props) {
         <p className="flex items-center gap-2 text-lg text-ink-soft"><Icon name={kind.icon} /> {[kind.one, pick.area, pick.city].filter(Boolean).join(" · ")}</p>
         <h1 className="mt-1 break-words text-[clamp(2.1rem,7vw,3.2rem)] leading-[1.05] text-navy-900">{pick.name}</h1>
         <p className="mt-4 break-words text-xl leading-snug text-ink">{pick.why}</p>
-        <p className="mt-2 text-ink-soft">{byLine(pick)}. Yatra has not checked the details, so ask about hours and prices before you go.</p>
+        <p className="mt-2 text-ink-soft">{byLine(pick)}. Yatranama has not checked the details, so ask about hours and prices before you go.</p>
         <Link href={buildDirectionsHref(at, undefined, "driving", pick.name)} className="mt-6 flex items-center gap-4 rounded-xl border border-sandstone-300 bg-white p-3">
           <MapThumb at={at} label={pick.name} />
           <span className="text-lg font-semibold text-navy-900 underline underline-offset-4">Get directions</span>

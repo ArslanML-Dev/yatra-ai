@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import { PHRASE_LANGUAGES, hasTwoVoices } from "@/lib/i18n/languages";
@@ -9,7 +9,7 @@ import { playRecording, recordedClip } from "./speak-text";
 import { textKey } from "./text-key";
 
 /**
- * Yatra's own voices: a woman and a man, each in English and Hindi (and
+ * Yatranama's own voices: a woman and a man, each in English and Hindi (and
  * eight more Indian languages for navigation, where Telugu has only the woman), recorded ahead of time (scripts/voice) and served as plain files. Nothing
  * here calls a speech service, so they work at any hour, for any number of
  * people. Texts without a recording go to the narrator in speak-text.ts.

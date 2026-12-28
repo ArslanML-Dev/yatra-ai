@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import type { Place } from "@/types/place";
@@ -7,7 +7,7 @@ import { getSource } from "@/lib/data/sources";
 
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
-/** Where a place's details come from, when we last read them, and whether anyone from Yatra has been there. */
+/** Where a place's details come from, when we last read them, and whether anyone from Yatranama has been there. */
 export function PlaceSource({ place }: { place: Place }) {
   const label = getSource(place.source)?.label ?? "Our own research";
   return (

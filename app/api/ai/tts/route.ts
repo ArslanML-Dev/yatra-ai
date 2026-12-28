@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import { api } from "@/lib/server/api";
@@ -11,7 +11,7 @@ import { takeSharedSlot } from "@/lib/security/shared-limit";
 import { LANGUAGE_CODES, languageFor } from "@/lib/i18n/languages";
 
 /**
- * GET ?lang=hi-IN&text=...[&voice=man] -> audio/wav: Yatra's narrator, a woman
+ * GET ?lang=hi-IN&text=...[&voice=man] -> audio/wav: Yatranama's narrator, a woman
  * unless a man is asked for, from Gemini's text-to-speech models on the same
  * key as the other AI features. GET, so Vercel's CDN keeps each clip and a
  * story is generated once, not once per listener. 503 when no key is set, so

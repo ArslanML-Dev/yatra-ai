@@ -1,4 +1,4 @@
-# Yatra AI docs
+# Yatranama docs
 
 New here? Read [features](product/features.md), then [architecture](engineering/architecture.md).
 

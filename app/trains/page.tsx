@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import type { Metadata } from "next";
@@ -8,7 +8,7 @@ import { TrainPlanB } from "@/features/transport/plan-b/PlanB";
 import { TrainsClient } from "@/features/transport/trains/TrainsClient";
 
 export const metadata: Metadata = {
-  title: "Trains — Yatra AI",
+  title: "Trains — Yatranama",
   description: "Find trains between stations, see every stop, and follow your train by GPS with an alarm before your station.",
 };
 

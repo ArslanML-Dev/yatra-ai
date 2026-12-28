@@ -6,7 +6,7 @@ import { narratorChunks, pickVoice, splitForSpeech } from "./speech";
  * One-shot narration, shared by the place audio guide, the 3D flyover and
  * navigation. Place stories and turn instructions in English and Hindi are
  * recordings that ship with the app (recorded.ts). Any other text is read by
- * Yatra's online narrator; the device's own voice is the fallback, and goes first only
+ * Yatranama's online narrator; the device's own voice is the fallback, and goes first only
  * for `quick` prompts such as "turn left", which can't wait for a download.
  * The device path works around the Chromium bugs that made the guide silent:
  * - speak() straight after cancel() is sometimes dropped, so it waits a tick;

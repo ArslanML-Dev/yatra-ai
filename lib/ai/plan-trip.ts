@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import "server-only";
@@ -132,7 +132,7 @@ function chosenLine(p: UserPreferences): string {
 
 function buildPrompt(text: string, places: Place[], lockedIds: string[], chosen?: UserPreferences): string {
   return [
-    "You are Yatra AI, a personalised AI travel companion, planning trips in Lucknow, India.",
+    "You are Yatranama, a personalised AI travel companion, planning trips in Lucknow, India.",
     chosen ? "Plan the trip day by day." : "Turn the traveller's request into preferences and a day-by-day plan.",
     "Rules:",
     "- Use ONLY places from CATALOG, referenced by their exact id. Never invent places, prices or hours.",

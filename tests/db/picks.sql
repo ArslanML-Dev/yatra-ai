@@ -79,7 +79,7 @@ select picks_decide(pg_temp.id(), null, false) \g /dev/null
 select pg_temp.expect(picks_list() = '[]' and (select count(*) from traveller_pick_photos) = 0, 'removed, photo deleted');
 select pg_temp.expect(picks_mine(pg_temp.tok(0))->'added'->0->>'state' = 'removed', 'and the person is told');
 
--- Hearts on Yatra's own places.
+-- Hearts on Yatranama's own places.
 select loves_set(pg_temp.tok(i), array['bara-imambara', 'bara-imambara', 'Bad Id'], true) from generate_series(0, 3) i \g /dev/null
 select loves_set(pg_temp.tok(6), array['bara-imambara'], true) \g /dev/null
 select pg_temp.expect(loves_list() = '{}', 'four that count, and a new username, show nothing yet');

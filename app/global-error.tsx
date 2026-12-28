@@ -1,7 +1,7 @@
 "use client";
 
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import { useEffect } from "react";
@@ -12,9 +12,9 @@ export default function RootError({ error, reset }: { error: Error & { digest?: 
   return (
     <html lang="en">
       <body style={{ margin: 0, minHeight: "100vh", display: "grid", placeItems: "center", background: "#fbf6ec", color: "#1c2433", fontFamily: "system-ui, sans-serif" }}>
-        <title>Something went wrong | Yatra AI</title>
+        <title>Something went wrong | Yatranama</title>
         <main style={{ maxWidth: 440, padding: 24 }}>
-          <h1 style={{ fontSize: 28, margin: "0 0 8px" }}>Yatra stopped working</h1>
+          <h1 style={{ fontSize: 28, margin: "0 0 8px" }}>Yatranama stopped working</h1>
           <p style={{ fontSize: 17, lineHeight: 1.5, margin: "0 0 20px" }}>Your trip and saved places are still on this device. In an emergency, call 112.</p>
           <button type="button" onClick={reset} style={{ minHeight: 48, padding: "0 20px", border: 0, borderRadius: 8, background: "#1c2433", color: "#fff", fontSize: 17, fontWeight: 700, cursor: "pointer" }}>
             Try again

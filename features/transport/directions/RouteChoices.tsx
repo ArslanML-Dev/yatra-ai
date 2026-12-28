@@ -1,7 +1,7 @@
 "use client";
 
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import type { TripLeg } from "@/features/transport/lib/multimodal";
@@ -107,7 +107,7 @@ function Fares({ km, from, to }: { km: number; from: Spot; to: Spot }) {
           </li>
         ))}
       </ul>
-      <p className="text-sm text-ink-soft">Fair prices, by Yatra&rsquo;s estimate. If a quote is far above the range, ask another driver.</p>
+      <p className="text-sm text-ink-soft">Fair prices, by Yatranama&rsquo;s estimate. If a quote is far above the range, ask another driver.</p>
       <div className="mt-3 flex flex-wrap gap-2">
         <a className={link} target="_blank" rel="noopener noreferrer" href={olaLink(to.coordinates, to.name, from.coordinates)}>
           Book on Ola

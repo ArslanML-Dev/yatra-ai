@@ -14,7 +14,7 @@ function speechCode(lang: string): string {
 const btn =
   "flex min-h-11 items-center gap-2 rounded-xl border border-navy-900/20 px-4 text-sm font-semibold text-navy-900 transition-colors hover:bg-sandstone-100";
 
-/** Listen / Pause / Resume / Stop for a story, read by Yatra's narrator. */
+/** Listen / Pause / Resume / Stop for a story, read by Yatranama's narrator. */
 export function AudioGuideControls({ text, lang, english }: { text: string; lang: string; english?: string }) {
   const { supported, status, failed, play, pause, resume, stop } = useAudioGuide();
 

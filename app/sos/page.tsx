@@ -3,7 +3,7 @@ import { EmergencyPanel } from "@/features/emergency/components/EmergencyPanel";
 import { WorldHead } from "@/components/world/WorldHead";
 
 export const metadata: Metadata = {
-  title: "Emergency SOS — Yatra AI",
+  title: "Emergency SOS — Yatranama",
   description: "Tell us what is happening: alert your family with a live-location link and call the right emergency service. Works offline.",
 };
 

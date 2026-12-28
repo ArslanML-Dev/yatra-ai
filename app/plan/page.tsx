@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import { Suspense } from "react";
@@ -10,7 +10,7 @@ import { PlannerFromLink } from "@/features/planner/components/PlannerFromLink";
 import { TripCatalog } from "@/features/itinerary/components/TripCatalog";
 
 export const metadata: Metadata = {
-  title: "Plan My Lucknow Trip — Yatra AI",
+  title: "Plan My Lucknow Trip — Yatranama",
   description: "Tell us how much time you have, your mood, food and budget. Get a Lucknow plan that fits.",
 };
 

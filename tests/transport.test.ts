@@ -61,7 +61,7 @@ test("Ola link uses the documented web deep link with pickup and drop", () => {
   assert.equal(url.searchParams.get("dsw"), "yes");
 });
 
-test("directions open Yatra's own map, on foot when asked", () => {
+test("directions open Yatranama's own map, on foot when asked", () => {
   const url = new URL(buildDirectionsHref(b, a, "walking", "Rumi"), "https://x.test");
   assert.equal(url.pathname, "/directions");
   assert.equal(url.searchParams.get("mode"), "walk");

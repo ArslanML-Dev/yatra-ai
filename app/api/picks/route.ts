@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import { api } from "@/lib/server/api";
@@ -36,7 +36,7 @@ function answer({ error, ...rest }: Outcome): Response {
   return Response.json(rest, { headers: NO_STORE });
 }
 
-/** A place Yatra already has that this is probably another entry for. */
+/** A place Yatranama already has that this is probably another entry for. */
 async function alreadyHere(name: string, lat: number, lng: number): Promise<{ name: string; href: string } | null> {
   const [places, picks] = await Promise.all([getPlaceProvider("lucknow").getAllPlaces("lucknow"), listPicks()]);
   const known = [

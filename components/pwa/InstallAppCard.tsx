@@ -6,7 +6,7 @@ import { installStore, isIos, isStandalone, promptInstall, shareApp } from "@/li
 const subscribeNever = () => () => {};
 
 /**
- * Install and share Yatra AI. On the SOS page it explains why: a website
+ * Install and share Yatranama. On the SOS page it explains why: a website
  * only works offline after it has been opened once with signal, so having
  * the app on the home screen keeps SOS ready with no internet.
  */
@@ -30,7 +30,7 @@ export function InstallAppCard({ variant = "sos" }: { variant?: "sos" | "app" })
   if (done && variant === "sos") {
     return (
       <p className="rounded-2xl border border-leaf-600/30 bg-leaf-600/10 p-4 text-sm font-semibold text-leaf-600">
-        Yatra AI is installed. SOS opens from your home screen even with no internet.
+        Yatranama is installed. SOS opens from your home screen even with no internet.
       </p>
     );
   }
@@ -38,11 +38,11 @@ export function InstallAppCard({ variant = "sos" }: { variant?: "sos" | "app" })
   return (
     <section aria-labelledby={`install-${variant}`} className="rounded-2xl border border-sandstone-200 bg-white p-5">
       <h2 id={`install-${variant}`} className="font-display text-h4 text-navy-900">
-        {variant === "sos" ? "Keep SOS on your home screen" : "Get the Yatra AI app"}
+        {variant === "sos" ? "Keep SOS on your home screen" : "Get the Yatranama app"}
       </h2>
       <p className="mt-1 text-sm text-ink-soft">
         {variant === "sos"
-          ? "Install Yatra AI now, while you have signal. This page then opens instantly with no internet, the moment you need it."
+          ? "Install Yatranama now, while you have signal. This page then opens instantly with no internet, the moment you need it."
           : "Free, no app store needed. Works on Android, iPhone, iPad, Windows and Mac, opens full screen and keeps your trip with you."}
       </p>
       <div className="mt-3 flex flex-wrap gap-2">

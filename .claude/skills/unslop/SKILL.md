@@ -10,7 +10,7 @@ metadata:
 
 # Unslop
 
-> Copy for Yatra AI, from https://github.com/heydamir/unslop (CC BY 4.0, Damir Sokolovsky). Changed: the
+> Copy for Yatranama, from https://github.com/heydamir/unslop (CC BY 4.0, Damir Sokolovsky). Changed: the
 > `scripts/` folder, example images and CJK notes are left out, so skip the steps that run a script or make a video.
 
 unslop was created by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), who started the Unslopping series on X. It is licensed under CC BY 4.0, so keep this credit in any copy or adaptation.

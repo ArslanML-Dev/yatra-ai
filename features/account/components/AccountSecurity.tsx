@@ -1,7 +1,7 @@
 "use client";
 
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import { useCallback, useState } from "react";
@@ -122,12 +122,12 @@ function TwoStep({ info, reload }: { info: AccountInfo; reload: () => Promise<vo
   }
 
   if (secret) {
-    const uri = `otpauth://totp/${encodeURIComponent(`Yatra AI:${accountStore.get()?.username ?? "traveller"}`)}?secret=${secret}&issuer=Yatra%20AI`;
+    const uri = `otpauth://totp/${encodeURIComponent(`Yatranama:${accountStore.get()?.username ?? "traveller"}`)}?secret=${secret}&issuer=Yatranama`;
     const modules = qrModules(uri);
     const size = modules.length + 8;
     return (
       <section>
-        <h4 className="text-lg text-navy-900">Add Yatra to your authenticator app</h4>
+        <h4 className="text-lg text-navy-900">Add Yatranama to your authenticator app</h4>
         <p className="mt-1 text-sm text-ink-soft">Scan this with Google Authenticator or a similar app. On this phone, <a href={uri} className="font-semibold text-saffron-600 underline">open the app</a> instead.</p>
         <svg viewBox={`0 0 ${size} ${size}`} role="img" aria-label="QR code for your authenticator app" className="mt-3 w-44 rounded-lg bg-[#fff]" shapeRendering="crispEdges">
           <path d={qrPath(modules)} fill="#0f1730" />

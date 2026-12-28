@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import type { Itinerary } from "@/types/itinerary";
@@ -14,7 +14,7 @@ import { PHASE_REPRESENTATIVE_HOUR } from "@/features/itinerary/engine/day-rhyth
 /**
  * The trip budget, built from the actual stops in the plan: each meal,
  * each ticket, each ride between stops and each night's stay. Every rate
- * here is Yatra's own typical-2026 Lucknow estimate (not live prices),
+ * here is Yatranama's own typical-2026 Lucknow estimate (not live prices),
  * and the screen says so. Pure functions, so the UI can recompute the
  * whole plan on every tap and price "what if" levers the same way.
  */
@@ -339,7 +339,7 @@ export function budgetLevers(params: {
   const levers: BudgetLever[] = [];
 
   if (s.ride === "cab" || s.ride === "auto") {
-    levers.push(priced("ride-smart", "Let Yatra pick each ride", "Metro by stations, walks when short, autos otherwise.", { ...s, ride: "smart" }));
+    levers.push(priced("ride-smart", "Let Yatranama pick each ride", "Metro by stations, walks when short, autos otherwise.", { ...s, ride: "smart" }));
   }
   if (s.ride !== "shared") {
     levers.push(priced("ride-shared", "Ride shared e-rickshaws", "Per-seat fares on short routes; autos for the long hops.", { ...s, ride: "shared" }));

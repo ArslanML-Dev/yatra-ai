@@ -1,4 +1,4 @@
-# System design: how Yatra AI serves many people on free tiers
+# System design: how Yatranama serves many people on free tiers
 
 The short version: almost all the work happens in the traveller's own browser, the server only does the parts that need a secret key, and every one of those parts has a cheap guard in front and a rule-based fallback behind.
 

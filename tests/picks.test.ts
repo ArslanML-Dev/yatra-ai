@@ -56,7 +56,7 @@ test("signed-out visitors can't add, like or read their own list", async () => {
   assert.equal(asked.length, 0);
 });
 
-test("a place Yatra already has is asked about first, then accepted", async () => {
+test("a place Yatranama already has is asked about first, then accepted", async () => {
   answers.picks_add = { id: ID };
   const { getPlaceProvider } = await import("@/lib/providers/provider-registry");
   const [known] = await getPlaceProvider("lucknow").getAllPlaces("lucknow");
@@ -86,7 +86,7 @@ test("a photo still being checked is never cached or shown to others", async () 
   assert.equal((await photo(req("/api/picks/photo?id=nope"))).status, 400);
 });
 
-test("a heart counts only for Yatra's own places and only when signed in", async () => {
+test("a heart counts only for Yatranama's own places and only when signed in", async () => {
   answers.loves_set = true;
   assert.equal((await loves(req("/api/loves", { places: ["bara-imambara", "not-a-place"], on: true }))).status, 204);
   const sent = asked.filter((a) => a.fn === "loves_set");

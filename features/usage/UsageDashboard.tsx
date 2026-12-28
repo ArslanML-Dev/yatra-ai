@@ -1,7 +1,7 @@
 "use client";
 
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import { useCallback, useEffect, useState } from "react";
@@ -100,7 +100,7 @@ export function UsageDashboard() {
   if (typeof state === "string") {
     const text = {
       loading: "Loading the numbers…",
-      "signed-out": "Sign in with the owner's Google account to see how Yatra is being used.",
+      "signed-out": "Sign in with the owner's Google account to see how Yatranama is being used.",
       "not-admin": "This Google account can't open the usage page.",
       down: "The numbers couldn't be loaded. Check your connection and try again.",
     }[state];

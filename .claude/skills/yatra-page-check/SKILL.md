@@ -1,9 +1,9 @@
 ---
 name: yatra-page-check
-description: The check every Yatra AI page passes before a merge - photos, icons, copy, narrator, navigation, phone and desktop. Use after changing any page or feature in this repo.
+description: The check every Yatranama page passes before a merge - photos, icons, copy, narrator, navigation, phone and desktop. Use after changing any page or feature in this repo.
 ---
 
-# Yatra page check
+# Yatranama page check
 
 Load the skill that fits the change, not all of them: `unslop` for looks, `humanizer` for copy, `ui-ux-pro-max` for
 usability, `hallmark` for a redesign, the `gsap-*` skills for scroll movement, `impeccable` for the last pass. Then check:

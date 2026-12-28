@@ -1,11 +1,11 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import Link from "next/link";
 
 const PROMISES = [
-  { title: "Nobody pays to be here", text: "Yatra takes no commission, so no hotel, shop or kebab place is shown higher because it paid." },
+  { title: "Nobody pays to be here", text: "Yatranama takes no commission, so no hotel, shop or kebab place is shown higher because it paid." },
   { title: "Fares are estimates", text: "You see a fair range before you sit in an auto, so you know when a price is too high." },
   { title: "Photos are real", text: "Every place photo names its source. If we have no photo of a place, we say so with a plain tile.", href: "/credits", link: "See photo credits" },
   { title: "Your trips stay with you", text: "Plans and choices are saved on your device. No advertising cookies.", href: "/privacy", link: "Read the privacy page" },

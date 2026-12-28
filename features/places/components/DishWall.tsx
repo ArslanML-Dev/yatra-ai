@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import Link from "next/link";
@@ -8,7 +8,7 @@ import { dishHref } from "@/lib/data/dishes";
 import { Niche } from "@/components/world/Niche";
 import { VegMark } from "./VegMark";
 
-/** Dishes in a wall of arches. Each opens its own page on Yatra: what it is, how to order it, where to eat it. */
+/** Dishes in a wall of arches. Each opens its own page on Yatranama: what it is, how to order it, where to eat it. */
 export function DishWall({ dishes }: { dishes: Dish[] }) {
   return (
     <ul className="niche-wall" data-five>

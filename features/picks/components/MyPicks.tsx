@@ -1,7 +1,7 @@
 "use client";
 
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import Link from "next/link";
@@ -9,7 +9,7 @@ import { HoldButton } from "@/components/ui/HoldButton";
 import { toast } from "@/components/ui/Toasts";
 import { reloadMine, send, useMyPicks } from "../lib/use-picks";
 
-const STATE = { waiting: "Being checked", live: "On Yatra", removed: "Not accepted, so it isn't shown" } as const;
+const STATE = { waiting: "Being checked", live: "On Yatranama", removed: "Not accepted, so it isn't shown" } as const;
 
 /** What this traveller added, and where each one stands. Nothing when they have added none. */
 export function MyPicks() {

@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import { notFound } from "next/navigation";
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: PlacePageProps): Promise<Meta
   const place = await provider.getPlaceById(id);
   if (!place) return {};
   return {
-    title: `${place.name} — Yatra AI`,
+    title: `${place.name} — Yatranama`,
     description: place.description,
   };
 }

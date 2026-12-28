@@ -1,5 +1,5 @@
 # Author: ArslanML-Dev
-# Project: Yatra AI
+# Project: Yatranama
 """Builds public/data/lucknow-places.json: local eateries and craft shops in Lucknow.
 
 The source is the open Overture Maps places set (CDLA-Permissive-2.0, Apache-2.0 and CC0

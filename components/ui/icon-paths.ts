@@ -1,9 +1,9 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 /**
- * Yatra's icons: one line-drawn set on a 24 x 24 grid, each a single SVG
+ * Yatranama's icons: one line-drawn set on a 24 x 24 grid, each a single SVG
  * path, so the same drawing works in React (Icon) and in map pins.
  */
 export const ICON_PATHS = {

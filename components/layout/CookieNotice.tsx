@@ -33,7 +33,7 @@ function readConsent(): "seen" | "unset" {
 }
 
 /**
- * What Yatra keeps, said once, on the first visit. There is one button because
+ * What Yatranama keeps, said once, on the first visit. There is one button because
  * there is nothing optional to refuse: no advertising or tracking is stored,
  * and the daily totals (lib/usage) hold nothing about a person.
  * It stays off the SOS page, where nothing may be in the way.

@@ -1,12 +1,12 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import type { RouteStep } from "./route";
 
 /**
  * Everything turn-by-turn navigation says, as short phrases recorded once in
- * Yatra's voices (scripts/voice/record.py). An instruction is a distance
+ * Yatranama's voices (scripts/voice/record.py). An instruction is a distance
  * phrase followed by a turn phrase, so a few dozen recordings cover any route
  * in India, with no download at the turn and no speech service to run out.
  * Road names can't be recorded in advance; they stay on the screen.

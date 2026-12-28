@@ -13,7 +13,7 @@ const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.ur
 const city = JSON.parse(read("public/data/lucknow-places.json")) as CityData;
 const dishes = getDishes("lucknow");
 
-test("every dish has its own page on Yatra, and real kitchens to eat it at", () => {
+test("every dish has its own page on Yatranama, and real kitchens to eat it at", () => {
   assert.equal(new Set(dishes.map((d) => d.slug)).size, dishes.length);
   const byId = new Map(allLucknowPlaces.map((p) => [p.id, p]));
   for (const d of dishes) {

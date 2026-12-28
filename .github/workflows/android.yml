@@ -67,6 +67,6 @@ jobs:
           cp android/app/build/outputs/apk/release/app-release.apk yatra-ai.apk
           cp android/app/build/outputs/bundle/release/app-release.aab yatra-ai.aab
           gh release create "android-v1.0.${{ github.run_number }}" yatra-ai.apk yatra-ai.aab \
-            --title "Yatra AI for Android 1.0.${{ github.run_number }}" \
+            --title "Yatranama for Android 1.0.${{ github.run_number }}" \
             --notes "Install: download yatra-ai.apk on your Android phone and open it (allow installs from your browser if asked). yatra-ai.aab is the Google Play upload bundle." \
             --latest

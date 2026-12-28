@@ -55,8 +55,8 @@ export const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (nav
 /** Shares the app with the phone's share sheet, or copies the link. */
 export async function shareApp(): Promise<"shared" | "copied" | "failed"> {
   const data = {
-    title: "Yatra AI",
-    text: "Yatra AI: your personalised AI travel companion. Plans, hotels, fair fares and SOS in one app.",
+    title: "Yatranama",
+    text: "Yatranama: your personalised AI travel companion. Plans, hotels, fair fares and SOS in one app.",
     url: window.location.origin,
   };
   try {

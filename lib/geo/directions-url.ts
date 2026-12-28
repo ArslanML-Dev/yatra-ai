@@ -4,7 +4,7 @@ export const SITE_URL = "https://yatra-ai-xi.vercel.app";
 
 const pair = (c: Coordinates) => `${c.lat.toFixed(5)},${c.lng.toFixed(5)}`;
 
-/** Yatra's own directions page: road route on our map, time, fair fares
+/** Yatranama's own directions page: road route on our map, time, fair fares
  * and turn-by-turn steps. Used everywhere instead of a third-party maps
  * app. Without `origin` the page starts from the traveller's location. */
 export function buildDirectionsHref(
@@ -38,5 +38,5 @@ export function parseLatLng(value: string | null | undefined): Coordinates | nul
 }
 
 export function getDirectionsLink(destination: Coordinates, origin?: Coordinates, name?: string): { url: string; label: string } {
-  return { url: buildDirectionsHref(destination, origin, "driving", name), label: "Yatra map" };
+  return { url: buildDirectionsHref(destination, origin, "driving", name), label: "Yatranama map" };
 }

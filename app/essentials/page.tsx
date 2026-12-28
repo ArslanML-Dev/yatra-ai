@@ -1,5 +1,5 @@
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import { Suspense } from "react";
@@ -8,7 +8,7 @@ import { EssentialsExplorer } from "@/features/essentials/components/EssentialsE
 import { EssentialsFromLink } from "@/features/essentials/components/EssentialsFromLink";
 
 export const metadata: Metadata = {
-  title: "Nearby Essentials — Yatra AI",
+  title: "Nearby Essentials — Yatranama",
   description: "Malls, shops, groceries, medical stores, hospitals and gyms within 5 km of you or your hotel."
 };
 

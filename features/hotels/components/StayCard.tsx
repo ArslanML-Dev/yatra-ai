@@ -1,7 +1,7 @@
 "use client";
 
 // Author: ArslanML-Dev
-// Project: Yatra AI
+// Project: Yatranama
 // Created by Arslan Khan.
 
 import { useState } from "react";
@@ -13,7 +13,7 @@ import type { HotelPick } from "../lib/auto-pick";
 const classText = (stars: HotelPick["stars"]) => (stars === null ? "class not listed" : stars === 2 ? "budget stay" : `${stars}-star`);
 
 /**
- * The hotel on the trip. Yatra picks one that fits; the traveller can swap
+ * The hotel on the trip. Yatranama picks one that fits; the traveller can swap
  * it in one tap or say they don't need a hotel.
  */
 export function StayCard({
