@@ -442,6 +442,8 @@ body {
 .yatra-bubble[aria-pressed="true"] { z-index: 1; background: #f2a541; }
 
 /* Live navigation arrow (features/transport/directions/LiveNavigation.tsx). */
+/* While navigating, the map has its own "where am I" and fills the screen already. */
+.yatra-map[data-nav] .maplibregl-ctrl-top-right .maplibregl-ctrl-group:nth-child(n + 2) { display: none; }
 .yatra-nav-arrow { filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.35)); }
 
 /* Opt-in site translation: long words wrap instead of pushing the layout

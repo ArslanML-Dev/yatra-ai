@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { phoneticKey, scoreText } from "@/features/search/fuzzy-match";
 import { searchSite } from "@/features/search/search-index";
 import { buildTrack, locate, nextStep } from "@/features/transport/directions/track";
-import { turnArrow, inDistance } from "@/features/transport/directions/navigation";
+import { signFor } from "@/features/transport/directions/turn-sign";
+import { inDistance } from "@/features/transport/directions/navigation";
 import { parseRoute } from "@/features/transport/directions/route";
 import { hotelClass } from "@/features/hotels/lib/hotel-class";
 import { compareRide, metroFare } from "@/features/transport/lib/metro-fare";
@@ -43,7 +44,7 @@ const route = parseRoute({
 
 test("navigation follows the route and moves to the next turn", () => {
   assert.deepEqual(route.steps[1].at, [80.942, 26.85]);
-  assert.deepEqual(turnArrow(route.steps[1]), { icon: "up", rotate: -90 });
+  assert.equal(signFor(route.steps[1]).head.angle, -90);
   // Before the turn, the left turn is next; right at it, the arrival is next.
   const track = buildTrack(route);
   assert.equal(nextStep(track, locate(track, { lat: 26.85, lng: 80.9405 }, null).along), 1);

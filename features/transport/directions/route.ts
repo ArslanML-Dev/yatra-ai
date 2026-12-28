@@ -18,6 +18,10 @@ export interface RouteStep {
   name?: string;
   /** Which exit to take, at a roundabout. */
   exit?: number;
+  /** How far a roundabout turns you from the way you came in, -180 to 180 degrees (right is positive). */
+  turn?: number;
+  /** Metres driven inside a roundabout before leaving it. */
+  insideM?: number;
 }
 export interface Route {
   km: number;
@@ -31,7 +35,9 @@ export interface Route {
 interface OsrmStep {
   distance: number;
   name?: string;
-  maneuver: { type: string; modifier?: string; exit?: number; location?: [number, number] };
+  maneuver: { type: string; modifier?: string; exit?: number; location?: [number, number]; bearing_before?: number; bearing_after?: number };
+  /** Filled in while parsing, from the step where the roundabout is left. */
+  left?: { bearing?: number; insideM: number };
 }
 
 const ORDINAL = ["", "first", "second", "third", "fourth", "fifth", "sixth"];
@@ -91,12 +97,20 @@ export function parseRoute(body: unknown): Route | null {
   return parseRoutes(body)[0] ?? null;
 }
 
+/** Degrees from one bearing to another, -180 to 180. */
+function turnBetween(before?: number, after?: number): number | undefined {
+  return before === undefined || after === undefined ? undefined : ((after - before + 540) % 360) - 180;
+}
+
 function toRoute(r: OsrmRoute): Route | null {
   if (!r.geometry?.coordinates?.length) return null;
   const kept: OsrmStep[] = [];
   for (const s of r.legs?.[0]?.steps ?? []) {
     const before = kept[kept.length - 1];
-    if (before && isNoise(s)) kept[kept.length - 1] = { ...before, distance: before.distance + s.distance };
+    if (before && isNoise(s)) {
+      const left = s.maneuver.type.startsWith("exit r") ? { bearing: s.maneuver.bearing_after, insideM: before.distance } : before.left;
+      kept[kept.length - 1] = { ...before, distance: before.distance + s.distance, left };
+    }
     else kept.push(s);
   }
   const steps = kept.map((s) => ({
@@ -107,6 +121,7 @@ function toRoute(r: OsrmRoute): Route | null {
     modifier: s.maneuver.modifier,
     name: s.name || undefined,
     exit: s.maneuver.exit,
+    ...(s.left && { insideM: s.left.insideM, turn: turnBetween(s.maneuver.bearing_before, s.left.bearing) }),
   }));
   return { km: Math.round(r.distance / 10) / 100, minutes: Math.max(1, Math.round(r.duration / 60)), line: r.geometry.coordinates, steps, estimated: false };
 }

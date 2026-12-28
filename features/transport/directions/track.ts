@@ -22,6 +22,8 @@ export interface Track {
   cum: Float64Array;
   /** Metres from the start to each step's manoeuvre, ascending. */
   stepAt: number[];
+  /** Metres from the start to where each manoeuvre is over: the way out, for a roundabout. */
+  doneAt: number[];
   total: number;
 }
 
@@ -69,7 +71,8 @@ export function buildTrack(route: Pick<Route, "line" | "steps">): Track {
     planned = here + step.km * 1000;
     return here;
   });
-  return { line, cum, stepAt, total };
+  const doneAt = stepAt.map((m, i) => Math.min(m + (route.steps[i].insideM ?? 0), stepAt[i + 1] ?? total));
+  return { line, cum, stepAt, doneAt, total };
 }
 
 /** Nearest point to `p` on segment i-1..i (flat earth, fine at city scale). */
@@ -121,7 +124,16 @@ export function locate(track: Track, p: Coordinates, last: number | null): Posit
 
 /** Index of the next manoeuvre after `along` metres (never the start). */
 export function nextStep(track: Track, along: number): number {
-  return Math.min(track.stepAt.length - 1, Math.max(1, upperBound(track.stepAt, along + TURN_DONE_M)));
+  return Math.min(track.stepAt.length - 1, Math.max(1, upperBound(track.doneAt, along + TURN_DONE_M)));
+}
+
+/** The piece of the route between two distances from its start, as [lng, lat] points. */
+export function slice(track: Track, from: number, to: number): [number, number][] {
+  const { line, cum, total } = track;
+  const [a, b] = [Math.max(0, from), Math.min(total, to)];
+  if (line.length < 2 || b <= a) return [];
+  const points = [pointAt(track, a), ...line.slice(upperBound(cum, a), upperBound(cum, b)), pointAt(track, b)];
+  return points.map((p) => [p.lng, p.lat]);
 }
 
 export function pointAt(track: Track, along: number): Coordinates {
