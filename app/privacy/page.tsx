@@ -89,6 +89,13 @@ export default function PrivacyPage() {
           </p>
         </Section>
 
+        <Section title="Hearts">
+          <p>
+            The heart on a place saves it for you. While you are signed in it also adds one to that place&rsquo;s count, which
+            everyone can see from five up. Nobody can see that it was you. Take the heart off and the count goes down.
+          </p>
+        </Section>
+
         <Section title="Location">
           <p>
             We ask for your location only when you use a feature that needs it: nearby places, directions, hotels near you

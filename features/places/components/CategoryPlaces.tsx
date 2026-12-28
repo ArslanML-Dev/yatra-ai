@@ -78,7 +78,7 @@ function Dishes({ dishes }: { dishes: LucknowDish[] }) {
 }
 
 /** One line of the menu: what it is, what it is known for, and its photo. */
-function MenuRow({ place }: { place: Place }) {
+function MenuRow({ place, loves }: { place: Place; loves?: number }) {
   return (
     <li className="flex gap-1 border-b border-sandstone-300 py-5 sm:gap-4">
       <Link href={`/place/${place.id}`} className="group flex min-w-0 flex-1 gap-4">
@@ -88,6 +88,7 @@ function MenuRow({ place }: { place: Place }) {
         <span className="min-w-0">
           <span className="block font-display text-[1.4rem] leading-tight text-navy-900 underline-offset-4 group-hover:underline sm:text-2xl">{place.name}</span>
           <span className="mt-1.5 line-clamp-3 text-base leading-snug text-ink">{place.whyVisit ?? place.description}</span>
+          {loves && <span className="mt-1 block text-base text-ink-soft">Loved by {loves}</span>}
         </span>
       </Link>
       <SavedToggle placeId={place.id} placeName={place.name} />
@@ -97,7 +98,7 @@ function MenuRow({ place }: { place: Place }) {
 
 /** A category's hand-picked places. Food is grouped into Veg, Non-veg and
  * Sweets, with the section matching the saved diet first; nothing is hidden. */
-export function CategoryPlaces({ category, places }: { category: PlaceCategory; places: Place[] }) {
+export function CategoryPlaces({ category, places, loves }: { category: PlaceCategory; places: Place[]; loves: Record<string, number> }) {
   const { profile } = useProfile();
   const dietary = profile?.preferences.foodPreferences?.dietary;
 
@@ -105,7 +106,7 @@ export function CategoryPlaces({ category, places }: { category: PlaceCategory; 
     return (
       <div data-list={CATEGORY_WORLD[category]} className="place-list grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-7">
         {places.map((place) => (
-          <PlaceCard key={place.id} place={place} />
+          <PlaceCard key={place.id} place={place} loves={loves[place.id]} />
         ))}
       </div>
     );
@@ -137,7 +138,7 @@ export function CategoryPlaces({ category, places }: { category: PlaceCategory; 
             {curated.length > 0 && (
               <ul className="menu-list">
                 {curated.map((place) => (
-                  <MenuRow key={place.id} place={place} />
+                  <MenuRow key={place.id} place={place} loves={loves[place.id]} />
                 ))}
               </ul>
             )}

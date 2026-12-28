@@ -13,7 +13,7 @@ function shortBestTime(text: string): string {
   return first.length > 34 ? `${first.slice(0, 32).trimEnd()}…` : first;
 }
 
-export function PlaceCard({ place, priority }: { place: Place; priority?: boolean }) {
+export function PlaceCard({ place, priority, loves }: { place: Place; priority?: boolean; loves?: number }) {
   return (
     <div data-reveal className="group relative flex flex-col rounded-2xl bg-white p-3 shadow-soft transition-shadow duration-200 hover:shadow-lift focus-within:shadow-lift">
       <div className="absolute right-3 top-3 z-10 rounded-full bg-white/90 backdrop-blur">
@@ -38,7 +38,7 @@ export function PlaceCard({ place, priority }: { place: Place; priority?: boolea
           )}
           <p className="line-clamp-2 text-base leading-snug text-ink-soft">{place.description}</p>
           <p className="mt-auto pt-2 text-base font-semibold text-navy-900">
-            {[place.estimatedVisitMinutes > 0 && formatMinutes(place.estimatedVisitMinutes), place.bestTime && shortBestTime(place.bestTime)].filter(Boolean).join(" · ")}
+            {[place.estimatedVisitMinutes > 0 && formatMinutes(place.estimatedVisitMinutes), place.bestTime && shortBestTime(place.bestTime), loves && `Loved by ${loves}`].filter(Boolean).join(" · ")}
           </p>
         </div>
       </Link>

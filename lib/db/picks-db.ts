@@ -47,5 +47,12 @@ export const readPick = cache((id: string) => call<PickWithReviews | null>("pick
 const freshList = () => call<Pick[]>("picks_list", {}, 4000);
 const keptList = unstable_cache(freshList, ["picks-list"], { revalidate: 120 });
 
+const keptLoves = unstable_cache(() => call<Record<string, number>>("loves_list", {}, 4000), ["place-loves"], { revalidate: 300 });
+
+/** How many travellers hearted each of Yatra's own places, from five up. Empty when the database can't be reached. */
+export const readLoves = () => keptLoves().catch((): Record<string, number> => ({}));
+
+export const setLoves = (token: string, places: string[], on: boolean) => call<boolean>("loves_set", { p_token: token, p_places: places, p_on: on });
+
 /** Everything on show, at most two minutes old. Null when the database can't be reached, so a page still opens. */
 export const listPicks = () => keptList().catch(() => null);

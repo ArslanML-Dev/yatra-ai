@@ -16,7 +16,7 @@ import { MarketGuide } from "./MarketGuide";
 import { QuieterChoice } from "./QuieterChoice";
 import { AskAboutPlace } from "./AskAboutPlace";
 
-export function PlaceDetail({ place, allPlaces }: { place: Place; allPlaces: Place[] }) {
+export function PlaceDetail({ place, allPlaces, loves }: { place: Place; allPlaces: Place[]; loves?: number }) {
   const world = CATEGORY_WORLD[place.category];
   const { referencePoint } = useTrip();
   // Attribution only — independent of whether PlaceImage is currently able
@@ -47,7 +47,10 @@ export function PlaceDetail({ place, allPlaces }: { place: Place; allPlaces: Pla
       <div className="mx-auto max-w-4xl px-6 py-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <ReferencePointPicker places={allPlaces} />
-          <SavedToggle placeId={place.id} placeName={place.name} />
+          <span className="flex items-center gap-1 text-ink-soft">
+            <SavedToggle placeId={place.id} placeName={place.name} />
+            {loves && <span>Loved by {loves} travellers</span>}
+          </span>
         </div>
         {image && (
           <p className="mt-3 text-xs text-ink-soft">

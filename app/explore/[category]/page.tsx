@@ -10,6 +10,8 @@ import { scenePhotos } from "@/lib/data/select-representative-place";
 import { formatCategoryLabel } from "@/lib/utils/format";
 import { MarketGuide } from "@/features/places/components/MarketGuide";
 import { CategoryPlaces } from "@/features/places/components/CategoryPlaces";
+import { readLoves } from "@/lib/db/picks-db";
+import { lovedFirst } from "@/features/places/loves";
 import { PicksStrip } from "@/features/picks/components/PicksStrip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { CATEGORY_HINDI } from "@/lib/data/category-hindi";
@@ -53,7 +55,8 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   if (!isPlaceCategory(category)) notFound();
 
   const provider = getPlaceProvider("lucknow");
-  const places = await provider.getPlacesByCategory("lucknow", category);
+  const loves = await readLoves();
+  const places = lovedFirst(await provider.getPlacesByCategory("lucknow", category), loves);
   const allPlaces = await provider.getAllPlaces("lucknow");
 
   if (category === "food") {
@@ -61,7 +64,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
       <div className="menu-page">
         <TableAtThisHour places={places} title={formatCategoryLabel(category)} hi={CATEGORY_HINDI[category]} />
         <div className="mx-auto max-w-[90rem] px-4 py-10 sm:px-6 md:py-14">
-          <CategoryPlaces category={category} places={places} />
+          <CategoryPlaces category={category} places={places} loves={loves} />
         </div>
         <PicksStrip kind="food" />
         <Echoes category={category} places={allPlaces} />
@@ -89,7 +92,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
             />
           </div>
         ) : (
-          <CategoryPlaces category={category} places={places} />
+          <CategoryPlaces category={category} places={places} loves={loves} />
         )}
         {category === "shopping" && (
           <section className="mt-14 max-w-2xl">
