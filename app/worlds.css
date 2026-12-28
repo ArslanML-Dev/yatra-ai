@@ -227,18 +227,18 @@
 
 /* The photo on a place card, cut the way its kind of place looks. */
 .cut { position: relative; overflow: hidden; background: var(--color-sandstone-100); }
-[data-tint="heritage"] > .cut { clip-path: url(#scalloped-arch); aspect-ratio: 1 / 1.02; }
+[data-tint="heritage"] > .cut { clip-path: url(#scalloped-arch); aspect-ratio: 5 / 4; }
 [data-tint="food"] > .cut { aspect-ratio: 1; border-radius: 50%; overflow: visible; background: none; }
 .place-card[data-tint="food"] > .cut { width: 76%; margin-inline: auto; }
 [data-tint="food"] > .cut::before { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 14px 22px -10px rgb(60 20 0 / 0.5); background: conic-gradient(from 210deg, #7d3f1d, #f0b88a 12%, #a85a2e 26%, #e9a877 40%, #8a451f 55%, #ffd6b0 68%, #a2562b 82%, #7d3f1d); }
 [data-tint="food"] > .cut > .cut-photo { inset: 5%; border-radius: 50%; }
 [data-tint="food"] > .cut > .cut-photo > span { left: 50%; bottom: 9%; translate: -50%; white-space: nowrap; }
 [data-tint="shopping"] > .cut {
-  aspect-ratio: 1 / 1.02;
+  aspect-ratio: 4 / 3;
   -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 11px) no-repeat, radial-gradient(circle at 50% 0, #000 12px, transparent 12.5px) bottom left / 24px 12px repeat-x;
   mask: linear-gradient(#000 0 0) top / 100% calc(100% - 11px) no-repeat, radial-gradient(circle at 50% 0, #000 12px, transparent 12.5px) bottom left / 24px 12px repeat-x;
 }
-[data-tint="parks"] > .cut { aspect-ratio: 1 / 1.02; border-radius: 72% 10% 72% 10% / 52% 10% 52% 10%; }
+[data-tint="parks"] > .cut { aspect-ratio: 4 / 3; border-radius: 72% 10% 72% 10% / 52% 10% 52% 10%; }
 [data-tint="river"] > .cut {
   aspect-ratio: 3 / 2;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 200' preserveAspectRatio='none'%3E%3Cpath d='M0 0H300V184Q281 200 262 184T225 184 188 184 150 184 112 184 75 184 38 184 0 184Z'/%3E%3C/svg%3E") 0 0 / 100% 100%;

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { SpotMap } from "@/components/ui/SpotMap";
 import type { Place, PlaceCategory } from "@/types/place";
 
 /**
@@ -79,18 +80,15 @@ interface PlaceImageProps {
   className?: string;
   /** "sm" for compact list/slot thumbnails, "lg" for hero/card imagery. */
   iconSize?: "sm" | "lg";
-  /** "light" (default) for white/sandstone card surfaces, "dark" for a
-   * photographic hero band expecting light overlay text. */
-  tone?: "light" | "dark";
 }
 
 /**
  * The single place-image renderer, used everywhere a place photo can
- * appear. Empty `images[]` and a failed load are the same case — both
- * land on the same category-tinted icon fallback, never a broken-image
- * glyph or blank box.
+ * appear. Empty `images[]` and a failed load are the same case: both show
+ * the street map around the place, on a tile in the category's colour, never
+ * a broken-image glyph or a photo of somewhere else.
  */
-export function PlaceImage({ place, sizes, priority, className, iconSize = "lg", tone = "light" }: PlaceImageProps) {
+export function PlaceImage({ place, sizes, priority, className, iconSize = "lg" }: PlaceImageProps) {
   // 0 = first choice (resized thumbnail), 1 = full-size original, 2 = give up.
   const [attempt, setAttempt] = useState(0);
   const image = place.images[0];
@@ -115,9 +113,9 @@ export function PlaceImage({ place, sizes, priority, className, iconSize = "lg",
   }
 
   return (
-    <div className={`no-photo absolute inset-0 flex flex-col items-center gap-3 overflow-hidden px-4 text-center text-white ${CATEGORY_GROUND[place.category]} ${tone === "dark" ? "justify-start pt-6 brightness-75" : "justify-center"}`}>
+    <div className={`no-photo absolute inset-0 flex flex-col items-center gap-3 overflow-hidden px-4 text-center text-white ${CATEGORY_GROUND[place.category]} justify-center`}>
       <span className={`relative ${iconSize === "sm" ? "h-6 w-6" : "h-14 w-14"}`}>{CATEGORY_ICON[place.category]}</span>
-      {iconSize === "lg" && <span className="relative text-sm">No free photo of this place yet</span>}
+      <SpotMap at={place.coordinates} label={place.name} small={iconSize === "sm"} />
     </div>
   );
 }

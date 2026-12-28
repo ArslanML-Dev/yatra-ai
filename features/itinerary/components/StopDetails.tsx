@@ -8,7 +8,9 @@ import { MarketGuide } from "@/features/places/components/MarketGuide";
 import { findsAt } from "@/lib/data/lucknow-finds";
 import { closureOn, WEEKDAYS, weekdayOf } from "@/features/itinerary/trip/closures";
 import { buildDirectionsHref } from "@/lib/geo/directions-url";
-import { olaLink, RAPIDO_LINK, uberLink } from "@/features/transport/lib/ride-links";
+import { RideButtons } from "@/features/transport/components/RideButtons";
+import { ElsewhereLinks } from "@/features/places/components/ElsewhereLinks";
+import { useTrip } from "@/features/itinerary/trip/use-trip";
 import { formatEssentialCategoryLabel } from "@/lib/utils/format";
 
 const ESSENTIALS: EssentialCategory[] = ["atm", "toilet", "pharmacy", "hospital"];
@@ -30,7 +32,10 @@ export function StopDetails({ place, date, previousPlace }: { place: Place; date
   const closure = date ? closureOn(place, date) : null;
   const hours = place.openingHours?.weekdayText.join("; ");
   const price = place.priceRange ? PRICE_LABEL[place.priceRange] : undefined;
-  const link = "rounded-lg border border-navy-900/20 px-3 py-1 text-xs font-medium text-navy-900 transition-colors hover:bg-sandstone-100";
+  const { trip } = useTrip();
+  // The first stop of a day is reached from the hotel.
+  const stay = trip?.accommodationLocation;
+  const from = previousPlace ?? (stay ? { name: stay.label, coordinates: stay.coordinates } : undefined);
 
   async function loadEssentials() {
     // Retry after a failure (reopening the panel), never while loading or after success.
@@ -71,18 +76,12 @@ export function StopDetails({ place, date, previousPlace }: { place: Place; date
         <summary className="cursor-pointer py-2.5 text-sm font-medium text-navy-900">Visit info &amp; rides</summary>
         <p className="mt-1.5">Hours: {hours ?? "not verified"}</p>
         <p>Ticket price: {price ?? "not verified"}</p>
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          <a className={link} target="_blank" rel="noopener noreferrer" href={uberLink(place.coordinates, place.name)}>
-            Uber
-          </a>
-          <a className={link} target="_blank" rel="noopener noreferrer" href={olaLink(place.coordinates, place.name, previousPlace?.coordinates)}>
-            Ola
-          </a>
-          <a className={link} target="_blank" rel="noopener noreferrer" href={RAPIDO_LINK} title="Rapido has no public deep link — enter the drop in the app">
-            Rapido
-          </a>
+        <div className="mt-3">
+          <RideButtons to={place} from={from} />
         </div>
-        <p className="mt-1 text-ink-soft">Links open each service; Rapido needs the drop entered by hand.</p>
+        <div className="mt-4">
+          <ElsewhereLinks place={place} />
+        </div>
         <div className="mt-2">
           <p className="font-medium text-navy-900">Nearby essentials (within {ESSENTIALS_RADIUS_KM} km)</p>
           {essentials.status === "loading" && <p>Looking nearby…</p>}

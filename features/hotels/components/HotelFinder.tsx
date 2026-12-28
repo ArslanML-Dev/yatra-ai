@@ -1,23 +1,22 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import type { Place } from "@/types/place";
-import type { EssentialPOI } from "@/types/essentials";
-import { getEssentialsProvider } from "@/lib/providers/provider-registry";
 import { haversineDistanceKm } from "@/lib/geo/distance";
 import { useTrip } from "@/features/itinerary/trip/use-trip";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { STAY_AREAS, bookingLinks, type StayArea, type StayDates } from "../lib/areas";
+import { STAY_AREAS, bookingLinks, hotelOnGoogle, type StayArea, type StayDates } from "../lib/areas";
 import { stayAsAccommodation, stayStore, type Stay } from "../lib/stay";
-import { CLASS_FILTERS, hotelClass, type HotelClass } from "../lib/hotel-class";
+import { CLASS_FILTERS, classLabel, hotelClass, type HotelClass } from "../lib/hotel-class";
 import type { PlaceCategory } from "@/types/place";
 import wikimediaLoader from "@/lib/images/wikimedia-loader";
+import { formatDay } from "@/lib/utils/format";
 import { Icon } from "@/components/ui/Icon";
 import type { IconName } from "@/components/ui/icon-paths";
 import { MIN_DAYS_FOR_HOTEL } from "../lib/auto-pick";
-import { useHotelPicks } from "../lib/use-hotel-picks";
+import { useHotelPicks, useHotels } from "../lib/use-hotel-picks";
 import { StayCard } from "./StayCard";
 
 /** Headings for the "close to" picker, in order. */
@@ -34,6 +33,9 @@ const MapView = dynamic(() => import("@/features/map/components/MapView").then((
   loading: () => <Skeleton className="h-full w-full" />,
 });
 
+/** How far from its centre a stay area reaches. */
+const AREA_KM = 3;
+
 const fmt = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
 /** Average distance from an area to the places the traveller wants to see. */
@@ -43,8 +45,8 @@ function avgKm(area: StayArea, picks: Place[]): number {
 
 /**
  * Choose where to stay: by area, or by the sights you want to see (we rank
- * areas by distance to them). Real hotels in the chosen area come live from
- * OpenStreetMap; prices for your dates open on booking sites. "Stay here"
+ * areas by distance to them). Hotels come from OpenStreetMap and Overture
+ * Maps; prices for your dates open on booking sites. "Stay here"
  * makes plans start from that hotel.
  */
 export function HotelFinder({ places }: { places: Place[] }) {
@@ -56,8 +58,7 @@ export function HotelFinder({ places }: { places: Place[] }) {
   const [picked, setPicked] = useState<string[]>([]);
   const [areaId, setAreaId] = useState(STAY_AREAS[0].id);
   const [dates, setDates] = useState<StayDates>({});
-  const [hotels, setHotels] = useState<EssentialPOI[]>([]);
-  const [status, setStatus] = useState<"loading" | "ok" | "unreachable">("loading");
+  const list = useHotels();
   const [stars, setStars] = useState<"all" | HotelClass | "unrated">("all");
 
   const stayLabel = trip ? trip.accommodationLocation?.label : stay?.label;
@@ -68,21 +69,6 @@ export function HotelFinder({ places }: { places: Place[] }) {
     [picked],
   );
   const area = STAY_AREAS.find((a) => a.id === areaId) ?? STAY_AREAS[0];
-
-  useEffect(() => {
-    let cancelled = false;
-    const timer = setTimeout(async () => {
-      setStatus("loading");
-      const result = await getEssentialsProvider().findNearby(area.center, ["hotel"], 2);
-      if (cancelled) return;
-      setHotels(result.results.slice(0, 60));
-      setStatus(result.status);
-    }, 200);
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [area]);
 
   function chooseStay(next: Stay) {
     stayStore.set(next);
@@ -98,10 +84,19 @@ export function HotelFinder({ places }: { places: Place[] }) {
     });
   }
 
-  const rated = hotels.map((h) => ({ h, cls: hotelClass(h.name, h.stars, h.kind) }));
-  const shownHotels = rated.filter(({ cls }) => stars === "all" || (stars === "unrated" ? cls.stars === null : cls.stars === stars));
-  const countOf = (id: (typeof CLASS_FILTERS)[number]["id"]) =>
-    id === "all" ? rated.length : rated.filter(({ cls }) => (id === "unrated" ? cls.stars === null : cls.stars === id)).length;
+  const status = !list ? "loading" : list.hotels.length ? "ok" : "unreachable";
+  // Every hotel in the city, nearest to the chosen area first. "All" keeps to the area; a class looks everywhere.
+  const rated = useMemo(
+    () =>
+      (list?.hotels ?? [])
+        .map((h) => ({ h, cls: hotelClass(h.name, h.stars, h.kind), km: haversineDistanceKm(area.center, h.coordinates) }))
+        .sort((x, y) => x.km - y.km),
+    [list, area],
+  );
+  const fits = (id: (typeof CLASS_FILTERS)[number]["id"]) =>
+    rated.filter(({ cls, km }) => (id === "all" ? km <= AREA_KM : id === "unrated" ? cls.stars === null : cls.stars === id));
+  const shownHotels = fits(stars).slice(0, 60);
+  const areaName = area.name.split(" (")[0];
 
   const input = "min-h-12 rounded-xl border border-sandstone-300 bg-ivory px-3 text-ink outline-none focus:border-saffron-500";
 
@@ -206,7 +201,7 @@ export function HotelFinder({ places }: { places: Place[] }) {
       </section>
 
       <section aria-labelledby="hotels-in" className="flex flex-col gap-4">
-        <h3 id="hotels-in" className="font-display text-xl text-navy-900">Hotels in {area.name}</h3>
+        <h3 id="hotels-in" className="font-display text-xl text-navy-900">{stars === "all" ? `Hotels in ${area.name}` : `${CLASS_FILTERS.find((f) => f.id === stars)!.label} hotels in Lucknow, nearest to ${areaName} first`}</h3>
         <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-sandstone-200 bg-white p-4">
           <label className="flex flex-col gap-1 text-sm font-semibold text-ink">
             Check-in
@@ -234,13 +229,14 @@ export function HotelFinder({ places }: { places: Place[] }) {
               onClick={() => setStars(f.id)}
               className={`min-h-11 rounded-lg px-4 text-sm font-semibold ${stars === f.id ? "bg-navy-900 text-ivory" : "bg-sandstone-100 text-ink hover:bg-sandstone-200"}`}
             >
-              {f.label}
-              {status === "ok" && <span className="ml-1 opacity-70">({countOf(f.id)})</span>}
+              {f.id === "all" ? `All in ${areaName}` : f.label}
+              {status === "ok" && <span className="ml-1 opacity-70">({fits(f.id).length})</span>}
             </button>
           ))}
         </div>
         <p className="-mt-2 text-xs text-ink-soft">
-          Stars come from OpenStreetMap where recorded, otherwise the typical class for that hotel chain. Check the official rating on the booking site.
+          {list?.updatedAt && `Last updated ${formatDay(list.updatedAt)}. `}
+          Stars come from map data where recorded, otherwise what that hotel chain usually is. Check the official rating on the booking site.
         </p>
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1.1fr]">
@@ -248,7 +244,7 @@ export function HotelFinder({ places }: { places: Place[] }) {
             {status === "loading" && [0, 1, 2].map((i) => <Skeleton key={i} className="h-20 w-full rounded-xl" />)}
             {status === "unreachable" && (
               <li className="rounded-xl border border-sandstone-200 bg-white p-4 text-sm text-ink-soft">
-                Couldn&rsquo;t load the live hotel list right now. Use the booking links above, or{" "}
+                Couldn&rsquo;t load the hotel list right now. Use the booking links above, or{" "}
                 <button type="button" onClick={() => chooseStay({ label: area.name, coordinates: area.center })} className="font-semibold text-saffron-600 underline">
                   stay in {area.name}
                 </button>
@@ -256,26 +252,21 @@ export function HotelFinder({ places }: { places: Place[] }) {
               </li>
             )}
             {status === "ok" && shownHotels.length === 0 && (
-              <li className="text-sm text-ink-soft">{hotels.length ? "No hotels of this class mapped here. Try another class or area." : "No hotels mapped here yet. Try the booking links above."}</li>
+              <li className="text-sm text-ink-soft">No hotels listed here. Try another class or area.</li>
             )}
             {status === "ok" &&
-              shownHotels.map(({ h, cls }) => (
+              shownHotels.map(({ h, cls, km }) => (
                 <li key={h.id} className="flex items-center justify-between gap-3 rounded-xl border border-sandstone-200 bg-white p-3">
-                  {h.photo ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={h.photo} alt={`Photo of ${h.name}`} loading="lazy" className="h-18 w-18 shrink-0 rounded-lg object-cover" />
-                  ) : (
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-sandstone-100 text-navy-700"><Icon name="bed" className="h-6 w-6" /></span>
-                  )}
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-sandstone-100 text-navy-700"><Icon name="bed" className="h-6 w-6" /></span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-display text-base text-navy-900">{h.name}</span>
+                    <span className="block font-display text-base text-navy-900">{h.name}</span>
                     <span className="text-sm font-semibold text-saffron-600">
-                      {cls.stars ? (cls.stars === 2 ? "Budget" : `${cls.stars}-star`) : "Not rated"}
-                      {cls.basis === "brand" && <span className="font-normal text-ink-soft"> · typical for the brand</span>}
+                      {classLabel(cls.stars)}
+                      {cls.basis === "brand" && <span className="font-normal text-ink-soft"> (usual for the brand)</span>}
                     </span>
-                    <span className="text-sm text-ink-soft">{h.distanceKm.toFixed(1)} km from {area.name.split(" (")[0]} centre</span>
-                    <a href={`https://www.google.com/travel/search?q=${encodeURIComponent(`${h.name} Lucknow`)}`} target="_blank" rel="noopener noreferrer" className="block text-sm font-semibold text-saffron-600 underline-offset-2 hover:underline">
-                      See live price ↗
+                    <span className="block text-sm text-ink-soft">{km.toFixed(1)} km from {areaName}</span>
+                    <a href={hotelOnGoogle(h.name)} target="_blank" rel="noopener noreferrer" className="block text-sm font-semibold text-saffron-600 underline-offset-2 hover:underline">
+                      Today&rsquo;s price and reviews
                     </a>
                   </span>
                   <button
@@ -289,7 +280,7 @@ export function HotelFinder({ places }: { places: Place[] }) {
               ))}
           </ul>
           <div className="h-[60vh] min-h-80 overflow-hidden rounded-2xl border border-sandstone-200">
-            <MapView places={pickedPlaces} center={area.center} essentials={status === "ok" ? shownHotels.map((x) => x.h) : []} radiusKm={2} />
+            <MapView places={pickedPlaces} center={area.center} essentials={shownHotels.map(({ h, km }) => ({ ...h, category: "hotel" as const, distanceKm: km }))} radiusKm={AREA_KM} />
           </div>
         </div>
       </section>

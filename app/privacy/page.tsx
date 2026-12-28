@@ -115,6 +115,11 @@ export default function PrivacyPage() {
             email. If you start live tracking, your position is stored for up to 24 hours so your contacts can follow the
             tracking link, then it is deleted.
           </p>
+          <p>
+            One-tap SOS is optional and only in the Android app. After you say yes, the app keeps your contacts&rsquo; names and
+            numbers on your phone and uses the SMS and location permissions only while an SOS is running, to text those people
+            where you are. It can&rsquo;t read your messages, and the texts go from your SIM, not through our server.
+          </p>
         </Section>
 
         <Section title="AI features">

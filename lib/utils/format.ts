@@ -40,3 +40,8 @@ export function formatEssentialCategoryLabel(category: string): string {
   };
   return labels[category] ?? category;
 }
+
+/** "28 December 2026", on Lucknow's clock. */
+export function formatDay(iso: string): string {
+  return new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
+}

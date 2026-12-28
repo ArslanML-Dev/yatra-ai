@@ -4,6 +4,7 @@ All notable changes to Yatranama, called Yatra AI until 0.26. The format follows
 
 ## Contents
 
+- [0.28.0 - 2026-12-29](#0280---2026-12-29)
 - [0.27.0 - 2026-12-28](#0270---2026-12-28)
 - [0.26.0 - 2026-12-28](#0260---2026-12-28)
 - [0.25.0 - 2026-12-28](#0250---2026-12-28)
@@ -34,6 +35,21 @@ All notable changes to Yatranama, called Yatra AI until 0.26. The format follows
 - [0.3.0 - 2026-12-18](#030---2026-12-18)
 - [0.2.0 - 2026-12-18](#020---2026-12-18)
 - [0.1.0 - 2026-12-17](#010---2026-12-17)
+
+## [0.28.0] - 2026-12-29
+
+### Added
+- One-tap SOS in the Android app: after a three-second countdown it texts your people your location by itself, without internet. There is a home-screen button too. It needs a new download from Get the app.
+- The website's SOS page starts with one big button that writes the text to everyone with your location. A website can't press Send, and the page says so.
+- Choose or change your hotel inside the trip budget: every hotel by class, nearest to your stops, with an estimated price and a link to the day's price and reviews. Type in the real price and the budget uses it.
+- 220 more Lucknow hotels from Overture Maps, the five-star ones among them.
+- Links to a place's reviews on Google Maps and Tripadvisor, and a Swiggy search for places to eat.
+
+### Changed
+- Uber opens with pickup and drop filled in on computers too. Rapido takes no trip from other apps, so its button copies the drop to paste.
+- Place pages show the whole photo at its own shape, and the cards cut less.
+- Places without a free photo show the street map around them. Two got a photo, and Baati Chokha a photo of its dish.
+- The map data is read again every Monday, and hotels and nearby places say when it was last updated.
 
 ## [0.27.0] - 2026-12-28
 

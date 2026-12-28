@@ -16,6 +16,9 @@ import { MarketGuide } from "./MarketGuide";
 import { QuieterChoice } from "./QuieterChoice";
 import { AskAboutPlace } from "./AskAboutPlace";
 import { PlaceSource } from "./PlaceSource";
+import { ElsewhereLinks } from "./ElsewhereLinks";
+import { RideButtons } from "@/features/transport/components/RideButtons";
+import PHOTO_RATIOS from "@/lib/data/photo-ratios.json";
 
 export function PlaceDetail({ place, allPlaces, loves }: { place: Place; allPlaces: Place[]; loves?: number }) {
   const world = CATEGORY_WORLD[place.category];
@@ -23,25 +26,29 @@ export function PlaceDetail({ place, allPlaces, loves }: { place: Place; allPlac
   // Attribution only — independent of whether PlaceImage is currently able
   // to render this photo; the source credit stays valid either way.
   const image = place.images[0];
+  const ratio = (image && (PHOTO_RATIOS as Record<string, number>)[image.url]) || 4 / 3;
   const directions = useDirectionsLink(place.coordinates, referencePoint?.coordinates, place.name);
 
   return (
     <article data-edge={world}>
       <span hidden data-world={world} />
-      <div className="relative h-[52vh] min-h-72 w-full overflow-hidden bg-navy-950">
-        <PlaceImage place={place} sizes="100vw" priority tone="dark" className="object-cover" />
-        <div className="place-edge" aria-hidden="true" />
-      </div>
-      <div className="mx-auto max-w-4xl px-4 sm:px-6">
-        <div className="mt-6">
-          <Link href={`/explore/${place.category}`} className="inline-flex min-h-11 items-center gap-2 text-lg font-semibold text-saffron-600 underline-offset-4 hover:underline">
-            <span lang="hi">{CATEGORY_HINDI[place.category]}</span> {formatCategoryLabel(place.category)}
-          </Link>
-          <h1 className="text-[clamp(2.3rem,8vw,4.2rem)] leading-[1] text-navy-900">{place.name}</h1>
+      {/* The whole photo at its own shape: full width on phones, beside the name on wide screens. */}
+      <div className="mx-auto max-w-6xl lg:grid lg:grid-cols-[1.2fr_1fr] lg:items-center lg:gap-10 lg:px-6 lg:pt-8">
+        <div className="relative max-h-[75vh] w-full overflow-hidden lg:rounded-2xl" style={{ aspectRatio: ratio }}>
+          <PlaceImage place={place} sizes="(min-width: 1024px) 40rem, 100vw" priority />
+          <div className="place-edge lg:hidden" aria-hidden="true" />
         </div>
-        <p className="mt-5 max-w-2xl text-xl leading-snug text-ink">{place.description}</p>
-        <div className="mt-3">
-          <DistanceBadge coordinates={place.coordinates} />
+        <div className="px-4 sm:px-6 lg:px-0">
+          <div className="mt-6 lg:mt-0">
+            <Link href={`/explore/${place.category}`} className="inline-flex min-h-11 items-center gap-2 text-lg font-semibold text-saffron-600 underline-offset-4 hover:underline">
+              <span lang="hi">{CATEGORY_HINDI[place.category]}</span> {formatCategoryLabel(place.category)}
+            </Link>
+            <h1 className="text-[clamp(2.3rem,8vw,4.2rem)] leading-[1] text-navy-900 lg:text-[clamp(2.6rem,4.4vw,4rem)]">{place.name}</h1>
+          </div>
+          <p className="mt-5 max-w-2xl text-xl leading-snug text-ink">{place.description}</p>
+          <div className="mt-3">
+            <DistanceBadge coordinates={place.coordinates} />
+          </div>
         </div>
       </div>
 
@@ -53,11 +60,9 @@ export function PlaceDetail({ place, allPlaces, loves }: { place: Place; allPlac
             {loves && <span>Loved by {loves} travellers</span>}
           </span>
         </div>
-        {image && (
-          <p className="mt-3 text-xs text-ink-soft">
-            {image.dishOnly ? "Photo of the dish, not taken here" : "Photo"}: {image.source}
-          </p>
-        )}
+        <p className="mt-3 text-sm text-ink-soft">
+          {image ? `${image.dishOnly ? "Photo of the dish, not taken here" : "Photo"}: ${image.source}` : "We have no free photo of this place yet, so this is the street map around it."}
+        </p>
       </div>
 
       <div className="mx-auto grid max-w-4xl grid-cols-1 gap-10 px-6 pb-16 sm:grid-cols-3">
@@ -114,6 +119,15 @@ export function PlaceDetail({ place, allPlaces, loves }: { place: Place; allPlac
               </ul>
             </section>
           )}
+
+          <section>
+            <h2 className="font-display text-xl text-navy-900">Book a ride here</h2>
+            <div className="mt-3">
+              <RideButtons to={place} from={referencePoint ? { name: referencePoint.label, coordinates: referencePoint.coordinates } : undefined} />
+            </div>
+          </section>
+
+          <ElsewhereLinks place={place} />
 
           <AskAboutPlace placeId={place.id} placeName={place.name} />
 

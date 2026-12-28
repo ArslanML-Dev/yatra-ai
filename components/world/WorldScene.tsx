@@ -43,7 +43,7 @@ function Windows({ places, shape }: { places: Place[]; shape: "arch" | "plate" |
       {places.slice(0, 3).map((place, i) => (
         <div key={place.id} className={`window window-${shape}`}>
           <div className="window-photo">
-            <PlaceImage place={place} sizes="(min-width: 1024px) 320px, 40vw" priority={i === 0} tone="dark" iconSize="sm" />
+            <PlaceImage place={place} sizes="(min-width: 1024px) 320px, 40vw" priority={i === 0} iconSize="sm" />
           </div>
         </div>
       ))}

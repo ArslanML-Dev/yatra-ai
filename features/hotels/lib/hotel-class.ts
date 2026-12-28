@@ -16,10 +16,11 @@ export interface ClassInfo {
  * site has the official rating, and the card says "typical for the brand".
  */
 const BRANDS: [RegExp, HotelClass][] = [
-  [/\b(taj|vivanta|hyatt|renaissance|marriott|the centrum|novotel|radisson blu|itc|oberoi|leela|jw)\b/i, 5],
-  [/\b(hilton|holiday inn|clarks avadh|park inn|radisson|fairfield|lemon tree|piccadily|crowne|best western plus|ramada|courtyard|golden tulip)\b/i, 4],
-  [/\b(ginger|best western|sapna clarks|clarks inn|omaxe|gemini continental|keys|regenta|the regnant|carlton|hotel savvy|daspalla)\b/i, 3],
-  [/\b(oyo|treebo|fabhotel|zostel|poshtel|hostel|guest house|homestay|inn)\b/i, 2],
+  // Booking brands first: "OYO near Taj" is not a Taj.
+  [/\b(oyo|spot on|collection o|capital o|treebo|fab ?hotel|fabexpress|townhouse|zostel|poshtel|hostel|guest house|homestay)\b/i, 2],
+  [/\b(taj mahal|taj residency|vivanta|hyatt|renaissance|marriott lucknow|jw marriott|the centrum|novotel|radisson blu|itc|oberoi|the leela|clarks avadh|crowne plaza)\b/i, 5],
+  [/\b(hilton|holiday inn|park inn by|radisson|fairfield|lemon tree|the piccadily|piccadily|best western plus|ramada|courtyard|golden tulip|mercure|fortune park|doubletree|lebua)\b/i, 4],
+  [/\b(ginger|best western|surestay|clarks inn|clarks collection|omaxe|gemini continental|keys|regenta|the regnant|carlton|savvy grand|daspalla|hometel|cygnett|comfort hotel)\b/i, 3],
 ];
 
 /** Stars from OSM when recorded, else the typical class for the brand, else unknown. */
@@ -39,3 +40,5 @@ export const CLASS_FILTERS: { id: "all" | HotelClass | "unrated"; label: string 
   { id: 2, label: "Budget" },
   { id: "unrated", label: "Not rated" },
 ];
+
+export const classLabel = (stars: HotelClass | null) => (stars === null ? "Not rated" : stars === 2 ? "Budget stay" : `${stars}-star`);

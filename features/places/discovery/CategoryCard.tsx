@@ -22,7 +22,7 @@ export function CategoryCard({ category, place }: { category: PlaceCategory; pla
   return (
     <Link href={`/explore/${category}`} className="group block">
       <ViewTransition name={`world-${CATEGORY_WORLD[category]}`} share="world-morph" default="none">
-        <Niche>{place && <PlaceImage place={place} sizes="(min-width: 768px) 300px, 45vw" tone="dark" iconSize="sm" />}</Niche>
+        <Niche>{place && <PlaceImage place={place} sizes="(min-width: 768px) 300px, 45vw" iconSize="sm" />}</Niche>
       </ViewTransition>
       <span lang="hi" className="mt-4 block text-lg leading-tight text-saffron-600">{CATEGORY_HINDI[category]}</span>
       <h3 className="mt-1 text-[1.45rem] leading-tight text-navy-900 underline-offset-4 group-hover:underline sm:text-[1.65rem]">{formatCategoryLabel(category)}</h3>

@@ -550,7 +550,15 @@ export const heritagePlaces: Place[] = [
     area: "old-lucknow",
     coordinates: { lat: 26.87506, lng: 80.90754 },
     address: "Husainabad, Lucknow",
-    images: [],
+    images: [
+      {
+        url: "/places/husainabad-picture-gallery.webp",
+        alt: "The red Husainabad Picture Gallery seen across its pond",
+        source: "Wikimedia Commons",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Hussinabad_Picture_Gallery.jpg",
+        license: "CC BY-SA 4.0",
+      },
+    ],
     priceRange: "unknown",
     tags: ["heritage"],
     nearbyIds: ["husainabad-clock-tower", "satkhanda", "chhota-imambara"],
