@@ -43,8 +43,10 @@ tap Allow; shot 3-on
 adb shell input keyevent HOME; sleep 1
 
 echo "3. Cancel sends nothing"
-sos "Medical emergency"; tap Cancel || true; shot 4-cancel; sleep 4
-if [ "$(count)" != 0 ]; then echo "The countdown ended before the tap landed; the emulator is slow."; adb shell content delete --uri content://sms >/dev/null || true; fi
+# Finding a button by its name takes longer than the countdown, so tap where Cancel is on this 1080 px wide screen.
+sos "Medical emergency"; adb shell input tap 540 770; sleep 5; shot 4-cancel
+must grep -q 'No text was sent' <(adb shell uiautomator dump /sdcard/ui.xml >/dev/null; adb shell cat /sdcard/ui.xml)
+must test "$(count)" = 0
 adb shell am force-stop $PKG
 
 echo "4. One press, no other touch: both people get a text with the place"
