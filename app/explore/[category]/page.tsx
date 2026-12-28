@@ -69,7 +69,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 md:py-20">
           <FoodMenu dishes={getDishes("lucknow")} places={places} loves={loves} />
           <section aria-labelledby="city-eats" className="mt-20 md:mt-28">
-            <h2 id="city-eats" className="section-title">Every other kitchen</h2>
+            <h2 id="city-eats" className="section-title">More kitchens across the city</h2>
             <p className="mx-auto mt-3 max-w-xl text-center text-lg text-ink-soft">Small shops, dhabas and tea stalls all over the city. Tap one for the way there.</p>
             <CityList city="lucknow" list="eat" />
           </section>
