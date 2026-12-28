@@ -4,6 +4,8 @@ import { nameLikeness, sameAs } from "@/features/picks/lib/pick";
 import { resetApiGuard } from "@/lib/security/api-guard";
 import { GET as photo } from "@/app/api/picks/photo/route";
 import { GET as mine, POST as picks } from "@/app/api/picks/route";
+import { POST as loves } from "@/app/api/loves/route";
+import { lovedFirst } from "@/features/places/loves";
 
 const ID = "11111111-1111-4111-8111-111111111111";
 const COOKIE = `__Host-yatra=${"ab".repeat(32)}`;
@@ -82,4 +84,18 @@ test("a photo still being checked is never cached or shown to others", async () 
   const own = await photo(req(`/api/picks/photo?id=${ID}&mine=1`));
   assert.equal(own.headers.get("cache-control"), "private, no-store");
   assert.equal((await photo(req("/api/picks/photo?id=nope"))).status, 400);
+});
+
+test("a heart counts only for Yatra's own places and only when signed in", async () => {
+  answers.loves_set = true;
+  assert.equal((await loves(req("/api/loves", { places: ["bara-imambara", "not-a-place"], on: true }))).status, 204);
+  const sent = asked.filter((a) => a.fn === "loves_set");
+  assert.deepEqual(sent.map((a) => a.args.p_places), [["bara-imambara"]]);
+  await loves(req("/api/loves", { places: ["bara-imambara"], on: true }, ""));
+  assert.equal(asked.filter((a) => a.fn === "loves_set").length, 1);
+});
+
+test("most loved places come first and the rest keep their order", () => {
+  const ids = lovedFirst([{ id: "a" }, { id: "b" }, { id: "c" }, { id: "d" }], { c: 9, d: 5 }).map((p) => p.id);
+  assert.deepEqual(ids, ["c", "d", "a", "b"]);
 });

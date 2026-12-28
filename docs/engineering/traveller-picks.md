@@ -36,6 +36,11 @@ Each pick stores its city, worked out from the pin, and the city stores its stat
 `traveller_pick_cities` with its name, state and edges, and pass its id to `PicksStrip` on that city's pages. The add
 page's map and the "Is it this one?" check still start from Lucknow's own guide.
 
+## Hearts on Yatra's own places
+
+The heart that saves a place is also its star: signed in, it counts once per account (`place_loves`). No second button was
+added. A count shows only from five, so a new place never looks unwanted, and the most loved come first in each category.
+
 ## Known gaps
 
 - Nobody is told when a pick is waiting: the owner has to open `/admin`.

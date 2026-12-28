@@ -4,6 +4,7 @@
 
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { readLoves } from "@/lib/db/picks-db";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { PlaceDetail } from "@/features/places/components/PlaceDetail";
 import { NearbySuggestions } from "@/features/places/components/NearbySuggestions";
@@ -42,7 +43,7 @@ export default async function PlacePage({ params }: PlacePageProps) {
 
   return (
     <div>
-      <PlaceDetail place={place} allPlaces={allPlaces} />
+      <PlaceDetail place={place} allPlaces={allPlaces} loves={(await readLoves())[place.id]} />
       <div className="mx-auto max-w-4xl px-6 pb-16">
         <NearbySuggestions
           origin={place}

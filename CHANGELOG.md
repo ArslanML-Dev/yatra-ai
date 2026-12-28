@@ -39,6 +39,7 @@ All notable changes to Yatra AI. The format follows [Keep a Changelog](https://k
 - One like and one review per account, never for your own pick. Likes count towards the listings only from accounts with Google or a confirmed email, at least a day old.
 - Reports: three hide an entry until the owner has looked.
 - Hidden photo details, such as the location, are removed on the phone. The database refuses photos that still have them, and words with links or phone numbers.
+- Hearts count: when you are signed in, saving a place also adds one to its public count. From five up a place says "Loved by 12", and the most loved come first in each category.
 - Signing in from a page now brings you back to that page.
 
 ## [0.23.0] - 2026-12-28
