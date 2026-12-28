@@ -2,7 +2,7 @@
 # Project: Yatra AI
 """Records hero.html as docs/assets/hero.webp, a still (hero.jpg) and the social preview.
 
-    npm i --no-save @fontsource/marcellus
+    npm i --no-save @fontsource/cormorant-garamond
     pip install playwright pillow && playwright install chromium
     python scripts/readme/hero.py "Yatra AI"
 
