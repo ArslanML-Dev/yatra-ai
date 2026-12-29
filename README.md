@@ -9,6 +9,7 @@
 
 <p align="center">
   <b><a href="https://yatra-ai-xi.vercel.app">Open the app</a></b> &nbsp;·&nbsp;
+  <a href="https://yatra-ai-xi.vercel.app/app">Android app</a> &nbsp;·&nbsp;
   <a href="docs/product/features.md">Features</a> &nbsp;·&nbsp;
   <a href="docs/engineering/architecture.md">Architecture</a> &nbsp;·&nbsp;
   <a href="docs/README.md">All docs</a> &nbsp;·&nbsp;
