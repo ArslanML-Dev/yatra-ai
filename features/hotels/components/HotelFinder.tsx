@@ -127,8 +127,11 @@ export function HotelFinder({ places }: { places: Place[] }) {
       )}
 
       <h2 className="font-display text-h3 text-navy-900">Or choose one yourself</h2>
-      <details className="rounded-2xl border border-sandstone-200 bg-white p-4">
-        <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-navy-900">Sort areas by the places I want to see</summary>
+      <details className="group rounded-2xl border border-sandstone-200 bg-white p-4">
+        <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 font-semibold text-navy-900">
+          Sort areas by the places I want to see
+          <span aria-hidden="true" className="mr-1 h-2.5 w-2.5 shrink-0 rotate-45 border-b-2 border-r-2 border-current transition-transform group-open:-rotate-[135deg]" />
+        </summary>
         <p className="mt-1 text-ink-soft">Tap the places you plan to visit. We&rsquo;ll suggest the best area.</p>
         <div className="mt-4 flex flex-col gap-5">
           {SIGHT_GROUPS.map((g) => {

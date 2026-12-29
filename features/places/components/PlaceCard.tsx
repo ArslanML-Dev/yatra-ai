@@ -9,8 +9,11 @@ import { SavedToggle } from "./SavedToggle";
 
 /** "Evening; a musical fountain show..." -> "Evening": the card shows the gist, the page has the rest. */
 function shortBestTime(text: string): string {
-  const first = text.split(/[;,(]/)[0].trim();
-  return first.length > 34 ? `${first.slice(0, 32).trimEnd()}…` : first;
+  const first = text.split(/[;,(]|\. /)[0].trim();
+  if (first.length <= 34) return first;
+  // Too long for the card: drop the reason, then the second choice. Never half a word.
+  const time = first.split(" for ")[0];
+  return time.length > 34 ? time.split(/ (?:or|into) /)[0] : time;
 }
 
 export function PlaceCard({ place, priority, loves }: { place: Place; priority?: boolean; loves?: number }) {

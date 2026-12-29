@@ -87,7 +87,7 @@ export default async function TransportPage() {
       <WorldHead world="travel" title="Arrive easy, ride fair" hi="सवारी और किराया" view="/lucknow/view-hazratganj.webp">
         How to reach Lucknow, the best way to move around once you&rsquo;re here, and what a ride should really cost, so nobody overcharges you.
       </WorldHead>
-      <div className="mx-auto max-w-5xl px-6 py-8 md:py-14">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 py-8 md:py-14">
 
         <div>
           <MetroCompare />

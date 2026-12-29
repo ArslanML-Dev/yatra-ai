@@ -44,8 +44,8 @@ export default async function MetroPage() {
   return (
     <div>
       <span hidden data-world="travel" />
-      <section className="relative overflow-hidden bg-navy-950 px-6 py-14 text-ivory md:py-20">
-        <div className="relative mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-2">
+      <section className="relative overflow-hidden bg-navy-950 px-4 py-14 sm:px-6 text-ivory md:py-20">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-10 md:grid-cols-2">
           <div>
             <p className="text-sm font-semibold text-gold-400">
               <span lang="hi" className="font-display text-lg normal-case tracking-normal text-[#ffe27a]">लखनऊ मेट्रो</span> · Metro tours
@@ -67,11 +67,11 @@ export default async function MetroPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-6 pt-10">
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 pt-10">
         <MetroCompare />
       </section>
 
-      <section className="mx-auto max-w-6xl px-6 py-14">
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 py-14">
         <h2 className="font-display text-[clamp(1.8rem,6vw,2.6rem)] text-navy-900">Every station, at a glance</h2>
         <p className="mt-2 max-w-2xl text-ink-soft">
           All {guide.length} Red Line stations: what you can walk to, what&rsquo;s a short ride away, fares and directions.
@@ -92,7 +92,7 @@ export default async function MetroPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-6 pb-14">
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 pb-14">
         <h2 className="font-display text-[clamp(1.8rem,6vw,2.6rem)] text-navy-900">Walks from the station</h2>
         <p className="mt-2 max-w-2xl text-ink-soft">
           Each walk starts and ends at the station and links every place in our guide within 1.5 km of it, nearest first.

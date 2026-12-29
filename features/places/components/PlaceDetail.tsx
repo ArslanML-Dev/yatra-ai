@@ -33,7 +33,7 @@ export function PlaceDetail({ place, allPlaces, loves }: { place: Place; allPlac
     <article data-edge={world}>
       <span hidden data-world={world} />
       {/* The whole photo at its own shape: full width on phones, beside the name on wide screens. */}
-      <div className="mx-auto max-w-6xl lg:grid lg:grid-cols-[1.2fr_1fr] lg:items-center lg:gap-10 lg:px-6 lg:pt-8">
+      <div className="mx-auto max-w-7xl lg:grid lg:grid-cols-[1.2fr_1fr] lg:items-center lg:gap-10 lg:px-6 lg:pt-8">
         <div className="relative max-h-[75vh] w-full overflow-hidden lg:rounded-2xl" style={{ aspectRatio: ratio }}>
           <PlaceImage place={place} sizes="(min-width: 1024px) 40rem, 100vw" priority />
           <div className="place-edge lg:hidden" aria-hidden="true" />
@@ -52,7 +52,7 @@ export function PlaceDetail({ place, allPlaces, loves }: { place: Place; allPlac
         </div>
       </div>
 
-      <div className="mx-auto max-w-4xl px-6 py-8">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <ReferencePointPicker places={allPlaces} />
           <span className="flex items-center gap-1 text-ink-soft">
@@ -65,7 +65,7 @@ export function PlaceDetail({ place, allPlaces, loves }: { place: Place; allPlac
         </p>
       </div>
 
-      <div className="mx-auto grid max-w-4xl grid-cols-1 gap-10 px-6 pb-16 sm:grid-cols-3">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 pb-16 sm:px-6 sm:grid-cols-3">
         <div className="sm:col-span-2 flex flex-col gap-8">
           <section>
             <h2 className="font-display text-xl text-navy-900">Why visit</h2>
