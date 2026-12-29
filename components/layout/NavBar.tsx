@@ -41,7 +41,7 @@ export function NavBar() {
             const on = s.id === current;
             const tone = s.id === "sos" ? "text-gulabi-500 hover:bg-sandstone-100" : on ? "text-saffron-600 shadow-[inset_0_-3px_0_var(--color-saffron-600)]" : onSky ? "text-ink" : "text-ink-soft hover:text-ink";
             return (
-              <Link key={s.id} href={s.pages[0].href} aria-current={on ? "true" : undefined} className={`flex min-h-11 items-center rounded-lg px-4 ${tone}`}>
+              <Link key={s.id} href={s.pages[0].href} aria-current={on ? "true" : undefined} className={`flex min-h-11 items-center rounded-lg px-3 xl:px-4 ${tone}`}>
                 {s.label}
               </Link>
             );
