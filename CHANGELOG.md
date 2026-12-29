@@ -4,6 +4,7 @@ All notable changes to Yatranama, called Yatra AI until 0.26. The format follows
 
 ## Contents
 
+- [0.31.0 - 2026-12-29](#0310---2026-12-29)
 - [0.30.0 - 2026-12-29](#0300---2026-12-29)
 - [0.29.0 - 2026-12-29](#0290---2026-12-29)
 - [0.28.0 - 2026-12-29](#0280---2026-12-29)
@@ -37,6 +38,14 @@ All notable changes to Yatranama, called Yatra AI until 0.26. The format follows
 - [0.3.0 - 2026-12-18](#030---2026-12-18)
 - [0.2.0 - 2026-12-18](#020---2026-12-18)
 - [0.1.0 - 2026-12-17](#010---2026-12-17)
+
+## [0.31.0] - 2026-12-29
+
+### Added
+- Odia, the 17th language, for voices, navigation and site text. Its directions were written by AI and are marked as not yet checked by a speaker. There is no recorded voice for it.
+
+### Changed
+- The site's own text is translated once per language and kept for everyone, instead of once per visitor. Text a visitor typed is translated separately and is not shared.
 
 ## [0.30.0] - 2026-12-29
 

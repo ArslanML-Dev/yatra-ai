@@ -24,6 +24,7 @@ export const LANGUAGES: AppLanguage[] = [
   { code: "te-IN", name: "Telugu", native: "తెలుగు" },
   { code: "kn-IN", name: "Kannada", native: "ಕನ್ನಡ" },
   { code: "ml-IN", name: "Malayalam", native: "മലയാളം" },
+  { code: "or-IN", name: "Odia", native: "ଓଡ଼ିଆ" },
   { code: "fr-FR", name: "French", native: "Français" },
   { code: "de-DE", name: "German", native: "Deutsch" },
   { code: "es-ES", name: "Spanish", native: "Español" },
