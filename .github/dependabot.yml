@@ -8,14 +8,9 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
-    # Big jumps are done by hand: the types follow the Node version in CI,
-    # and Next.js decides which ESLint and TypeScript it supports.
+    # Major versions can change how the app looks or builds, so they are done by hand.
     ignore:
-      - dependency-name: "@types/node"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: eslint
-        update-types: ["version-update:semver-major"]
-      - dependency-name: typescript
+      - dependency-name: "*"
         update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
