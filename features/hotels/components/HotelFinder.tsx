@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import type { Place } from "@/types/place";
 import { haversineDistanceKm } from "@/lib/geo/distance";
+import { tripDayDate } from "@/features/itinerary/trip/auto-checks";
 import { useTrip } from "@/features/itinerary/trip/use-trip";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { STAY_AREAS, bookingLinks, hotelOnGoogle, type StayArea, type StayDates } from "../lib/areas";
@@ -13,6 +14,7 @@ import { CLASS_FILTERS, classLabel, hotelClass, type HotelClass } from "../lib/h
 import type { PlaceCategory } from "@/types/place";
 import wikimediaLoader from "@/lib/images/wikimedia-loader";
 import { formatDay } from "@/lib/utils/format";
+import { toast } from "@/components/ui/Toasts";
 import { Icon } from "@/components/ui/Icon";
 import type { IconName } from "@/components/ui/icon-paths";
 import { MIN_DAYS_FOR_HOTEL } from "../lib/auto-pick";
@@ -57,10 +59,14 @@ export function HotelFinder({ places }: { places: Place[] }) {
   const picks = useHotelPicks(trip?.itinerary, placesById);
   const [picked, setPicked] = useState<string[]>([]);
   const [areaId, setAreaId] = useState(STAY_AREAS[0].id);
-  const [dates, setDates] = useState<StayDates>({});
+  const [typed, setDates] = useState<StayDates>({});
   const list = useHotels();
   const [stars, setStars] = useState<"all" | HotelClass | "unrated">("all");
 
+  // The trip already says when it starts and ends, so nobody types those dates again.
+  const dates: StayDates = trip?.startDate
+    ? { checkin: trip.startDate, checkout: tripDayDate(trip.startDate, Math.max(2, trip.itinerary.days.length)), ...typed }
+    : typed;
   const stayLabel = trip ? trip.accommodationLocation?.label : stay?.label;
   const pickedPlaces = sights.filter((s) => picked.includes(s.id));
   const ranked = useMemo(
@@ -73,6 +79,7 @@ export function HotelFinder({ places }: { places: Place[] }) {
   function chooseStay(next: Stay) {
     stayStore.set(next);
     if (trip) setAccommodationLocation(stayAsAccommodation(next));
+    toast(trip ? `${next.label} is your hotel now. Your trip and budget are updated.` : `${next.label} is saved. Your next plan starts from here.`);
   }
 
   function togglePick(id: string) {
@@ -107,7 +114,7 @@ export function HotelFinder({ places }: { places: Place[] }) {
           stay={trip.accommodationLocation}
           picks={picks}
           noHotel={Boolean(trip.noHotel)}
-          onChoose={(p) => chooseStay({ label: p.hotel.name, coordinates: p.hotel.coordinates })}
+          onChoose={(h) => chooseStay({ label: h.name, coordinates: h.coordinates })}
           onNone={() => setAccommodationLocation(null)}
         />
       )}
@@ -179,7 +186,11 @@ export function HotelFinder({ places }: { places: Place[] }) {
             <button
               key={a.id}
               type="button"
-              onClick={() => setAreaId(a.id)}
+              onClick={() => {
+                setAreaId(a.id);
+                // The areas fill a phone screen; go straight to the hotels in the one tapped.
+                document.getElementById("all-hotels")?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
               aria-pressed={a.id === areaId}
               className={`flex flex-col rounded-2xl border-2 p-5 text-left transition-colors ${a.id === areaId ? "border-saffron-500 bg-white shadow-soft" : "border-sandstone-200 bg-white hover:border-saffron-300"}`}
             >
@@ -203,7 +214,7 @@ export function HotelFinder({ places }: { places: Place[] }) {
         <p className="mt-2 text-xs text-ink-soft">Typical per-night prices estimated by Yatranama. Check live prices for your dates below.</p>
       </section>
 
-      <section aria-labelledby="hotels-in" className="flex flex-col gap-4">
+      <section id="all-hotels" aria-labelledby="hotels-in" className="flex scroll-mt-24 flex-col gap-4">
         <h3 id="hotels-in" className="font-display text-xl text-navy-900">{stars === "all" ? `Hotels in ${area.name}` : `${CLASS_FILTERS.find((f) => f.id === stars)!.label} hotels in Lucknow, nearest to ${areaName} first`}</h3>
         <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-sandstone-200 bg-white p-4">
           <label className="flex flex-col gap-1 text-sm font-semibold text-ink">

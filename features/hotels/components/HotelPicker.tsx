@@ -17,12 +17,14 @@ type Filter = (typeof CLASS_FILTERS)[number]["id"];
 const STEP = 6;
 
 /** Every Lucknow hotel by class, nearest to the trip's stops first. */
-export function HotelPicker({ list, stops, chosen, priceOf, onChoose }: {
+export function HotelPicker({ list, stops, chosen, priceOf, totalWith, onChoose }: {
   list: HotelList | null;
   stops: Coordinates[];
   chosen?: string;
   /** Our estimate for one night, or null when we have nothing to go by. */
   priceOf: (hotel: HotelOption, stars: HotelClass | null) => number | null;
+  /** The whole trip's total with this hotel, shown before it is chosen. */
+  totalWith?: (hotel: HotelOption, stars: HotelClass | null) => number;
   onChoose: (hotel: HotelOption) => void;
 }) {
   const [filter, setFilter] = useState<Filter>("all");
@@ -45,7 +47,7 @@ export function HotelPicker({ list, stops, chosen, priceOf, onChoose }: {
 
   return (
     <div className="mt-4">
-      <div role="group" aria-label="Hotel class" className="flex flex-wrap gap-2">
+      <div role="group" aria-label="Hotel class" className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
         {CLASS_FILTERS.map((f) => (
           <button
             key={String(f.id)}
@@ -88,6 +90,7 @@ export function HotelPicker({ list, stops, chosen, priceOf, onChoose }: {
                   {km !== null && `, ${km.toFixed(1)} km from your stops`}
                 </p>
                 {price !== null && <p className="text-ink">About {formatRupees(price)} a night, our estimate</p>}
+                {totalWith && !mine && <p className="text-ink">Trip total becomes <span className="font-semibold text-navy-900">{formatRupees(totalWith(hotel, stars))}</span></p>}
                 <a href={hotelOnGoogle(hotel.name)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-semibold text-saffron-600 underline underline-offset-4">
                   Today&rsquo;s price and reviews
                 </a>
@@ -113,7 +116,7 @@ export function HotelPicker({ list, stops, chosen, priceOf, onChoose }: {
       )}
       <p className="mt-3 text-sm text-ink-soft">
         {list.updatedAt && `Hotel list last updated ${formatDay(list.updatedAt)}. `}
-        Stars come from map data, or from what the brand usually is. Google shows the price for your dates. Enter it below and the budget uses it.
+        Stars come from map data, or from what the brand usually is. Google shows the price for your dates.{totalWith && " Once you choose a hotel, you can enter that price and the budget uses it."}
       </p>
     </div>
   );

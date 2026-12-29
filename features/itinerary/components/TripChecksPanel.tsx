@@ -40,7 +40,7 @@ export function TripChecksPanel({ places, conditions }: { places: Place[]; condi
         Trip check
       </h2>
       <p className="mt-1 text-body-sm text-ink-soft">
-        {status === "no-date" && "Set your start date above to also check the weather and closures. "}
+        {status === "no-date" && "Pick your start date to also check the weather and closures. "}
         {status === "loading" && "Checking the forecast… "}
         {status === "unavailable" && "The weather forecast couldn't be loaded right now. "}
         {status === "out-of-range" && "Your dates are beyond the 16-day forecast; weather will be checked closer to the trip. "}

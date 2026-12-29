@@ -4,7 +4,8 @@
 // Project: Yatranama
 // Created by Arslan Khan.
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
 import type { Itinerary } from "@/types/itinerary";
 import type { Place } from "@/types/place";
 import { useTrip } from "@/features/itinerary/trip/use-trip";
@@ -12,16 +13,15 @@ import { postAi } from "@/lib/ai/client";
 import { createLocalStore } from "@/lib/utils/local-store";
 import { formatRupees } from "@/lib/utils/format";
 import { STAY_AREAS } from "@/features/hotels/lib/areas";
-import { stopCoordinates } from "@/features/hotels/lib/auto-pick";
-import { classLabel, hotelClass } from "@/features/hotels/lib/hotel-class";
+import { stopCoordinates, type HotelOption } from "@/features/hotels/lib/auto-pick";
+import { classLabel, hotelClass, type HotelClass } from "@/features/hotels/lib/hotel-class";
 import { useHotels } from "@/features/hotels/lib/use-hotel-picks";
 import { HotelPicker } from "@/features/hotels/components/HotelPicker";
 import type { Swap } from "@/features/itinerary/trip/cheaper-swaps";
 import {
   buildBudgetPlan,
   budgetLevers,
-  classRate,
-  nearestArea,
+  hotelRate,
   CATEGORY_LABEL,
   COST_CATEGORIES,
   defaultSettings,
@@ -111,6 +111,8 @@ export function BudgetPlanner({ itinerary, placesById }: { itinerary: Itinerary;
   const levers = useMemo(() => budgetLevers({ itinerary, placesById, plan, stayAt, hotel }), [itinerary, placesById, plan, stayAt, hotel]);
   const realPrice = hotel && settings.roomPrice?.hotel === hotel.name ? settings.roomPrice.amount : null;
   const [choosing, setChoosing] = useState(false);
+  const stayRef = useRef<HTMLElement>(null);
+  const changeRef = useRef<HTMLButtonElement>(null);
   const [view, setView] = useState<View>("trip");
   const [openDay, setOpenDay] = useState<number | null>(null);
   const [swaps, setSwaps] = useState<Swap[] | null>(null);
@@ -119,6 +121,29 @@ export function BudgetPlanner({ itinerary, placesById }: { itinerary: Itinerary;
   const over = plan.remaining !== null && plan.remaining < 0;
   const scale = Math.max(plan.total, settings.budget ?? 0, 1);
   const verifiedLines = plan.days.flatMap((d) => d.lines).filter((l) => l.verified).length;
+
+  /** The budget settings once another hotel is on the trip. */
+  const settingsWithNewHotel: BudgetSettings = { ...settings, roomPrice: null, nights: settings.nights || Math.max(1, itinerary.days.length - 1), stayBooked: false };
+  const totalWith = (h: HotelOption, stars: HotelClass | null) =>
+    buildBudgetPlan({ itinerary, placesById, settings: settingsWithNewHotel, stayAt: h.coordinates, hotel: { name: h.name, stars } }).total;
+
+  function chooseHotel(h: HotelOption) {
+    const before = trip?.accommodationLocation;
+    setAccommodationLocation({ label: h.name, coordinates: h.coordinates, source: "user-stated", capturedAt: new Date().toISOString() });
+    update(settingsWithNewHotel);
+    // The list is long: close it first, then bring the chosen hotel back into view.
+    flushSync(() => setChoosing(false));
+    changeRef.current?.focus({ preventScroll: true });
+    stayRef.current?.scrollIntoView({ behavior: "instant", block: "nearest" });
+    toast(`${h.name} is your hotel now. The budget is updated.`, {
+      undo: before
+        ? () => {
+            setAccommodationLocation(before);
+            update(settings);
+          }
+        : undefined,
+    });
+  }
 
   async function findSwaps() {
     setLoadingSwaps(true);
@@ -168,18 +193,18 @@ export function BudgetPlanner({ itinerary, placesById }: { itinerary: Itinerary;
         </div>
       </div>
 
-      {/* The live total against the budget. */}
-      <div className="mt-5">
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <p className="font-display text-4xl text-navy-900" aria-live="polite">
-            {formatRupees(plan.total)}
-          </p>
-          {plan.remaining !== null && (
-            <span className={`rounded-lg px-3 py-1 text-sm font-semibold ${over ? "bg-red-700/10 text-red-700" : "bg-leaf-600/10 text-leaf-600"}`}>
-              {over ? `${formatRupees(-plan.remaining)} over` : `${formatRupees(plan.remaining)} left`}
-            </span>
-          )}
-        </div>
+      {/* The live total against the budget. It stays in sight while anything further down changes it. */}
+      <div className="sticky top-(--bar,4.5rem) z-10 -mx-5 mt-5 flex flex-wrap items-center justify-between gap-2 bg-white px-5 py-2 shadow-[0_-1rem_0_var(--color-white)] sm:-mx-6 sm:px-6">
+        <p className="font-display text-4xl text-navy-900" aria-live="polite">
+          {formatRupees(plan.total)}
+        </p>
+        {plan.remaining !== null && (
+          <span className={`rounded-lg px-3 py-1 text-sm font-semibold ${over ? "bg-red-700/10 text-red-700" : "bg-leaf-600/10 text-leaf-600"}`}>
+            {over ? `${formatRupees(-plan.remaining)} over` : `${formatRupees(plan.remaining)} left`}
+          </span>
+        )}
+      </div>
+      <div>
         <p className="mt-1 flex flex-wrap gap-x-4 text-sm text-ink-soft">
           <span>{formatRupees(plan.perPerson)} / person</span>
           <span>{formatRupees(plan.perDay)} / day</span>
@@ -208,10 +233,8 @@ export function BudgetPlanner({ itinerary, placesById }: { itinerary: Itinerary;
         </ul>
       </div>
 
-      <StopRoutes itinerary={itinerary} placesById={placesById} />
-
       {/* The hotel: choose or change it here, and its class sets the room price. */}
-      <section aria-labelledby="budget-stay" className="mt-5 rounded-xl bg-sandstone-100/60 p-4">
+      <section ref={stayRef} aria-labelledby="budget-stay" className="mt-5 scroll-mt-40 rounded-xl bg-sandstone-100/60 p-4">
         <h3 id="budget-stay" className="font-display text-xl text-navy-900">Your hotel</h3>
         <p className="mt-1 font-semibold text-navy-900" translate="no">{hotel ? hotel.name : "No hotel chosen yet"}</p>
         <p className="text-ink-soft">
@@ -222,7 +245,7 @@ export function BudgetPlanner({ itinerary, placesById }: { itinerary: Itinerary;
               ? "Already booked, so it isn't added to the total."
               : `${plan.rooms} room${plan.rooms > 1 ? "s" : ""} × ${settings.nights} night${settings.nights > 1 ? "s" : ""}, about ${formatRupees(plan.nightly)} a room each night${realPrice ? " (the price you entered)" : " (our estimate)"}.`}
         </p>
-        <button type="button" aria-expanded={choosing} onClick={() => setChoosing((v) => !v)} className="mt-3 min-h-11 rounded-lg bg-navy-900 px-5 font-semibold text-ivory hover:bg-navy-800">
+        <button ref={changeRef} type="button" aria-expanded={choosing} onClick={() => setChoosing((v) => !v)} className="mt-3 min-h-11 rounded-lg bg-navy-900 px-5 font-semibold text-ivory hover:bg-navy-800">
           {choosing ? "Close the list" : hotel ? "Change hotel" : "Choose a hotel"}
         </button>
         {choosing && (
@@ -230,13 +253,9 @@ export function BudgetPlanner({ itinerary, placesById }: { itinerary: Itinerary;
             list={hotels}
             stops={stops}
             chosen={hotel?.name}
-            priceOf={(h, stars) => (stars ? classRate(nearestArea(h.coordinates), stars) : null)}
-            onChoose={(h) => {
-              setAccommodationLocation({ label: h.name, coordinates: h.coordinates, source: "user-stated", capturedAt: new Date().toISOString() });
-              update({ roomPrice: null, nights: settings.nights || Math.max(1, itinerary.days.length - 1), stayBooked: false });
-              setChoosing(false);
-              toast(`${h.name} is your hotel now. The budget is updated.`);
-            }}
+            priceOf={hotelRate}
+            totalWith={totalWith}
+            onChoose={chooseHotel}
           />
         )}
         <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
@@ -425,6 +444,8 @@ export function BudgetPlanner({ itinerary, placesById }: { itinerary: Itinerary;
           </ul>
         )}
       </div>
+
+      <StopRoutes itinerary={itinerary} placesById={placesById} />
 
       <p className="mt-4 text-xs text-ink-soft">
         Built from your {plan.days.flatMap((d) => d.lines).length} plan items; {verifiedLines} use verified place prices (marked with a tick), the rest typical rates.
