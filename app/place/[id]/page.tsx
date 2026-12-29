@@ -44,7 +44,7 @@ export default async function PlacePage({ params }: PlacePageProps) {
   return (
     <div>
       <PlaceDetail place={place} allPlaces={allPlaces} loves={(await readLoves())[place.id]} />
-      <div className="mx-auto max-w-4xl px-6 pb-16">
+      <div className="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
         <NearbySuggestions
           origin={place}
           curatedNearby={nearby}

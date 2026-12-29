@@ -50,9 +50,9 @@ export function NextSteps() {
   const offerSave = !account && path.startsWith("/plan/itinerary");
 
   return (
-    <section aria-labelledby="next-steps-title" className="border-t border-sandstone-200 bg-sandstone-100">
+    <section aria-labelledby="next-steps-title" className="border-t border-sandstone-200 bg-ivory-dim">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
-        <h2 id="next-steps-title" className="font-display text-2xl text-navy-900">
+        <h2 id="next-steps-title" className="font-display text-h3 text-navy-900">
           Where to next
         </h2>
         {offerSave ? (
@@ -73,11 +73,13 @@ export function NextSteps() {
             <li key={s.href} data-reveal>
               <Link
                 href={s.href}
-                className="flex h-full items-start gap-4 rounded-xl border-l-[10px] border-board bg-white p-5 transition hover:bg-board hover:text-board-ink [&:hover_*]:text-board-ink"
+                className="group flex h-full items-center gap-4 rounded-2xl border border-sandstone-200 bg-white p-4 transition-colors hover:border-saffron-600 sm:p-5"
               >
-                <Icon name={s.icon} className="h-6 w-6 text-saffron-600" />
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-sandstone-100">
+                  <Icon name={s.icon} className="h-6 w-6 text-saffron-600" />
+                </span>
                 <span>
-                  <span className="block text-lg font-semibold text-navy-900">{s.title}</span>
+                  <span className="block text-lg font-semibold text-navy-900 underline-offset-4 group-hover:underline">{s.title}</span>
                   <span className="block text-base leading-snug text-ink-soft">{s.text}</span>
                 </span>
               </Link>

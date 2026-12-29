@@ -18,7 +18,7 @@ export default function TrainsPage() {
       <WorldHead world="travel" title="Where is my train?" hi="मेरी रेल कहाँ है?">
         Find a train and see every stop. On board, your phone shows the next station and wakes you before yours, even without internet.
       </WorldHead>
-      <div className="mx-auto max-w-5xl px-6 py-8 md:py-14">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 py-8 md:py-14">
         <TrainsClient />
         <TrainPlanB />
       </div>

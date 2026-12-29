@@ -42,22 +42,26 @@
   --color-board-ink: oklch(0.21 calc(0.045 * var(--c)) var(--h));
 }
 :root[data-theme="dark"]:has([data-world]:not([data-world="trip"], [data-world="sos"])) {
-  --color-ivory: oklch(0.185 calc(0.024 * var(--c)) var(--h));
-  --color-ivory-dim: oklch(0.215 calc(0.028 * var(--c)) var(--h));
-  --color-white: oklch(0.245 calc(0.032 * var(--c)) var(--h));
-  --color-sandstone-100: oklch(0.29 calc(0.036 * var(--c)) var(--h));
-  --color-sandstone-200: oklch(0.35 calc(0.04 * var(--c)) var(--h));
-  --color-sandstone-300: oklch(0.47 calc(0.045 * var(--c)) var(--h));
-  --color-ink: oklch(0.925 calc(0.012 * var(--c)) var(--h));
-  --color-ink-soft: oklch(0.79 calc(0.026 * var(--c)) var(--h));
-  --color-navy-950: oklch(0.15 calc(0.024 * var(--c)) var(--h));
-  --color-navy-900: oklch(0.96 calc(0.014 * var(--c)) var(--h));
-  --color-navy-800: oklch(0.88 calc(0.02 * var(--c)) var(--h));
-  --color-navy-700: oklch(0.79 calc(0.03 * var(--c)) var(--h));
-  --color-saffron-700: oklch(0.88 calc(0.07 * var(--c)) var(--h));
-  --color-saffron-600: oklch(0.83 calc(0.085 * var(--c)) var(--h));
-  --panel: oklch(0.29 calc(0.04 * var(--c)) var(--h));
+  --color-ivory: oklch(0.178 calc(0.03 * var(--c)) var(--h));
+  --color-ivory-dim: oklch(0.215 calc(0.037 * var(--c)) var(--h));
+  --color-white: oklch(0.262 calc(0.045 * var(--c)) var(--h));
+  --color-sandstone-100: oklch(0.315 calc(0.053 * var(--c)) var(--h));
+  --color-sandstone-200: oklch(0.385 calc(0.056 * var(--c)) var(--h));
+  --color-sandstone-300: oklch(0.53 calc(0.06 * var(--c)) var(--h));
+  --color-ink: oklch(0.955 calc(0.012 * var(--c)) var(--h));
+  --color-ink-soft: oklch(0.83 calc(0.03 * var(--c)) var(--h));
+  --color-navy-950: oklch(0.145 calc(0.03 * var(--c)) var(--h));
+  --color-navy-900: oklch(0.975 calc(0.014 * var(--c)) var(--h));
+  --color-navy-800: oklch(0.9 calc(0.022 * var(--c)) var(--h));
+  --color-navy-700: oklch(0.83 calc(0.035 * var(--c)) var(--h));
+  --color-saffron-700: oklch(0.9 calc(0.08 * var(--c)) var(--h));
+  --color-saffron-600: oklch(0.85 calc(0.11 * var(--c)) var(--h));
+  --panel: oklch(0.33 calc(0.062 * var(--c)) var(--h));
 }
+
+/* Blues and browns this quiet turn grey in the dark, so they get more colour there. */
+:root[data-theme="dark"]:has([data-world="travel"]) { --c: 1.1; }
+:root[data-theme="dark"]:has([data-world="stay"]) { --c: 0.85; }
 
 /* ---------- The top of a page ---------- */
 
@@ -141,7 +145,7 @@
   mask: linear-gradient(#000 0 0) top / 100% calc(100% - 10px) no-repeat, radial-gradient(circle at 50% 0, #000 10px, transparent 10.5px) bottom left / 20px 10px repeat-x;
 }
 .cloth:nth-child(even) { height: 72%; }
-[data-theme="dark"] .cloth { filter: brightness(0.72) saturate(1.25); }
+[data-theme="dark"] .cloth { filter: brightness(0.94) saturate(1.7); }
 @media (min-width: 1024px) { .cloth-line { left: auto; width: 50vw; } .cloth-line::before { top: 1.6rem; left: 0; } .cloth { top: 1.5rem; } }
 
 /* Parks: photos grow like leaves, under a neem branch. */
@@ -187,7 +191,7 @@
 
 /* Travel: a night-blue wall, and the station, airport or street seen through its arches (baradari.css). */
 [data-world="travel"] { background: radial-gradient(90% 120% at 78% 30%, #45617a, #22374b 62%, #1a2c3e); }
-[data-theme="dark"] [data-world="travel"] { background: radial-gradient(90% 120% at 78% 30%, #2c4256, #162533 62%, #111d29); }
+[data-theme="dark"] [data-world="travel"] { background: radial-gradient(90% 120% at 78% 30%, #2b5478, #15304a 62%, #0f2236); }
 
 /* Kids: an open sky, for kites. */
 [data-world="kids"] { background: linear-gradient(#17567f, #2f7ba6); }

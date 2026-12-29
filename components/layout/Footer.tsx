@@ -21,7 +21,7 @@ export function Footer() {
   return (
     <footer className="bg-navy-950 text-ivory/85">
       <div className="platform-edge" aria-hidden="true" />
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-6 py-14 lg:grid-cols-[1fr_1.8fr]">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 sm:px-6 py-14 lg:grid-cols-[1fr_1.8fr]">
         <div>
           <span className="text-ivory"><Wordmark /></span>
           <p className="mt-5 font-semibold text-ivory">Your personalised AI travel companion</p>
@@ -65,7 +65,7 @@ export function Footer() {
       </div>
 
       <div className="border-t border-ivory/10">
-        <div className="mx-auto flex max-w-7xl flex-col gap-1 px-6 py-6 text-caption text-ivory/60 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-6 sm:px-6 text-caption text-ivory/60 sm:flex-row sm:items-center sm:justify-between">
           <ul className="flex flex-wrap gap-x-5">
             <li><button type="button" onClick={openTour} className="min-h-10 hover:text-ivory">Show me around</button></li>
             <li><button type="button" onClick={toggleProfilePanel} className="min-h-10 hover:text-ivory">My account</button></li>

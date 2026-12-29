@@ -33,7 +33,7 @@ export default async function KidsPage() {
       <WorldHead world="kids" title="Lucknow with kids" hi="बच्चों के साथ">
         Places children enjoy and parents can relax in: the zoo, big parks and malls, plus every water park, swimming pool and play zone on the map.
       </WorldHead>
-      <div className="mx-auto max-w-6xl px-6 py-8 md:py-14">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 py-8 md:py-14">
 
         <section aria-labelledby="family-sights">
           <h2 id="family-sights" className="font-display text-h3 text-navy-900">Family-friendly sights</h2>

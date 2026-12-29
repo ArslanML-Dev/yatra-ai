@@ -22,7 +22,7 @@ export default async function MapPage() {
   const center = mapProvider.getDefaultCenter("lucknow");
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-8 md:py-14">
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 py-8 md:py-14">
       <PageHead title="Lucknow, on the map" hi="नक्शा">
         Toggle a category to see just what you care about. Everything shown here has a curated, sourced location.
       </PageHead>

@@ -26,6 +26,9 @@ function layout() {
 const STATIONS = layout();
 const PATH = STATIONS.map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join("");
 
+/** Stations so close to the next one that their labels need a fixed side. */
+const SIDE: Record<string, "left" | "right" | "above"> = { "IT College": "above", "KD Singh Babu Stadium": "left", Hazratganj: "right" };
+
 /**
  * The Red Line drawn to its real shape, airport to Munshipulia. The line
  * draws itself when it scrolls into view and a train runs along it.
@@ -64,12 +67,13 @@ export function MetroLineDiagram({ highlight = [], className = "" }: { highlight
         const end = i === 0 || i === STATIONS.length - 1;
         const label = i === 0 ? "CCS Airport" : p.name;
         // Alternate sides so labels in the tight Hazratganj cluster don't collide.
-        const right = i === 0 ? true : i === STATIONS.length - 1 ? false : i % 2 === 1;
+        const right = SIDE[p.name] ? SIDE[p.name] === "right" : i === 0 ? true : i === STATIONS.length - 1 ? false : i % 2 === 1;
+        const above = SIDE[p.name] === "above";
         return (
           <g key={p.osmNodeId}>
             <circle cx={p.x} cy={p.y} r={on ? 8 : 5} fill={on ? "#ffc800" : "#ffffff"} stroke={on ? "#ffffff" : "#d4314a"} strokeWidth="2.5" />
             {(on || end) && (
-              <text x={p.x + (right ? 14 : -14)} y={p.y + 5} textAnchor={right ? "start" : "end"} fontSize="14" fontWeight="700" fill="currentColor" paintOrder="stroke" stroke="rgba(8,42,47,0.55)" strokeWidth="3">
+              <text x={above ? p.x : p.x + (right ? 14 : -14)} y={above ? p.y - 16 : p.y + 5} textAnchor={above ? "middle" : right ? "start" : "end"} fontSize="14" fontWeight="700" fill="currentColor" paintOrder="stroke" stroke="rgba(8,42,47,0.55)" strokeWidth="3">
                 {label}
               </text>
             )}

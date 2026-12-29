@@ -18,7 +18,7 @@ export default function FlightsPage() {
       <WorldHead world="travel" title="Fly to Lucknow" hi="लखनऊ की उड़ानें" view="/lucknow/view-airport.webp">
         Find a direct flight, follow it on the map, and know what to do when you land.
       </WorldHead>
-      <div className="mx-auto max-w-5xl px-6 py-8 md:py-14">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 py-8 md:py-14">
         <FlightsClient landing={<AfterLanding />} />
       </div>
     </>

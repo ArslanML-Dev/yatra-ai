@@ -30,7 +30,7 @@ export default async function PicksPage() {
       <WorldHead world="nearby" title="Traveller picks" hi="मुसाफ़िरों की पसंद">
         The chai stall, the tiny shop, the quiet room upstairs. Travellers add what they liked, and other travellers back it.
       </WorldHead>
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-12">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 md:py-12">
         <Link href="/picks/add" className="flex min-h-14 w-full items-center justify-center rounded-xl bg-navy-900 px-8 text-xl font-semibold text-ivory sm:inline-flex sm:w-auto">Add a place you liked</Link>
         <MyPicks />
 
