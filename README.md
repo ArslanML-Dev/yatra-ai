@@ -57,7 +57,7 @@ The guide holds 83 places and 41 dishes in Lucknow and nine outside it for longe
 - **Trains** lists every stop, follows the train by GPS on board, and wakes you before your station, without internet once opened.
 - **SOS** calls 112, shares your location and lists the helplines. It works offline.
 
-There is also a [route map with spoken directions](docs/product/features.md#route-map-and-navigation) in 16 languages, a [flight guide](docs/product/features.md#trains-and-flights), and hospitals, medicine and ATMs near you.
+There is also a [route map with spoken directions](docs/product/features.md#route-map-and-navigation) in 17 languages, a [flight guide](docs/product/features.md#trains-and-flights), and hospitals, medicine and ATMs near you.
 
 Once you are on the trip, it [splits the kharcha](features/itinerary/trip/expense-split.ts) between friends in exact paise, [saves the plan to your calendar](features/itinerary/trip/calendar-export.ts) and [draws a poster](features/itinerary/trip/trip-poster.ts) of it.
 

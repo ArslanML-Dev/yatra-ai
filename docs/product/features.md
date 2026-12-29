@@ -92,7 +92,7 @@ A guide card for all 21 Red Line stations (places within a walk, short rides, fa
 
 ## Route map and navigation
 
-From anywhere in India to anywhere in India: up to three road routes, walking and the metro, drawn together with their times. Live navigation speaks the turns in 16 languages, one instruction at a time and each to its end. A green board shows the next turn as a sign (a roundabout shows how far round and which exit), the same turn is painted on the road as a white arrow, and "Preview the route" drives it on screen. There is no live traffic or lane guidance. It starts from your location, and suggests places near you.
+From anywhere in India to anywhere in India: up to three road routes, walking and the metro, drawn together with their times. Live navigation speaks the turns in 17 languages, one instruction at a time and each to its end. A green board shows the next turn as a sign (a roundabout shows how far round and which exit), the same turn is painted on the road as a white arrow, and "Preview the route" drives it on screen. There is no live traffic or lane guidance. It starts from your location, and suggests places near you.
 
 - Code: `features/transport/directions/`
 - Page: `/directions`

@@ -3,7 +3,10 @@
 // Created by Arslan Khan.
 
 import "server-only";
+import { createHash } from "node:crypto";
+import { lastingGet, lastingSet } from "@/lib/cache/lasting-cache";
 import { generateJson, type JsonSchema } from "./gemini";
+import siteStrings from "./site-strings.json" with { type: "json" };
 
 const schema: JsonSchema = {
   type: "object",
@@ -53,12 +56,40 @@ const listSchema: JsonSchema = {
   properties: { texts: { type: "array", items: { type: "string" }, description: "One translation per input, same order." } },
 };
 
+const ownStrings = new Set(siteStrings as string[]);
+const hash = (text: string) => createHash("sha256").update(text).digest("hex");
+/** Raise this when the prompt below changes, to translate everything again. */
+const VERSION = 1;
+
 /**
  * Translates a batch of short website strings (labels, buttons, card text)
  * into `language`, one output per input in the same order. Null when Gemini
  * is unavailable or the reply doesn't line up — the page keeps English.
+ *
+ * Text from our own source code is translated once and kept for everyone.
+ * Other text (a trip's name, a typed note) goes to Gemini in a call of its
+ * own and is not kept, so nobody can slip words into what others read.
  */
 export async function translateUiStrings(texts: string[], language: string, userKey: string): Promise<string[] | null> {
+  const key = (text: string) => `ui:${VERSION}:${language}:${hash(text)}`;
+  const own = [...new Set(texts.filter((t) => ownStrings.has(hash(t).slice(0, 12))))];
+  const other = [...new Set(texts.filter((t) => !own.includes(t)))];
+  const done = new Map<string, string>();
+  await Promise.all(own.map(async (t) => {
+    const kept = await lastingGet(key(t));
+    if (kept !== undefined) done.set(t, kept);
+  }));
+  const missing = own.filter((t) => !done.has(t));
+  const [made, forOne] = await Promise.all([askForStrings(missing, language, userKey), askForStrings(other, language, userKey)]);
+  if (made) await Promise.all(missing.map((t, i) => lastingSet(key(t), made[i])));
+  if (!made || !forOne) return null;
+  missing.forEach((t, i) => done.set(t, made[i]));
+  other.forEach((t, i) => done.set(t, forOne[i]));
+  return texts.map((t) => done.get(t) ?? t);
+}
+
+async function askForStrings(texts: string[], language: string, userKey: string): Promise<string[] | null> {
+  if (texts.length === 0) return [];
   const prompt = [
     `Translate each string in INPUT into natural, short ${language} for a travel website's interface, in its usual script.`,
     "Return exactly one translation per input, in the same order. Keep them about as short as the English so buttons and labels still fit.",
