@@ -87,7 +87,13 @@ function Tile({ done, title, children }: { done: boolean; title: string; childre
  * gets your SOS, and the nearest hospital, pharmacy, ATM and police to
  * your base, each with the next step if it isn't done yet.
  */
-export function TripOrganizer({ trip, firstStop }: { trip: Trip | null; firstStop?: Coordinates }) {
+export function TripOrganizer({ trip, firstStop, onStartDate, onChangeStay }: {
+  trip: Trip | null;
+  firstStop?: Coordinates;
+  onStartDate: (date: string | null) => void;
+  onChangeStay: () => void;
+}) {
+  const overnight = (trip?.itinerary.days.length ?? 1) > 1;
   const startDate = trip?.startDate;
   const stay = trip?.accommodationLocation;
   const contacts = useSyncExternalStore(contactsStore.subscribe, contactsStore.get, contactsStore.getServer);
@@ -112,12 +118,24 @@ export function TripOrganizer({ trip, firstStop }: { trip: Trip | null; firstSto
       <h2 id="trip-overview-title" className="font-display text-2xl text-navy-900">Ready to go?</h2>
       <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Tile done={Boolean(startDate)} title="Dates">
-          {startDate ? `Starts ${new Date(startDate + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}. Weather is checked for each day.` : "Set your start date above to get each day's weather and air quality."}
+          {startDate ? `Starts ${new Date(startDate + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}. Weather is checked for each day.` : "Pick your start date to get each day's weather and air quality."}
+          <input
+            type="date"
+            aria-label="Trip starts on"
+            value={startDate ?? ""}
+            onChange={(e) => onStartDate(e.target.value || null)}
+            className="mt-2 block min-h-11 rounded-lg border border-sandstone-300 bg-white px-3 text-navy-900"
+          />
         </Tile>
         <Tile done={Boolean(stay) || Boolean(trip?.noHotel) || trip?.itinerary.days.length === 1} title="Where you stay">
           {stay ? (
             <>
-              {stay.label}. Change it from your day plan.
+              {stay.label}.{" "}
+              {overnight && <button type="button" onClick={onChangeStay} className="min-h-11 font-semibold text-saffron-600 underline">Change hotel</button>}
+            </>
+          ) : overnight ? (
+            <>
+              No hotel on this trip. <button type="button" onClick={onChangeStay} className="min-h-11 font-semibold text-saffron-600 underline">Choose one near your stops</button>
             </>
           ) : (
             <>

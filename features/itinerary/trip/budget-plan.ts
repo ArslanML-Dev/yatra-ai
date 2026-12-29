@@ -152,6 +152,9 @@ export function classRate(area: StayArea, stars: HotelClass): number {
   return round10(low + (high - low) * at);
 }
 
+/** One night at this hotel by our estimate, or null when its class isn't known. */
+export const hotelRate = (hotel: { coordinates: Coordinates }, stars: HotelClass | null) => (stars ? classRate(nearestArea(hotel.coordinates), stars) : null);
+
 function styleOfTier(tier: StayArea["prices"][number]["tier"]): BudgetStyle {
   return tier === "Budget" ? "budget" : tier === "Luxury" ? "premium" : "moderate";
 }

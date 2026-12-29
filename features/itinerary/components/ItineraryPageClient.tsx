@@ -28,7 +28,7 @@ import { SafetyCard } from "@/features/emergency/components/SafetyCard";
 import { TripOrganizer, TripTabs, type TripTab } from "./TripOrganizer";
 import { StayCard } from "@/features/hotels/components/StayCard";
 import { useHotelPicks } from "@/features/hotels/lib/use-hotel-picks";
-import type { HotelPick } from "@/features/hotels/lib/auto-pick";
+import { stopCoordinates, type HotelOption } from "@/features/hotels/lib/auto-pick";
 import { stayAsAccommodation, stayStore } from "@/features/hotels/lib/stay";
 import { Button } from "@/components/ui/Button";
 import { TripHead } from "./TripHead";
@@ -67,17 +67,23 @@ export function ItineraryPageClient({
 
   const picks = useHotelPicks(trip?.itinerary, placesById);
   const needsHotel = Boolean(trip && !trip.accommodationLocation && !trip.noHotel);
-  const stayAt = useEffectEvent((pick: HotelPick, source: "auto" | "user-stated") =>
-    setAccommodationLocation({ label: pick.hotel.name, coordinates: pick.hotel.coordinates, source, capturedAt: new Date().toISOString() }),
+  const stayAt = useEffectEvent((hotel: HotelOption, source: "auto" | "user-stated") =>
+    setAccommodationLocation({ label: hotel.name, coordinates: hotel.coordinates, source, capturedAt: new Date().toISOString() }),
   );
   useEffect(() => {
-    if (needsHotel && picks?.length) stayAt(picks[0], "auto");
+    if (needsHotel && picks?.length) stayAt(picks[0].hotel, "auto");
   }, [needsHotel, picks]);
   const [tab, setTab] = useState<TripTab>("days");
+  // "Change hotel" on another tab opens the hotel card itself, ready to pick from.
+  const [stayOpened, setStayOpened] = useState(0);
+  useEffect(() => {
+    if (stayOpened) document.getElementById("trip-stay")?.scrollIntoView({ block: "start" });
+  }, [stayOpened]);
 
   const noTripYet = !hasQueryParams && (!hydrated || !trip);
 
   const itinerary = trip?.itinerary ?? serverItinerary;
+  const stops = useMemo(() => stopCoordinates(itinerary, placesById), [itinerary, placesById]);
   const startDate = trip?.startDate;
   const way = useMemo(
     () => onYourWay(itinerary, places, (n) => (startDate ? tripDayDate(startDate, n) : undefined)),
@@ -123,13 +129,18 @@ export function ItineraryPageClient({
 
       <section role="tabpanel" id="trip-days" aria-labelledby="tab-days" hidden={tab !== "days"} className="mt-6">
         {itinerary.days.length > 1 && (
+          <div id="trip-stay" className="scroll-mt-24">
           <StayCard
+            key={stayOpened}
+            startOpen={stayOpened > 0}
+            stops={stops}
             stay={trip?.accommodationLocation}
             picks={picks}
             noHotel={Boolean(trip?.noHotel)}
-            onChoose={(pick) => setAccommodationLocation({ label: pick.hotel.name, coordinates: pick.hotel.coordinates, source: "user-stated", capturedAt: new Date().toISOString() })}
+            onChoose={(hotel) => setAccommodationLocation({ label: hotel.name, coordinates: hotel.coordinates, source: "user-stated", capturedAt: new Date().toISOString() })}
             onNone={() => setAccommodationLocation(null)}
           />
+          </div>
         )}
         {itinerary.days.length > 3 && (
           <nav aria-label="Jump to a day" className="day-strip">
@@ -164,7 +175,15 @@ export function ItineraryPageClient({
       </section>
 
       <section role="tabpanel" id="trip-ready" aria-labelledby="tab-ready" hidden={tab !== "ready"} className="mt-6 flex flex-col gap-8">
-        <TripOrganizer trip={trip} firstStop={firstStop} />
+        <TripOrganizer
+          trip={trip}
+          firstStop={firstStop}
+          onStartDate={setStartDate}
+          onChangeStay={() => {
+            setTab("days");
+            setStayOpened((n) => n + 1);
+          }}
+        />
         <TripChecksPanel places={places} conditions={conditions} />
         <TripAtAGlance itinerary={itinerary} placesById={placesById} />
       </section>
