@@ -4,6 +4,7 @@ All notable changes to Yatranama, called Yatra AI until 0.26. The format follows
 
 ## Contents
 
+- [0.29.0 - 2026-12-29](#0290---2026-12-29)
 - [0.28.0 - 2026-12-29](#0280---2026-12-29)
 - [0.27.0 - 2026-12-28](#0270---2026-12-28)
 - [0.26.0 - 2026-12-28](#0260---2026-12-28)
@@ -35,6 +36,13 @@ All notable changes to Yatranama, called Yatra AI until 0.26. The format follows
 - [0.3.0 - 2026-12-18](#030---2026-12-18)
 - [0.2.0 - 2026-12-18](#020---2026-12-18)
 - [0.1.0 - 2026-12-17](#010---2026-12-17)
+
+## [0.29.0] - 2026-12-29
+
+### Added
+- Walk with me: start a day when you go out, and the trip shows the next stop, how far it is, and reads its story aloud when you reach it. "I'm here" works without GPS, and sound can be turned off for a shrine.
+- Your bookings: paste the message from a train, flight, bus or hotel booking and the phone picks out the number, PNR, date, time and seat for you to check. A train opens its live status. Bookings never leave the browser.
+- Stops you have seen or skipped are marked in the day plan.
 
 ## [0.28.0] - 2026-12-29
 

@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description: "What Yatranama stores, why, who it is shared with and how to delete it.",
 };
 
-const UPDATED = "28 December 2026";
+const UPDATED = "29 December 2026";
 const CONTACT = "https://github.com/ArslanML-Dev/yatra-ai/issues";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -37,6 +37,10 @@ export default function PrivacyPage() {
             Your trip, saved places, preferences, recent searches and emergency contacts are kept in your browser&rsquo;s
             storage on your device. Clearing this site&rsquo;s data removes them. Your travel preferences are also saved in our
             database under a random ID made by your browser, without your name or contact details.
+          </p>
+          <p>
+            Bookings you add to a trip, such as a train PNR, stay in your browser even if you sign in. &ldquo;Walk with me&rdquo;
+            uses your location on your phone only, to know when you reach a stop.
           </p>
         </Section>
 
