@@ -25,20 +25,20 @@ export function MoodGrid({ places }: { places: Place[] }) {
     <section className="mx-auto max-w-7xl px-4 pt-20 sm:px-6 md:pt-28">
       <h2 className="home-title">What kind of day?</h2>
       <p className="mt-3 text-lg text-ink-soft">One city, six tempers. Pick the one that suits yours.</p>
-      <ul className="mt-6 grid gap-x-12 md:mt-10 lg:grid-cols-2">
+      <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:mt-12 md:gap-x-10 md:gap-y-14 lg:grid-cols-3">
         {MOODS.map((mood) => {
           const count = places.filter((p) => p.category === mood.category).length;
           const cover = selectRepresentativePlace(places, mood.category);
           return (
-            <li key={mood.category} data-reveal data-tint={CATEGORY_WORLD[mood.category]} className="group relative flex items-center gap-4 border-b border-sandstone-300 py-4 sm:gap-6">
-              <div className="cut w-28 shrink-0 sm:w-40">
-                <div className="cut-photo">{cover && <PlaceImage place={cover} sizes="176px" iconSize="sm" />}</div>
+            <li key={mood.category} data-reveal data-tint={CATEGORY_WORLD[mood.category]} className="day-kind group relative">
+              <div className="cut">
+                <div className="cut-photo">{cover && <PlaceImage place={cover} sizes="(min-width: 1280px) 390px, (min-width: 1024px) 30vw, 46vw" />}</div>
               </div>
-              <div className="min-w-0 flex-1">
-                <h3 className="text-xl leading-tight text-navy-900 underline-offset-4 group-hover:underline sm:text-2xl">
+              <div className="mt-4 min-w-0 md:mt-5">
+                <h3 className="text-xl leading-tight text-navy-900 underline-offset-4 group-hover:underline md:text-3xl">
                   <Link href={`/explore/${mood.category}`} className="after:absolute after:inset-0">{mood.title}</Link>
                 </h3>
-                <p className="mt-1 text-base leading-snug text-ink-soft">{mood.hint}. {count} places.</p>
+                <p className="mt-1.5 text-base leading-snug md:text-lg text-ink-soft">{mood.hint}. {count} places.</p>
                 <Link href={`/plan?mood=${mood.category}`} aria-label={`Plan a day of ${mood.title}`} className="relative -mb-2 inline-flex min-h-11 items-center font-semibold text-saffron-600 underline underline-offset-4">
                   Plan this day
                 </Link>

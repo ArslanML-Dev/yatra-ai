@@ -163,11 +163,12 @@ a, button {
   transition-duration: 180ms;
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
-:is(a, button):active {
+/* A map pin is held in its spot by its transform, so pressing it must not replace that. */
+:is(a, button):not(.maplibregl-marker):active {
   transform: scale(0.98);
 }
 @media (prefers-reduced-motion: reduce) {
-  :is(a, button):active { transform: none !important; }
+  :is(a, button):not(.maplibregl-marker):active { transform: none !important; }
 }
 
 h1,
@@ -403,6 +404,7 @@ input[role="combobox"]:focus-visible {
   display: flex; align-items: center; justify-content: center; border-radius: 999px; border: 3px solid #ffffff;
   box-shadow: 0 6px 16px rgba(8, 20, 40, 0.35); cursor: pointer; line-height: 1; color: #ffffff; font-size: 0.875rem; font-weight: 700;
 }
+.yatra-badge[data-active] { z-index: 200; outline: 4px solid var(--color-board); outline-offset: 1px; }
 .yatra-pulse {
   width: 20px; height: 20px; border-radius: 999px; background: #dc2626; border: 3px solid #fff;
   box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); animation: yatra-pulse 1.6s ease-out infinite;

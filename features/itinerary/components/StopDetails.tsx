@@ -51,16 +51,16 @@ export function StopDetails({ place, date, previousPlace }: { place: Place; date
   }
 
   return (
-    <div className="mt-2">
+    <>
       {closure && date && (
-        <p className="mb-1 text-xs font-medium text-saffron-600">
+        <p className="order-first basis-full text-sm font-medium text-saffron-600">
           {closure === "closed"
             ? `Closed on ${WEEKDAYS[weekdayOf(date)]}s`
             : `Reportedly closed on ${WEEKDAYS[weekdayOf(date)]}s (not verified) — confirm before you go`}
         </p>
       )}
       {findsAt(place.id).length > 0 && (
-        <details className="mb-1 text-base">
+        <details className="text-base open:basis-full">
           <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-navy-900 underline underline-offset-4">What to buy, and fair prices</summary>
           <div className="mt-2">
             <MarketGuide marketId={place.id} />
@@ -68,12 +68,12 @@ export function StopDetails({ place, date, previousPlace }: { place: Place; date
         </details>
       )}
       <details
-        className="text-xs text-ink-soft"
+        className="text-sm text-ink-soft open:basis-full"
         onToggle={(e) => {
           if (e.currentTarget.open) void loadEssentials();
         }}
       >
-        <summary className="cursor-pointer py-2.5 text-sm font-medium text-navy-900">Visit info &amp; rides</summary>
+        <summary className="min-h-11 cursor-pointer py-2.5 text-base font-medium text-navy-900">Visit info &amp; rides</summary>
         <p className="mt-1.5">Hours: {hours ?? "not verified"}</p>
         <p>Ticket price: {price ?? "not verified"}</p>
         <div className="mt-3">
@@ -107,6 +107,6 @@ export function StopDetails({ place, date, previousPlace }: { place: Place; date
           )}
         </div>
       </details>
-    </div>
+    </>
   );
 }

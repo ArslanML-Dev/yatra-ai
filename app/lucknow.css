@@ -108,6 +108,17 @@
 /* ---------- The trip: each day opens under an arch, ruled off like a page of a diary ---------- */
 
 .walk { border-block: 1px solid var(--color-sandstone-300); padding-block: 1.5rem; margin-bottom: 1.5rem; }
+/* The plan, and from laptop width its map beside it. */
+.trip-page { max-width: 48rem; margin-inline: auto; padding: 1.5rem 1rem; }
+@media (min-width: 640px) { .trip-page { padding-inline: 1.5rem; } }
+@media (min-width: 768px) { .trip-page { padding-block: 2.5rem; } }
+@media (min-width: 1024px) {
+  .trip-page { display: grid; grid-template-columns: minmax(0, 1fr) clamp(20rem, 100vw - 49rem, 31rem); gap: 2.5rem; max-width: 80rem; }
+}
+.trip-side-map { position: sticky; top: calc(var(--bar, 4.5rem) + 1rem); display: flex; flex-direction: column; align-self: start; height: calc(100dvh - var(--bar, 4.5rem) - 2rem); overflow: hidden; border: 1px solid var(--color-sandstone-300); border-radius: 1rem; background: var(--color-white); }
+.day-map-sheet { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; background: var(--color-ivory); color: var(--color-ink); }
+.day-map-sheet[open] { display: flex; flex-direction: column; }
+
 .trip-day { border-top: 1px solid var(--color-sandstone-300); padding-block: 2rem 2.5rem; scroll-margin-top: calc(var(--bar, 4.5rem) + 4rem); }
 .trip-day-head { display: flex; gap: 1.1rem; align-items: flex-start; }
 .trip-day-arch { position: relative; flex: none; width: 6rem; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 50% 50% 0.375rem 0.375rem / 38% 38% 0.375rem 0.375rem; background: var(--color-sandstone-200); }

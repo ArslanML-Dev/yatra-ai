@@ -254,6 +254,10 @@
 [data-tint="travel"] > .cut { aspect-ratio: 3 / 2; border-radius: var(--radius-xl); }
 .cut-photo { position: absolute; inset: 0; overflow: hidden; }
 
+/* "What kind of day?": six shapes, one height, so the names under them line up. */
+.day-kind[data-tint] > .cut { width: 100%; aspect-ratio: 4 / 3; }
+.day-kind[data-tint="food"] > .cut { width: 75%; margin-inline: auto; aspect-ratio: 1; }
+
 /* Parks and monuments are laid out as a walk, not a grid of boxes. */
 @media (min-width: 1024px) {
   .place-list[data-list="parks"] > :nth-child(even) { translate: 0 3rem; }

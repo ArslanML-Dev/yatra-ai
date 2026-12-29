@@ -127,6 +127,7 @@ export function EditableItinerarySlot({
 
   return (
     <motion.li
+      data-stop={slot.id}
       layout={!prefersReducedMotion}
       initial={prefersReducedMotion ? undefined : { opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
@@ -206,8 +207,8 @@ export function EditableItinerarySlot({
           </p>
         </div>
 
-        <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-sandstone-100 sm:h-16 sm:w-16">
-          <PlaceImage place={place} sizes="64px" iconSize="sm" className="object-cover" />
+        <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-sandstone-100 sm:h-20 sm:w-32">
+          <PlaceImage place={place} sizes="(min-width: 640px) 128px, 80px" iconSize="sm" className="object-cover" />
         </div>
 
           {/* Every control lives in one menu, so the card stays calm. */}
@@ -257,8 +258,10 @@ export function EditableItinerarySlot({
         {/* Under the photo, so the words get the whole width of a phone. */}
         {slot.reason && <p className="mt-1.5 text-sm leading-snug text-ink-soft sm:max-w-xl">{slot.reason}</p>}
         {/* The day starts wherever the traveller is; after that, from the stop before. */}
-        <DirectionsButton quiet to={place} from={previousPlace} className="mt-2.5 w-fit" />
-        <StopDetails place={place} date={date} previousPlace={previousPlace} />
+        <div className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-1">
+          <DirectionsButton quiet to={place} from={previousPlace} className="w-fit" />
+          <StopDetails place={place} date={date} previousPlace={previousPlace} />
+        </div>
       </div>
     </motion.li>
   );
