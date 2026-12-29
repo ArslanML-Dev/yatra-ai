@@ -7,6 +7,7 @@ import type { Place } from "@/types/place";
 import { useTrip } from "@/features/itinerary/trip/use-trip";
 import { EditableItinerarySlot, routeColor, slotHour } from "./EditableItinerarySlot";
 import { NearbySuggestions } from "@/features/places/components/NearbySuggestions";
+import { DayMapButton } from "./TripDayMap";
 import { EmptyState } from "@/components/ui/EmptyState";
 import type { DayAirQuality, DayWeather } from "@/lib/weather/open-meteo";
 import { useDayLegs } from "@/features/transport/lib/use-day-legs";
@@ -98,6 +99,7 @@ export function EditableItineraryDayCard({
           <button type="button" onClick={handleRegenerate} className="mt-2 min-h-11 text-left text-base font-semibold text-navy-900 underline decoration-sandstone-300 underline-offset-4 hover:decoration-current">
             Swap this day for another
           </button>
+          <DayMapButton day={day} placesById={placesById} />
         </div>
       </div>
       <DayConditions weather={weather} air={air} />

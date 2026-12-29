@@ -95,6 +95,11 @@ interface MapViewProps {
   essentials?: EssentialPOI[];
   /** Numbers the essentials 1, 2, 3 to match a list beside the map, instead of an icon on each. */
   numbered?: boolean;
+  /** A day of a trip: its places carry these numbers, and a dotted thread joins them in order. */
+  placeNumbers?: Map<string, number>;
+  /** The place being read or pointed at in the list beside the map; its pin grows. */
+  activePlaceId?: string;
+  onPlaceTap?: (id: string) => void;
   /** A single live point (you, or a traveller's SOS position). */
   pin?: MapPin;
   /** Draws a search circle of this many km around `center`. */
@@ -218,7 +223,7 @@ function circle(center: Coordinates, km: number): GeoJSON.Feature<GeoJSON.Polygo
   return { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [points] } };
 }
 
-export function MapView({ places, center, highlightPlaceId, essentials, numbered, pin, radiusKm, routes, chosen, onChoose, ends, onMoveEnd, onTap, follow }: MapViewProps) {
+export function MapView({ places, center, highlightPlaceId, essentials, numbered, placeNumbers, activePlaceId, onPlaceTap, pin, radiusKm, routes, chosen, onChoose, ends, onMoveEnd, onTap, follow }: MapViewProps) {
   const box = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MlMap | null>(null);
   const libRef = useRef<typeof import("maplibre-gl") | null>(null);
@@ -238,6 +243,7 @@ export function MapView({ places, center, highlightPlaceId, essentials, numbered
   const [failed, setFailed] = useState(false);
   const theme = useSyncExternalStore(subscribeTheme, getTheme, () => "light" as Theme);
   const router = useRouter();
+  const placeTap = useEffectEvent((id: string) => onPlaceTap?.(id));
 
   // Create the map once.
   useEffect(() => {
@@ -308,8 +314,14 @@ export function MapView({ places, center, highlightPlaceId, essentials, numbered
     for (const p of places) {
       const b = PLACE_BADGE[p.category];
       const big = p.id === highlightPlaceId;
+      const number = placeNumbers?.get(p.id);
+      const el = badge(number ? (p.category === "food" ? "var(--route-eat)" : "var(--route-see)") : b.color, b.icon, big ? 44 : 34, number ? `${number}. ${p.name}` : p.name);
+      if (number) {
+        el.textContent = String(number);
+        el.addEventListener("click", () => placeTap(p.id));
+      }
       const m = add(
-        badge(b.color, b.icon, big ? 44 : 34, p.name),
+        el,
         p.coordinates,
         popup().setDOMContent(
           popupBody(formatCategoryLabel(p.category), p.name, [
@@ -354,7 +366,34 @@ export function MapView({ places, center, highlightPlaceId, essentials, numbered
     } else {
       map.easeTo({ center: [center.lng, center.lat], zoom: radiusKm ? 13 : 12, duration: 500 });
     }
-  }, [ready, places, essentials, numbered, pin, highlightPlaceId, center, radiusKm, router]);
+  }, [ready, places, essentials, numbered, placeNumbers, pin, highlightPlaceId, center, radiusKm, router]);
+
+  // The pin of the stop being pointed at in the list.
+  useEffect(() => {
+    for (const [id, marker] of byId.current) marker.getElement().toggleAttribute("data-active", id === activePlaceId);
+  }, [ready, places, activePlaceId]);
+
+  // The thread through a day's stops, redrawn after style changes.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map || !placeNumbers) return;
+    const data: GeoJSON.Feature<GeoJSON.LineString> = { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: places.map((p) => [p.coordinates.lng, p.coordinates.lat]) } };
+    const draw = () => {
+      const source = map.getSource("thread") as import("maplibre-gl").GeoJSONSource | undefined;
+      if (source) return source.setData(data);
+      map.addSource("thread", { type: "geojson", data });
+      map.addLayer({ id: "thread", type: "line", source: "thread", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": theme === "dark" ? "#f9bd6d" : "#a3202f", "line-width": 4, "line-dasharray": [0, 2] } });
+    };
+    try {
+      draw();
+    } catch {
+      // The style is still loading: "style.load" draws it.
+    }
+    map.on("style.load", draw);
+    return () => {
+      map.off("style.load", draw);
+    };
+  }, [ready, places, placeNumbers, theme]);
 
   // The search radius, redrawn after style changes.
   useEffect(() => {

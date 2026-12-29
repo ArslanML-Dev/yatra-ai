@@ -62,7 +62,7 @@ the pins. Words a first-time visitor to India may not know are explained where t
 
 **Homepage** (`/`) — Rumi Darwaza at dusk with the city's name in Urdu behind it, and one box
 to type or say a trip. Below: quick links to food, directions, trains and help, eight places from
-the time of the Nawabs, how a plan is stitched together, six kinds of day, and what to eat.
+the time of the Nawabs, how a plan is stitched together, six kinds of day in large photos, and what to eat.
 
 **Explore hub** (`/explore`) — All seven categories as cards, each with a one-line
 description, linking to its listing page. Prevents the "wall of places" problem the
@@ -87,7 +87,9 @@ generating.
 **Itinerary** (`/plan/itinerary`) — Preferences are carried via URL query params (a
 stateless, deep-linkable design). Renders one card per day with morning/afternoon/
 evening/night slots, an honest disclaimer, and links back to adjust preferences or view
-the plan on the map.
+the plan on the map. From laptop width a map stands beside the plan and shows the day being read, with the plan's
+own stop numbers; pointing at a stop marks its pin, and a pin leads back to its stop. On a phone each day has a
+button that opens the same map full screen. The dotted line is the order of the stops, not a road.
 
 **Transport** (`/transport`) — Airport/station cards plus static, area-specific mobility
 guidance (old-city walking vs. modern-area cabs) — deliberately not live traffic data.

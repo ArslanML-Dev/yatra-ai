@@ -33,6 +33,7 @@ import { stayAsAccommodation, stayStore } from "@/features/hotels/lib/stay";
 import { Button } from "@/components/ui/Button";
 import { TripHead } from "./TripHead";
 import { WalkWithMe } from "./WalkWithMe";
+import { TripSideMap } from "./TripDayMap";
 import { TripBookings } from "./TripBookings";
 
 interface ItineraryPageClientProps {
@@ -113,7 +114,8 @@ export function ItineraryPageClient({
   return (
     <>
     <TripHead itinerary={itinerary} placesById={placesById} summary={summary} facts={facts} />
-    <div className="trip-page mx-auto max-w-3xl px-4 py-6 sm:px-6 md:py-10">
+    <div className="trip-page">
+    <div className="min-w-0">
       {itinerary.disclaimer && <p className="mt-2 text-base text-ink-soft">{itinerary.disclaimer}</p>}
       {trip && (
         <label className="mt-4 flex items-center gap-3 text-sm text-ink-soft">
@@ -211,6 +213,8 @@ export function ItineraryPageClient({
         </div>
         <SafetyCard compact />
       </section>
+    </div>
+    <TripSideMap itinerary={itinerary} placesById={placesById} />
     </div>
     </>
   );

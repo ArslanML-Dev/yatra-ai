@@ -61,7 +61,7 @@
 /* A press is felt at once. */
 @media (prefers-reduced-motion: no-preference) {
   button:not(.hold-button, [disabled], [aria-disabled="true"]) { transition-property: color, background-color, border-color, box-shadow, transform, opacity; transition-duration: 160ms; }
-  button:not(.hold-button, [disabled], [aria-disabled="true"]):active { transform: scale(0.97); }
+  button:not(.hold-button, .maplibregl-marker, [disabled], [aria-disabled="true"]):active { transform: scale(0.97); }
 }
 
 /* Names for buttons that show only an icon. Mouse and keyboard only; phones have no hover. */

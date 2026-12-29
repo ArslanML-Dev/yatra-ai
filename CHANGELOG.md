@@ -4,6 +4,7 @@ All notable changes to Yatranama, called Yatra AI until 0.26. The format follows
 
 ## Contents
 
+- [0.30.0 - 2026-12-29](#0300---2026-12-29)
 - [0.29.0 - 2026-12-29](#0290---2026-12-29)
 - [0.28.0 - 2026-12-29](#0280---2026-12-29)
 - [0.27.0 - 2026-12-28](#0270---2026-12-28)
@@ -36,6 +37,18 @@ All notable changes to Yatranama, called Yatra AI until 0.26. The format follows
 - [0.3.0 - 2026-12-18](#030---2026-12-18)
 - [0.2.0 - 2026-12-18](#020---2026-12-18)
 - [0.1.0 - 2026-12-17](#010---2026-12-17)
+
+## [0.30.0] - 2026-12-29
+
+### Added
+- A map beside the day plan on laptops. It shows the day you are reading with the plan's own stop numbers, marks the stop you point at, and a pin takes you back to its stop. On phones, "See day 1 on the map" opens it full screen.
+
+### Changed
+- Bigger photos for every stop in the day plan, with Directions and visit info on one line.
+- "What kind of day?" on the home page shows six large photos instead of small ones.
+
+### Fixed
+- Pins on every map open when pressed. They used to jump away under the finger or mouse.
 
 ## [0.29.0] - 2026-12-29
 
