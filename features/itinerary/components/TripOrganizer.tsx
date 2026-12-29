@@ -12,6 +12,7 @@ import type { Trip } from "@/types/trip";
 import { contactsStore } from "@/features/emergency/lib/emergency-storage";
 import { getEssentialsProvider } from "@/lib/providers/provider-registry";
 import { buildDirectionsHref } from "@/lib/geo/directions-url";
+import { bookingsStore, tripBookings } from "@/features/itinerary/trip/bookings";
 import { Icon } from "@/components/ui/Icon";
 import type { IconName } from "@/components/ui/icon-paths";
 
@@ -97,6 +98,8 @@ export function TripOrganizer({ trip, firstStop, onStartDate, onChangeStay }: {
   const startDate = trip?.startDate;
   const stay = trip?.accommodationLocation;
   const contacts = useSyncExternalStore(contactsStore.subscribe, contactsStore.get, contactsStore.getServer);
+  const bookings = useSyncExternalStore(bookingsStore.subscribe, bookingsStore.get, bookingsStore.getServer);
+  const ride = tripBookings(bookings, trip?.id).find((b) => b.kind === "train" || b.kind === "flight" || b.kind === "bus");
   const base = stay?.coordinates ?? firstStop;
   const [near, setNear] = useState<EssentialPOI[] | null>(null);
 
@@ -143,8 +146,8 @@ export function TripOrganizer({ trip, firstStop, onStartDate, onChangeStay }: {
             </>
           )}
         </Tile>
-        <Tile done={false} title="Getting to Lucknow">
-          Flight, train, bus or road, with fair fares from the airport and stations.{" "}
+        <Tile done={Boolean(ride)} title="Getting to Lucknow">
+          {ride ? <>Your {ride.kind} {ride.name} is in <a href="#trip-bookings-title" className="font-semibold text-saffron-600 underline">your bookings</a>.</> : "Flight, train, bus or road, with fair fares from the airport and stations."}{" "}
           <Link href="/transport" className="font-semibold text-saffron-600 underline">See how to arrive</Link>
         </Tile>
         <Tile done={contacts.length > 0} title="Emergency contacts">

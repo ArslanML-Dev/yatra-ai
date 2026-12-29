@@ -24,6 +24,8 @@ const DEVICE_KEY = "yatra-device-id";
 /** features/emergency/lib/emergency-storage.ts */
 const CONTACTS_KEY = "yatra-emergency-contacts";
 const SOS_NAME_KEY = "yatra-sos-name";
+/** features/itinerary/trip/bookings.ts */
+const BOOKINGS_KEY = "yatra-ai:bookings:v1";
 
 export interface Progress {
   trip?: unknown;
@@ -145,7 +147,7 @@ export async function changeTwoStep(step: "start" | "on" | "off", code = ""): Pr
 /** Signs out and clears this device's copy, so the next person starts fresh. */
 export async function signOut(): Promise<void> {
   await post({ action: "signout" });
-  for (const key of ["yatra-account", "yatra-auth", DEVICE_KEY, TRIP_KEY, SAVED_KEY, PROFILE_KEY, CONTACTS_KEY, SOS_NAME_KEY]) {
+  for (const key of ["yatra-account", "yatra-auth", DEVICE_KEY, TRIP_KEY, SAVED_KEY, PROFILE_KEY, CONTACTS_KEY, SOS_NAME_KEY, BOOKINGS_KEY]) {
     try {
       localStorage.removeItem(key);
     } catch {

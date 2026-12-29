@@ -15,6 +15,7 @@ import { travellerFrom } from "@/features/transport/lib/choose-ride";
 import { isSnack, PHASE_REPRESENTATIVE_HOUR } from "@/features/itinerary/engine/day-rhythm";
 import { StopDetails } from "./StopDetails";
 import { DirectionsButton } from "./DirectionsButton";
+import { Icon } from "@/components/ui/Icon";
 
 const TIME_LABELS: Record<ItinerarySlot["timeOfDay"], string> = {
   morning: "Morning",
@@ -171,7 +172,7 @@ export function EditableItinerarySlot({
           }`}
           style={{ backgroundColor: color, ["--tw-ring-color" as string]: color, boxShadow: `0 0 0 4px color-mix(in srgb, ${color} 14%, transparent)` }}
         >
-          {stopNumber}
+          {slot.visited ? <Icon name="check" className="h-4 w-4" /> : stopNumber}
         </span>
         {lineBelow && (
           <span
@@ -195,6 +196,7 @@ export function EditableItinerarySlot({
             {place.name}
           </Link>
           <p className="mt-1 text-xs text-ink-soft">
+            {(slot.visited || slot.skipped) && <span className="font-semibold text-navy-900">{slot.visited ? "Seen" : "Skipped"} · </span>}
             {slot.locked && (
               <span className="font-semibold text-saffron-600">
                 Must-visit ·{" "}

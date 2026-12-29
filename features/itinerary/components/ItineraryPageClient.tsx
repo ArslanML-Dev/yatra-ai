@@ -32,6 +32,8 @@ import { stopCoordinates, type HotelOption } from "@/features/hotels/lib/auto-pi
 import { stayAsAccommodation, stayStore } from "@/features/hotels/lib/stay";
 import { Button } from "@/components/ui/Button";
 import { TripHead } from "./TripHead";
+import { WalkWithMe } from "./WalkWithMe";
+import { TripBookings } from "./TripBookings";
 
 interface ItineraryPageClientProps {
   serverItinerary: Itinerary;
@@ -128,6 +130,7 @@ export function ItineraryPageClient({
       <TripTabs value={tab} onChange={setTab} />
 
       <section role="tabpanel" id="trip-days" aria-labelledby="tab-days" hidden={tab !== "days"} className="mt-6">
+        {trip && <WalkWithMe key={trip.id} trip={trip} placesById={placesById} />}
         {itinerary.days.length > 1 && (
           <div id="trip-stay" className="scroll-mt-24">
           <StayCard
@@ -184,6 +187,7 @@ export function ItineraryPageClient({
             setStayOpened((n) => n + 1);
           }}
         />
+        {trip && <TripBookings key={trip.id} tripId={trip.id} startDate={trip.startDate} onStartDate={setStartDate} />}
         <TripChecksPanel places={places} conditions={conditions} />
         <TripAtAGlance itinerary={itinerary} placesById={placesById} />
       </section>

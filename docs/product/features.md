@@ -57,6 +57,19 @@ Trips of 1 to 15 days, each day with its own theme and no place twice. A day can
 
 - Code: `features/itinerary/`
 
+### Walk with me
+
+One day at a time while you are out: the next stop, how far it is, and its story read aloud when you reach it. A stop counts as reached within 100 m (up to 50 m more when GPS is rough), and only if it is the nearest stop of the day, so neighbours don't set each other off. "I'm here" does the same without GPS. The page has to stay open: browsers stop GPS when the screen is off.
+
+- Code: `features/itinerary/trip/walk.ts`, `features/itinerary/components/WalkWithMe.tsx`
+- Tests: `tests/walk-and-bookings.test.ts`
+
+### Your bookings
+
+In "Before you go". A pasted train, flight, bus or hotel message is read on the phone into a form to check and save. The message is not kept, and bookings stay in the browser: they are left out of the account sync on purpose.
+
+- Code: `features/itinerary/trip/bookings.ts`, `features/itinerary/components/TripBookings.tsx`
+
 ## Markets on your way
 
 Each day offers at most one market and one snack the visitor already passes, at an hour they are open. Nothing joins the trip until it is added. A market shows what to buy there, how to tell the real thing, a typical price with its source, a check for the price a shopkeeper asked, and what to watch out for. Prices are ranges from shopping guides, not official rates.
