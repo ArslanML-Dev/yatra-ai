@@ -127,7 +127,8 @@ export function AskBox({ first = "" }: { first?: string }) {
         <div ref={result} className={`mt-12 scroll-mt-28 ${busy ? "opacity-50" : ""}`}>
           <TripSheet trip={shown.trip} />
           <div className="mt-8 flex flex-wrap gap-3 print:hidden">
-            <a href={`https://wa.me/?text=${encodeURIComponent(tripText(shown.trip, SITE_URL).slice(0, 3500))}`} target="_blank" rel="noopener noreferrer" className={plain}>Send on WhatsApp</a>
+            {shown.id && <Link href={`/t/${shown.id}`} className={plain}>Share and split</Link>}
+            <a href={`https://wa.me/?text=${encodeURIComponent(shown.id ? `${shown.trip.title}: ${SITE_URL}/t/${shown.id}` : tripText(shown.trip, SITE_URL).slice(0, 3500))}`} target="_blank" rel="noopener noreferrer" className={plain}>Send on WhatsApp</a>
             <button type="button" onClick={() => savePdf(shown)} className={plain}>Save as PDF</button>
           </div>
           {shown.trip.level === "new" && <p className="mt-6 text-lg text-ink print:hidden">Know a good place there? <Link href="/picks/add" className="font-semibold underline underline-offset-4">Add it for the next traveller</Link>.</p>}

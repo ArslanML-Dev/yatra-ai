@@ -62,3 +62,14 @@ select vendor_nudge('k') \g /dev/null
 select pg_temp.expect((select state from vendors) = 'expired', 'then it expires');
 select pg_temp.expect((select vendor_remove('k', id, 'mine') from vendors) = 'ok', 'taken down when they ask');
 select pg_temp.expect(not exists (select 1 from vendor_photos), 'photos go too');
+
+-- Shared trips.
+set role anon;
+select bot_take('k', repeat('c', 40), 'web', 5, null) \g /dev/null
+create temp table t as select bot_save('k', repeat('c', 40), 'web', 'Trip', array['Agra'], '{"days": []}', 'own', null, current_date, null) as id;
+select pg_temp.expect((select trip_vote('k', id, ' Asha ', true) = 'ok' and trip_vote('k', id, 'Asha', false) = 'ok' and trip_vote('k', id, 'see www.x.com', true) = 'text' from t), 'friends answer');
+select pg_temp.expect((select trip_read('k', id)->'votes' = '[{"name": "Asha", "yes": false}]' from t), 'the last answer counts');
+select pg_temp.expect((select not trip_split('k', id, 'friend', '{}') and trip_split('k', id, 'own', '{"total": 900}') from t), 'only the maker splits');
+select pg_temp.expect((select not trip_after('k', id, null, repeat('d', 40), true, 3, null) and trip_after('k', id, null, repeat('c', 40), true, 3, null) and trip_after('k', id, 'own', null, null, null, 'more chai') from t), 'only the maker says how it went');
+reset role;
+select pg_temp.expect((select went and rating = 3 and note = 'more chai' from bot_trips where who = repeat('c', 40)), 'answers add up');

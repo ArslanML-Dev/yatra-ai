@@ -48,7 +48,7 @@ export const SECTIONS: Section[] = [
       { href: "/hotels", label: "Hotels", hint: "Stay close to your stops" },
       { href: "/saved", label: "Saved places", hint: "The places you've hearted" },
     ],
-    also: ["/plan/itinerary"],
+    also: ["/plan/itinerary", "/t", "/walk"],
   },
   {
     id: "around",
