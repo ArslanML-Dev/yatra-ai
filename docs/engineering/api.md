@@ -88,6 +88,7 @@ Response: `{ "results": EssentialPOI[] }`. `400` on invalid input, `502` if Loca
 | `GET /api/search?q=` | Places the guide doesn't have. Add `in=india` to look across the country |
 | `POST /api/overpass` | Relay for the nearby-essentials query, in that exact shape only |
 | `GET`, `POST /api/sos/alert` | Which alert channels are on; sends an alert to up to five contacts |
+| `POST /api/feedback` | Saves one answer about a place's timings or a trip plan. No sign-in, 6 a minute per IP |
 | `GET`, `POST /api/sos/track` | The live position shown on `/track` |
 
 ## Accounts and sync

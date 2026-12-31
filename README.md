@@ -36,7 +36,7 @@ I live in Lucknow. If you don't, planning a trip here means hours of tabs before
 
 That is the live site, planning from a sentence in Hinglish. Each day gets its own theme and no place comes twice, for trips of 1 to 15 days. Every stop has a time, how long to stay, and the walk or cab from the last one. If a day isn't for you, swap that day and the rest stays.
 
-The guide holds 83 places and 41 dishes in Lucknow and nine outside it for longer trips, such as Ayodhya and Naimisharanya. Each has a source and a link, and where I couldn't confirm something the app says so.
+The guide holds 83 places and 41 dishes in Lucknow and nine outside it for longer trips, such as Ayodhya and Naimisharanya. Each has a source and a link, and where I couldn't confirm something the app says so. Opening hours name who says so and when it was read, and 47 places honestly say "Timings not confirmed" ([the list](docs/product/opening-hours.md)). Its fallback planner is checked on 365 requests, and [the ones it gets wrong](docs/engineering/planner-eval-results.md) are published.
 
 <h3 align="center">
   <picture>
@@ -55,7 +55,7 @@ The guide holds 83 places and 41 dishes in Lucknow and nine outside it for longe
 - **Food** opens on what the city eats at this hour.
 - **Metro** takes the 21 Red Line stations and shows what is within a walk of each, with a 3D flyover of the way.
 - **Trains** lists every stop, follows the train by GPS on board, and wakes you before your station, without internet once opened.
-- **SOS** calls 112, shares your location and lists the helplines. It works offline.
+- **SOS** calls 112, shares your location and lists the helplines. It works offline, with [limits you should know](docs/product/navigation-and-sos-limits.md).
 
 There is also a [route map with spoken directions](docs/product/features.md#route-map-and-navigation) in 17 languages, a [flight guide](docs/product/features.md#trains-and-flights), and hospitals, medicine and ATMs near you.
 

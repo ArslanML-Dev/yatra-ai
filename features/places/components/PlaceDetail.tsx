@@ -16,6 +16,7 @@ import { MarketGuide } from "./MarketGuide";
 import { QuieterChoice } from "./QuieterChoice";
 import { AskAboutPlace } from "./AskAboutPlace";
 import { OpeningTimes } from "./OpeningTimes";
+import { Feedback } from "@/features/feedback/Feedback";
 import { PlaceSource } from "./PlaceSource";
 import { ElsewhereLinks } from "./ElsewhereLinks";
 import { RideButtons } from "@/features/transport/components/RideButtons";
@@ -51,6 +52,9 @@ export function PlaceDetail({ place, allPlaces, loves }: { place: Place; allPlac
             <DistanceBadge coordinates={place.coordinates} />
           </div>
           <OpeningTimes place={place} />
+          {place.category !== "transport" && (
+            <Feedback about={place.id} question="Been here? Were these timings right?" yes="Yes, right" no="No, different" ask="What were the timings when you went?" />
+          )}
         </div>
       </div>
 

@@ -151,8 +151,14 @@ export function placeLocked(days: DayDraft[], places: Place[], byId: Map<string,
         Number((a.theme?.tripKm ?? 0) > FAR_TRIP_KM) - Number((b.theme?.tripKm ?? 0) > FAR_TRIP_KM) ||
         haversineDistanceKm(centreOf(a, byId), place.coordinates) - haversineDistanceKm(centreOf(b, byId), place.coordinates),
     )[0];
-    // A full day still takes a place asked for by name, at an hour when it is open.
-    near.slots.push(makeSlot(place, fitting(near) ?? open[0], true));
+    // On a full day a place asked for by name takes the hour of a sight nobody asked for.
+    let phase = fitting(near);
+    if (!phase) {
+      const giveUp = near.slots.find((s) => !s.locked && s.phase && open.includes(s.phase));
+      if (giveUp) near.slots.splice(near.slots.indexOf(giveUp), 1);
+      phase = giveUp?.phase ?? open[0];
+    }
+    near.slots.push(makeSlot(place, phase, true));
   }
 }
 

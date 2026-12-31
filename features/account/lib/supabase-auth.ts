@@ -109,6 +109,16 @@ export async function readPickQueue(): Promise<PickQueue | null> {
   return res ? ((await res.json()) as PickQueue) : null;
 }
 
+export interface FeedbackReport {
+  totals: { about: string; good: number; bad: number }[];
+  words: { id: number; about: string; good: boolean; words: string; day: string }[];
+}
+
+export async function readFeedbackReport(): Promise<FeedbackReport | null> {
+  const res = await askAsOwner("feedback_report", {});
+  return res ? ((await res.json()) as FeedbackReport) : null;
+}
+
 /** Keeps or removes a pick, or one of its reviews. True when saved. */
 export const decideOnPick = async (id: string, keep: boolean, review?: string): Promise<boolean> =>
   (await askAsOwner("picks_decide", { p_id: id, p_review: review ?? null, p_keep: keep })) !== null;

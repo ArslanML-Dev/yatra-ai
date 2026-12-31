@@ -5,6 +5,7 @@
 // Created by Arslan Khan.
 
 
+import { Feedback } from "@/features/feedback/Feedback";
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Itinerary } from "@/types/itinerary";
@@ -186,6 +187,7 @@ export function ItineraryPageClient({
         <div className="mt-6">
           <TripFlyover itinerary={itinerary} placesById={placesById} />
         </div>
+        <Feedback about="trip" question="Would this plan work for you?" yes="Yes" no="Not really" ask="What would you change?" />
       </section>
 
       <section role="tabpanel" id="trip-ready" aria-labelledby="tab-ready" hidden={tab !== "ready"} className="mt-6 flex flex-col gap-8">

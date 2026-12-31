@@ -45,7 +45,7 @@ export class RuleBasedAIProvider implements AIProvider {
   async planTrip(rawText: string, places: Place[], chosen?: UserPreferences): Promise<TripPlan> {
     const preferences = chosen ?? parsePreferences(rawText);
     const lockedPlaceIds = namedPlaceIds(rawText, places);
-    return { preferences, itinerary: planWithRules(preferences, tripPool(places, preferences, lockedPlaceIds), lockedPlaceIds) };
+    return { preferences, itinerary: planWithRules(preferences, tripPool(places, preferences, lockedPlaceIds, rawText), lockedPlaceIds) };
   }
 }
 

@@ -362,7 +362,7 @@ export const dayTripPlaces: Place[] = [
       lat: 27.03,
       lng: 81.17
     },
-    dayTripKm: 26,
+    dayTripKm: 40,
     images: [],
     priceRange: "unknown",
     knownFor: [

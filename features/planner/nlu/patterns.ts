@@ -5,18 +5,8 @@
 import type { GroupType, Pace } from "@/types/user-preferences";
 import type { PlaceCategory } from "@/types/place";
 
-export const WORD_NUMBERS: Record<string, number> = {
-  one: 1,
-  two: 2,
-  three: 3,
-  four: 4,
-  five: 5,
-  six: 6,
-  seven: 7,
-  eight: 8,
-  nine: 9,
-  ten: 10,
-};
+/** "Skip Hazratganj": a stretch of text about what the traveller does not want. */
+export const REFUSED = /\b(?:no|not|skip|avoid|without|except|don'?t)\b[^.,;!?]*/gi;
 
 export const GROUP_KEYWORDS: Record<GroupType, string[]> = {
   family: ["family", "kids", "kid", "children", "child", "parents"],

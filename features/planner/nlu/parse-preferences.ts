@@ -10,7 +10,9 @@ import {
   type Pace,
   type UserPreferences,
 } from "@/types/user-preferences";
-import { GROUP_KEYWORDS, INTEREST_KEYWORDS, PACE_KEYWORDS, WORD_NUMBERS } from "./patterns";
+import { dietFromText } from "./diet";
+import { normalizeRequest } from "./normalize-request";
+import { GROUP_KEYWORDS, INTEREST_KEYWORDS, PACE_KEYWORDS, REFUSED } from "./patterns";
 
 const DEFAULT_DAYS = 3;
 const MIN_DAYS = 1;
@@ -20,24 +22,28 @@ function clampDays(value: number): number {
   return Math.min(MAX_DAYS, Math.max(MIN_DAYS, Math.round(value)));
 }
 
-function extractDays(text: string): { days: number; matched: boolean } {
-  if (/fortnight/.test(text)) return { days: 14, matched: true };
-  if (/long weekend/.test(text)) return { days: 3, matched: true };
-  if (/\ba week\b/.test(text)) return { days: 7, matched: true };
-  if (/\btwo weeks?\b/.test(text)) return { days: 14, matched: true };
+/** `open`: nothing is known yet, so a looser hint ("6 hours", "tonight", "day 3") may set the length. */
+function extractDays(text: string, open: boolean): { days: number; matched: boolean } {
+  const found = (days: number) => ({ days: clampDays(days), matched: true });
+  if (/fortnight/.test(text)) return found(14);
+  if (/long weekend/.test(text)) return found(3);
 
-  const nightsMatch = text.match(/(\d{1,2})\s*(?:-|to)?\s*nights?/);
-  if (nightsMatch) return { days: clampDays(Number(nightsMatch[1]) + 1), matched: true };
+  // "not 2 days, 3 days"
+  const said = text.replace(/\bnot \d+ days?\b/g, " ");
+  const days = said.match(/(\d+(?:\.\d+)?)\s*(?:-|to|free|full|whole|single|lazy|\))?\s*days?\b/);
+  if (days) return found(Number(days[1]));
+  const nights = said.match(/(\d{1,3})\s*(?:-|to)?\s*nights?\b/);
+  if (nights) return found(Number(nights[1]) + 1);
+  const weeks = said.match(/(\d{1,2})\s*weeks?\b/);
+  if (weeks) return found(Number(weeks[1]) * 7);
+  if (/\ba week\b/.test(said)) return found(7);
+  if (/\bcouple of days\b|\bsaturday and sunday\b/.test(said)) return found(2);
+  if (!open) return { days: DEFAULT_DAYS, matched: false };
 
-  const digitMatch = text.match(/(\d{1,2})\s*(?:-|to)?\s*days?/);
-  if (digitMatch) return { days: clampDays(Number(digitMatch[1])), matched: true };
-
-  for (const [word, value] of Object.entries(WORD_NUMBERS)) {
-    if (new RegExp(`\\b${word}\\b\\s*(?:-|to)?\\s*days?`).test(text)) {
-      return { days: clampDays(value), matched: true };
-    }
-  }
-
+  if (/\bweekend\b/.test(said)) return found(2);
+  if (/\bhalf (?:a )?day\b|\b(?:single|full|whole) day\b|\bday trip\b|\bone day\b|\d\s*hours?\b|\btonight\b|\b(?:1|one|an) evening\b/.test(said)) return found(1);
+  const last = Math.max(0, ...[...said.matchAll(/\bdays?:? (\d{1,2})\b/g)].map((m) => Number(m[1])));
+  if (last || /\bdays"?: ?\d/.test(said)) return found(last || Number(said.match(/\bdays"?: ?(\d+)/)![1]));
   return { days: DEFAULT_DAYS, matched: false };
 }
 
@@ -67,19 +73,20 @@ function extractPace(text: string): { pace: Pace; matched: boolean } {
   return { pace: "moderate", matched: false };
 }
 
-function extractBudget(text: string): Budget | null {
-  const nearBudgetWord = /(budget|spend|spending|rupees|inr|₹)/.test(text);
-  if (!nearBudgetWord) return null;
+const UNIT: Record<string, number> = { k: 1000, thousand: 1000, lakh: 100_000 };
 
-  const match = text.match(/₹?\s?(\d{1,3}(?:,\d{3})*|\d{4,7})\s*(k|thousand)?/);
-  if (!match) return null;
-
-  let amount = Number(match[1].replace(/,/g, ""));
-  if (Number.isNaN(amount)) return null;
-  if (match[2]) amount *= 1000;
-
-  if (amount < 500 || amount > 2_000_000) return null;
-  return { amount, currency: "INR" };
+/** The most the traveller says they will spend. A bare number is money only when something beside it says so. */
+function extractBudget(text: string, days: number): Budget | null {
+  const amounts: number[] = [];
+  const money = /(₹|\brs\.?|\binr|\b(?:budget|spend|under|within|between|up ?to)\b[^0-9₹]{0,20})?\s*(?<![\d.,])(\d[\d,]*(?:\.\d+)?)(?![\d,.]*\d)\s*(?:(k|thousand|lakh)\b)?\s*(rupees|rs|inr|bucks|\/-)?(?!\s*(?:-|to)?\s*(?:days?|nights?|weeks?|hours?|people|friends|adults|kids)\b)/g;
+  for (const m of text.matchAll(money)) {
+    if (!m[1] && !m[3] && !m[4]) continue;
+    const amount = Number(m[2].replace(/,/g, "")) * (m[3] ? UNIT[m[3]] : 1);
+    if (amount >= 500 && amount <= 2_000_000) amounts.push(Math.round(amount));
+  }
+  if (amounts.length === 0) return null;
+  const perDay = /\b(?:per|a|each|every) ?days?\b|\bdaily\b|\/ ?day\b/.test(text);
+  return { amount: Math.max(...amounts) * (perDay ? days : 1), currency: "INR" };
 }
 
 /**
@@ -93,15 +100,16 @@ export function parsePreferences(
   rawText: string,
   defaults?: Partial<UserPreferences>,
 ): UserPreferences {
-  const text = rawText.toLowerCase();
+  const text = normalizeRequest(rawText);
 
-  const { days: parsedDays, matched: daysMatched } = extractDays(text);
+  const { days: parsedDays, matched: daysMatched } = extractDays(text, defaults?.days === undefined);
   const { group: parsedGroup, matched: groupMatched } = extractGroup(text);
-  const parsedInterests = extractInterests(text);
+  const parsedInterests = extractInterests(text.replace(REFUSED, " "));
   const { pace: parsedPace, matched: paceMatched } = extractPace(text);
-  const parsedBudget = extractBudget(text);
 
   const days = daysMatched ? parsedDays : (defaults?.days ?? parsedDays);
+  const parsedBudget = extractBudget(text, days);
+  const dietary = dietFromText(text);
   const group = groupMatched ? parsedGroup : (defaults?.group ?? parsedGroup);
   const interests = parsedInterests.length > 0 ? parsedInterests : (defaults?.interests ?? parsedInterests);
   const pace = paceMatched ? parsedPace : (defaults?.pace ?? parsedPace);
@@ -132,5 +140,6 @@ export function parsePreferences(
     rawText,
     confidence,
     unresolvedFields,
+    ...(dietary ? { foodPreferences: { ...defaults?.foodPreferences, dietary } } : {}),
   };
 }

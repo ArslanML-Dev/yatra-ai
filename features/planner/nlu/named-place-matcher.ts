@@ -44,6 +44,18 @@ const ALIASES: Record<string, string[]> = {
     "ccs airport",
     "airport",
   ],
+  "ram-mandir-ayodhya": ["ram mandir", "ayodhya"],
+  naimisharanya: ["naimisharanya", "neemsar", "naimish"],
+  "nawabganj-bird-sanctuary": ["nawabganj", "bird sanctuary"],
+  "state-museum-lucknow": ["state museum"],
+  "lucknow-zoo": ["lucknow zoo", "zoo"],
+  "indira-gandhi-planetarium": ["planetarium"],
+  "husainabad-clock-tower": ["clock tower"],
+  "husainabad-picture-gallery": ["picture gallery"],
+  "la-martiniere": ["la martiniere", "la martinière"],
+  "lohia-park": ["lohia park"],
+  "nbri-botanical-garden": ["botanical garden", "nbri"],
+  "kukrail-forest": ["kukrail"],
   "charbagh-railway-station": ["charbagh railway station", "charbagh station", "charbagh"],
 };
 
@@ -56,17 +68,15 @@ function buildAliasesForPlace(place: Place): string[] {
  * substring matching only — no fuzzy tolerance — to avoid false
  * positives that would silently lock the wrong place. */
 export function matchNamedPlaces(text: string, places: Place[]): Place[] {
-  const lower = text.toLowerCase();
-  const matches: Place[] = [];
-
-  for (const place of places) {
-    const aliases = buildAliasesForPlace(place);
-    const hit = aliases.some((alias) => {
-      const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      return new RegExp(`(?:^|[^a-z0-9])${escaped}(?:$|[^a-z0-9])`, "i").test(` ${lower} `);
-    });
-    if (hit) matches.push(place);
+  // Longest name first, and each word counts once: "Chhota Imambara" is not also the Bara Imambara.
+  let rest = ` ${text.toLowerCase()} `;
+  const hits = new Set<string>();
+  const names = places.flatMap((place) => buildAliasesForPlace(place).map((alias) => ({ id: place.id, alias })));
+  for (const { id, alias } of names.sort((a, b) => b.alias.length - a.alias.length)) {
+    const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const next = rest.replace(new RegExp(`(^|[^a-z0-9])${escaped}(?=$|[^a-z0-9])`, "gi"), "$1 | ");
+    if (next !== rest) hits.add(id);
+    rest = next;
   }
-
-  return matches;
+  return places.filter((p) => hits.has(p.id));
 }

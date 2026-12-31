@@ -96,6 +96,8 @@ Yatranama is online-first by design. The service worker in `public/sw.js`:
 - caches content-hashed static files cache-first, so repeat visits are fast on slow networks;
 - never touches `/api/*` or other origins.
 
+What that means for a traveller with no signal: [limits of navigation and SOS](../product/navigation-and-sos-limits.md).
+
 ## Security
 
 - Every API route calls `guardApiRequest` first: same-origin check, body size cap and 30 calls per minute per IP.

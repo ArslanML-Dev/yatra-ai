@@ -13,7 +13,7 @@ What happens between your sentence and the finished trip, and which file does it
 
 Gemini is not called when it would add nothing. Taps with no sentence go straight to the rule engine, which reads every choice already. An outing of a day or less goes to [`plan-outing.ts`](../../features/itinerary/engine/plan-outing.ts), because it has to fit the clock.
 
-Opening hours are checked only for places whose hours are in the data. Most are not recorded, and the app says so.
+Opening hours are checked for the 43 of 90 places whose hours are in the data. The rest say "Timings not confirmed" ([opening hours](../product/opening-hours.md)). A plan made without a start date can't know which day is Monday, so the trip page names the stops that shut one day a week.
 
 ## The rule engine
 
@@ -21,6 +21,7 @@ The same request always gives the same places in the same order.
 
 | Step | File |
 |---|---|
+| Put Hindi, Hinglish and other languages into the same plain words | [`normalize-request.ts`](../../features/planner/nlu/normalize-request.ts) |
 | Read days, group, interests, pace and budget from the sentence | [`parse-preferences.ts`](../../features/planner/nlu/parse-preferences.ts) |
 | Score every place for this traveller | [`scoring.ts`](../../features/itinerary/engine/scoring.ts) |
 | Choose a different theme for each day | [`day-themes.ts`](../../features/itinerary/engine/day-themes.ts) |
@@ -57,7 +58,9 @@ flowchart LR
 
 ## Tested against real requests
 
-The same 20 requests ([`eval/requests.ts`](../../eval/requests.ts)) in English, Hindi, Hinglish and edge cases, with real Gemini:
+The rule engine alone is checked on 365 requests: [results and failures](planner-eval-results.md).
+
+With real Gemini, the same 20 requests ([`eval/requests.ts`](../../eval/requests.ts)) in English, Hindi, Hinglish and edge cases:
 
 | | 4 December 2026 | 25 December 2026 |
 |---|---|---|

@@ -10,4 +10,5 @@ run -f tests/db/supabase-stub.sql
 for f in supabase/migrations/*.sql; do sed "/^create extension.*pg_cron/d" "$f" | run -f - > /dev/null; done
 run -o /dev/null -f tests/db/accounts.sql
 run -o /dev/null -f tests/db/picks.sql
+run -o /dev/null -f tests/db/feedback.sql
 echo "Database checks passed"

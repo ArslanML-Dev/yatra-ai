@@ -184,7 +184,7 @@ function toPreferences(ai: NonNullable<AiPlan["preferences"]>, rawText: string):
  */
 export async function planTripWithGemini(text: string, places: Place[], userKey: string, chosen?: UserPreferences): Promise<TripPlan | null> {
   const lockedIds = namedPlaceIds(text, places);
-  const offered = chosen ? tripPool(places, chosen, lockedIds) : places.filter((p) => p.category !== "transport");
+  const offered = chosen ? tripPool(places, chosen, lockedIds, text) : places.filter((p) => p.category !== "transport");
   const result = await generateJson<AiPlan>({
     prompt: buildPrompt(text, offered, lockedIds, chosen),
     schema: planSchema(offered.map((p) => p.id), Boolean(chosen)),
@@ -199,7 +199,7 @@ export async function planTripWithGemini(text: string, places: Place[], userKey:
 
   const preferences = chosen ?? toPreferences(result.data.preferences!, text);
   const understoodAs = result.data.understoodAs.trim().slice(0, 300) || undefined;
-  const pool = chosen ? offered : tripPool(places, preferences, lockedIds);
+  const pool = chosen ? offered : tripPool(places, preferences, lockedIds, text);
   const days = checkPlan(result.data.days, preferences, pool, lockedIds);
   if (!days) {
     console.warn("[plan-trip] Gemini itinerary failed the check; using rule engine with its preferences");

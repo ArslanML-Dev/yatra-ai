@@ -1,11 +1,10 @@
 {
- "checkedOn": "2026-12-29",
+ "checkedOn": "2026-12-31",
  "router": "OSRM, routing.openstreetmap.de, car",
  "legs": 126,
  "problems": [
   "centre>sikandar-bagh: the road is 3.2 km for 1.1 km in a straight line",
-  "centre>gomti-riverfront-park: the road is 7.6 km for 2.9 km in a straight line",
-  "dewa-sharif: the app says 26 km, the road is 40 km"
+  "centre>gomti-riverfront-park: the road is 7.6 km for 2.9 km in a straight line"
  ],
  "rows": [
   {

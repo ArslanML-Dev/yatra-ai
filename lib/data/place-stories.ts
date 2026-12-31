@@ -267,8 +267,8 @@ export const PLACE_STORIES: Record<string, { en: string; hi: string }> = {
     hi: "नवाबगंज पक्षी विहार लखनऊ से कानपुर के रास्ते पर एक झील है। यहाँ 250 से ज़्यादा तरह के पक्षी देखे गए हैं। यह 1984 में अभयारण्य बना, और 2019 में रामसर स्थल। सर्दियों की सुबह यहाँ आने का सबसे अच्छा समय है।",
   },
   "dewa-sharif": {
-    en: "Dewa Sharif is the shrine of the Sufi saint Haji Waris Ali Shah. It is in the small town of Dewa, about 26 kilometres from Lucknow. Cover your head and take your shoes off before you go in.",
-    hi: "देवा शरीफ़ सूफ़ी संत हाजी वारिस अली शाह की दरगाह है। यह लखनऊ से लगभग 26 किलोमीटर दूर, देवा क़स्बे में है। अंदर जाने से पहले सिर ढक लीजिए और जूते उतार दीजिए।",
+    en: "Dewa Sharif is the shrine of the Sufi saint Haji Waris Ali Shah. It is in the small town of Dewa, about 40 kilometres by road from Lucknow. Cover your head and take your shoes off before you go in.",
+    hi: "देवा शरीफ़ सूफ़ी संत हाजी वारिस अली शाह की दरगाह है। यह लखनऊ से सड़क से लगभग 40 किलोमीटर दूर, देवा क़स्बे में है। अंदर जाने से पहले सिर ढक लीजिए और जूते उतार दीजिए।",
   },
   "chandrika-devi-temple": {
     en: "Chandrika Devi Temple stands on the bank of the Gomti at Bakshi Ka Talab. It is dedicated to Durga and has nine idols of the goddess. She is said to have appeared in the hollow of an old neem tree.",

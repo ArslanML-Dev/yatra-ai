@@ -163,13 +163,13 @@ export const DAY_THEMES: DayTheme[] = [
   {
     id: "dewa",
     title: "A quiet morning at Dewa Sharif",
-    about: "26 km out to the shrine of a Sufi saint, in a small town named after it. Be back in Gomti Nagar by late afternoon.",
+    about: "40 km out to the shrine of a Sufi saint, in a small town named after it. Be back in Gomti Nagar by late afternoon.",
     stops: [
       { id: "dewa-sharif", phase: "morning" },
       { id: "wave-mall-lucknow", phase: "leisure" },
     ],
     weight: 5.2,
-    tripKm: 26,
+    tripKm: 40,
     minDays: 5,
   },
   {
