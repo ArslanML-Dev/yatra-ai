@@ -306,13 +306,6 @@ export const dayTripPlaces: Place[] = [
     whyVisit: "In winter, geese and ducks fly in from across the Himalayas. Look for sarus cranes and painted storks too.",
     historicalContext: "Declared a sanctuary in 1984 and a Ramsar wetland in 2019. Also called the Shahid Chandra Shekhar Azad Bird Sanctuary.",
     bestTime: "Early morning, November to March",
-    openingHours: {
-      weekdayText: [
-        "7 AM to 5 PM"
-      ],
-      opensHour: 7,
-      closesHour: 17
-    },
     estimatedVisitMinutes: 150,
     suitableTimesOfDay: [
       "morning"

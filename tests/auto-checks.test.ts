@@ -54,7 +54,7 @@ test("rain: a locked open-air stop stays where the user put it", () => {
 test("rain: an open-air stop is not moved onto a day it is closed", () => {
   // 2026-12-09 is a Wednesday (3); 2026-12-10 a Thursday.
   const park = byId.get("janeshwar-mishra-park")!;
-  const closedWed = { ...park, openingHours: { weekdayText: [], closedDays: [3] } };
+  const closedWed = { ...park, openingHours: { weekdayText: [], closedDays: [3], status: "official" as const, source: "", sourceUrl: "", checkedOn: "" } };
   const places = allLucknowPlaces.map((x) => (x.id === park.id ? closedWed : x));
   const trip = makeTrip([["bara-imambara", "janeshwar-mishra-park"], ["hazratganj-market"], ["rumi-darwaza", "chhota-imambara"]], { startDate: "2026-12-08" });
   const [p] = runTripChecks({ trip, places, weather: [wet("2026-12-08"), dry("2026-12-09"), dry("2026-12-10")] }).filter((x) => x.kind === "rain");
@@ -69,13 +69,21 @@ test("rain: no start date or no forecast means no rain proposal", () => {
 });
 
 // --- Closures -----------------------------------------------------------
-test("closure: a reported (unverified) Monday closure is flagged as not verified and moved", () => {
+test("closure: an official Monday closure is stated plainly and moved", () => {
   // 2026-12-07 is a Monday.
   const trip = makeTrip([["bara-imambara", "rumi-darwaza"], ["hazratganj-market"]], { startDate: "2026-12-07" });
   const [p] = ofKind(trip, "closure");
+  assert.match(p.title, /Bara Imambara is closed on Mondays/);
+  assert.ok(placesOn(p.trip!, 2).includes("bara-imambara"));
+});
+
+test("closure: a reported (unverified) closure is flagged as not verified and moved", () => {
+  // 2026-12-10 is a Thursday.
+  const trip = makeTrip([["aminabad-market", "rumi-darwaza"], ["hazratganj-market"]], { startDate: "2026-12-10" });
+  const [p] = ofKind(trip, "closure");
   assert.match(p.title, /reportedly closed/i);
   assert.match(p.title, /not verified/i);
-  assert.ok(placesOn(p.trip!, 2).includes("bara-imambara"));
+  assert.ok(placesOn(p.trip!, 2).includes("aminabad-market"));
 });
 
 // --- Meals --------------------------------------------------------------

@@ -127,7 +127,7 @@ export const parkPlaces: Place[] = [
     estimatedVisitMinutes: 45,
     suitableTimesOfDay: ["morning", "evening"],
     area: "gomti-nagar-modern",
-    coordinates: { lat: 26.83935, lng: 80.99396667 },
+    coordinates: { lat: 26.854035, lng: 80.978063 },
     images: [
       {
         url: "/places/lohia-park.webp",

@@ -34,8 +34,9 @@ test("aqiBand uses the US EPA bands", () => {
   assert.equal(aqiBand(420), "Hazardous");
 });
 
-test("closureOn reports a reported-only closure as 'reported', not 'closed'", () => {
-  const bara = allLucknowPlaces.find((p) => p.id === "bara-imambara")!;
-  assert.equal(closureOn(bara, "2026-12-07"), "reported"); // a Monday
-  assert.equal(closureOn(bara, "2026-12-08"), null);
+test("closureOn tells an official closing day from a reported one", () => {
+  const byId = (id: string) => allLucknowPlaces.find((p) => p.id === id)!;
+  assert.equal(closureOn(byId("bara-imambara"), "2026-12-07"), "closed"); // a Monday
+  assert.equal(closureOn(byId("bara-imambara"), "2026-12-08"), null);
+  assert.equal(closureOn(byId("aminabad-market"), "2026-12-10"), "reported"); // a Thursday
 });

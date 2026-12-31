@@ -260,7 +260,7 @@ export function EditableItinerarySlot({
         {/* The day starts wherever the traveller is; after that, from the stop before. */}
         <div className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-1">
           <DirectionsButton quiet to={place} from={previousPlace} className="w-fit" />
-          <StopDetails place={place} date={date} previousPlace={previousPlace} />
+          <StopDetails place={place} date={date} phase={slot.phase} previousPlace={previousPlace} />
         </div>
       </div>
     </motion.li>

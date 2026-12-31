@@ -8,7 +8,7 @@ import { fitsDietary, type Pace, type UserPreferences } from "@/types/user-prefe
 import { haversineDistanceKm } from "@/lib/geo/distance";
 import { scorePlace } from "./scoring";
 import { DAY_THEMES, type DayTheme } from "./day-themes";
-import { isSnack, MEAL_PHASES, PHASE_REPRESENTATIVE_HOUR, PHASE_TO_TIME_OF_DAY, type RhythmPhase } from "./day-rhythm";
+import { isSnack, MEAL_PHASES, openDuring, PHASE_REPRESENTATIVE_HOUR, PHASE_TO_TIME_OF_DAY, type RhythmPhase } from "./day-rhythm";
 
 /** How many sights a day holds. Quick ones (30 minutes or less) come on top. */
 export const SIGHTS_BY_PACE: Record<Pace, number> = { relaxed: 2, moderate: 3, packed: 4 };
@@ -98,22 +98,30 @@ function chooseThemes(sights: Map<string, Place>, prefs: UserPreferences, tripDa
 
 export const isFoodOnly = (prefs: UserPreferences) => prefs.interests.length > 0 && prefs.interests.every((i) => i === "food");
 
-/** The theme's sights for this pace, one to a part of the day. */
+/** The theme's sights for this pace, one to a part of the day. A sight that is
+ * shut at its usual hour moves to a free one when it is open, or is left out. */
 function placeSights(theme: DayTheme, sights: Map<string, Place>, cap: number, locked: Set<string>): ItinerarySlot[] {
   const stops = theme.stops.flatMap((s) => {
     const place = sights.get(s.id);
     return place ? [{ place, phase: s.phase }] : [];
   });
   let full = 0;
-  return stops
-    .filter(({ place }) => {
-      if (locked.has(place.id) || full < cap) {
-        full++;
-        return true;
-      }
-      return cap > 0 && place.estimatedVisitMinutes <= QUICK_VISIT_MIN;
-    })
-    .map(({ place, phase }) => makeSlot(place, phase, locked.has(place.id)));
+  const chosen = stops.filter(({ place }) => {
+    if (locked.has(place.id) || full < cap) {
+      full++;
+      return true;
+    }
+    return cap > 0 && place.estimatedVisitMinutes <= QUICK_VISIT_MIN;
+  });
+  const taken = new Set<RhythmPhase>(chosen.filter(({ place, phase }) => openDuring(place, phase)).map((c) => c.phase));
+  return chosen.flatMap(({ place, phase }) => {
+    if (openDuring(place, phase)) return makeSlot(place, phase, locked.has(place.id));
+    const other = SIGHT_PHASES.find((ph) => !taken.has(ph) && openDuring(place, ph));
+    // A place asked for by name is still placed, by placeLocked.
+    if (!other) return [];
+    taken.add(other);
+    return makeSlot(place, other, locked.has(place.id));
+  });
 }
 
 export const phaseFree = (day: DayDraft, phase: RhythmPhase) => !day.slots.some((s) => s.phase === phase);
@@ -134,15 +142,17 @@ export function centreOf(day: DayDraft, byId: Map<string, Place>): Coordinates {
 export function placeLocked(days: DayDraft[], places: Place[], byId: Map<string, Place>): void {
   for (const place of places) {
     const phases: RhythmPhase[] = place.category === "food" && !isSnack(place) ? (place.mealSlot ? [place.mealSlot] : MEAL_PHASES) : SIGHT_PHASES;
+    const open = phases.filter((ph) => openDuring(place, ph));
     const fitting = (day: DayDraft) =>
-      phases.find((ph) => phaseFree(day, ph) && place.suitableTimesOfDay.includes(PHASE_TO_TIME_OF_DAY[ph])) ?? phases.find((ph) => phaseFree(day, ph));
+      open.find((ph) => phaseFree(day, ph) && place.suitableTimesOfDay.includes(PHASE_TO_TIME_OF_DAY[ph])) ?? open.find((ph) => phaseFree(day, ph));
     const near = [...days].sort(
       (a, b) =>
         Number(!fitting(a)) - Number(!fitting(b)) ||
         Number((a.theme?.tripKm ?? 0) > FAR_TRIP_KM) - Number((b.theme?.tripKm ?? 0) > FAR_TRIP_KM) ||
         haversineDistanceKm(centreOf(a, byId), place.coordinates) - haversineDistanceKm(centreOf(b, byId), place.coordinates),
     )[0];
-    near.slots.push(makeSlot(place, fitting(near), true));
+    // A full day still takes a place asked for by name, at an hour when it is open.
+    near.slots.push(makeSlot(place, fitting(near) ?? open[0], true));
   }
 }
 
@@ -157,7 +167,7 @@ export function shareMeals(days: DayDraft[], food: Place[], byId: Map<string, Pl
   const nearest = (day: DayDraft, phase: RhythmPhase, fits: (p: Place) => boolean, maxKm: number) => {
     const centre = centreOf(day, byId);
     return pool
-      .filter(fits)
+      .filter((p) => fits(p) && openDuring(p, phase))
       .map((place) => ({ place, phase, km: haversineDistanceKm(centre, place.coordinates) }))
       .filter((m) => m.km <= maxKm)
       .sort((a, b) => a.km - b.km)[0];

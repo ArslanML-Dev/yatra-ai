@@ -9,6 +9,7 @@ import { haversineDistanceKm } from "@/lib/geo/distance";
 import { findsAt } from "@/lib/data/lucknow-finds";
 import { isSnack, PHASE_REPRESENTATIVE_HOUR, PHASE_TO_TIME_OF_DAY } from "@/features/itinerary/engine/day-rhythm";
 import { travellerFrom } from "@/features/transport/lib/choose-ride";
+import { openFor } from "@/lib/places/hours";
 import { closureOn } from "./closures";
 
 /** A market or a snack that the day already passes. An offer, never a stop until the visitor adds it. */
@@ -76,7 +77,7 @@ export function onYourWay(itinerary: Itinerary, places: Place[], dateOf: (dayNum
         if (kind === "snack") {
           const now: TimeOfDaySuitability = slot.phase ? PHASE_TO_TIME_OF_DAY[slot.phase] : slot.timeOfDay;
           // Nobody wants a snack straight after a meal.
-          if (from.category === "food" || !place.suitableTimesOfDay.includes(now) || !fitsDietary(place, prefs.foodPreferences?.dietary)) continue;
+          if (from.category === "food" || !openFor(place, at, place.estimatedVisitMinutes) || !place.suitableTimesOfDay.includes(now) || !fitsDietary(place, prefs.foodPreferences?.dietary)) continue;
         }
         options.push({ dayNumber: day.dayNumber, kind, place, afterSlot: i, from, walkKm, startHour: kind === "market" ? startHour : null });
       }

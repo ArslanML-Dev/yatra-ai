@@ -58,24 +58,27 @@ export interface ImageRef {
   dishOnly?: boolean;
 }
 
-/** Structured hours, populated only where confidently sourceable from
- * multiple independent tourism sources — most places in this dataset
- * won't have this field, and that's the honest default, not a gap to
- * fill in with a guess. `weekdayText`/`note` are the human-readable
- * display text; `opensHour`/`closesHour` (24h) are the same real,
- * sourced hours in a form the itinerary engine can actually use to
- * avoid scheduling a place outside them — set only alongside a real
- * `weekdayText`, never invented on their own. */
+/** Where a set of hours comes from. "official": the operator or a government
+ * site says so. "reported": travel guides or listings say so, nobody official. */
+export type HoursStatus = "official" | "reported";
+
+/** Real hours with their source (lib/data/opening-hours.lucknow.ts). A place
+ * without this field has no hours we could confirm, and the app says that. */
 export interface OpeningHours {
+  /** What people read, e.g. ["9 AM to 5 PM"]. Built from `windows` and `closedDays`. */
   weekdayText: string[];
   note?: string;
-  opensHour?: number;
-  closesHour?: number;
-  /** Weekly closed days (0 = Sunday … 6 = Saturday), verified only. */
+  /** Open from and to, in 24 h time (17.5 is 5:30 PM). Two when it shuts at midday. */
+  windows?: [number, number][];
+  /** Weekly closed days (0 = Sunday … 6 = Saturday), from an official source. */
   closedDays?: number[];
-  /** Weekly closures some sources report but others don't — always shown
-   * as "not verified", never treated as fact. */
+  /** Weekly closures that only guides or old notices report: shown as not confirmed. */
   reportedClosedDays?: number[];
+  status: HoursStatus;
+  source: string;
+  sourceUrl: string;
+  /** The day we read the source, YYYY-MM-DD. */
+  checkedOn: string;
 }
 
 export interface Place {

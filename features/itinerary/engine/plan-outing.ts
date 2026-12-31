@@ -7,6 +7,7 @@ import type { Place, PlaceCategory, PriceRange, TimeOfDaySuitability } from "@/t
 import type { BudgetTier, OutingFocus } from "@/types/profile";
 import { fitsDietary, type Dietary, type GroupType } from "@/types/user-preferences";
 import { haversineDistanceKm } from "@/lib/geo/distance";
+import { openFor } from "@/lib/places/hours";
 import { isSnack } from "./day-rhythm";
 
 /**
@@ -20,6 +21,8 @@ export interface OutingRequest {
   minutes: number;
   /** Local start hour, 0–23 (fractions allowed, e.g. 9.5 for 9:30). */
   startHour: number;
+  /** The day it is for, 0 = Sunday, so places shut that day are left out. */
+  weekday?: number;
   focus: OutingFocus;
   moods: PlaceCategory[];
   dietary?: Dietary;
@@ -63,16 +66,11 @@ const fitsDiet = (place: Place, dietary: Dietary | undefined): boolean => fitsDi
 /** Open on arrival and until the visit is done. Food places must suit the
  * time of day (no dinner spot at 10 AM); sights only rule out night. Other
  * time-of-day fit is a preference, applied in scoring. */
-export function openAt(place: Place, arriveHour: number): boolean {
+export function openAt(place: Place, arriveHour: number, weekday?: number): boolean {
   const tod = timeOfDayAt(arriveHour);
   const fits = place.suitableTimesOfDay.length === 0 || place.suitableTimesOfDay.includes(tod);
   if (!fits && (place.category === "food" || tod === "night")) return false;
-  const h = place.openingHours;
-  if (h?.opensHour !== undefined && h.closesHour !== undefined) {
-    const leave = arriveHour + place.estimatedVisitMinutes / 60;
-    if (arriveHour < h.opensHour || leave > h.closesHour) return false;
-  }
-  return true;
+  return openFor(place, arriveHour, place.estimatedVisitMinutes, weekday);
 }
 
 function score(place: Place, moods: PlaceCategory[], arriveHour: number): number {
@@ -151,7 +149,7 @@ export function planOuting(allPlaces: Place[], request: OutingRequest): Itinerar
         // Leave room for a meal still to come when picking a sight.
         const reserve = !wantFood && foodStops < foodTarget && request.focus !== "food" ? 45 : 0;
         if (arrive + (visit + reserve) / 60 > end + 0.1) continue;
-        if (!openAt(p, arrive)) continue;
+        if (!openAt(p, arrive, request.weekday)) continue;
         const kidBonus = request.smallKids && p.tags.includes("family-friendly") ? 1.5 : 0;
         const value = (score(p, request.moods, arrive) + kidBonus) / (1 + travel / 20);
         if (!best || value > best.value) best = { place: p, travel, value };

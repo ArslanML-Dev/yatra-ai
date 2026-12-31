@@ -6,8 +6,9 @@ import { fallbackStory, placeFacts } from "@/lib/ai/place-guide";
 const tunday = allLucknowPlaces.find((p) => p.id === "tunday-kababi")!;
 
 test("placeFacts marks missing hours and unknown price as not verified", () => {
+  assert.equal(placeFacts({ ...tunday, openingHours: undefined }).openingHours, "not verified");
   const facts = placeFacts(tunday);
-  assert.equal(facts.openingHours, "not verified");
+  assert.equal(facts.openingHours, "1 PM to 11:30 PM");
   assert.equal(facts.price, "not verified");
 });
 

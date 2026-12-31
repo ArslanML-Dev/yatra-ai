@@ -14,11 +14,6 @@ export const shoppingPlaces: Place[] = [
     historicalContext:
       "Chikankari received Geographical Indication (GI) status in December 2008, officially recognising Lucknow as its hub. Nearly 5,000 small businesses operate in this market.",
     bestTime: "Late morning (11am–2pm) for a quieter visit. Many shops are reported closed on Sundays or Thursdays, so ask first",
-    openingHours: {
-      weekdayText: ["Shops reported open about 10 AM to 9 PM"],
-      note: "Guides disagree on the weekly closing day (Thursday or Sunday). Ask before you go.",
-      reportedClosedDays: [0, 4],
-    },
     estimatedVisitMinutes: 90,
     suitableTimesOfDay: ["morning", "afternoon", "evening"],
     area: "old-lucknow",
@@ -56,11 +51,6 @@ export const shoppingPlaces: Place[] = [
     historicalContext:
       "Established under Nawab Imdad Husain Khan Aminuddaulah. Aminuddaulah Park within the market was the site of a 1928 freedom-movement flag-hoisting, and later hosted speeches by Gandhi and Nehru.",
     bestTime: "Weekday late morning or early afternoon for fewer crowds; Oct–Mar for cooler weather. Reported closed on Thursdays or Sundays, so ask first",
-    openingHours: {
-      weekdayText: ["Shops reported open about 10 AM to 9 PM"],
-      note: "Guides disagree on the weekly closing day (Thursday or Sunday). Ask before you go.",
-      reportedClosedDays: [0, 4],
-    },
     estimatedVisitMinutes: 75,
     suitableTimesOfDay: ["afternoon", "evening"],
     area: "hazratganj-central",

@@ -15,6 +15,7 @@ import { findsAt } from "@/lib/data/lucknow-finds";
 import { MarketGuide } from "./MarketGuide";
 import { QuieterChoice } from "./QuieterChoice";
 import { AskAboutPlace } from "./AskAboutPlace";
+import { OpeningTimes } from "./OpeningTimes";
 import { PlaceSource } from "./PlaceSource";
 import { ElsewhereLinks } from "./ElsewhereLinks";
 import { RideButtons } from "@/features/transport/components/RideButtons";
@@ -49,6 +50,7 @@ export function PlaceDetail({ place, allPlaces, loves }: { place: Place; allPlac
           <div className="mt-3">
             <DistanceBadge coordinates={place.coordinates} />
           </div>
+          <OpeningTimes place={place} />
         </div>
       </div>
 
