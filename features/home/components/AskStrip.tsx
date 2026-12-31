@@ -14,7 +14,7 @@ export function AskStrip() {
         Crafts, festivals, family kitchens and old lanes before the usual lists, with a price in rupees for every stop.
       </p>
       <div className="mt-6 flex flex-wrap gap-3">
-        <Button href="/plan" className="min-h-14 px-8">Try it</Button>
+        <Button href="/ask" className="min-h-14 px-8">Try it</Button>
         {WHATSAPP_NUMBER && (
           <a href={`https://wa.me/${WHATSAPP_NUMBER}`} className="inline-flex min-h-14 items-center rounded-lg border-2 border-navy-900 px-8 text-lg font-bold text-navy-900">
             WhatsApp +{WHATSAPP_NUMBER}
