@@ -24,6 +24,8 @@ const STATIC_ROUTES = [
   "/essentials",
   "/kids",
   "/picks",
+  "/festivals",
+  "/explore/fifty",
   "/hotels",
   "/plan",
   "/ask",
