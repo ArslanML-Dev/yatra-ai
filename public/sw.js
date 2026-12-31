@@ -1,27 +1,31 @@
 // Yatranama service worker. No library; offline is for emergencies and trains.
 // Author: ArslanML-Dev
 //
-// Yatranama is online-first by design: plans, maps, search and essentials
-// always come from the network, like YouTube. Only the emergency tools
-// and the train tracker, used where there is no signal, work offline:
-// - /sos, /offline and /trains are precached with the scripts and styles they use,
+// Yatranama is online-first by design: plans, search and essentials
+// always come from the network, like YouTube. Only the emergency tools, the train
+// tracker and the day you are walking, used where there is no signal, work offline:
+// - /sos, /offline, /trains and /walk are precached with the scripts and styles they use,
 //   and refreshed (network-first) whenever they are opened online. A
 //   stalled network (no answer in NAV_TIMEOUT_MS) gets the saved copy.
 // - Any other page opened offline gets /offline, which shows the SOS tools.
 // - /_next/static/*, icons, /voice/nav-* (spoken directions) and /rail/* (station lists, versioned by ?v=):
 //   cache-first (immutable), so
 //   repeat visits load fast on slow networks.
-// - /api/* and every cross-origin request (AI, weather, routing, map tiles,
+// - The street map (tiles.openfreemap.org): pieces already seen are kept, up to MAX_TILES.
+// - /api/* and every other cross-origin request (AI, weather, routing,
 //   Overpass): never touched here; the app shows its own "unavailable" states.
 //
 // Bump VERSION to drop old caches after changing this file.
 
-const VERSION = "v10";
+const VERSION = "v11";
 const PAGES = `yatra-pages-${VERSION}`;
 const STATIC = `yatra-static-${VERSION}`;
+const MAP = "yatra-map-v1";
 const MAX_STATIC = 300;
+const MAX_TILES = 400;
+const MAP_HOST = "https://tiles.openfreemap.org";
 const NAV_TIMEOUT_MS = 4000;
-const OFFLINE_PAGES = ["/sos", "/offline", "/trains"];
+const OFFLINE_PAGES = ["/sos", "/offline", "/trains", "/walk"];
 
 const assetsIn = (html) => [...new Set(html.match(/\/_next\/static\/[^"'\s)<>]+/g) ?? [])];
 
@@ -67,7 +71,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("yatra-") && k !== PAGES && k !== STATIC).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("yatra-") && k !== PAGES && k !== STATIC && k !== MAP).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
@@ -79,6 +83,7 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
+  if (url.origin === MAP_HOST) return event.respondWith(mapPiece(event));
   if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
 
   if (request.mode === "navigate") {
@@ -123,6 +128,25 @@ async function onlinePage(request) {
     return await fetch(request);
   } catch {
     return (await caches.match("/offline", { cacheName: PAGES })) ?? Response.error();
+  }
+}
+
+// Tiles, letters and icons never change under one address. The style and tile list do, so those ask the network first.
+async function mapPiece(event) {
+  const { request } = event;
+  const cache = await caches.open(MAP);
+  const hit = await cache.match(request);
+  if (hit && /\.(pbf|png|webp)$/.test(new URL(request.url).pathname)) return hit;
+  try {
+    const response = await fetch(request);
+    if (response.ok) {
+      const copy = response.clone();
+      keepAlive(event, cache.put(request, copy).then(() => trim(cache, MAX_TILES)));
+    }
+    return response;
+  } catch (error) {
+    if (hit) return hit;
+    throw error;
   }
 }
 

@@ -1,4 +1,4 @@
--- Tables for the one-sentence bot, sharing, small businesses, the blog and the founder's numbers.
+-- Tables for the one-sentence bot, sharing, small businesses and the founder's numbers.
 -- No table can be read with the public key. Server functions ask for the site's own key first.
 
 create extension if not exists pg_net;
@@ -42,7 +42,7 @@ create table public.bot_votes (
 
 create table public.bot_queue (
   id bigint generated always as identity primary key, who text not null, phone text not null,
-  words text not null check (length(words) <= 300), at timestamptz not null default now(), tries int not null default 0
+  words text not null check (length(words) <= 300), at timestamptz not null default now(), next_at timestamptz not null default now() + interval '10 minutes', tries int not null default 0
 );
 create table public.bot_seen (id text primary key, at timestamptz not null default now()); -- WhatsApp sends a message twice at times
 
@@ -83,10 +83,6 @@ create table public.festival_ideas (
 );
 create table public.founder_checks (place_id text primary key check (length(place_id) <= 80), at timestamptz not null default now());
 
-create table public.articles (
-  slug text primary key check (slug ~ '^[a-z0-9-]{3,80}$'), title text not null, summary text not null,
-  body jsonb not null, on_day date not null default (now() at time zone 'Asia/Kolkata')::date
-);
 create table public.channel_posts (
   id bigint generated always as identity primary key, channel text not null, words text not null,
   made_at timestamptz not null default now(), posted_at timestamptz
@@ -100,7 +96,7 @@ create index site_checks_at on public.site_checks (at desc);
 
 do $$ declare t text; begin
   foreach t in array array['bot_people', 'bot_trips', 'bot_votes', 'bot_queue', 'bot_seen', 'vendors', 'vendor_photos', 'payments',
-    'festival_ideas', 'founder_checks', 'articles', 'channel_posts', 'job_runs', 'site_checks'] loop
+    'festival_ideas', 'founder_checks', 'channel_posts', 'job_runs', 'site_checks'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on public.%I from anon, authenticated', t);
   end loop;
