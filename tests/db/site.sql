@@ -1,0 +1,64 @@
+-- Functions only the site's own server may call.
+\set QUIET on
+create function pg_temp.expect(ok boolean, what text) returns void language plpgsql as $$
+begin if ok is not true then raise exception 'FAILED: %', what; end if; end $$;
+insert into private.site_keys values (sha256('k'));
+do $$ begin perform bot_take('wrong', repeat('a', 40), 'web', 5, null); raise exception 'FAILED: any key works'; exception when others then if sqlerrm <> 'not_site' then raise; end if; end $$;
+set role anon;
+select pg_temp.expect((select array_agg(bot_take('k', repeat('a', 40), 'web', 5, null)) from generate_series(1, 6)) = array['ok', 'ok', 'ok', 'ok', 'ok', 'day'], 'five a day');
+select pg_temp.expect(bot_take('k', repeat('b', 40), 'web', 5, 1) = 'ok', 'the free one');
+create temp table s as select bot_save('k', repeat('b', 40), 'web', 'Trip', array['Agra'], '{"days": []}', 'own', null, null, 1) as id;
+select pg_temp.expect(bot_take('k', repeat('b', 40), 'web', 5, 1) = 'month', 'one free a month');
+select pg_temp.expect(bot_take('k', repeat('b', 40), 'web', 5, null) = 'ok', 'free while payments are off');
+select pg_temp.expect(bot_unclear('k', repeat('b', 40), true) = 1 and bot_unclear('k', repeat('b', 40), true) = 2, 'unclear in a row');
+reset role;
+insert into payments (kind, who, amount, state) values ('pro', repeat('b', 40), 4900, 'paid');
+select pg_temp.expect(bot_take('k', repeat('b', 40), 'web', 5, 1) = 'ok', 'a paid trip opens');
+select bot_save('k', repeat('b', 40), 'web', 'Trip', array['Agra'], '{"days": []}', 'own', null, null, 1) \g /dev/null
+select pg_temp.expect((select state from payments) = 'settled' and bot_take('k', repeat('b', 40), 'web', 5, 1) = 'month', 'and is used once');
+select bot_forget('k', repeat('b', 40)) \g /dev/null
+select pg_temp.expect(not exists (select 1 from bot_trips) and (select who from payments) is null, 'everything about a person goes');
+
+-- Small businesses.
+set role anon;
+create temp table j as select 'data:'::text as x, encode('\xffd8ff0011'::bytea, 'base64') as pic;
+create temp table v as select vendor_add('k', '{"name":"Ram Chai Stall","vpa":"ram@okaxis","phone":"9876543210","category":"food","city":"Lucknow","hours":"6 am to 10 pm","about":"Kulhad chai and bun maska since 1982."}', (select array[pic, pic, pic] from j), 'mine') as r;
+select pg_temp.expect((select r ? 'id' from v), 'a listing is kept');
+select pg_temp.expect(vendor_add('k', '{"name":"Copy","vpa":"RAM@okaxis","phone":"9876543211","category":"food","city":"Lucknow","hours":"x","about":"Another stall with the same id."}', (select array[pic, pic, pic] from j), 'm')->>'error' = 'twice', 'one listing a UPI ID');
+select pg_temp.expect(vendor_add('k', '{"name":"Shop","vpa":"nope","phone":"9876543211","category":"food","city":"Lucknow","hours":"x","about":"Another stall with a bad id."}', (select array[pic, pic, pic] from j), 'm')->>'error' = 'text', 'a UPI ID has to look like one');
+select pg_temp.expect(vendor_add('k', '{"name":"Shop","vpa":"a.b@upi","phone":"9876543211","category":"food","city":"Lucknow","hours":"x","about":"Another stall with one photo."}', (select array[pic] from j), 'm')->>'error' = 'photo', 'three photos');
+create temp table i as select (r->>'id')::uuid as id from v;
+select pg_temp.expect(vendor_read('k', (select id from i)) is null and vendor_photo('k', (select id from i), 1) is null and vendor_list('k') = '[]', 'hidden until verified');
+select pg_temp.expect(vendor_read('k', (select id from i), 'mine')->>'state' = 'new' and vendor_read('k', (select id from i), 'other') is null, 'only the owner sees it');
+select pg_temp.expect(not vendor_confirm('k', (select id from i), 'c1'), 'no confirming before the rupee');
+select pg_temp.expect(vendor_paid('k', (select id from i), 'c1')->>'phone' = '9876543210', 'the link goes to their phone');
+select pg_temp.expect(not vendor_confirm('k', (select id from i), 'wrong') and vendor_confirm('k', (select id from i), 'c1'), 'their link verifies');
+select pg_temp.expect(vendor_list('k')->0->>'name' = 'Ram Chai Stall' and vendor_photo('k', (select id from i), 3) is not null, 'then it shows');
+select pg_temp.expect(pay_new('k', '00000000-0000-4000-8000-000000000001', 'vendor', (select id from i), null, 10000, 'plink_1'), 'a payment starts');
+select pg_temp.expect(not pay_paid('k', 'plink_1', 'pay_1', 5000) and pay_paid('k', 'plink_1', 'pay_1', 10000) and not pay_paid('k', 'plink_1', 'pay_1', 10000), 'the right amount, once');
+create temp table d as select pay_due('k') as x;
+select pg_temp.expect((select (x->0->>'send')::int = 10000 and not (x->0->>'refund')::boolean from d) and pay_due('k') = '[]', 'no fee in the first month, handed out once');
+select pay_mark('k', '00000000-0000-4000-8000-000000000001', 'sent', 'pout_1') \g /dev/null
+select pay_mark('k', '00000000-0000-4000-8000-000000000001', 'bounced', 'pout_1') \g /dev/null
+select pg_temp.expect((vendor_read('k', (select id from i), 'mine')->>'coming')::int = 10000 and vendor_remove('k', (select id from i), 'mine') = 'money', 'held, and the listing stays while money waits');
+reset role;
+select pg_temp.expect((select state = 'held' and next_try_at > now() + interval '23 hours' from payments where order_id = 'plink_1'), 'waits a day');
+update payments set next_try_at = now() where order_id = 'plink_1';
+select pg_temp.expect(not (pay_due('k')->0->>'refund')::boolean, 'one more try');
+select pay_mark('k', '00000000-0000-4000-8000-000000000001', 'bounced') \g /dev/null
+select pg_temp.expect((pay_due('k')->0->>'refund')::boolean, 'then back to the traveller');
+select pay_mark('k', '00000000-0000-4000-8000-000000000001', 'refunded') \g /dev/null
+select pg_temp.expect((select flagged_at is not null from vendors) and not pay_new('k', gen_random_uuid(), 'vendor', (select id from vendors), null, 100, 'plink_2'), 'flagged, and takes no more money');
+update vendors set flagged_at = null, verified_at = now() - interval '31 days';
+select pay_new('k', '00000000-0000-4000-8000-000000000003', 'vendor', (select id from vendors), null, 10000, 'plink_3') \g /dev/null
+select pg_temp.expect((select fee from payments where order_id = 'plink_3') = 300, 'three percent after a month');
+select pg_temp.expect(pay_paid('k', 'plink_3', 'pay_3', 10000) and pay_rate('k', '00000000-0000-4000-8000-000000000003', 5) and not pay_rate('k', '00000000-0000-4000-8000-000000000003', 1), 'one rating a payment');
+select pay_mark('k', '00000000-0000-4000-8000-000000000003', 'settled', 'pout_3') \g /dev/null
+select pg_temp.expect((select (vendor_read('k', id, 'mine')->>'revenue')::int from vendors) = 9700, 'their share');
+update vendors set state = 'paid', checked_at = now() - interval '49 hours';
+select pg_temp.expect(jsonb_array_length(vendor_nudge('k')) = 1 and vendor_nudge('k') = '[]', 'one reminder');
+update vendors set reminded_at = now() - interval '49 hours';
+select vendor_nudge('k') \g /dev/null
+select pg_temp.expect((select state from vendors) = 'expired', 'then it expires');
+select pg_temp.expect((select vendor_remove('k', id, 'mine') from vendors) = 'ok', 'taken down when they ask');
+select pg_temp.expect(not exists (select 1 from vendor_photos), 'photos go too');

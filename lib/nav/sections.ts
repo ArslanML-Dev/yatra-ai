@@ -32,6 +32,7 @@ export const SECTIONS: Section[] = [
       { href: "/map", label: "Map", hint: "Everything on one map" },
       { href: "/picks", label: "Traveller picks", hint: "Places travellers liked and added" },
       { href: "/festivals", label: "Festivals", hint: "Twelve months of fairs and festivals" },
+      { href: "/vendor", label: "Local businesses", hint: "Pay by UPI, or list your own" },
       { href: "/kids", label: "With kids", hint: "Water parks, zoo, play areas" },
     ],
     also: ["/place"],
