@@ -61,8 +61,8 @@ test("the way offers each place once, walkable, not already in the trip, and fit
 
 test("a market is not offered on a day it is reported closed", () => {
   const trip = generateItinerary(tripPlaces, prefs({ days: 4, interests: ["heritage"] }));
-  const sunday = [...onYourWay(trip, tripPlaces, () => "2026-12-27").values()].flat().map((f) => f.place.id);
-  assert.ok(!sunday.includes("chowk-chikankari-market") && !sunday.includes("aminabad-market"));
+  const thursday = [...onYourWay(trip, tripPlaces, () => "2026-12-24").values()].flat().map((f) => f.place.id);
+  assert.ok(!thursday.includes("chowk-chikankari-market") && !thursday.includes("aminabad-market"));
 });
 
 test("adding a market puts it after its stop, at a clock time between its neighbours", () => {

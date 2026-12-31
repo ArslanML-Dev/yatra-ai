@@ -2,8 +2,9 @@
 // Project: Yatranama
 // Created by Arslan Khan.
 
-import type { MealSlot, TimeOfDaySuitability } from "@/types/place";
+import type { MealSlot, Place, TimeOfDaySuitability } from "@/types/place";
 import type { Pace } from "@/types/user-preferences";
+import { openFor } from "@/lib/places/hours";
 
 /**
  * A day-rhythm phase is a finer-grained slot than the display-level
@@ -66,6 +67,10 @@ export const PHASE_REPRESENTATIVE_HOUR: Record<RhythmPhase, number> = {
   evening: 18.5,
   dinner: 20,
 };
+
+/** Open when the visit starts and until it ends. Unknown hours pass. */
+export const openDuring = (place: Place, phase: RhythmPhase): boolean =>
+  openFor(place, PHASE_REPRESENTATIVE_HOUR[phase], place.estimatedVisitMinutes);
 
 /** Food stops that are a treat, not a meal (kulfi, sweets, chaat): never
  * scheduled as breakfast, lunch or dinner. Read from the place's own

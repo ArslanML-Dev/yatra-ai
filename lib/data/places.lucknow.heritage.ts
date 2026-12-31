@@ -14,15 +14,6 @@ export const heritagePlaces: Place[] = [
     historicalContext:
       "Commissioned by Nawab Asaf-ud-Daula of Awadh and built between 1780 and 1784. The central hall spans roughly 50 by 16 metres with no supporting beams. The Bhulbhulaiya labyrinth of interconnecting passages above it developed partly as a structural solution to distribute the roof's weight.",
     bestTime: "Early morning or late afternoon, especially in the cooler months (Oct–Feb)",
-    openingHours: {
-      weekdayText: ["Mon–Sun: approximately 6:00 AM – 5:00 PM"],
-      note:
-        "Reported consistently across several tourism sources; a few separately mention a Monday closure that others don't corroborate. Confirm locally, especially around Muharram and other religious observances when access can change.",
-      opensHour: 6,
-      closesHour: 17,
-      // The uncorroborated Monday closure from the note above — reported, not verified.
-      reportedClosedDays: [1],
-    },
     estimatedVisitMinutes: 150,
     suitableTimesOfDay: ["morning", "afternoon"],
     area: "old-lucknow",
@@ -72,7 +63,7 @@ export const heritagePlaces: Place[] = [
     estimatedVisitMinutes: 20,
     suitableTimesOfDay: ["morning", "afternoon", "evening"],
     area: "old-lucknow",
-    coordinates: { lat: 26.860556, lng: 80.915833 },
+    coordinates: { lat: 26.87111, lng: 80.91222 },
     images: [
       {
         url: "/places/rumi-darwaza.webp",
@@ -104,13 +95,6 @@ export const heritagePlaces: Place[] = [
     historicalContext:
       "Commissioned in 1838 by Muhammad Ali Shah, Nawab of Awadh, as a congregation hall and mausoleum for himself and his mother; the full complex took around 54 years to complete.",
     bestTime: "Late afternoon into early evening, when the chandelier-lit interior is most striking",
-    openingHours: {
-      weekdayText: ["Mon–Sun: approximately 6:00 AM – 6:00 PM"],
-      note:
-        "Sources report slightly different closing times (as early as 5 PM in some, as late as 6 PM in others). Treat as approximate and confirm locally.",
-      opensHour: 6,
-      closesHour: 18,
-    },
     estimatedVisitMinutes: 50,
     suitableTimesOfDay: ["afternoon", "evening"],
     area: "old-lucknow",
@@ -145,13 +129,6 @@ export const heritagePlaces: Place[] = [
     historicalContext:
       "Built between 1780 and 1800 as the residence of the British Resident to the Nawab's court. Besieged from July to November 1857 during the uprising against East India Company rule; the ruins, including a cemetery of roughly 2,000 graves, have been preserved largely as they were left.",
     bestTime: "Cooler months (Oct–Feb); some sources report an evening sound-and-light show, so confirm timing locally",
-    openingHours: {
-      weekdayText: ["Mon–Sun: approximately 6:00 AM – 6:00 PM"],
-      note:
-        "ASI-maintained site, reported open daily with no weekly closure. Confirm locally for festival/holiday exceptions.",
-      opensHour: 6,
-      closesHour: 18,
-    },
     estimatedVisitMinutes: 75,
     suitableTimesOfDay: ["morning", "afternoon"],
     area: "old-lucknow",

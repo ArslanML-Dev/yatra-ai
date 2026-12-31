@@ -104,7 +104,7 @@ export const riverfrontEveningPlaces: Place[] = [
     estimatedVisitMinutes: 45,
     suitableTimesOfDay: ["morning", "evening"],
     area: "riverfront",
-    coordinates: { lat: 26.85398, lng: 80.95335 },
+    coordinates: { lat: 26.857174, lng: 80.935453 },
     address: "By the Gomti, near Hazratganj, Lucknow",
     images: [
       {

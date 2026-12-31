@@ -33,7 +33,8 @@ export function factAnswer(place: Place, question: string): FactAnswer {
   }
 
   if (has("open", "timing", "hour", "close", "when", "best time", "time to")) {
-    if (place.openingHours?.weekdayText.length) parts.push(`Opening hours: ${place.openingHours.weekdayText.join("; ")}.`);
+    if (place.openingHours?.weekdayText.length) parts.push(`Opening hours: ${place.openingHours.weekdayText.join(". ")}. ${place.openingHours.status === "official" ? "Source" : "Not official, from"}: ${place.openingHours.source}.`);
+    else parts.push("We couldn't confirm the opening hours, so please call or ask before you go.");
     if (place.bestTime) parts.push(`Best time to go: ${place.bestTime}.`);
   }
   if (has("price", "ticket", "fee", "cost", "entry", "expensive", "cheap", "₹")) {

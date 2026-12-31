@@ -4,6 +4,7 @@ All notable changes to Yatranama, called Yatra AI until 0.26. The format follows
 
 ## Contents
 
+- [0.32.0 - 2026-12-31](#0320---2026-12-31)
 - [0.31.0 - 2026-12-29](#0310---2026-12-29)
 - [0.30.0 - 2026-12-29](#0300---2026-12-29)
 - [0.29.0 - 2026-12-29](#0290---2026-12-29)
@@ -38,6 +39,24 @@ All notable changes to Yatranama, called Yatra AI until 0.26. The format follows
 - [0.3.0 - 2026-12-18](#030---2026-12-18)
 - [0.2.0 - 2026-12-18](#020---2026-12-18)
 - [0.1.0 - 2026-12-17](#010---2026-12-17)
+
+## [0.32.0] - 2026-12-31
+
+### Added
+- Opening hours and closed days on place pages, cards and trip stops, with the source and the day it was read, and whether the place is open now. Places nobody could confirm say "Timings not confirmed".
+- "Were these timings right?" on every place, and "Would this plan work for you?" under every trip. No sign-in, and no name is saved.
+- 365 planning requests with their expected answers, and a page of results that lists the failures.
+- Tests that every generated plan can be walked, and a script that checks every place against real roads.
+- A page on what navigation and SOS can't do without a signal.
+
+### Changed
+- Plans only send you to a place while it is open, for places whose hours are known. A place you ask for by name takes the hour of one you didn't.
+
+### Fixed
+- Requests with "5,000 rupees", "1 lakh", "2 दिन", "do din", "vegetarian" or "no malls" are read correctly when the AI is busy.
+- Asking for the Chhota Imambara no longer adds the Bara Imambara too.
+- Bara Imambara's hours, and the map pins of Rumi Darwaza, Lohia Park and Hanumant Dham.
+- Dewa Sharif is 40 km away by road, not 26.
 
 ## [0.31.0] - 2026-12-29
 

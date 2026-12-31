@@ -3,7 +3,7 @@
 // Created by Arslan Khan.
 
 /**
- * Planner eval: runs the 20 requests in eval/requests.ts through the same
+ * Planner eval: runs the first 20 requests in eval/requests.ts through the same
  * path as POST /api/ai/plan (Gemini first, rule engine as fallback) and
  * checks each result.
  *

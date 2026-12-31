@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description: "What Yatranama stores, why, who it is shared with and how to delete it.",
 };
 
-const UPDATED = "29 December 2026";
+const UPDATED = "31 December 2026";
 const CONTACT = "https://github.com/ArslanML-Dev/yatra-ai/issues";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -57,6 +57,14 @@ export default function PrivacyPage() {
           <p>
             To stop misuse, we count requests against a scrambled code made from your IP address. The code changes daily and
             is deleted within an hour. The address itself is not saved.
+          </p>
+        </Section>
+
+        <Section title="Your feedback">
+          <p>
+            When you tell us whether a place&rsquo;s timings were right or a plan works for you, we save your answer, your words and
+            the date. We don&rsquo;t save who you are, even if you are signed in, so please don&rsquo;t write your name or number. Only we
+            read it, and it is deleted after a year.
           </p>
         </Section>
 

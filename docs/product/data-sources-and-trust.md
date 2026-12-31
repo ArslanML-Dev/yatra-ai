@@ -27,15 +27,32 @@ rather than stated as settled fact.
   "Seva Chikan" store), and no single current, verifiable address could be confirmed
   for the genuine outlet. Since 27 Dec 2026 the market guide names its office and phone
   number, which two craft directories agree on, and tells visitors to call first.
-- **Opening hours, ticket prices, and event schedules** are not shown anywhere in this
-  build. Every place they were mentioned in secondary sources, those sources
-  disagreed with each other (e.g. Gomti Riverfront Park's hours) or came from a single
-  non-primary listing — not a safe basis for a fact shown to a tourist.
+- **Ticket prices and event schedules** are not shown as facts, because the sources we found disagree or are not first hand.
 - **Superlative claims** ("largest", "oldest", "tallest") are only ever shown with
   attribution ("widely described as...", "self-described by the operator as...") —
   e.g. Bara Imambara's arched-hall size, Janeshwar Mishra Park's "largest in Asia",
   Lulu Mall/Phoenix Palassio's "biggest mall" claims, and Ekana Stadium's boundary/
   capacity records.
+
+## Opening hours
+
+Shown since 31 December 2026, each with its source and the day it was read. "Official source" means the place itself or a government
+page. Everything else says "Not official". Where nothing could be trusted the page says "Timings not confirmed". The rules, and the
+places still missing, are in [opening hours](opening-hours.md).
+
+## Roads and the metro
+
+- `npm test` checks every pin against its stated distance, that the 21 metro stations are in order, and 756 generated plans for closed
+  places, repeats and long hops ([`route-validity.test.ts`](../../tests/route-validity.test.ts)).
+- [`check-routes.ts`](../../scripts/check-routes.ts) asks a real router for the way to every place and between stops of sample plans. The
+  last run, on 31 December 2026, got an answer for all 126 legs ([results](../engineering/route-check.json)).
+  The first run showed that Dewa Sharif is 40 km away by road, not the 26 km the app used to say. Two short legs, to Sikandar Bagh
+  and Gomti Riverfront Park, go more than twice the straight distance. Both are beside the river.
+- The checks also found three pins that were wrong by 1 to 2 km: Rumi Darwaza, Lohia Park and Hanumant Dham. They are fixed.
+- **Metro hours and fares are not from an official page.** The station order matches the map. The hours (about 6 am to 10 pm) come from
+  guides, and one of them says the last train is at 10:30 pm. Two guides give different fares for rides of two or three stations, so the app's fare
+  can be ₹5 off. It calls the fare approximate.
+- Driving times come from a router that doesn't know about traffic.
 
 ## Sources used
 

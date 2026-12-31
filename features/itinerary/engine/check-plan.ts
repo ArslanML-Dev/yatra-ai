@@ -6,7 +6,7 @@ import type { ItineraryDay } from "@/types/itinerary";
 import type { Place, TimeOfDaySuitability } from "@/types/place";
 import type { UserPreferences } from "@/types/user-preferences";
 import { haversineDistanceKm } from "@/lib/geo/distance";
-import { isSnack, PHASE_REPRESENTATIVE_HOUR, PHASE_TO_TIME_OF_DAY, type RhythmPhase } from "./day-rhythm";
+import { isSnack, openDuring, PHASE_TO_TIME_OF_DAY, type RhythmPhase } from "./day-rhythm";
 import {
   byClock,
   centreOf,
@@ -41,14 +41,6 @@ const QUICK_VISIT_MIN = 30;
 interface CheckedDay extends DayDraft {
   title?: string;
   about?: string;
-}
-
-/** Open when the visit starts and until it ends. Unknown hours pass. */
-export function openDuring(place: Place, phase: RhythmPhase): boolean {
-  const { opensHour, closesHour } = place.openingHours ?? {};
-  if (opensHour === undefined || closesHour === undefined) return true;
-  const start = PHASE_REPRESENTATIVE_HOUR[phase];
-  return start >= opensHour && start + place.estimatedVisitMinutes / 60 <= closesHour;
 }
 
 /** The free part of the day for a place: the proposed one if it works, else another that does. */

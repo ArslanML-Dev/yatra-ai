@@ -49,7 +49,7 @@ test("without any AI, Lucknow still gets a trip and other cities get a plain mes
 
 test("known places keep their own name, link and hours, whatever the model says", () => {
   const known = [
-    { id: "a", name: "Bara Imambara", city: "Lucknow", kind: "heritage", href: "/place/a", price: "₹", lat: 26.869, lng: 80.913, hours: { weekdayText: ["6 AM to 5 PM"], opensHour: 6, closesHour: 17 } },
+    { id: "a", name: "Bara Imambara", city: "Lucknow", kind: "heritage", href: "/place/a", price: "₹", lat: 26.869, lng: 80.913, hours: { weekdayText: ["6 AM to 5 PM"], windows: [[6, 17]] as [number, number][] } },
     { id: "b", name: "Chowk", city: "Lucknow", kind: "shopping", href: "/place/b", price: "", lat: 26.866, lng: 80.905 },
   ];
   const stop = (time: string, placeId: string, name = "x", travelMin = 500) => ({ time, placeId, name, why: "w", costInr: -5, travelMin, tip: "" });
@@ -57,6 +57,12 @@ test("known places keep their own name, link and hours, whatever the model says"
   assert.deepEqual(day.stops.map((s) => [s.time, s.name, s.href]), [["06:00", "Bara Imambara", "/place/a"], ["08:00", "Chowk", "/place/b"], ["19:00", "Made up", undefined]]);
   assert.ok(day.stops[1].travelMin <= 10);
   assert.equal(day.stops[0].cost, 0);
+});
+
+test("a stop waits for the doors to open again, and is left out once they shut for the day", () => {
+  const known = [{ id: "a", name: "Temple", city: "Lucknow", kind: "heritage", href: "/place/a", price: "", lat: 26.8, lng: 80.9, hours: { weekdayText: [], windows: [[6, 12], [16, 21]] as [number, number][] } }];
+  const at = (time: string) => tidyDays([{ city: "Lucknow", theme: "t", stops: [{ time, placeId: "a", name: "x", why: "", costInr: 0, travelMin: 0, tip: "" }] }], known, "full")[0]?.stops[0].time;
+  assert.deepEqual(["11:00", "11:45", "20:45"].map(at), ["11:00", "16:00", undefined]);
 });
 
 test("the PDF is a real one, and says no to scripts it can't draw", () => {

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { Place } from "@/types/place";
 import { formatMinutes } from "@/lib/utils/format";
+import { NOT_CONFIRMED } from "@/lib/places/hours";
 import { CATEGORY_WORLD } from "@/lib/theme/worlds";
 import { PlaceImage } from "./PlaceImage";
 import { SavedToggle } from "./SavedToggle";
@@ -40,6 +41,9 @@ export function PlaceCard({ place, priority, loves }: { place: Place; priority?:
             </span>
           )}
           <p className="line-clamp-2 text-base leading-snug text-ink-soft">{place.description}</p>
+          {place.category !== "transport" && (
+            <p className="text-base leading-snug text-ink-soft">{place.openingHours?.weekdayText.join(". ") ?? NOT_CONFIRMED}</p>
+          )}
           <p className="mt-auto pt-2 text-base font-semibold text-navy-900">
             {[place.estimatedVisitMinutes > 0 && formatMinutes(place.estimatedVisitMinutes), place.bestTime && shortBestTime(place.bestTime), loves && `Loved by ${loves}`].filter(Boolean).join(" · ")}
           </p>

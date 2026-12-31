@@ -5,6 +5,7 @@
 // Created by Arslan Khan.
 
 
+import { Feedback } from "@/features/feedback/Feedback";
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Itinerary } from "@/types/itinerary";
@@ -97,6 +98,10 @@ export function ItineraryPageClient({
   const allSlots = itinerary.days.flatMap((d) => d.slots);
   const destinationCount = new Set(allSlots.map((s) => s.placeId)).size;
   const mustVisitCount = allSlots.filter((s) => s.locked).length;
+  const closingStops = allSlots.flatMap((s) => {
+    const h = placesById.get(s.placeId)?.openingHours;
+    return h?.closedDays?.length || h?.reportedClosedDays?.length ? [placesById.get(s.placeId)!.name] : [];
+  });
   const firstStop = allSlots[0] ? placesById.get(allSlots[0].placeId)?.coordinates : undefined;
 
   const facts = [
@@ -127,6 +132,11 @@ export function ItineraryPageClient({
             className="rounded-lg border border-sandstone-200 bg-white px-3 py-1.5 text-sm text-navy-900"
           />
         </label>
+      )}
+      {trip && !trip.startDate && closingStops.length > 0 && (
+        <p className="mt-2 text-sm text-ink-soft">
+          Add your start date. {closingStops.join(", ")} {closingStops.length === 1 ? "shuts" : "shut"} one day a week, and we&rsquo;ll warn you if your trip lands on it.
+        </p>
       )}
 
       <TripTabs value={tab} onChange={setTab} />
@@ -177,6 +187,7 @@ export function ItineraryPageClient({
         <div className="mt-6">
           <TripFlyover itinerary={itinerary} placesById={placesById} />
         </div>
+        <Feedback about="trip" question="Would this plan work for you?" yes="Yes" no="Not really" ask="What would you change?" />
       </section>
 
       <section role="tabpanel" id="trip-ready" aria-labelledby="tab-ready" hidden={tab !== "ready"} className="mt-6 flex flex-col gap-8">

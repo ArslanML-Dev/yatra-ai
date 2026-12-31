@@ -2,14 +2,20 @@
 // Project: Yatranama
 // Created by Arslan Khan.
 
+import type { Dietary, GroupType } from "@/types/user-preferences";
+import { MORE_REQUESTS } from "./more-requests";
+
 /**
- * The 20-request planner eval set: English, Hindi, Hinglish and edge cases.
+ * The eval set: English, Hindi, Hinglish, other Indian languages and edge cases.
  * Expectations are what a correct plan must satisfy, not what any model
  * happened to return. Run with eval/run-eval.ts.
+ *
+ * The first 20 (EVAL_REQUESTS) are the set the recorded real-Gemini run used.
+ * ALL_REQUESTS adds the wider set from more-requests.ts.
  */
 export interface EvalRequest {
   id: string;
-  lang: "en" | "hi" | "hinglish" | "edge";
+  lang: "en" | "hi" | "hinglish" | "other" | "edge";
   text: string;
   /** Days the final itinerary must have (requested, defaulted to 3, or clamped to 1-15). */
   expectDays: number;
@@ -17,6 +23,12 @@ export interface EvalRequest {
   expectBudgetInr: number | null;
   /** Place ids the traveller named; the plan must include them. */
   mustInclude: string[];
+  /** Diet the traveller stated. Every kitchen in the plan must fit it. */
+  expectDiet?: Dietary;
+  /** Place ids the traveller refused; the plan must not have them. */
+  mustAvoid?: string[];
+  /** Who is travelling, when said. */
+  expectGroup?: GroupType;
 }
 
 export const EVAL_REQUESTS: EvalRequest[] = [
@@ -51,3 +63,9 @@ export const EVAL_REQUESTS: EvalRequest[] = [
   { id: "edge-5", lang: "edge", text: "asdfgh qwerty 123 !!!", expectDays: 3, expectBudgetInr: null, mustInclude: [] },
   { id: "edge-6", lang: "edge", text: "2 days, total budget ₹1500, non-veg food, packed schedule", expectDays: 2, expectBudgetInr: 1500, mustInclude: [] },
 ];
+
+/** Every request, the first 20 included. */
+export const ALL_REQUESTS: EvalRequest[] = [...EVAL_REQUESTS, ...MORE_REQUESTS];
+
+/** Even-numbered requests are the ones run-wide.ts prints while fixing the parser. Odd ones are only counted. */
+export const isTuning = (id: string) => Number(id.split("-")[1]) % 2 === 0;

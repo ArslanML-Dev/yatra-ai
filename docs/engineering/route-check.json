@@ -1,0 +1,893 @@
+{
+ "checkedOn": "2026-12-31",
+ "router": "OSRM, routing.openstreetmap.de, car",
+ "legs": 126,
+ "problems": [
+  "centre>sikandar-bagh: the road is 3.2 km for 1.1 km in a straight line",
+  "centre>gomti-riverfront-park: the road is 7.6 km for 2.9 km in a straight line"
+ ],
+ "rows": [
+  {
+   "leg": "centre>bara-imambara",
+   "straightKm": 3.6,
+   "roadKm": 4.1,
+   "minutes": 5,
+   "snapM": 95
+  },
+  {
+   "leg": "centre>rumi-darwaza",
+   "straightKm": 3.8,
+   "roadKm": 4.2,
+   "minutes": 5,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>chhota-imambara",
+   "straightKm": 4.6,
+   "roadKm": 5.1,
+   "minutes": 6,
+   "snapM": 66
+  },
+  {
+   "leg": "centre>british-residency",
+   "straightKm": 2.1,
+   "roadKm": 2.6,
+   "minutes": 4,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>qaiserbagh",
+   "straightKm": 1.7,
+   "roadKm": 2.6,
+   "minutes": 5,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>husainabad-clock-tower",
+   "straightKm": 4.4,
+   "roadKm": 4.9,
+   "minutes": 6,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>chattar-manzil",
+   "straightKm": 1.4,
+   "roadKm": 1.8,
+   "minutes": 2,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>shah-najaf-imambara",
+   "straightKm": 1,
+   "roadKm": 1,
+   "minutes": 2,
+   "snapM": 97
+  },
+  {
+   "leg": "centre>sikandar-bagh",
+   "straightKm": 1.1,
+   "roadKm": 3.2,
+   "minutes": 3,
+   "snapM": 50
+  },
+  {
+   "leg": "centre>dilkusha-kothi",
+   "straightKm": 2.5,
+   "roadKm": 3.8,
+   "minutes": 4,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>jama-masjid-lucknow",
+   "straightKm": 4.8,
+   "roadKm": 6,
+   "minutes": 7,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>la-martiniere",
+   "straightKm": 2.4,
+   "roadKm": 4,
+   "minutes": 7,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>saadat-ali-khan-tomb",
+   "straightKm": 1,
+   "roadKm": 1.3,
+   "minutes": 2,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>satkhanda",
+   "straightKm": 4.5,
+   "roadKm": 5,
+   "minutes": 6,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>husainabad-picture-gallery",
+   "straightKm": 4.4,
+   "roadKm": 5.2,
+   "minutes": 6,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>teele-wali-masjid",
+   "straightKm": 3.6,
+   "roadKm": 4,
+   "minutes": 4,
+   "snapM": 60
+  },
+  {
+   "leg": "centre>nadan-mahal",
+   "straightKm": 3.2,
+   "roadKm": 4.3,
+   "minutes": 6,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>musa-bagh",
+   "straightKm": 8.3,
+   "roadKm": 9.5,
+   "minutes": 10,
+   "snapM": 175
+  },
+  {
+   "leg": "centre>tunday-kababi",
+   "straightKm": 3.7,
+   "roadKm": 5.3,
+   "minutes": 7,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>raheems-nihari",
+   "straightKm": 3.7,
+   "roadKm": 4.9,
+   "minutes": 6,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>royal-cafe-hazratganj",
+   "straightKm": 0.3,
+   "roadKm": 2.1,
+   "minutes": 3,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>chowk-food-street",
+   "straightKm": 3.7,
+   "roadKm": 4.9,
+   "minutes": 6,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>idrees-biryani",
+   "straightKm": 3.5,
+   "roadKm": 4.5,
+   "minutes": 5,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>sharma-ji-ki-chai",
+   "straightKm": 0.5,
+   "roadKm": 0.6,
+   "minutes": 2,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>prakash-kulfi",
+   "straightKm": 1.6,
+   "roadKm": 2.4,
+   "minutes": 4,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>dastarkhwan-lalbagh",
+   "straightKm": 0.4,
+   "roadKm": 0.5,
+   "minutes": 1,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>tanatan-hazratganj",
+   "straightKm": 0.9,
+   "roadKm": 2.1,
+   "minutes": 3,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>naimat-khana",
+   "straightKm": 0.8,
+   "roadKm": 1.1,
+   "minutes": 2,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>indian-coffee-house-hazratganj",
+   "straightKm": 0.5,
+   "roadKm": 0.7,
+   "minutes": 1,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>rattilal-khasta",
+   "straightKm": 1.6,
+   "roadKm": 2.9,
+   "minutes": 4,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>madrasi-dosa-chowk",
+   "straightKm": 3.7,
+   "roadKm": 4.6,
+   "minutes": 5,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>shukla-chaat-hazratganj",
+   "straightKm": 0.1,
+   "roadKm": 0.3,
+   "minutes": 1,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>jain-chaat-hazratganj",
+   "straightKm": 0.3,
+   "roadKm": 0.4,
+   "minutes": 1,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>dixit-chaat-chowk",
+   "straightKm": 3.7,
+   "roadKm": 4.6,
+   "minutes": 5,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>prem-mishthan-chowk",
+   "straightKm": 3.7,
+   "roadKm": 4.6,
+   "minutes": 5,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>shree-lassi-chowk",
+   "straightKm": 3.6,
+   "roadKm": 4.3,
+   "minutes": 5,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>moti-mahal-hazratganj",
+   "straightKm": 0.4,
+   "roadKm": 1.9,
+   "minutes": 3,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>hotel-charminar-lalbagh",
+   "straightKm": 0.4,
+   "roadKm": 0.4,
+   "minutes": 1,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>jahangir-hotel-nishatganj",
+   "straightKm": 2.7,
+   "roadKm": 3.7,
+   "minutes": 4,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>ram-asrey-chowk",
+   "straightKm": 3.8,
+   "roadKm": 4.8,
+   "minutes": 5,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>netram-aminabad",
+   "straightKm": 1.8,
+   "roadKm": 2.6,
+   "minutes": 4,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>bajpai-kachori-hazratganj",
+   "straightKm": 0.1,
+   "roadKm": 0.2,
+   "minutes": 1,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>haldirams-hazratganj",
+   "straightKm": 0.6,
+   "roadKm": 1,
+   "minutes": 2,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>sagar-ratna-gomti-nagar",
+   "straightKm": 5.6,
+   "roadKm": 8.2,
+   "minutes": 11,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>chauraha-1090",
+   "straightKm": 2.4,
+   "roadKm": 4.9,
+   "minutes": 8,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>gol-darwaza-makhan-malai",
+   "straightKm": 3.7,
+   "roadKm": 4.5,
+   "minutes": 5,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>mubeens",
+   "straightKm": 3.7,
+   "roadKm": 5.5,
+   "minutes": 6,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>wahid-biryani",
+   "straightKm": 1.5,
+   "roadKm": 2.3,
+   "minutes": 4,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>lalla-biryani",
+   "straightKm": 4.5,
+   "roadKm": 6.2,
+   "minutes": 7,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>sakhawat",
+   "straightKm": 0.9,
+   "roadKm": 1.3,
+   "minutes": 2,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>naushijaan",
+   "straightKm": 0.6,
+   "roadKm": 0.7,
+   "minutes": 1,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>raja-thandai",
+   "straightKm": 3.7,
+   "roadKm": 4.6,
+   "minutes": 5,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>radhey-lal-chowk",
+   "straightKm": 3.7,
+   "roadKm": 4.5,
+   "minutes": 5,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>durga-khasta",
+   "straightKm": 1.7,
+   "roadKm": 2.9,
+   "minutes": 4,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>baati-chokha",
+   "straightKm": 5.3,
+   "roadKm": 7.5,
+   "minutes": 9,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>sheroes-hangout",
+   "straightKm": 3.5,
+   "roadKm": 5.2,
+   "minutes": 7,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>chowk-chikankari-market",
+   "straightKm": 3.7,
+   "roadKm": 4.7,
+   "minutes": 5,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>aminabad-market",
+   "straightKm": 1.6,
+   "roadKm": 2.4,
+   "minutes": 4,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>hazratganj-market",
+   "straightKm": 0.3,
+   "roadKm": 0.8,
+   "minutes": 2,
+   "snapM": 48
+  },
+  {
+   "leg": "centre>avadh-shilpgram",
+   "straightKm": 8.4,
+   "roadKm": 11.1,
+   "minutes": 15,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>nakhas-market",
+   "straightKm": 3.7,
+   "roadKm": 5.5,
+   "minutes": 6,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>janpath-market",
+   "straightKm": 0.4,
+   "roadKm": 0.8,
+   "minutes": 2,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>lulu-mall-lucknow",
+   "straightKm": 8.8,
+   "roadKm": 12.9,
+   "minutes": 14,
+   "snapM": 44
+  },
+  {
+   "leg": "centre>phoenix-palassio",
+   "straightKm": 8.4,
+   "roadKm": 11.7,
+   "minutes": 12,
+   "snapM": 85
+  },
+  {
+   "leg": "centre>sahara-ganj-mall",
+   "straightKm": 0.6,
+   "roadKm": 1,
+   "minutes": 2,
+   "snapM": 82
+  },
+  {
+   "leg": "centre>phoenix-united-mall",
+   "straightKm": 7.3,
+   "roadKm": 9.4,
+   "minutes": 11,
+   "snapM": 55
+  },
+  {
+   "leg": "centre>wave-mall-lucknow",
+   "straightKm": 5.9,
+   "roadKm": 7.9,
+   "minutes": 8,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>janeshwar-mishra-park",
+   "straightKm": 4.9,
+   "roadKm": 7.6,
+   "minutes": 10,
+   "snapM": 114
+  },
+  {
+   "leg": "centre>ambedkar-memorial-park",
+   "straightKm": 3.5,
+   "roadKm": 5.5,
+   "minutes": 8,
+   "snapM": 106
+  },
+  {
+   "leg": "centre>begum-hazrat-mahal-park",
+   "straightKm": 1,
+   "roadKm": 1.2,
+   "minutes": 2,
+   "snapM": 67
+  },
+  {
+   "leg": "centre>lohia-park",
+   "straightKm": 3.5,
+   "roadKm": 5.8,
+   "minutes": 9,
+   "snapM": 141
+  },
+  {
+   "leg": "centre>kukrail-forest",
+   "straightKm": 7.8,
+   "roadKm": 10,
+   "minutes": 14,
+   "snapM": 49
+  },
+  {
+   "leg": "centre>nbri-botanical-garden",
+   "straightKm": 0.9,
+   "roadKm": 1.4,
+   "minutes": 3,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>ekana-stadium",
+   "straightKm": 8.6,
+   "roadKm": 11.8,
+   "minutes": 12,
+   "snapM": 241
+  },
+  {
+   "leg": "centre>state-museum-lucknow",
+   "straightKm": 1.3,
+   "roadKm": 2.9,
+   "minutes": 4,
+   "snapM": 260
+  },
+  {
+   "leg": "centre>lucknow-zoo",
+   "straightKm": 1.3,
+   "roadKm": 1.9,
+   "minutes": 3,
+   "snapM": 221
+  },
+  {
+   "leg": "centre>indira-gandhi-planetarium",
+   "straightKm": 2.5,
+   "roadKm": 2.9,
+   "minutes": 3,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>ccs-international-airport",
+   "straightKm": 11.3,
+   "roadKm": 14,
+   "minutes": 18,
+   "snapM": 233
+  },
+  {
+   "leg": "centre>charbagh-railway-station",
+   "straightKm": 3.1,
+   "roadKm": 3.9,
+   "minutes": 6,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>gomti-riverfront-park",
+   "straightKm": 2.9,
+   "roadKm": 7.6,
+   "minutes": 10,
+   "snapM": 96
+  },
+  {
+   "leg": "centre>marine-drive-lucknow",
+   "straightKm": 3,
+   "roadKm": 4.9,
+   "minutes": 7,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>kudiya-ghat",
+   "straightKm": 4,
+   "roadKm": 4.6,
+   "minutes": 5,
+   "snapM": 50
+  },
+  {
+   "leg": "centre>hanumant-dham",
+   "straightKm": 1,
+   "roadKm": 1.4,
+   "minutes": 2,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>ram-mandir-ayodhya",
+   "straightKm": 124.4,
+   "roadKm": 135.9,
+   "minutes": 100,
+   "snapM": 108
+  },
+  {
+   "leg": "centre>hanuman-garhi-ayodhya",
+   "straightKm": 125.1,
+   "roadKm": 136.2,
+   "minutes": 100,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>bahu-begum-maqbara",
+   "straightKm": 119.7,
+   "roadKm": 128.9,
+   "minutes": 96,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>bithoor-brahmavart-ghat",
+   "straightKm": 71.7,
+   "roadKm": 101.6,
+   "minutes": 78,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>kanpur-memorial-church",
+   "straightKm": 72.3,
+   "roadKm": 86.6,
+   "minutes": 65,
+   "snapM": 124
+  },
+  {
+   "leg": "centre>naimisharanya",
+   "straightKm": 70.6,
+   "roadKm": 95.4,
+   "minutes": 88,
+   "snapM": 67
+  },
+  {
+   "leg": "centre>nawabganj-bird-sanctuary",
+   "straightKm": 38.6,
+   "roadKm": 43.4,
+   "minutes": 35,
+   "snapM": 43
+  },
+  {
+   "leg": "centre>dewa-sharif",
+   "straightKm": 30.1,
+   "roadKm": 39.5,
+   "minutes": 31,
+   "snapM": 78
+  },
+  {
+   "leg": "centre>chandrika-devi-temple",
+   "straightKm": 22,
+   "roadKm": 27.6,
+   "minutes": 27,
+   "snapM": 57
+  },
+  {
+   "leg": "madrasi-dosa-chowk>bara-imambara",
+   "straightKm": 0.5,
+   "roadKm": 0.8,
+   "minutes": 2,
+   "snapM": 95
+  },
+  {
+   "leg": "bara-imambara>idrees-biryani",
+   "straightKm": 0.7,
+   "roadKm": 1,
+   "minutes": 2,
+   "snapM": 95
+  },
+  {
+   "leg": "idrees-biryani>chhota-imambara",
+   "straightKm": 1.3,
+   "roadKm": 2,
+   "minutes": 3,
+   "snapM": 66
+  },
+  {
+   "leg": "chhota-imambara>husainabad-clock-tower",
+   "straightKm": 0.2,
+   "roadKm": 0.4,
+   "minutes": 1,
+   "snapM": 66
+  },
+  {
+   "leg": "husainabad-clock-tower>rumi-darwaza",
+   "straightKm": 0.7,
+   "roadKm": 0.8,
+   "minutes": 1,
+   "snapM": 29
+  },
+  {
+   "leg": "rumi-darwaza>chowk-food-street",
+   "straightKm": 1.1,
+   "roadKm": 1.3,
+   "minutes": 3,
+   "snapM": 9
+  },
+  {
+   "leg": "sharma-ji-ki-chai>shah-najaf-imambara",
+   "straightKm": 1.5,
+   "roadKm": 1.6,
+   "minutes": 3,
+   "snapM": 97
+  },
+  {
+   "leg": "shah-najaf-imambara>haldirams-hazratganj",
+   "straightKm": 0.3,
+   "roadKm": 0.2,
+   "minutes": 0,
+   "snapM": 97
+  },
+  {
+   "leg": "haldirams-hazratganj>sikandar-bagh",
+   "straightKm": 0.7,
+   "roadKm": 2.4,
+   "minutes": 3,
+   "snapM": 50
+  },
+  {
+   "leg": "sikandar-bagh>shukla-chaat-hazratganj",
+   "straightKm": 1.2,
+   "roadKm": 1.7,
+   "minutes": 2,
+   "snapM": 50
+  },
+  {
+   "leg": "shukla-chaat-hazratganj>hazratganj-market",
+   "straightKm": 0.2,
+   "roadKm": 0.9,
+   "minutes": 2,
+   "snapM": 48
+  },
+  {
+   "leg": "hazratganj-market>hotel-charminar-lalbagh",
+   "straightKm": 0.3,
+   "roadKm": 0.4,
+   "minutes": 1,
+   "snapM": 48
+  },
+  {
+   "leg": "rattilal-khasta>janeshwar-mishra-park",
+   "straightKm": 5.9,
+   "roadKm": 7.9,
+   "minutes": 10,
+   "snapM": 114
+  },
+  {
+   "leg": "janeshwar-mishra-park>moti-mahal-hazratganj",
+   "straightKm": 4.6,
+   "roadKm": 6.7,
+   "minutes": 9,
+   "snapM": 114
+  },
+  {
+   "leg": "moti-mahal-hazratganj>phoenix-palassio",
+   "straightKm": 8,
+   "roadKm": 12.1,
+   "minutes": 12,
+   "snapM": 85
+  },
+  {
+   "leg": "phoenix-palassio>chauraha-1090",
+   "straightKm": 6.2,
+   "roadKm": 8.8,
+   "minutes": 11,
+   "snapM": 85
+  },
+  {
+   "leg": "chauraha-1090>ambedkar-memorial-park",
+   "straightKm": 1.3,
+   "roadKm": 2.3,
+   "minutes": 4,
+   "snapM": 106
+  },
+  {
+   "leg": "ambedkar-memorial-park>sagar-ratna-gomti-nagar",
+   "straightKm": 2.2,
+   "roadKm": 3.7,
+   "minutes": 6,
+   "snapM": 106
+  },
+  {
+   "leg": "bara-imambara>tunday-kababi",
+   "straightKm": 1,
+   "roadKm": 1.8,
+   "minutes": 4,
+   "snapM": 95
+  },
+  {
+   "leg": "tunday-kababi>chhota-imambara",
+   "straightKm": 1.4,
+   "roadKm": 2.5,
+   "minutes": 4,
+   "snapM": 66
+  },
+  {
+   "leg": "rattilal-khasta>shah-najaf-imambara",
+   "straightKm": 2.5,
+   "roadKm": 3.5,
+   "minutes": 4,
+   "snapM": 97
+  },
+  {
+   "leg": "raheems-nihari>chowk-chikankari-market",
+   "straightKm": 0.2,
+   "roadKm": 0.2,
+   "minutes": 1,
+   "snapM": 11
+  },
+  {
+   "leg": "chowk-chikankari-market>idrees-biryani",
+   "straightKm": 0.2,
+   "roadKm": 0.8,
+   "minutes": 1,
+   "snapM": 11
+  },
+  {
+   "leg": "idrees-biryani>jama-masjid-lucknow",
+   "straightKm": 1.4,
+   "roadKm": 2.1,
+   "minutes": 3,
+   "snapM": 10
+  },
+  {
+   "leg": "jama-masjid-lucknow>aminabad-market",
+   "straightKm": 3.7,
+   "roadKm": 4.9,
+   "minutes": 7,
+   "snapM": 16
+  },
+  {
+   "leg": "aminabad-market>radhey-lal-chowk",
+   "straightKm": 2.6,
+   "roadKm": 3.4,
+   "minutes": 5,
+   "snapM": 16
+  },
+  {
+   "leg": "radhey-lal-chowk>lalla-biryani",
+   "straightKm": 0.9,
+   "roadKm": 1.7,
+   "minutes": 2,
+   "snapM": 14
+  },
+  {
+   "leg": "durga-khasta>janeshwar-mishra-park",
+   "straightKm": 6.1,
+   "roadKm": 8.2,
+   "minutes": 11,
+   "snapM": 114
+  },
+  {
+   "leg": "sharma-ji-ki-chai>british-residency",
+   "straightKm": 2.3,
+   "roadKm": 3,
+   "minutes": 5,
+   "snapM": 36
+  },
+  {
+   "leg": "british-residency>dastarkhwan-lalbagh",
+   "straightKm": 2,
+   "roadKm": 3.3,
+   "minutes": 5,
+   "snapM": 32
+  },
+  {
+   "leg": "dastarkhwan-lalbagh>la-martiniere",
+   "straightKm": 2.6,
+   "roadKm": 3.1,
+   "minutes": 7,
+   "snapM": 32
+  },
+  {
+   "leg": "la-martiniere>dilkusha-kothi",
+   "straightKm": 1.3,
+   "roadKm": 1.8,
+   "minutes": 4,
+   "snapM": 11
+  },
+  {
+   "leg": "dilkusha-kothi>royal-cafe-hazratganj",
+   "straightKm": 2.2,
+   "roadKm": 2.4,
+   "minutes": 3,
+   "snapM": 15
+  },
+  {
+   "leg": "royal-cafe-hazratganj>tanatan-hazratganj",
+   "straightKm": 0.6,
+   "roadKm": 2.3,
+   "minutes": 3,
+   "snapM": 15
+  }
+ ]
+}

@@ -302,6 +302,7 @@ export function PlannerForm({
     const itinerary = planOuting(places.filter((p) => !p.dayTripKm), {
       minutes: LENGTHS.find((l) => l.id === choices.length)!.minutes,
       startHour,
+      weekday: now.getDay(),
       focus: choices.focus,
       moods: choices.moods,
       dietary: choices.dietary,

@@ -1,6 +1,8 @@
 import type { PlaceCategory } from "@/types/place";
 import type { BudgetTier, OutingFocus, OutingLength } from "@/types/profile";
 import { MAX_TRIP_DAYS, type Dietary, type GroupType } from "@/types/user-preferences";
+import { dietFromText } from "./diet";
+import { normalizeRequest } from "./normalize-request";
 import { parsePreferences } from "./parse-preferences";
 
 /** What a typed sentence says about the planner's taps. Only fields the
@@ -29,17 +31,8 @@ function countOf(word: string): number {
 }
 const NUM = "(\\d{1,2}|one|two|three|four|five|ek|do|teen|chaa?r|paa?nch)";
 
-export function dietFromText(text: string): Dietary | undefined {
-  const t = text.toLowerCase();
-  if (/\bjain\b/.test(t)) return "jain";
-  if (/\bvegan\b/.test(t)) return "vegan";
-  if (/\bnon[\s-]?veg/.test(t) || /\b(kebabs?|kababs?|biryani|nihari|chicken|mutton|meat|fish|egg)\b/.test(t)) return "non-veg";
-  if (/\b(pure\s*veg|veg|vegetarian|shakahari)\b/.test(t)) return "veg";
-  return undefined;
-}
-
 export function parseTapHints(text: string): TapHints {
-  const t = text.toLowerCase();
+  const t = normalizeRequest(text);
   const hints: TapHints = {};
 
   const hours = t.match(new RegExp(`\\b${NUM}\\s*(?:h|hr|hrs|hours?|ghante?)\\b`));

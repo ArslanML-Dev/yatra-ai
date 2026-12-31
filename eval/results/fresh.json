@@ -1,0 +1,325 @@
+{
+ "planner": "rule engine, no AI",
+ "ranAt": "2026-12-31T19:14:14.762Z",
+ "rows": [
+  {
+   "id": "fresh-1",
+   "lang": "en",
+   "half": "held back",
+   "text": "Me and two buddies are in town from Thursday to Saturday",
+   "failed": {}
+  },
+  {
+   "id": "fresh-2",
+   "lang": "en",
+   "half": "tuning",
+   "text": "Got a layover, about seven hours, want kebabs",
+   "failed": {}
+  },
+  {
+   "id": "fresh-3",
+   "lang": "en",
+   "half": "held back",
+   "text": "Mum, dad and I have got four full days",
+   "failed": {}
+  },
+  {
+   "id": "fresh-4",
+   "lang": "en",
+   "half": "tuning",
+   "text": "Planning a 5D/4N trip",
+   "failed": {
+    "days": "wanted 5, got 3"
+   }
+  },
+  {
+   "id": "fresh-5",
+   "lang": "en",
+   "half": "held back",
+   "text": "Need something for tomorrow only",
+   "failed": {
+    "days": "wanted 1, got 3"
+   }
+  },
+  {
+   "id": "fresh-6",
+   "lang": "en",
+   "half": "tuning",
+   "text": "we can spend roughly 8 thousand over 3 days",
+   "failed": {}
+  },
+  {
+   "id": "fresh-7",
+   "lang": "en",
+   "half": "held back",
+   "text": "3 days, 4000 each for two people",
+   "failed": {
+    "budget": "wanted 8000, got none"
+   }
+  },
+  {
+   "id": "fresh-8",
+   "lang": "en",
+   "half": "tuning",
+   "text": "three nights starting Christmas",
+   "failed": {}
+  },
+  {
+   "id": "fresh-9",
+   "lang": "en",
+   "half": "held back",
+   "text": "2 days. Dad can't walk much. Mom is Jain.",
+   "failed": {}
+  },
+  {
+   "id": "fresh-10",
+   "lang": "en",
+   "half": "tuning",
+   "text": "No interest in tombs, 2 days of eating",
+   "failed": {}
+  },
+  {
+   "id": "fresh-11",
+   "lang": "en",
+   "half": "held back",
+   "text": "Show me the big maze palace, one day",
+   "failed": {}
+  },
+  {
+   "id": "fresh-12",
+   "lang": "en",
+   "half": "tuning",
+   "text": "2 days, been to Rumi Gate already so leave it out",
+   "failed": {
+    "refused": "still has rumi-darwaza"
+   }
+  },
+  {
+   "id": "fresh-13",
+   "lang": "en",
+   "half": "held back",
+   "text": "2 days, La Mart school building and the Residency ruins",
+   "failed": {}
+  },
+  {
+   "id": "fresh-14",
+   "lang": "en",
+   "half": "tuning",
+   "text": "we land Monday noon and fly out Wednesday night",
+   "failed": {}
+  },
+  {
+   "id": "fresh-15",
+   "lang": "en",
+   "half": "held back",
+   "text": "budget is tight, 1200 for the day",
+   "failed": {
+    "days": "wanted 1, got 3"
+   }
+  },
+  {
+   "id": "fresh-16",
+   "lang": "hi",
+   "half": "tuning",
+   "text": "परसों से तीन दिन रुकेंगे, मम्मी साथ हैं",
+   "failed": {}
+  },
+  {
+   "id": "fresh-17",
+   "lang": "hi",
+   "half": "held back",
+   "text": "डेढ़ दिन है मेरे पास",
+   "failed": {
+    "days": "wanted 2, got 3"
+   }
+  },
+  {
+   "id": "fresh-18",
+   "lang": "hi",
+   "half": "tuning",
+   "text": "2 दिन, अंडा भी नहीं खाते",
+   "failed": {
+    "diet": "wanted veg, read nothing"
+   }
+  },
+  {
+   "id": "fresh-19",
+   "lang": "hi",
+   "half": "held back",
+   "text": "कुल मिलाकर आठ हज़ार खर्च करेंगे, 3 दिन",
+   "failed": {}
+  },
+  {
+   "id": "fresh-20",
+   "lang": "hi",
+   "half": "tuning",
+   "text": "सोमवार से बुधवार तक",
+   "failed": {}
+  },
+  {
+   "id": "fresh-21",
+   "lang": "hi",
+   "half": "held back",
+   "text": "इमामबाड़ा और घंटाघर दिखा दो, एक ही दिन है",
+   "failed": {
+    "days": "wanted 1, got 3"
+   }
+  },
+  {
+   "id": "fresh-22",
+   "lang": "hi",
+   "half": "tuning",
+   "text": "भैया चार दिन के लिए आ रहे हैं, गोश्त बहुत पसंद है",
+   "failed": {}
+  },
+  {
+   "id": "fresh-23",
+   "lang": "hi",
+   "half": "held back",
+   "text": "2 दिन, भीड़ वाली जगह मत ले जाना, बाग़ दिखाओ",
+   "failed": {}
+  },
+  {
+   "id": "fresh-24",
+   "lang": "hinglish",
+   "half": "tuning",
+   "text": "parso se 3 din, bhabhi aur bacche bhi hain",
+   "failed": {}
+  },
+  {
+   "id": "fresh-25",
+   "lang": "hinglish",
+   "half": "held back",
+   "text": "dedh din hai mere paas",
+   "failed": {
+    "days": "wanted 2, got 3"
+   }
+  },
+  {
+   "id": "fresh-26",
+   "lang": "hinglish",
+   "half": "tuning",
+   "text": "2 din, anda bhi nahi khate",
+   "failed": {
+    "diet": "wanted veg, read nothing"
+   }
+  },
+  {
+   "id": "fresh-27",
+   "lang": "hinglish",
+   "half": "held back",
+   "text": "kul 7-8 hazar lagana hai, 3 din",
+   "failed": {}
+  },
+  {
+   "id": "fresh-28",
+   "lang": "hinglish",
+   "half": "tuning",
+   "text": "somvar se budhvar tak",
+   "failed": {}
+  },
+  {
+   "id": "fresh-29",
+   "lang": "hinglish",
+   "half": "held back",
+   "text": "4 dost aa rahe hain do din ke liye",
+   "failed": {}
+  },
+  {
+   "id": "fresh-30",
+   "lang": "hinglish",
+   "half": "tuning",
+   "text": "tundey aur idrees dono khana hai, 1 din",
+   "failed": {
+    "named": "left out tunday-kababi"
+   }
+  },
+  {
+   "id": "fresh-31",
+   "lang": "hinglish",
+   "half": "held back",
+   "text": "imambara dekh chuke hain, kuch aur dikhao 2 din",
+   "failed": {
+    "refused": "still has bara-imambara"
+   }
+  },
+  {
+   "id": "fresh-32",
+   "lang": "hinglish",
+   "half": "tuning",
+   "text": "subah aake raat ko nikal jaunga",
+   "failed": {
+    "days": "wanted 1, got 3"
+   }
+  },
+  {
+   "id": "fresh-33",
+   "lang": "hinglish",
+   "half": "held back",
+   "text": "panch sau mein ek din ho jayega?",
+   "failed": {
+    "budget": "wanted 500, got none"
+   }
+  },
+  {
+   "id": "fresh-34",
+   "lang": "other",
+   "half": "tuning",
+   "text": "লখনউতে দুদিন থাকব, মাছ মাংস খাই না",
+   "failed": {
+    "days": "wanted 2, got 3",
+    "diet": "wanted veg, read nothing"
+   }
+  },
+  {
+   "id": "fresh-35",
+   "lang": "other",
+   "half": "held back",
+   "text": "மூன்று நாள், குழந்தைகளுடன்",
+   "failed": {}
+  },
+  {
+   "id": "fresh-36",
+   "lang": "other",
+   "half": "tuning",
+   "text": "రెండు రోజులు, చరిత్ర, బడ్జెట్ 5000",
+   "failed": {
+    "budget": "wanted 5000, got none"
+   }
+  },
+  {
+   "id": "fresh-37",
+   "lang": "other",
+   "half": "held back",
+   "text": "لکھنؤ میں چار دن، بجٹ 10000 روپے",
+   "failed": {}
+  },
+  {
+   "id": "fresh-38",
+   "lang": "edge",
+   "half": "tuning",
+   "text": "3 days (sorry, 4)",
+   "failed": {
+    "days": "wanted 4, got 3"
+   }
+  },
+  {
+   "id": "fresh-39",
+   "lang": "edge",
+   "half": "held back",
+   "text": "two days maybe three if the food is good",
+   "failed": {
+    "days": "wanted 3, got 2"
+   }
+  },
+  {
+   "id": "fresh-40",
+   "lang": "edge",
+   "half": "tuning",
+   "text": "72 hours in Lucknow",
+   "failed": {
+    "days": "wanted 3, got 1"
+   }
+  }
+ ]
+}

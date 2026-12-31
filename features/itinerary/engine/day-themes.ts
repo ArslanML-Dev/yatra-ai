@@ -57,11 +57,11 @@ export const DAY_THEMES: DayTheme[] = [
   {
     id: "ayodhya",
     title: "Ayodhya, there and back",
-    about: "About 135 km each way, so leave by 7 AM. The new temple, 76 steps to Hanuman Garhi, then the tomb that began the Nawabs' story.",
+    about: "About 135 km each way, so leave by 7 AM. The tomb that began the Nawabs' story is on the way in and shuts at 4 PM, so it comes first. Then the new temple, and 76 steps to Hanuman Garhi.",
     stops: [
-      { id: "ram-mandir-ayodhya", phase: "morning" },
-      { id: "hanuman-garhi-ayodhya", phase: "afternoon" },
-      { id: "bahu-begum-maqbara", phase: "leisure" },
+      { id: "ram-mandir-ayodhya", phase: "afternoon" },
+      { id: "hanuman-garhi-ayodhya", phase: "leisure" },
+      { id: "bahu-begum-maqbara", phase: "morning" },
     ],
     weight: 7.2,
     tripKm: 135,
@@ -163,13 +163,13 @@ export const DAY_THEMES: DayTheme[] = [
   {
     id: "dewa",
     title: "A quiet morning at Dewa Sharif",
-    about: "26 km out to the shrine of a Sufi saint, in a small town named after it. Be back in Gomti Nagar by late afternoon.",
+    about: "40 km out to the shrine of a Sufi saint, in a small town named after it. Be back in Gomti Nagar by late afternoon.",
     stops: [
       { id: "dewa-sharif", phase: "morning" },
       { id: "wave-mall-lucknow", phase: "leisure" },
     ],
     weight: 5.2,
-    tripKm: 26,
+    tripKm: 40,
     minDays: 5,
   },
   {
