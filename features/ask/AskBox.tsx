@@ -74,6 +74,13 @@ export function AskBox({ first = "" }: { first?: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [first]);
 
+  async function pay() {
+    const res = await fetch("/api/pay", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ what: "pro", device: askDevice() }) }).catch(() => null);
+    const got = (await res?.json().catch(() => null)) as { url?: string; error?: string } | null;
+    if (got?.url) window.location.assign(got.url);
+    else setSaid({ kind: "error", text: got?.error ?? "You're offline. Nothing was taken." });
+  }
+
   async function forget() {
     const res = await fetch("/api/bot", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ forget: true, device: askDevice() }) }).catch(() => null);
     askedTrips.set([]);
@@ -112,6 +119,7 @@ export function AskBox({ first = "" }: { first?: string }) {
         <div role="status" className="empty:hidden">
           {busy && <p className="mt-4 text-lg text-ink-soft">Finding places, prices and the way between them. This takes 5 to 20 seconds.</p>}
           {said && <p className="mt-4 border-l-4 border-saffron-600 pl-4 text-lg text-navy-900">{said.text}</p>}
+          {said?.kind === "pay" && <button type="button" onClick={() => void pay()} className="mt-4 min-h-12 rounded-lg bg-navy-900 px-6 text-lg font-semibold text-ivory">Pay ₹49 for one more trip</button>}
         </div>
       </form>
 

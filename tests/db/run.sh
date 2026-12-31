@@ -11,4 +11,5 @@ for f in supabase/migrations/*.sql; do sed "/^create extension.*pg_\(cron\|net\)
 run -o /dev/null -f tests/db/accounts.sql
 run -o /dev/null -f tests/db/picks.sql
 run -o /dev/null -f tests/db/feedback.sql
+run -o /dev/null -f tests/db/site.sql
 echo "Database checks passed"
