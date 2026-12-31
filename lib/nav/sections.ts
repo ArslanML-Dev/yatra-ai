@@ -35,7 +35,7 @@ export const SECTIONS: Section[] = [
       { href: "/vendor", label: "Local businesses", hint: "Pay by UPI, or list your own" },
       { href: "/kids", label: "With kids", hint: "Water parks, zoo, play areas" },
     ],
-    also: ["/place"],
+    also: ["/place", "/blog"],
   },
   {
     id: "trips",

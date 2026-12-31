@@ -45,6 +45,8 @@ export function Footer() {
                 { href: "/sos", label: "Emergency SOS" },
                 { href: "/essentials", label: "Nearby" },
                 { href: "/app", label: "Get the app" },
+                { href: "/blog", label: "Stories" },
+                { href: "/about", label: "About and complaints" },
               ],
             },
           ].map((group) => (

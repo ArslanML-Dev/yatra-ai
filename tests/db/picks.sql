@@ -102,3 +102,13 @@ set role anon;
 do $$ begin perform 1 from traveller_picks; raise exception 'FAILED: anon reads picks'; exception when insufficient_privilege then null; end $$;
 do $$ begin perform picks_queue(); raise exception 'FAILED: anon opens the queue'; exception when insufficient_privilege then null; end $$;
 select picks_list(), picks_mine('x'), picks_photo(gen_random_uuid(), null) \g /dev/null
+
+-- The founder's board.
+reset role;
+select pg_temp.expect((founder_board()->>'picks')::int >= 0 and founder_do('nothing', '1') is null, 'the owner reads the board');
+select founder_check('bara-imambara', true) \g /dev/null
+select pg_temp.expect(founder_board()->'checked' = '["bara-imambara"]' and founder_list()->'places' = '["bara-imambara"]' and not (founder_list()->>'retired')::boolean, 'and ticks a place');
+select founder_check('bara-imambara', false) \g /dev/null
+delete from usage_admins;
+do $$ begin perform founder_board(); raise exception 'FAILED: anyone reads the board'; exception when others then if sqlerrm <> 'not_admin' then raise; end if; end $$;
+do $$ begin perform founder_do('vendor-remove', gen_random_uuid()::text); raise exception 'FAILED: anyone removes'; exception when others then if sqlerrm <> 'not_admin' then raise; end if; end $$;

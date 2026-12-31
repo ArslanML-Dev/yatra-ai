@@ -17,6 +17,9 @@ export const env = {
   WHATSAPP_APP_SECRET: process.env.WHATSAPP_APP_SECRET,
   // YYYY-MM-DD the token was made. /dashboard warns from day 55.
   WHATSAPP_TOKEN_MADE: process.env.WHATSAPP_TOKEN_MADE,
+  // The script in Arslan's Google Drive that keeps the weekly copy, and the word it asks for.
+  BACKUP_URL: process.env.BACKUP_URL,
+  BACKUP_KEY: process.env.BACKUP_KEY,
   RAZORPAY_KEY_ID: process.env.RAZORPAY_KEY_ID,
   RAZORPAY_KEY_SECRET: process.env.RAZORPAY_KEY_SECRET,
   RAZORPAY_WEBHOOK_SECRET: process.env.RAZORPAY_WEBHOOK_SECRET,
