@@ -1,3 +1,5 @@
+import { articles } from "@/lib/blog/topics";
+import { todayInIndia } from "@/lib/data/festivals";
 import type { MetadataRoute } from "next";
 import { getDishes, dishHref } from "@/lib/data/dishes";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
@@ -25,6 +27,8 @@ const STATIC_ROUTES = [
   "/kids",
   "/picks",
   "/festivals",
+  "/blog",
+  "/about",
   "/vendor",
   "/explore/fifty",
   "/hotels",
@@ -48,5 +52,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const dishEntries: MetadataRoute.Sitemap = getDishes("lucknow").map((dish) => ({ url: `${SITE_URL}${dishHref(dish)}` }));
 
-  return [...staticEntries, ...dishEntries, ...placeEntries];
+  const stories: MetadataRoute.Sitemap = articles(todayInIndia()).map((a) => ({ url: `${SITE_URL}/blog/${a.slug}`, lastModified: a.on }));
+
+  return [...staticEntries, ...stories, ...dishEntries, ...placeEntries];
 }

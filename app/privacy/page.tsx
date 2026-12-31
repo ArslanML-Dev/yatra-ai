@@ -108,6 +108,24 @@ export default function PrivacyPage() {
           </p>
         </Section>
 
+        <Section title="Trips from one sentence, and WhatsApp">
+          <p>
+            A trip made on Any city is kept for up to 180 days under a scrambled code, so its link works. &ldquo;Delete my
+            data&rdquo; on that page erases it sooner. If you write to us on WhatsApp, we also keep your number with the trip
+            until a week after we ask how it went, and nothing else about you. Send DELETE to erase everything. Names and
+            yes or no answers on a shared trip can be seen by anyone who has its link.
+          </p>
+        </Section>
+
+        <Section title="Businesses and payments">
+          <p>
+            A business listing shows its name, UPI ID, city, hours and photos. The owner&rsquo;s phone number is used only to
+            confirm the listing and is never shown. Payments through Yatranama happen on Razorpay&rsquo;s page: we keep the
+            amount and Razorpay&rsquo;s reference, never a card number, UPI PIN or bank detail. Payment records stay for as
+            long as tax law asks. A weekly copy of listings, places and trips is kept in the owner&rsquo;s private Google Drive.
+          </p>
+        </Section>
+
         <Section title="Location">
           <p>
             We ask for your location only when you use a feature that needs it: nearby places, directions, hotels near you

@@ -79,6 +79,18 @@ export default function TermsPage() {
           </p>
         </Section>
 
+        <Section title="Businesses, payments and refunds">
+          <p>
+            Businesses list themselves and answer for what they sell. Yatranama is where they are listed, not the seller. When
+            you pay a business straight by UPI, the deal is between you and them. When you pay through Yatranama, we send
+            the money on, less 3% after the business&rsquo;s first 30 days. If it can&rsquo;t reach them, we try once more
+            after a day and then refund you in full. The ₹49 for an extra trip is used up only when the trip is made; ask us if you want it back before that.
+          </p>
+          <p>
+            To complain or ask for something to be taken down, see <Link href="/about#complaints" className="underline">About and complaints</Link>.
+          </p>
+        </Section>
+
         <Section title="Content and credits">
           <p>
             Map data &copy; OpenStreetMap contributors (ODbL). Photos come from Wikimedia Commons under their own licences,

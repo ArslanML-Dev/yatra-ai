@@ -26,5 +26,5 @@ export const sendButtons = (to: string, text: string, buttons: { id: string; tit
   send(to, { type: "interactive", interactive: { type: "button", body: { text: text.slice(0, 1000) }, action: { buttons: buttons.map((b) => ({ type: "reply", reply: b })) } } });
 export const sendPdf = (to: string, link: string, caption: string) => send(to, { type: "document", document: { link, filename: "yatranama-trip.pdf", caption } });
 /** Any time, but the words must be approved by WhatsApp first (docs/engineering/ten-phases.md). */
-export const sendTemplate = (to: string, name: string, words: string[]) =>
-  send(to, { type: "template", template: { name, language: { code: "en" }, components: [{ type: "body", parameters: words.map((text) => ({ type: "text", text })) }] } });
+export const sendTemplate = (to: string, name: string, words: string[], buttons: string[] = []) =>
+  send(to, { type: "template", template: { name, language: { code: "en" }, components: [{ type: "body", parameters: words.map((text) => ({ type: "text", text })) }, ...buttons.map((payload, index) => ({ type: "button", sub_type: "quick_reply", index: String(index), parameters: [{ type: "payload", payload }] }))] } });
