@@ -4,6 +4,7 @@ All notable changes to Yatranama, called Yatra AI until 0.26. The format follows
 
 ## Contents
 
+- [0.33.0 - 2026-12-31](#0330---2026-12-31)
 - [0.32.0 - 2026-12-31](#0320---2026-12-31)
 - [0.31.0 - 2026-12-29](#0310---2026-12-29)
 - [0.30.0 - 2026-12-29](#0300---2026-12-29)
@@ -39,6 +40,18 @@ All notable changes to Yatranama, called Yatra AI until 0.26. The format follows
 - [0.3.0 - 2026-12-18](#030---2026-12-18)
 - [0.2.0 - 2026-12-18](#020---2026-12-18)
 - [0.1.0 - 2026-12-17](#010---2026-12-17)
+
+## [0.33.0] - 2026-12-31
+
+### Added
+- Ask about a trip to any Indian city in plain words on `/ask`.
+- A festival calendar and 50 old places in Lucknow to visit first.
+- Pages for local businesses to join, with a poster and a UPI code. They open when the database update is applied.
+- Trips to share with friends: votes, a cost split and a PDF. These also need the database update.
+- Walk mode with the next stop, the map kept offline and an SOS text message.
+- Trips on WhatsApp, ready to switch on.
+- A story every Monday, an About page with uptime, and one daily job.
+- A dashboard for the owner at `/dashboard`, in place of `/admin`.
 
 ## [0.32.0] - 2026-12-31
 

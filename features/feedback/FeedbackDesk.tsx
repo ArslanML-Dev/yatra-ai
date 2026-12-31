@@ -9,7 +9,7 @@ import { readFeedbackReport, type FeedbackReport } from "@/features/account/lib/
 
 const nameOf = (about: string) => (about === "trip" ? "Trip plans" : (about.charAt(0).toUpperCase() + about.slice(1)).replaceAll("-", " "));
 
-/** For the owner, on /admin: what travellers said about timings and plans. */
+/** For the owner, on /dashboard: what travellers said about timings and plans. */
 export function FeedbackDesk() {
   const [report, setReport] = useState<FeedbackReport | null | "loading">("loading");
   useEffect(() => {

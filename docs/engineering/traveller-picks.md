@@ -6,7 +6,7 @@ The idea is a bazaar: people come for the bazaar and pass every small shop in it
 ## The path of a pick
 
 1. **Waiting.** `/picks/add` sends a photo, a name, a kind, a few words and a pin. Only its author can see it.
-2. **On show as new.** The owner approves it on `/admin`. It appears on `/picks` under "New from travellers".
+2. **On show as new.** The owner approves it on `/dashboard`. It appears on `/picks` under "New from travellers".
 3. **Listed.** At 5 likes and 3 reviews averaging 4 stars it also appears on Yatranama's own food, shopping, sights or
    hotels page, in a section of its own that says travellers added it.
 
@@ -43,6 +43,6 @@ added. A count shows only from five, so a new place never looks unwanted, and th
 
 ## Known gaps
 
-- Nobody is told when a pick is waiting: the owner has to open `/admin`.
+- Nobody is told when a pick is waiting: the owner has to open `/dashboard`.
 - Someone with several Google accounts can still add several likes.
 - The owner's check is by eye. Nothing scans photos automatically.

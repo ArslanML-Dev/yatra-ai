@@ -13,7 +13,7 @@ import { linkAccount, type SignInFailure } from "./account";
  */
 
 const headers = { apikey: SUPABASE_KEY, "Content-Type": "application/json" };
-/** Set while the owner signs in to /admin; the callback then hands the token to that page. */
+/** Set while the owner signs in to /dashboard; the callback then hands the token to that page. */
 const ADMIN_PENDING = "yatra-admin-pending";
 const ADMIN_TOKEN = "yatra-admin-token";
 
@@ -37,18 +37,18 @@ export function signInWithGoogle(): void {
   window.location.assign(url);
 }
 
-/** Google sign-in for /admin. The traveller account on this browser stays as it is. */
+/** Google sign-in for /dashboard. The traveller account on this browser stays as it is. */
 export function signInToAdmin(): void {
   sessionStorage.setItem(ADMIN_PENDING, "1");
   signInWithGoogle();
 }
 
-/** On the callback page: keeps the token for /admin, in this tab only. False for a normal sign-in. */
+/** On the callback page: keeps the token for /dashboard, in this tab only. False for a normal sign-in. */
 export function finishAdminSignIn(accessToken: string): boolean {
   if (!sessionStorage.getItem(ADMIN_PENDING)) return false;
   sessionStorage.removeItem(ADMIN_PENDING);
   sessionStorage.setItem(ADMIN_TOKEN, accessToken);
-  window.location.replace("/admin");
+  window.location.replace("/dashboard");
   return true;
 }
 
@@ -117,6 +117,27 @@ export interface FeedbackReport {
 export async function readFeedbackReport(): Promise<FeedbackReport | null> {
   const res = await askAsOwner("feedback_report", {});
   return res ? ((await res.json()) as FeedbackReport) : null;
+}
+
+export interface FounderBoard {
+  messages: number; people: number; whatsapp: number; trips: number; went: number; waiting: number; picks: number; verified: Record<string, number>;
+  vendorPaid: number; proPaid: number; earned: number; stuck: number; loops: number;
+  vendors: { id: string; name: string; vpa: string; phone: string; city: string; about: string; state: "new" | "paid" | "verified"; flagged: boolean; on: string }[];
+  notes: { title: string; went: boolean; rating: number | null; note: string | null }[];
+  ideas: { id: number; name: string; place: string; dates: string; about: string }[];
+  posts: { id: number; channel: string; words: string }[];
+  jobs: { job: string; ok: boolean; note: string; at: string }[];
+  checked: string[];
+}
+export async function readFounderBoard(): Promise<FounderBoard | null> {
+  const res = await askAsOwner("founder_board", {});
+  return res ? ((await res.json()) as FounderBoard) : null;
+}
+/** One of the founder's few actions (founder_do, founder_check). Null when it wasn't saved. */
+export async function doAsFounder(what: string, id: string, extra?: string): Promise<object | null> {
+  if (what === "check" || what === "uncheck") return (await askAsOwner("founder_check", { p_place: id, p_on: what === "check" })) && {};
+  const res = await askAsOwner("founder_do", { p_what: what, p_id: id, p_extra: extra ?? null });
+  return res ? ((await res.json()) as object | null) : null;
 }
 
 /** Keeps or removes a pick, or one of its reviews. True when saved. */

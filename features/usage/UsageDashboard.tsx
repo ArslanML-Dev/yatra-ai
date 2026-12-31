@@ -6,6 +6,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { FeedbackDesk } from "@/features/feedback/FeedbackDesk";
+import { FounderDesk } from "./FounderDesk";
 import { PicksDesk } from "@/features/picks/components/PicksDesk";
 import { readUsageReport, signInToAdmin, signOutOfAdmin, type UsageReport } from "@/features/account/lib/supabase-auth";
 
@@ -90,7 +91,7 @@ function speeds(rows: Total[]): { route: string; calls: number; p95: number }[] 
 const seconds = (ms: number) => (ms === Infinity ? "over 13 s" : ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`);
 
 /** The private numbers page. The database decides who may read it (usage_report). */
-export function UsageDashboard() {
+export function UsageDashboard({ fifty }: { fifty: { id: string; name: string }[] }) {
   const [range, setRange] = useState(7);
   const [state, setState] = useState<State>("loading");
   const load = useCallback(() => readUsageReport(range).then(setState), [range]);
@@ -101,13 +102,13 @@ export function UsageDashboard() {
   if (typeof state === "string") {
     const text = {
       loading: "Loading the numbers…",
-      "signed-out": "Sign in with the owner's Google account to see how Yatranama is being used.",
-      "not-admin": "This Google account can't open the usage page.",
+      "signed-out": "Sign in with the owner's Google account to see how Yatranama is doing.",
+      "not-admin": "This Google account can't open the dashboard.",
       down: "The numbers couldn't be loaded. Check your connection and try again.",
     }[state];
     return (
       <div className="mx-auto max-w-md py-12 text-center">
-        <h1 className="font-display text-h3 text-navy-900">Usage</h1>
+        <h1 className="font-display text-h3 text-navy-900">Dashboard</h1>
         <p className="mt-3 text-ink-soft" role="status">{text}</p>
         {state !== "loading" && (
           <button
@@ -130,7 +131,7 @@ export function UsageDashboard() {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-h3 text-navy-900">Usage</h1>
+        <h1 className="font-display text-h3 text-navy-900">Dashboard</h1>
         <button
           type="button"
           onClick={() => {
@@ -142,6 +143,7 @@ export function UsageDashboard() {
           Sign out
         </button>
       </div>
+      <FounderDesk fifty={fifty} />
       <PicksDesk />
       <FeedbackDesk />
       <div role="group" aria-label="Period" className="mt-4 flex gap-2">
