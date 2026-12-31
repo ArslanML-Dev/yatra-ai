@@ -8,20 +8,25 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Coordinates } from "@/types/place";
 import { Icon } from "@/components/ui/Icon";
-import { KINDS, type PickKind } from "../lib/pick";
+import { KINDS, SEASONS, type PickKind, type Season } from "../lib/pick";
 import { shrinkPhoto, toBase64 } from "../lib/photo";
 import { askToSignIn, reloadMine, send, useAccount } from "../lib/use-picks";
 import { SpotPicker } from "./SpotPicker";
 
-type Field = "photo" | "name" | "kind" | "why" | "spot" | "mine";
+type Photo = { blob: Blob; url: string };
+type Field = "photo" | "photo2" | "name" | "kind" | "why" | "spot" | "mine";
 const FIELD = "min-h-12 w-full rounded-xl border bg-white px-4 text-ink";
 const edge = (wrong: boolean) => (wrong ? "border-red-700" : "border-sandstone-300");
 
 /** Adds one place: a photo, a few words and a pin. */
 export function PickForm() {
   const account = useAccount();
-  const [photo, setPhoto] = useState<{ blob: Blob; url: string } | null>(null);
-  const [busy, setBusy] = useState<"photo" | "sending" | null>(null);
+  const [photo, setPhoto] = useState<Photo | null>(null);
+  const [photo2, setPhoto2] = useState<Photo | null>(null);
+  const [price, setPrice] = useState("");
+  const [seasons, setSeasons] = useState<Season[]>([]);
+  const [festival, setFestival] = useState("");
+  const [busy, setBusy] = useState<"photo" | "photo2" | "sending" | null>(null);
   const [name, setName] = useState("");
   const [kind, setKind] = useState<PickKind | null>(null);
   const [why, setWhy] = useState("");
@@ -37,26 +42,30 @@ export function PickForm() {
   const url = photo?.url;
   useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url]);
 
-  async function choose(file: File | undefined) {
+  const url2 = photo2?.url;
+  useEffect(() => () => void (url2 && URL.revokeObjectURL(url2)), [url2]);
+
+  async function choose(file: File | undefined, field: "photo" | "photo2") {
     if (!file) return;
-    setBusy("photo");
+    setBusy(field);
     setWrong(null);
     try {
       const blob = await shrinkPhoto(file);
-      setPhoto({ blob, url: URL.createObjectURL(blob) });
+      (field === "photo" ? setPhoto : setPhoto2)({ blob, url: URL.createObjectURL(blob) });
     } catch (e) {
-      setWrong({ field: "photo", text: (e as Error).message });
+      setWrong({ field, text: (e as Error).message });
     }
     setBusy(null);
   }
 
   function missing(): { field: Field; text: string } | null {
     if (!photo) return { field: "photo", text: "Add a photo of the place." };
+    if (!photo2) return { field: "photo2", text: "Add one more photo, from another side." };
     if (name.trim().length < 3) return { field: "name", text: "Write the name people know it by." };
     if (!kind) return { field: "kind", text: "Choose what it is." };
     if (why.trim().length < 20) return { field: "why", text: "Say a little more, at least 20 letters, so others know why to go." };
     if (!spot) return { field: "spot", text: "Show where it is." };
-    if (!mine) return { field: "mine", text: "Tick this so we may show your photo." };
+    if (!mine) return { field: "mine", text: "Tick this so we may show your photos." };
     return null;
   }
 
@@ -71,7 +80,7 @@ export function PickForm() {
       return;
     }
     setBusy("sending");
-    const res = await send({ action: "add", kind, name, why, area, by, own, sure, ...spot, photo: await toBase64(photo!.blob) });
+    const res = await send({ action: "add", kind, name, why, area, by, own, sure, ...spot, price, seasons, festival, photo: await toBase64(photo!.blob), photo2: await toBase64(photo2!.blob) });
     setBusy(null);
     if (res.ok) {
       setDone(true);
@@ -117,24 +126,9 @@ export function PickForm() {
       }}
       className="mt-8 flex flex-col gap-8"
     >
-      <div data-field="photo">
-        <label className={`relative flex aspect-[4/3] w-full cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border-2 border-dashed bg-white text-center focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-saffron-600 ${bad("photo") ? "border-red-700" : "border-sandstone-300"}`}>
-          <input type="file" accept="image/*" className="sr-only" aria-describedby={bad("photo") ? "pick-photo-wrong" : undefined} onChange={(e) => { void choose(e.target.files?.[0]); e.target.value = ""; }} />
-          {photo ? (
-            <>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={photo.url} alt="Your photo" className="absolute inset-0 h-full w-full object-cover" />
-              <span className="absolute bottom-3 right-3 rounded-lg bg-[#0f1730] px-4 py-2 font-semibold text-[#fff]">Change photo</span>
-            </>
-          ) : (
-            <>
-              <Icon name="download" rotate={180} className="h-9 w-9 text-saffron-600" />
-              <span className="text-xl font-semibold text-navy-900">{busy === "photo" ? "Getting it ready…" : "Add your photo"}</span>
-              <span className="px-6 text-ink-soft">The front of the place, or what you ate or bought</span>
-            </>
-          )}
-        </label>
-        {note("photo")}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <PhotoSlot field="photo" photo={photo} busy={busy === "photo"} onChoose={choose} title="Add your photo" hint="The front of the place" note={note("photo")} bad={bad("photo")} />
+        <PhotoSlot field="photo2" photo={photo2} busy={busy === "photo2"} onChoose={choose} title="And one more" hint="What you ate, bought or saw" note={note("photo2")} bad={bad("photo2")} />
       </div>
 
       <div data-field="name">
@@ -162,6 +156,19 @@ export function PickForm() {
         {note("why")}
       </div>
 
+      <div>
+        <label htmlFor="pick-price" className="mb-2 block text-lg font-semibold text-navy-900">What did you pay? <span className="text-base font-normal text-ink-soft">(or leave it empty)</span></label>
+        <input id="pick-price" value={price} onChange={(e) => setPrice(e.target.value)} maxLength={40} placeholder="₹20 for a kulhad" autoComplete="off" className={`${FIELD} ${edge(false)}`} />
+      </div>
+
+      <fieldset>
+        <legend className="mb-2 text-lg font-semibold text-navy-900">Does the season matter? <span className="text-base font-normal text-ink-soft">(tick any)</span></legend>
+        <div className="grid gap-x-4 sm:grid-cols-2">
+          {SEASONS.map((x) => <Tick key={x.id} on={seasons.includes(x.id)} set={(on) => setSeasons(on ? [...seasons, x.id] : seasons.filter((v) => v !== x.id))}>{x.label}</Tick>)}
+        </div>
+        {seasons.includes("festival") && <input aria-label="Which festival?" placeholder="Which festival?" value={festival} onChange={(e) => setFestival(e.target.value)} maxLength={40} className={`${FIELD} mt-2 ${edge(false)}`} />}
+      </fieldset>
+
       <div data-field="spot">
         <p className="mb-2 text-lg font-semibold text-navy-900">Where is it?</p>
         <SpotPicker spot={spot} onChange={setSpot} wrong={bad("spot") ? wrong!.text : undefined} />
@@ -176,7 +183,7 @@ export function PickForm() {
 
       <div className="flex flex-col gap-1">
         <div data-field="mine">
-          <Tick on={mine} set={setMine}>I took this photo, and anyone clearly seen in it is happy to be shown.</Tick>
+          <Tick on={mine} set={setMine}>I took these photos, and anyone clearly seen in them is happy to be shown.</Tick>
           {note("mine")}
         </div>
         <Tick on={own} set={setOwn}>I own this place or work there. We will say so on its page.</Tick>
@@ -198,6 +205,30 @@ export function PickForm() {
         </p>
       </div>
     </form>
+  );
+}
+
+function PhotoSlot({ field, photo, busy, onChoose, title, hint, note, bad }: { field: "photo" | "photo2"; photo: Photo | null; busy: boolean; onChoose: (f: File | undefined, field: "photo" | "photo2") => Promise<void>; title: string; hint: string; note: React.ReactNode; bad: boolean }) {
+  return (
+    <div data-field={field}>
+      <label className={`relative flex aspect-[4/3] w-full cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border-2 border-dashed bg-white text-center focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-saffron-600 ${bad ? "border-red-700" : "border-sandstone-300"}`}>
+        <input type="file" accept="image/*" className="sr-only" aria-describedby={bad ? `pick-${field}-wrong` : undefined} onChange={(e) => { void onChoose(e.target.files?.[0], field); e.target.value = ""; }} />
+        {photo ? (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={photo.url} alt="Your photo" className="absolute inset-0 h-full w-full object-cover" />
+            <span className="absolute bottom-3 right-3 rounded-lg bg-[#0f1730] px-4 py-2 font-semibold text-[#fff]">Change photo</span>
+          </>
+        ) : (
+          <>
+            <Icon name="download" rotate={180} className="h-9 w-9 text-saffron-600" />
+            <span className="text-xl font-semibold text-navy-900">{busy ? "Getting it ready…" : title}</span>
+            <span className="px-6 text-ink-soft">{hint}</span>
+          </>
+        )}
+      </label>
+      {note}
+    </div>
   );
 }
 
