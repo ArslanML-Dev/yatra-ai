@@ -14,7 +14,7 @@ const reasonText = (ids: string[]) => [...new Set(ids)].map((id) => REASONS.find
 const KEEP = "min-h-11 rounded-lg bg-navy-900 px-5 font-semibold text-ivory";
 const REMOVE = "min-h-11 rounded-lg border border-red-700 px-5 font-semibold text-red-700";
 
-/** For the owner, on /admin: check new places, answer reports, remove what shouldn't be there. */
+/** For the owner, on /dashboard: check new places, answer reports, remove what shouldn't be there. */
 export function PicksDesk() {
   const [queue, setQueue] = useState<PickQueue | null | "loading">("loading");
   const load = useCallback(() => readPickQueue().then(setQueue), []);

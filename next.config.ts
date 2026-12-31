@@ -71,7 +71,10 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     // The "modern" category was renamed to "culture" in 0.3.0.
-    return [{ source: "/explore/modern", destination: "/explore/culture", permanent: true }];
+    return [
+      { source: "/explore/modern", destination: "/explore/culture", permanent: true },
+      { source: "/admin", destination: "/dashboard", permanent: true },
+    ];
   },
   async headers() {
     return [
