@@ -65,6 +65,10 @@ const nextConfig: NextConfig = {
     ],
     minimumCacheTTL: ONE_YEAR_SECONDS,
   },
+  async rewrites() {
+    // A short address for uptime monitors.
+    return [{ source: "/health", destination: "/api/health" }];
+  },
   async redirects() {
     // The "modern" category was renamed to "culture" in 0.3.0.
     return [{ source: "/explore/modern", destination: "/explore/culture", permanent: true }];

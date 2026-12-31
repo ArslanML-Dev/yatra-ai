@@ -6,6 +6,7 @@ import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { selectMonumentHighlights } from "@/lib/data/select-homepage-highlights";
 import { GateHero } from "@/features/home/components/GateHero";
 import { QuickTasks } from "@/features/home/components/QuickTasks";
+import { AskStrip } from "@/features/home/components/AskStrip";
 import { ArchWindows } from "@/features/home/components/ArchWindows";
 import { StitchedPlan } from "@/features/home/components/StitchedPlan";
 import { FoodSpread } from "@/features/home/components/FoodSpread";
@@ -27,6 +28,7 @@ export default async function Home() {
       <div className="mx-auto max-w-7xl px-4 empty:hidden sm:px-6">
         <TripCatalog places={places} limit={3} />
       </div>
+      <AskStrip />
       <ArchWindows places={highlights} />
       <StitchedPlan />
       <MoodGrid places={places} />

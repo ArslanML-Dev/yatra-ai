@@ -7,7 +7,7 @@ db=yatra_migrations_test
 psql -q -d postgres -c "drop database if exists $db" -c "create database $db"
 run() { psql -q -v ON_ERROR_STOP=1 -d "$db" "$@"; }
 run -f tests/db/supabase-stub.sql
-for f in supabase/migrations/*.sql; do sed "/^create extension.*pg_cron/d" "$f" | run -f - > /dev/null; done
+for f in supabase/migrations/*.sql; do sed "/^create extension.*pg_\(cron\|net\)/d" "$f" | run -f - > /dev/null; done
 run -o /dev/null -f tests/db/accounts.sql
 run -o /dev/null -f tests/db/picks.sql
 run -o /dev/null -f tests/db/feedback.sql
