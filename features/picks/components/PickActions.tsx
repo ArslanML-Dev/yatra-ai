@@ -15,11 +15,11 @@ const day = (on: string) => new Date(`${on}T00:00:00Z`).toLocaleDateString("en-I
 
 /** How far a new pick is from the main listings, in words. */
 function Progress({ pick }: { pick: Pick }) {
-  if (pick.listed) return <p className="text-lg text-ink">Travellers&rsquo; likes and reviews put this in the main listings.</p>;
+  if (pick.listed) return <p className="text-lg text-ink">Verified by travellers: {pick.counted.likes} likes that count, so it is in the main listings.</p>;
   const { counted, bar } = pick;
   return (
     <p className="text-lg text-ink">
-      New from travellers. It joins the main listings at {bar.likes} likes and {bar.reviews} good reviews. So far {Math.min(counted.likes, bar.likes)} and {Math.min(counted.reviews, bar.reviews)} count.
+      New from travellers. It is verified at {bar.likes} likes. So far {Math.min(counted.likes, bar.likes)} count.
     </p>
   );
 }
@@ -34,6 +34,7 @@ export function PickActions({ pick }: { pick: PickWithReviews }) {
   const shown = now?.pick ?? pick;
   const liked = now?.liked ?? mine?.liked.includes(pick.id) ?? false;
   const isMine = mine?.added.some((p) => p.id === pick.id) ?? false;
+  const downed = mine?.downs?.includes(pick.id) ?? false;
   const written = mine?.reviews.find((r) => r.pick === pick.id);
 
   async function like() {
@@ -51,6 +52,15 @@ export function PickActions({ pick }: { pick: PickWithReviews }) {
     }
   }
 
+  async function down() {
+    if (!account) return askToSignIn("Sign in to say this place isn't worth it.");
+    const res = await send({ action: "down", id: pick.id, on: !downed });
+    if (!res.ok) return toast(res.error, { bad: true });
+    await reloadMine();
+    setNow({ pick: { ...shown, ...(res.body as Partial<Pick>) }, liked: false });
+    toast(downed ? "Taken back" : "Noted. Three of these take a place off show until we look at it.");
+  }
+
   return (
     <>
       <div className="mt-6 flex flex-col gap-4">
@@ -64,6 +74,11 @@ export function PickActions({ pick }: { pick: PickWithReviews }) {
               <span aria-hidden="true" className="heart-fill absolute inset-0"><Icon name="heart" filled className="h-6 w-6" /></span>
             </span>
             {liked ? "Liked" : "I like this place"} <span className="tabular-nums">{shown.likes}</span>
+          </button>
+        )}
+        {!isMine && (
+          <button type="button" onClick={() => void down()} aria-pressed={downed} className="min-h-11 self-start font-semibold text-ink-soft underline underline-offset-4">
+            {downed ? "You said it isn't worth it. Take that back" : "Not worth it"}
           </button>
         )}
       </div>

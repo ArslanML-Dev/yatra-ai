@@ -21,7 +21,7 @@ export const GET = api("picks/photo", async (request: Request) => {
   if (!isId(id)) return new Response(null, { status: 400 });
   const mine = params.get("mine") === "1";
   try {
-    const jpeg = await readPickPhoto(id, mine ? sessionToken(request) : null);
+    const jpeg = await readPickPhoto(id, mine ? sessionToken(request) : null, params.get("n") === "2" ? 2 : 1);
     if (!jpeg) return new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
     return new Response(Buffer.from(jpeg, "base64"), {
       headers: { "Content-Type": "image/jpeg", "Cache-Control": mine ? "private, no-store" : SHARED },
