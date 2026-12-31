@@ -81,9 +81,9 @@ begin
 end;
 $$;
 
--- The ₹1 arrived. Keeps the hash of the confirming link and hands back what is needed to send it.
+-- The ₹1 arrived, or a new link is needed; a new link doesn't restart the clock. Keeps the hash of the confirming link and hands back what is needed to send it.
 create or replace function private.vendor_paid(p_id uuid, p_confirm text) returns jsonb language sql set search_path = public as $$
-  update vendors set state = 'paid', confirm_hash = sha256(convert_to(p_confirm, 'UTF8')), checked_at = now(), reminded_at = null
+  update vendors set state = 'paid', confirm_hash = sha256(convert_to(p_confirm, 'UTF8')), checked_at = case when state = 'paid' then checked_at else now() end, reminded_at = case when state = 'paid' then reminded_at end
     where id = p_id and state in ('new', 'paid', 'expired') returning jsonb_build_object('id', id, 'name', name, 'phone', phone);
 $$;
 create or replace function public.vendor_paid(p_key text, p_id uuid, p_confirm text) returns jsonb language plpgsql security definer set search_path = public as $$
