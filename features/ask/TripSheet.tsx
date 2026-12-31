@@ -3,6 +3,7 @@
 // Created by Arslan Khan.
 
 import Link from "next/link";
+import { WalkDayButton } from "@/features/walk/WalkDayButton";
 import { LEVEL_NOTE, rupees, type BotTrip } from "@/lib/bot/trip";
 
 /** A trip, day by day: the time on the left, the stop and what it costs on the right. */
@@ -15,6 +16,7 @@ export function TripSheet({ trip }: { trip: BotTrip }) {
       {trip.days.map((d) => (
         <section key={d.day} aria-label={`Day ${d.day}`} className="mt-10">
           <h3 className="border-b-2 border-navy-900 pb-2 text-2xl leading-tight text-navy-900">Day {d.day}, {d.city}: {d.theme}</h3>
+          <WalkDayButton pack={{ title: `${trip.title}, day ${d.day}`, stops: d.stops.map((s) => ({ name: s.name, time: s.time, note: s.tip || s.why, lat: s.lat, lng: s.lng })) }}>Walk this day</WalkDayButton>
           <ol className="divide-y divide-sandstone-200">
             {d.stops.map((s, i) => (
               <li key={i} className="grid grid-cols-[4.25rem_1fr] gap-x-3 py-5">

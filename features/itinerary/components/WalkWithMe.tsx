@@ -20,6 +20,7 @@ import { PlaceImage } from "@/features/places/components/PlaceImage";
 import { useTrip } from "@/features/itinerary/trip/use-trip";
 import { useWalk, type WalkFix } from "@/features/itinerary/trip/use-walk";
 import { arrivedAt, dayToWalk, isPending, todayHere, walkSound, walkStore } from "@/features/itinerary/trip/walk";
+import { WalkDayButton } from "@/features/walk/WalkDayButton";
 import { DirectionsButton } from "./DirectionsButton";
 
 interface Story {
@@ -140,6 +141,7 @@ export function WalkWithMe({ trip, placesById }: { trip: Trip; placesById: Map<s
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <Button onClick={() => start(dayNumber)}>Start day {dayNumber}</Button>
+          <WalkDayButton className={quiet} pack={{ title: `Lucknow, day ${dayNumber} (${trip.id.slice(0, 4)})`, stops: slots.map(({ slot, place }) => ({ name: place.name, time: "", note: slot.reason ?? place.whyVisit ?? "", ...place.coordinates })) }}>Save it for no signal</WalkDayButton>
           {days.length > 1 && (
             <label className="flex items-center gap-2 text-ink-soft">
               Another day

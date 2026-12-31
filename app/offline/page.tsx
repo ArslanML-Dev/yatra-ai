@@ -13,7 +13,7 @@ export default function OfflinePage() {
       <div role="status" className="rounded-2xl border border-sandstone-300 bg-sandstone-100 px-5 py-4">
         <h1 className="font-body text-lg font-semibold text-navy-900">You&rsquo;re offline</h1>
         <p className="mt-1 text-sm text-ink-soft">
-          Plans, maps and search need a connection. Emergency tools below still work.
+          Plans and search need a connection. The emergency tools below still work, and so does <a href="/walk" className="font-semibold underline underline-offset-4">the day you saved for walking</a>.
         </p>
       </div>
       <div className="mt-8">

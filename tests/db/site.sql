@@ -73,3 +73,21 @@ select pg_temp.expect((select not trip_split('k', id, 'friend', '{}') and trip_s
 select pg_temp.expect((select not trip_after('k', id, null, repeat('d', 40), true, 3, null) and trip_after('k', id, null, repeat('c', 40), true, 3, null) and trip_after('k', id, 'own', null, null, null, 'more chai') from t), 'only the maker says how it went');
 reset role;
 select pg_temp.expect((select went and rating = 3 and note = 'more chai' from bot_trips where who = repeat('c', 40)), 'answers add up');
+
+-- WhatsApp and jobs.
+set role anon;
+select pg_temp.expect(bot_first('k', 'wamid.1') and not bot_first('k', 'wamid.1'), 'a message counts once');
+select queue_add('k', repeat('f', 40), '919876543210', '2 days in Agra') \g /dev/null
+select pg_temp.expect(queue_due('k') = '[]', 'the queue waits ten minutes');
+reset role;
+update bot_queue set next_at = now();
+select pg_temp.expect(jsonb_array_length(queue_due('k')) = 1 and queue_due('k') = '[]', 'then hands it out once');
+insert into bot_trips (who, owner_hash, channel, title, plan, phone, ends_on) values (repeat('f', 40), '\x00', 'whatsapp', 'Agra', '{}', '919876543210', current_date - 3);
+select pg_temp.expect(jsonb_array_length(after_due('k')) = 1 and after_due('k') = '[]', 'asked once after the trip');
+select pg_temp.expect(after_latest('k', repeat('f', 40)) is not null, 'and their answer finds it');
+select channel_add('k', '[{"channel": "Foodies", "words": "Found this"}, {"channel": "Foodies", "words": "Found that"}]') \g /dev/null
+select channel_add('k', '[{"channel": "Foodies", "words": "Found this"}]') \g /dev/null
+select pg_temp.expect((select count(*) = 2 from channel_posts), 'the same post is not written twice');
+insert into site_checks values (1, now(), true), (2, now(), true), (3, now(), false), (4, now(), null);
+select pg_temp.expect((about_numbers('k')->>'uptime')::numeric = 66.67, 'uptime counts finished checks');
+select pg_temp.expect(weekly_copy('k') ? 'traveller_picks' and position('_hash' in weekly_copy('k')::text) = 0, 'the weekly copy has no secrets');

@@ -16,15 +16,15 @@ export interface MapPin extends Coordinates {
   label?: string;
 }
 
-/** Pins on a street map. A tap on one shows its name and a link. `line` joins them in order. */
-export default function PinsMap({ pins, line = false, me, className = "h-[28rem]" }: { pins: MapPin[]; line?: boolean; me?: Coordinates | null; className?: string }) {
+/** Pins on a street map. A tap on one shows its name and a link. `line` joins them in order, along the given road when it is one. */
+export default function PinsMap({ pins, line = false, me, className = "h-[28rem]" }: { pins: MapPin[]; line?: boolean | [number, number][]; me?: Coordinates | null; className?: string }) {
   const box = useRef<HTMLDivElement>(null);
   const dot = useRef<{ move: (at: Coordinates) => void } | null>(null);
-  const key = JSON.stringify(pins);
+  const key = JSON.stringify([pins, line]);
   useEffect(() => {
     let gone = false;
     let close = () => {};
-    const list = JSON.parse(key) as MapPin[];
+    const [list, way] = JSON.parse(key) as [MapPin[], boolean | [number, number][]];
     void import("maplibre-gl").then(({ Map, Marker, Popup, LngLatBounds }) => {
       if (gone || !box.current || !list.length) return;
       const bounds = list.reduce((b, p) => b.extend([p.lng, p.lat]), new LngLatBounds());
@@ -60,10 +60,10 @@ export default function PinsMap({ pins, line = false, me, className = "h-[28rem]
         const pin = new Marker(element ? { element } : { color: "#b3141f" }).setLngLat([p.lng, p.lat]).setPopup(new Popup({ offset: 28 }).setDOMContent(card)).addTo(m);
         pin.getElement().setAttribute("aria-label", p.name);
       }
-      if (line && list.length > 1) {
+      if (way && list.length > 1) {
         m.on("load", () => {
-          m.addSource("way", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: list.map((p) => [p.lng, p.lat]) } } });
-          m.addLayer({ id: "way", type: "line", source: "way", paint: { "line-color": "#b3141f", "line-width": 3, "line-dasharray": [2, 2] } });
+          m.addSource("way", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: Array.isArray(way) ? way : list.map((p) => [p.lng, p.lat]) } } });
+          m.addLayer({ id: "way", type: "line", source: "way", paint: { "line-color": "#b3141f", "line-width": 4, ...(Array.isArray(way) ? {} : { "line-dasharray": [2, 2] }) } });
         });
       }
       let here: InstanceType<typeof Marker> | null = null;
@@ -74,7 +74,7 @@ export default function PinsMap({ pins, line = false, me, className = "h-[28rem]
       dot.current = null;
       close();
     };
-  }, [key, line]);
+  }, [key]);
   useEffect(() => {
     if (me) dot.current?.move(me);
   }, [me]);
