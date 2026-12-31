@@ -162,3 +162,8 @@ It only guides you around Lucknow. Gemini can misread you, which is why the answ
   <a href="LICENSE">License</a> &nbsp;·&nbsp; <a href="CONTRIBUTING.md">Contributing</a> &nbsp;·&nbsp; <a href="https://yatra-ai-xi.vercel.app/credits">Photo credits</a><br>
   Rumi Darwaza photo: <a href="https://commons.wikimedia.org/wiki/File:Rumi_Darwaza_at_Night.JPG">Kthankbye, CC BY-SA 4.0</a>, sky replaced
 </p>
+
+## Build log: the ten-phase plan
+
+- **Phase 1, landing and database.** One migration holds every table (`supabase/migrations/20261231000000_ten_phases.sql`). `/health` is for uptime monitors.
+- **Phase 2, one sentence to a trip.** `/ask` and `lib/bot/`: Groq (`GROQ_API_KEY`) first, then Gemini, then the site's own engine for Lucknow. Five requests a day per device. The PDF is written without a library.

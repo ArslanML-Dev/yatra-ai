@@ -41,6 +41,7 @@ export const SECTIONS: Section[] = [
     hint: "Your plan, start to finish",
     pages: [
       { href: "/plan", label: "Plan", hint: "Build a day-by-day plan" },
+      { href: "/ask", label: "Any city", hint: "A trip from one sentence" },
       { href: "/trips", label: "My trips", hint: "Open the trips you've made" },
       { href: "/hotels", label: "Hotels", hint: "Stay close to your stops" },
       { href: "/saved", label: "Saved places", hint: "The places you've hearted" },
