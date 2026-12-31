@@ -7,7 +7,7 @@ The idea is a bazaar: people come for the bazaar and pass every small shop in it
 
 1. **Waiting.** `/picks/add` sends a photo, a name, a kind, a few words and a pin. Only its author can see it.
 2. **On show as new.** The owner approves it on `/admin`. It appears on `/picks` under "New from travellers".
-3. **Listed.** At 5 likes and 3 reviews averaging 4 stars it also appears on Yatranama's own food, shopping, sights or
+3. **Listed.** At 5 likes (and, if it has reviews, an average of 4 stars) it also appears on Yatranama's own food, shopping, sights or
    hotels page, in a section of its own that says travellers added it.
 
 Nothing stores "listed". It is counted each time from the likes and reviews, so a pick drops out again when support does.
@@ -24,7 +24,7 @@ on `/picks` and `/privacy` repeat them, so change both.
 | Hidden location in a photo | Redrawn on the phone, which drops it; the database refuses a photo that still has it |
 | Adverts | Links, handles and phone numbers are refused |
 | The same place twice | A similar name close by asks "Is it this one?" first. The same photo is refused |
-| Filling the free database | 150 KB a photo, 1,500 photos, 100 waiting, 3 picks a day per account |
+| Filling the free database | 150 KB a photo, two photos a place, 750 places, 100 waiting, 3 picks a week per account, and five likes before a fourth |
 
 The rules are in the database, not in the Next.js server, because the publishable key lets anyone call the database directly.
 Photos are kept in Postgres so that a photo waiting to be checked is never at a public address and goes when its pick goes.

@@ -21,6 +21,26 @@ export const KINDS: { id: PickKind; label: string; one: string; icon: "food" | "
 ];
 export const kindOf = (kind: PickKind) => KINDS.find((k) => k.id === kind)!;
 
+export const SEASONS = [
+  { id: "monsoon", label: "Best in the rains" },
+  { id: "winter", label: "Best in winter" },
+  { id: "summer", label: "Best in summer" },
+  { id: "closed-summer", label: "Closed in summer" },
+  { id: "weekends", label: "Crowded at weekends" },
+  { id: "festival", label: "Only during a festival" },
+] as const;
+export type Season = (typeof SEASONS)[number]["id"];
+export const seasonWords = (p: { seasons: Season[]; festival: string }) =>
+  p.seasons.map((s) => (s === "festival" && p.festival ? `Only during ${p.festival}` : SEASONS.find((x) => x.id === s)!.label));
+
+/** 5 points for a place on show, 1 for each like it gets, 1 for each review (private.pick_points). */
+export function levelOf(points: number): { name: string; next: number | null } {
+  if (points >= 200) return { name: "Legend", next: null };
+  if (points >= 50) return { name: "Guide", next: 200 };
+  if (points >= 10) return { name: "Explorer", next: 50 };
+  return { name: "Newbie", next: 10 };
+}
+
 export interface Pick extends Coordinates {
   id: string;
   kind: PickKind;
@@ -42,7 +62,14 @@ export interface Pick extends Coordinates {
   /** Support from accounts that count towards joining the listings. */
   counted: { likes: number; reviews: number };
   bar: { likes: number; reviews: number };
-  /** Past the bar: shown with the main listings. */
+  /** What the traveller paid, in their words. */
+  price: string;
+  seasons: Season[];
+  festival: string;
+  photos: number;
+  /** "Not worth it" from this many travellers; at three it comes off show. */
+  downs: number;
+  /** Past the bar: verified, and shown with the main listings. */
   listed: boolean;
 }
 
@@ -53,11 +80,14 @@ export interface PickReview {
   by: string;
   on: string;
 }
-export type PickWithReviews = Pick & { said: PickReview[] };
+export type PickWithReviews = Pick & { said: PickReview[]; points: number; underReview?: undefined };
+export interface HeldPick { underReview: true; name: string }
 
 export interface MyPicks {
   added: (Pick & { state: "waiting" | "live" | "removed" })[];
+  points: number;
   liked: string[];
+  downs: string[];
   reviews: { pick: string; id: string; stars: number; words: string; hidden: boolean }[];
 }
 
@@ -75,16 +105,18 @@ export const MAX_PHOTO_BYTES = 150 * 1024;
 export const PROBLEMS: Record<string, string> = {
   "signed-out": "Please log in again.",
   text: "Check the words. Leave out links, email addresses and phone numbers.",
-  photo: "That photo couldn't be used. Try another one.",
+  photo: "One of those photos couldn't be used. Add two different ones.",
   "same-photo": "That photo is already on Yatranama. Use one you took yourself.",
-  area: "Yatranama covers Lucknow for now, and that spot is outside it.",
-  many: "That's the most for one day. Come back tomorrow.",
+  area: "That spot is outside the cities open so far. Check the pin, or try again when we open that city.",
+  many: "That's the most for now. You can add three places a week.",
+  trust: "Your first places need five likes between them before you add a fourth. Share them with people who have been there.",
   full: "We have a lot to check right now. Please try again in a few days.",
   gone: "This place isn't on Yatranama any more.",
   own: "You added this one, so others get to judge it.",
 };
 
 export const photoOf = (pick: { id: string }) => `/api/picks/photo?id=${pick.id}`;
+export const secondPhotoOf = (pick: { id: string }) => `/api/picks/photo?id=${pick.id}&n=2`;
 export const byLine = (pick: { by: string; own: boolean }) =>
   pick.own ? `Added by ${pick.by ? `${pick.by}, who` : "someone who"} runs it or works there` : `Added by ${pick.by || "a traveller"}`;
 

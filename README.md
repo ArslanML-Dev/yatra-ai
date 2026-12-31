@@ -167,4 +167,5 @@ It only guides you around Lucknow. Gemini can misread you, which is why the answ
 
 - **Phase 1, landing and database.** One migration holds every table (`supabase/migrations/20261231000000_ten_phases.sql`). `/health` is for uptime monitors.
 - **Phase 2, one sentence to a trip.** `/ask` and `lib/bot/`: Groq (`GROQ_API_KEY`) first, then Gemini, then the site's own engine for Lucknow. Five requests a day per device. The PDF is written without a library.
+- **Phase 3, places from travellers.** Five likes verify a place, three "Not worth it" hide it. Two photos, price, seasons, 60 cities, levels, and a map on `/picks`. Rules: `docs/engineering/traveller-picks.md`.
 - **Phase 4, cold start.** `/explore/fifty` maps the founder's fifty places in Lucknow (`lib/data/founder-fifty.ts`), crafts and kitchens first. `/festivals` lists twelve months of 2027, and the next four are on the home page. The badge “Founder-Verified” appears only after Arslan confirms a place.
