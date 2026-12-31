@@ -10,7 +10,7 @@ import { MAX_WORDS } from "./words";
 const CHOICE = "min-h-11 rounded-lg border border-sandstone-300 bg-white px-4 font-semibold text-navy-900";
 
 /** One question with two answers. A no asks for a few words, since that is what fixes things. */
-export function Feedback({ about, question, yes, no, ask }: { about: string; question: string; yes: string; no: string; ask: string }) {
+export function Feedback({ about, question, yes, no, ask }: { about: string; question: string; yes?: string; no: string; ask: string }) {
   const [state, setState] = useState<"ask" | "words" | "sending-yes" | "sending-no" | "done">("ask");
   const [words, setWords] = useState("");
   const [problem, setProblem] = useState("");
@@ -50,7 +50,7 @@ export function Feedback({ about, question, yes, no, ask }: { about: string; que
         </form>
       ) : (
         <div className="mt-2 flex flex-wrap gap-3">
-          <button type="button" disabled={state === "sending-yes"} onClick={() => void send(true)} className={CHOICE}>{yes}</button>
+          {yes && <button type="button" disabled={state === "sending-yes"} onClick={() => void send(true)} className={CHOICE}>{yes}</button>}
           <button type="button" disabled={state === "sending-yes"} onClick={() => setState("words")} className={CHOICE}>{no}</button>
         </div>
       )}

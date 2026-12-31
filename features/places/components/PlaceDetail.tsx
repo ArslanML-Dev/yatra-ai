@@ -53,7 +53,12 @@ export function PlaceDetail({ place, allPlaces, loves }: { place: Place; allPlac
           </div>
           <OpeningTimes place={place} />
           {place.category !== "transport" && (
-            <Feedback about={place.id} question="Been here? Were these timings right?" yes="Yes, right" no="No, different" ask="What were the timings when you went?" />
+            <Feedback
+              about={place.id}
+              {...(place.openingHours
+                ? { question: "Been here? Were these timings right?", yes: "Yes, right", no: "No, different", ask: "What were the timings when you went?" }
+                : { question: "Been here? Do you know the timings?", no: "Tell us the timings", ask: "When was it open, and which day did you go?" })}
+            />
           )}
         </div>
       </div>
