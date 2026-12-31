@@ -57,6 +57,8 @@ select pay_mark('k', '00000000-0000-4000-8000-000000000003', 'settled', 'pout_3'
 select pg_temp.expect((select (vendor_read('k', id, 'mine')->>'revenue')::int from vendors) = 9700, 'their share');
 update vendors set state = 'paid', checked_at = now() - interval '49 hours';
 select pg_temp.expect(jsonb_array_length(vendor_nudge('k')) = 1 and vendor_nudge('k') = '[]', 'one reminder');
+select vendor_paid('k', id, 'c2') from vendors \g /dev/null
+select pg_temp.expect((select reminded_at is not null from vendors), 'a new link does not restart the clock');
 update vendors set reminded_at = now() - interval '49 hours';
 select vendor_nudge('k') \g /dev/null
 select pg_temp.expect((select state from vendors) = 'expired', 'then it expires');
