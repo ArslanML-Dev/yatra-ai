@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["bom1"],
   "routes": [
-    { "src": "/(wp-admin|wp-login|wp-content|wp-includes|wordpress|xmlrpc|phpmyadmin|cgi-bin|vendor|\\.env|\\.git|\\.aws|\\.ssh)([./].*)?", "mitigate": { "action": "deny" } },
+    { "src": "/(wp-admin|wp-login|wp-content|wp-includes|wordpress|xmlrpc|phpmyadmin|cgi-bin|vendor/(phpunit|composer|laravel)|\\.env|\\.git|\\.aws|\\.ssh)([./].*)?", "mitigate": { "action": "deny" } },
     { "src": "/(.*)\\.(php|asp|aspx|jsp|cgi)", "mitigate": { "action": "deny" } }
   ]
 }
