@@ -7,6 +7,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { MicButton } from "@/components/ui/MicButton";
+import { citiesIn } from "@/lib/bot/cities";
 import { LUCKNOW_URDU } from "../lucknow-shapes";
 
 const EXAMPLES = ["2 days with family", "One evening of kebabs", "3 din dosto ke saath"];
@@ -29,7 +30,9 @@ export function GateHero() {
 
   function go(sentence: string) {
     const s = sentence.trim();
-    router.push(s ? `/plan?q=${encodeURIComponent(s)}` : "/plan");
+    // The planner knows Lucknow in depth; a trip that names another city goes to the one-sentence page.
+    const elsewhere = citiesIn(s).some((c) => c.id !== "lucknow");
+    router.push(s ? `${elsewhere ? "/ask" : "/plan"}?q=${encodeURIComponent(s)}` : "/plan");
   }
   function onSubmit(e: FormEvent) {
     e.preventDefault();

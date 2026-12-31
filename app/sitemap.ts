@@ -26,6 +26,7 @@ const STATIC_ROUTES = [
   "/picks",
   "/hotels",
   "/plan",
+  "/ask",
   "/saved",
 ];
 
