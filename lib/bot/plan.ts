@@ -9,6 +9,7 @@ import { haversineDistanceKm } from "@/lib/geo/distance";
 import { getPlaceProvider } from "@/lib/providers/provider-registry";
 import { hoursText } from "@/lib/places/hours";
 import { ruleBasedAIProvider } from "@/lib/providers/rule-based-ai-provider";
+import { festivalDates, festivalsSoon, todayInIndia as today } from "@/lib/data/festivals";
 import { fetchDailyForecast, isRainy } from "@/lib/weather/open-meteo";
 import type { Coordinates, OpeningHours, Place, PlaceCategory } from "@/types/place";
 import { CITIES, citiesIn, type City } from "./cities";
@@ -135,7 +136,6 @@ export function tidyDays(ai: AiTrip["days"], known: Known[], level: TripLevel): 
   }).filter((d) => d.stops.length > 0).map((d, i) => ({ ...d, day: i + 1 }));
 }
 
-const today = () => new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10);
 
 /** What the next days look like there, or a plain "check locally". */
 async function seasonNote(at: Coordinates | undefined): Promise<string> {
@@ -208,7 +208,7 @@ export async function planFromSentence(words: string, opts: { mode?: TripMode; u
   const known = await knownIn(surprise ? CITIES : cities);
   const level = surprise ? "new" : levelFor(cities, known);
   const mode: TripMode = opts.mode ?? (/show me india|foreigner|first time in india|visiting from/i.test(said) ? "inbound" : "india");
-  const [ai, season] = await Promise.all([askModel<AiTrip>(rulesFor(mode, level, known, surprise, ""), said, SCHEMA, opts.userKey), seasonNote(cities[0])]);
+  const [ai, season] = await Promise.all([askModel<AiTrip>(rulesFor(mode, level, known, surprise, festivalsSoon(today(), 45).map((f) => `${f.name} (${festivalDates(f)}, ${f.place})`).join("; ")), said, SCHEMA, opts.userKey), seasonNote(cities[0])]);
   if (ai && !ai.clear) return unclear;
   const days = ai ? tidyDays(ai.days, known, level) : [];
   if (!ai || days.length === 0) {

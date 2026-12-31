@@ -9,11 +9,15 @@ import { QuickTasks } from "@/features/home/components/QuickTasks";
 import { AskStrip } from "@/features/home/components/AskStrip";
 import { ArchWindows } from "@/features/home/components/ArchWindows";
 import { StitchedPlan } from "@/features/home/components/StitchedPlan";
+import { FestivalStrip } from "@/features/home/components/FestivalStrip";
 import { FoodSpread } from "@/features/home/components/FoodSpread";
 import { MoodGrid } from "@/features/home/components/MoodGrid";
 import { PlainTalk } from "@/features/home/components/PlainTalk";
 import { TripCatalog } from "@/features/itinerary/components/TripCatalog";
 import { Button } from "@/components/ui/Button";
+
+/** Rebuilt daily, so the next festivals stay the next ones. */
+export const revalidate = 86400;
 
 export default async function Home() {
   const provider = getPlaceProvider("lucknow");
@@ -31,6 +35,7 @@ export default async function Home() {
       <AskStrip />
       <ArchWindows places={highlights} />
       <StitchedPlan />
+      <FestivalStrip />
       <MoodGrid places={places} />
       <FoodSpread />
       <PlainTalk />

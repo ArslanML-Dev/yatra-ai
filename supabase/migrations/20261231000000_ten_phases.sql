@@ -48,7 +48,7 @@ create table public.bot_seen (id text primary key, at timestamptz not null defau
 
 create table public.vendors (
   id uuid primary key default gen_random_uuid(), manage_hash bytea not null,
-  name text not null check (length(name) between 3 and 60), vpa text not null check (vpa ~ '^[a-zA-Z0-9._-]{2,256}@[a-zA-Z][a-zA-Z0-9]{1,64}$'),
+  name text not null check (length(name) between 3 and 60), vpa text not null check (vpa ~ '^[a-zA-Z0-9._-]{2,255}@[a-zA-Z][a-zA-Z0-9]{1,64}$'),
   phone text not null check (phone ~ '^[6-9][0-9]{9}$'), category text not null check (category in ('food', 'craft', 'stay', 'guide', 'ride', 'shop')),
   city text not null check (length(city) between 2 and 40), hours text not null check (length(hours) <= 60),
   about text not null check (length(about) between 10 and 160),
